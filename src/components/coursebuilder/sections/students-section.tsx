@@ -16,24 +16,20 @@ import {
   useCourseSectionSave,
   useDebouncedChangeSave,
 } from "@/components/coursebuilder"
+import {
+  isRosterEmail,
+  parseRosterTable,
+  rosterStudentFromRecord,
+  type RosterStudent,
+} from "./roster-file"
 
 export function StudentsSection({ courseId }: { courseId: string | null }) {
-  type StudentRow = {
-    first: string
-    last: string
-    email: string
-    id: string
-    learningStyle?: string
-    learningDifferences?: string
-    accommodations?: string
-  }
-
   type StudentsOverviewRow = {
     students_overview: Record<string, unknown> | null
   }
 
   const [method, setMethod] = useState<"upload" | "manual">("upload")
-  const [students, setStudents] = useState<StudentRow[]>([])
+  const [students, setStudents] = useState<RosterStudent[]>([])
   const [firstName, setFirstName] = useState("")
   const [lastName, setLastName] = useState("")
   const [email, setEmail] = useState("")
@@ -60,14 +56,8 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
       if (Array.isArray(loadedStudents)) {
         setStudents(
           loadedStudents
-            .map((student) => student as Record<string, unknown>)
-            .map((student) => ({
-              first: String(student.first ?? ""),
-              last: String(student.last ?? ""),
-              email: String(student.email ?? ""),
-              id: String(student.id ?? ""),
-            }))
-            .filter((student) => student.first || student.last || student.email || student.id),
+            .map((student) => rosterStudentFromRecord(student as Record<string, unknown>))
+            .filter((student): student is RosterStudent => student !== null),
         )
       }
     },
@@ -96,18 +86,25 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
 
   useDebouncedChangeSave(persistStudents, 800, Boolean(courseId))
 
-  function isValidEmail(value: string) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+  async function handleRosterFile(file: File) {
+    const parsed = parseRosterTable(await file.text())
+    if ("error" in parsed) {
+      setBulkError(parsed.error)
+      return
+    }
+    setBulkError(null)
+    setMethod("upload")
+    setStudents(parsed.students)
   }
 
   function addManualStudent() {
     if (!firstName.trim() && !lastName.trim() && !email.trim()) return
-    if (!isValidEmail(email.trim())) {
+    if (!isRosterEmail(email.trim())) {
       setEmailError("Enter a valid email address.")
       return
     }
     setEmailError(null)
-    const next: StudentRow = {
+    const next: RosterStudent = {
       first: firstName.trim(),
       last: lastName.trim(),
       email: email.trim(),
@@ -139,7 +136,7 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
       }))
       .filter((s) => s.first || s.last || s.email || s.id)
 
-    const invalidCount = rows.filter((row) => row.email && !isValidEmail(row.email)).length
+    const invalidCount = rows.filter((row) => row.email && !isRosterEmail(row.email)).length
     if (invalidCount > 0) {
       setBulkError(`Remove or fix ${invalidCount} invalid email(s).`)
       return
@@ -184,8 +181,20 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
       <SetupPanelLayout>
         <SetupColumn className="space-y-4">
           <div className="rounded-lg border border-border bg-background p-4 space-y-3">
-            <input ref={fileRef} type="file" accept=".csv,.tsv,.xls,.xlsx,.pdf,.docx,.doc" className="sr-only" />
-            <p className="text-center text-xs text-muted-foreground">Supported: XLSX, CSV, PDF, DOCX</p>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,.tsv,text/csv,text/tab-separated-values"
+              className="sr-only"
+              data-testid="roster-file-input"
+              onChange={(event) => {
+                const file = event.target.files?.[0]
+                event.target.value = ""
+                if (!file) return
+                void handleRosterFile(file)
+              }}
+            />
+            <p className="text-center text-xs text-muted-foreground">Supported: CSV, TSV</p>
             <div>
               <p className="text-sm font-medium text-foreground">Manual Entry</p>
               <p className="text-xs text-muted-foreground mt-0.5">Add students one by one or paste bulk CSV.</p>

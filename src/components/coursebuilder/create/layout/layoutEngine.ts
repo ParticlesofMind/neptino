@@ -31,7 +31,6 @@ import {
   TOPIC_LABEL,
   computeAvailableBodyHeight,
   computeFixedPlacement,
-  computeFlatCardOffset,
   computeScopedFlatCardRange,
   computeFlatTaskOffset,
   estimatePageAssignmentHeight,
@@ -43,6 +42,7 @@ import {
   visibleAreas,
 } from "./layout-engine-helpers"
 import type { PageAssignment } from "./layout-engine-types"
+import { scopedCardRangeForTasks } from "./scoped-card-range"
 
 export type { PageAssignment } from "./layout-engine-types"
 
@@ -338,10 +338,15 @@ export function computePageAssignments(
         const isLastTopic  = topicIdx + 1 >= session.topics.length
         const isLastPage   = allTasksDone && isLastObj && isLastTopic
         const flatAbsObj   = flatObjOffset + objStartWithinTopic
-        const flatCardStart = computeFlatCardOffset(session, topicIdx, objStartWithinTopic, taskStartWithinObj)
-        const flatCardEnd = allTasksDone
-          ? undefined
-          : computeFlatCardOffset(session, topicIdx, objStartWithinTopic, newTaskEnd)
+        const cardRange = scopedCardRangeForTasks(
+          session,
+          topicIdx,
+          objStartWithinTopic,
+          taskStartWithinObj,
+          allTasksDone ? undefined : newTaskEnd,
+          flowKey,
+          visibleAreas(flowKey, resolvedFieldEnabled),
+        )
 
         pages.push({
           blockKeys:     [...activeContentKeys],
@@ -351,10 +356,7 @@ export function computePageAssignments(
             start: flatTaskBase + taskStartWithinObj,
             end:   allTasksDone ? undefined : flatTaskBase + newTaskEnd,
           },
-          cardRange: {
-            start: flatCardStart,
-            ...(flatCardEnd !== undefined ? { end: flatCardEnd } : {}),
-          },
+          ...(cardRange ? { cardRange } : {}),
         })
         hasEmittedFirstPage = true
 
@@ -395,20 +397,22 @@ export function computePageAssignments(
           const isLastObj    = objStartWithinTopic + 1 >= topic.objectives.length
           const isLastTopic  = topicIdx + 1 >= session.topics.length
           const isLastPage   = allTasksDone && isLastObj && isLastTopic
-          const flatCardStart = computeFlatCardOffset(session, topicIdx, objStartWithinTopic, 0)
-          const flatCardEnd = allTasksDone
-            ? undefined
-            : computeFlatCardOffset(session, topicIdx, objStartWithinTopic, newTaskEnd)
+          const cardRange = scopedCardRangeForTasks(
+            session,
+            topicIdx,
+            objStartWithinTopic,
+            0,
+            allTasksDone ? undefined : newTaskEnd,
+            flowKey,
+            visibleAreas(flowKey, resolvedFieldEnabled),
+          )
 
           pages.push({
             blockKeys:     [...activeContentKeys],
             topicRange:     { start: topicIdx, end: isLastPage ? undefined : topicIdx + 1 },
             objectiveRange: { start: flatAbsObj, end: flatAbsObj + 1 },
             taskRange:      { start: flatTaskBase, end: allTasksDone ? undefined : flatTaskBase + newTaskEnd },
-            cardRange: {
-              start: flatCardStart,
-              ...(flatCardEnd !== undefined ? { end: flatCardEnd } : {}),
-            },
+            ...(cardRange ? { cardRange } : {}),
           })
           hasEmittedFirstPage = true
 
@@ -487,20 +491,22 @@ export function computePageAssignments(
             const isLastObj    = topic.objectives.length <= 1
             const isLastTopic  = topicIdx + 1 >= session.topics.length
             const isLastPage   = allTasksDone && isLastObj && isLastTopic
-            const flatCardStart = computeFlatCardOffset(session, topicIdx, 0, 0)
-            const flatCardEnd = allTasksDone
-              ? undefined
-              : computeFlatCardOffset(session, topicIdx, 0, newTaskEnd)
+            const cardRange = scopedCardRangeForTasks(
+              session,
+              topicIdx,
+              0,
+              0,
+              allTasksDone ? undefined : newTaskEnd,
+              flowKey,
+              visibleAreas(flowKey, resolvedFieldEnabled),
+            )
 
             pages.push({
               blockKeys:     !hasEmittedFirstPage ? [...firstPageFixedKeys, flowKey] : [...activeContentKeys],
               topicRange:     { start: topicIdx, end: isLastPage ? undefined : topicIdx + 1 },
               objectiveRange: { start: flatObjOffset, end: flatObjOffset + 1 },
               taskRange:      { start: flatTaskBase, end: allTasksDone ? undefined : flatTaskBase + newTaskEnd },
-              cardRange: {
-                start: flatCardStart,
-                ...(flatCardEnd !== undefined ? { end: flatCardEnd } : {}),
-              },
+              ...(cardRange ? { cardRange } : {}),
             })
             hasEmittedFirstPage = true
 

@@ -18,6 +18,8 @@ export type DroppedCardUpdate = Partial<Pick<
 export interface CourseState {
   sessions: CourseSession[]
   activeSessionId: SessionId | null
+  /** Bumped by hydrateSessions so layout sync reapplies after a reload. */
+  sessionHydrationId: number
 
   setActiveSession: (id: SessionId) => void
 

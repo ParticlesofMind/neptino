@@ -16,13 +16,14 @@ export function createSessionActions(set: CourseStoreSet, get: CourseStoreGet): 
 
     hydrateSessions: (sessions) => {
       const seen = new Set<string>()
-      set({
+      set((state) => ({
+        sessionHydrationId: state.sessionHydrationId + 1,
         sessions: sessions.filter((session) => {
           if (seen.has(session.id)) return false
           seen.add(session.id)
           return true
         }),
-      })
+      }))
     },
 
     getActiveSession: () => {

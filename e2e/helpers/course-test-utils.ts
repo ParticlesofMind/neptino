@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test"
-import { createAdminClient } from "./supabase-admin"
+import { createAdminClient, fetchCourse } from "./supabase-admin"
 
 /**
  * Triggers a course-creation action and returns the id of the newly created
@@ -46,4 +46,72 @@ export async function goToSection(page: Page, sectionLabel: string) {
  */
 export async function waitForDebounce(page: Page) {
   await page.waitForTimeout(3_000)
+}
+
+/**
+ * Reuse a course id when it still exists, otherwise insert a teacher-owned
+ * course so later specs do not depend on a skipped predecessor.
+ */
+export async function ensureTeacherCourse(existingId?: string | null): Promise<string> {
+  if (existingId) {
+    try {
+      const row = await fetchCourse(existingId)
+      if (row) return existingId
+    } catch {
+      // The shared id is stale. Create a new course below.
+    }
+  }
+
+  const admin = createAdminClient()
+  const email = process.env.E2E_TEST_EMAIL
+  if (!email) throw new Error("E2E_TEST_EMAIL is not set. Add it to .env.test.local.")
+
+  const { data: teacher, error: teacherError } = await admin
+    .from("users")
+    .select("id, institution")
+    .eq("email", email)
+    .maybeSingle()
+
+  if (teacherError || !teacher?.id) {
+    throw new Error(teacherError?.message ?? `No public.users row for ${email}.`)
+  }
+
+  const { data: course, error } = await admin
+    .from("courses")
+    .insert({
+      course_name: `E2E Course ${Date.now()}`,
+      course_description: "Playwright course for coursebuilder plumbing.",
+      course_language: "English",
+      course_type: "Online",
+      teacher_id: teacher.id,
+      institution: teacher.institution ?? "Independent",
+      generation_settings: { teacher_name: "E2E Teacher", teacher_id: teacher.id },
+      students_overview: {
+        method: "manual",
+        total: 1,
+        synced: 1,
+        students: [{
+          first: "Alice",
+          last: "Testington",
+          email: "alice.testington@example.com",
+          id: "S-e2e",
+          learningStyle: "visual",
+        }],
+      },
+      visibility_settings: {
+        visible: false,
+        enrollment: false,
+        approval: false,
+        notifications: false,
+        public_discovery: false,
+      },
+    })
+    .select("id")
+    .single()
+
+  if (error || !course?.id) {
+    throw new Error(error?.message ?? "Could not create an E2E course.")
+  }
+
+  return course.id as string
 }

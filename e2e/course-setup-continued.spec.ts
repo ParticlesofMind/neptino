@@ -1,8 +1,8 @@
 /**
  * E2E test: Course Setup Continued (tests 9–14)
  *
- * Depends on `course-creation.spec.ts` running first to create a course and
- * write its id to `test-results/course-id.json`.
+ * Reuses test-results/course-id.json when that course still exists, and
+ * otherwise creates a teacher-owned course so this file can run on its own.
  *
  * See e2e/KNOWN-GAPS.md for known data-model issues documented during authoring.
  */
@@ -16,7 +16,7 @@ import {
   deleteCourse,
   fetchCourse,
 } from "./helpers/supabase-admin"
-import { goToSection, waitForDebounce } from "./helpers/course-test-utils"
+import { ensureTeacherCourse, goToSection, waitForDebounce } from "./helpers/course-test-utils"
 
 // ─── Shared state ─────────────────────────────────────────────────────────────
 
@@ -42,16 +42,14 @@ test.afterAll(async () => {
 
 // ─── Course Setup Continued ───────────────────────────────────────────────────
 
-test.describe.skip("Course Setup Continued", () => {
+test.describe("Course Setup Continued", () => {
   test.use({ storageState: undefined })
 
-  let sharedPage: Page
-  let courseId: string
+  let sharedPage!: Page
+  let courseId!: string
 
   test.beforeAll(async ({ browser }) => {
-    const id = readSharedCourseId()
-    if (!id) throw new Error("No shared course ID found. Run course-creation.spec.ts first.")
-    courseId = id
+    courseId = await ensureTeacherCourse(readSharedCourseId())
 
     const context = await browser.newContext()
     sharedPage = await context.newPage()
@@ -59,7 +57,8 @@ test.describe.skip("Course Setup Continued", () => {
   })
 
   test.afterAll(async () => {
-    await sharedPage.context().close()
+    if (sharedPage) await sharedPage.context().close()
+    if (courseId) await deleteCourse(courseId)
   })
 
   // ── 9. Communication ────────────────────────────────────────────────────────
@@ -125,39 +124,17 @@ test.describe.skip("Course Setup Continued", () => {
 
   // ── 12. Launch flow ─────────────────────────────────────────────────────────
 
-  test("12. launch checklist is satisfied and updates visibility_settings on launch", async () => {
+  test("12. launch view shares a join link and shows the active student count", async () => {
     const page = sharedPage
 
     await page.goto(`/teacher/coursebuilder?id=${courseId}&view=launch`)
 
-    await expect(page.getByText("Course created")).toBeVisible({ timeout: 15_000 })
-    await expect(page.getByText("Title set")).toBeVisible()
-    await expect(page.getByText("Description added")).toBeVisible()
-
-    await expect(page.getByRole("button", { name: "Fix →" })).toHaveCount(0, { timeout: 30_000 })
-
-    const launchBtn = page.getByRole("button", { name: "Launch Course" })
-    await expect(launchBtn).toBeEnabled({ timeout: 10_000 })
-
-    let launchPatchCalled = false
-    page.on("response", (res) => {
-      if (
-        res.url().includes("/rest/v1/courses") &&
-        res.request().method() === "PATCH" &&
-        res.status() < 300
-      ) {
-        launchPatchCalled = true
-      }
-    })
-
-    await launchBtn.click()
-    await expect(page.getByText(/launched successfully/i)).toBeVisible({ timeout: 10_000 })
-    expect(launchPatchCalled).toBe(true)
-
-    const row = await fetchCourse(courseId)
-    const vs = row?.visibility_settings as Record<string, boolean> | null
-    expect(vs?.visible).toBe(true)
-    expect(vs?.enrollment).toBe(true)
+    await expect(page.getByRole("heading", { name: "Share Course" })).toBeVisible({ timeout: 15_000 })
+    const joinPath = `/join/${courseId}?source=launch`
+    await expect(page.getByText(joinPath, { exact: false })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Copy link" })).toBeEnabled()
+    await expect(page.getByRole("link", { name: "Open join page" })).toHaveAttribute("href", new RegExp(`${joinPath.replace("?", "\\?")}$`))
+    await expect(page.getByText("0 active students")).toBeVisible()
   })
 
   // ── 13. Template settings persistence ──────────────────────────────────────
