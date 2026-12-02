@@ -91,7 +91,6 @@ export function PreviewView({ courseId }: { courseId: string | null; courseData?
                 sessions={sessions}
                 dims={DEFAULT_PAGE_DIMENSIONS}
                 rightOverlayInset={isMobile ? 0 : 72}
-                disableOverflow
                 renderMode="preview"
               />
             </div>

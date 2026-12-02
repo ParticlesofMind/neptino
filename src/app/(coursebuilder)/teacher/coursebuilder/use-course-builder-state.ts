@@ -120,12 +120,20 @@ export function useCourseBuilderState() {
   useEffect(() => {
     if (typeof window === "undefined") return
     const params = new URLSearchParams(window.location.search)
-    if (params.get("view") === view) return
-    params.set("view", view)
+    let changed = false
+    if (courseId && params.get("id") !== courseId) {
+      params.set("id", courseId)
+      changed = true
+    }
+    if (params.get("view") !== view) {
+      params.set("view", view)
+      changed = true
+    }
+    if (!changed) return
     const nextQuery = params.toString()
     const nextUrl = `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ""}${window.location.hash}`
     window.history.replaceState(window.history.state, "", nextUrl)
-  }, [view])
+  }, [courseId, view])
 
   useEffect(() => {
     const handler = (event: Event) => {

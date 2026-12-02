@@ -463,7 +463,14 @@ export function EssentialsSection({
           ...payload,
           teacher_id: user.id,
           generation_settings: generationSettingsPayload,
-          students_overview: { total: 0, synced: 0 },
+          students_overview: { total: 0, synced: 0, method: "upload", students: [] },
+          visibility_settings: {
+            visible: false,
+            enrollment: false,
+            approval: false,
+            notifications: false,
+            public_discovery: false,
+          },
         })
 
         if (insertError) {

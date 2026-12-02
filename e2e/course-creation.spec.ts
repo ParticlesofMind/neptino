@@ -95,11 +95,7 @@ test.describe.skip("Course Creation Flow", () => {
 
     expect(createdCourseId).toBeTruthy()
 
-    // ── [GAP-1] Verify URL – currently expected to fail (known gap) ──────────
-    // The URL should be updated with ?id=<courseId> but currently isn't.
-    // Re-enable this assertion once GAP-1 is resolved.
-    //
-    // await expect(page).toHaveURL(new RegExp(`id=${createdCourseId}`))
+    await expect(page).toHaveURL(new RegExp(`[?&]id=${createdCourseId}`))
 
     // ── Verify Supabase row ───────────────────────────────────────────────────
     const row = await fetchCourse(createdCourseId)
@@ -119,19 +115,17 @@ test.describe.skip("Course Creation Flow", () => {
     expect(r.generation_settings).not.toBeNull()
     expect(r.generation_settings?.teacher_name ?? r.generation_settings?.teacherName).toBeTruthy()
 
-    // [GAP-2] students_overview initial value is incomplete
-    // Should contain method + students but currently only has total + synced.
-    expect(r.students_overview).toMatchObject({ total: 0, synced: 0 })
-    // These will fail until GAP-2 is fixed:
-    // expect(r.students_overview?.method).toBeDefined()
-    // expect(Array.isArray(r.students_overview?.students)).toBe(true)
+    expect(r.students_overview).toMatchObject({
+      total: 0,
+      synced: 0,
+      method: "upload",
+      students: [],
+    })
 
-    // [GAP-4] visibility_settings not set on creation — should be explicit default
-    // Currently returns {} or null.
     const visibility = r.visibility_settings ?? {}
-    expect(Object.keys(visibility).length).toBe(0)
-    // Future expectation once GAP-4 is resolved:
-    // expect(visibility.visible).toBe(false)
+    expect(visibility.visible).toBe(false)
+    expect(visibility.enrollment).toBe(false)
+    expect(visibility.public_discovery).toBe(false)
   })
 
   // ── 2. Classification ──────────────────────────────────────────────────────

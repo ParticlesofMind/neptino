@@ -226,7 +226,8 @@ test.describe("Make panel release resources", () => {
       const title = `E2E ${scenario.type} resource ${runId}-${index + 1}`
 
       await openMakePanel(page)
-      await page.getByTestId("make-filter-resources").click()
+      await expect(page.getByTestId("make-filter-library")).toHaveText(/saved/i)
+      await page.getByTestId("make-filter-materials").click()
       await page.getByTestId(`make-card-type-${scenario.type}`).scrollIntoViewIfNeeded()
       await page.getByTestId(`make-card-type-${scenario.type}`).click()
 

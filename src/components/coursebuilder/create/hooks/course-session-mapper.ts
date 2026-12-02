@@ -20,6 +20,7 @@ import type {
   CanvasPage,
 } from "../types"
 import { ALL_TEMPLATE_TYPES, getDefaultBlocksForType, type TemplateDesignConfig, type TemplateType } from "@/lib/curriculum/template-blocks"
+import { overlayDroppedCards } from "./overlay-dropped-cards"
 
 // ─── Raw DB shape (subset of CurriculumSessionRow) ────────────────────────────
 
@@ -223,30 +224,6 @@ export function mapRowToSession(
 }
 
 // ─── Saved-lesson reconciliation ──────────────────────────────────────────────
-
-/**
- * Restore dropped cards from a previously-saved lesson onto freshly-derived
- * topics from curriculum_data. Matching is positional.
- */
-function overlayDroppedCards(derived: Topic[], saved: Topic[]): Topic[] {
-  return derived.map((topic, ti) => ({
-    ...topic,
-    objectives: topic.objectives.map((obj, oi) => ({
-      ...obj,
-      tasks: obj.tasks.map((task, ki) => {
-        const savedCards = saved[ti]?.objectives[oi]?.tasks[ki]?.droppedCards
-        if (!savedCards?.length) return task
-        return {
-          ...task,
-          droppedCards: savedCards.map((card) => ({
-            ...card,
-            taskId: task.id,
-          })),
-        }
-      }),
-    })),
-  }))
-}
 
 function countTasks(topics: Topic[]): number {
   return topics.reduce(
