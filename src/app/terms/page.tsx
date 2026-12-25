@@ -69,7 +69,7 @@ export default function TermsPage() {
 
       <LegalSection title="Ending your account and changes">
         <p>
-          You can stop using Neptino at any time and ask for your account to be deleted. If these terms change in a way that matters to you, you will be told before the change applies. The <Link href="/privacy">privacy policy</Link> explains what happens to your data.
+          You can stop using Neptino and delete your account at any time on <Link href="/account">your account page</Link>. If these terms change in a way that matters to you, you will be told before the change applies. The <Link href="/privacy">privacy policy</Link> explains what happens to your data.
         </p>
       </LegalSection>
 

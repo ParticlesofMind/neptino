@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { Fact, LegalPage, LegalSection } from "@/components/legal/legal-page"
 import { MINIMUM_AGE } from "@/lib/legal/config"
 
@@ -59,7 +60,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="How long data is kept">
         <p>
-          Your data is kept while you have an account. After deletion it can remain in backups for a limited time. Accounts that are not used are deleted after <Fact name="inactiveAccountPeriod" label="period" />.
+          Your data is kept while you have an account. If you teach at an institution, courses you made there stay with it. After deletion it can remain in backups for a limited time. Accounts that are not used are deleted after <Fact name="inactiveAccountPeriod" label="period" />.
         </p>
       </LegalSection>
 
@@ -71,7 +72,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Your rights">
         <p>
-          Depending on where you live, you can ask to see your data, correct it, receive a copy, have it deleted, or object to how it is used. Write to the address above. You can also complain to your country’s data protection authority.
+          You can download your data and delete your account yourself on <Link href="/account">your account page</Link>. Depending on where you live, you can also ask for corrections or object to how your data is used. Write to the address above. If a teacher typed your name into a student list, ask the teacher to remove it. You can also complain to your country’s data protection authority.
         </p>
       </LegalSection>
 
