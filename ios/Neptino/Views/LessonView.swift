@@ -23,6 +23,7 @@ private struct Reader: View {
     let page: WebPage
     let isAt: (Address) -> Void
     let showContents: () -> Void
+    @Environment(\.scenePhase) private var phase
     @State private var isTyping = false
     @State private var finished = 0
     private let ears = Ears.shared
@@ -33,6 +34,8 @@ private struct Reader: View {
     private var here: Address { Address(order: order, part: page.lesson?.current ?? address?.part ?? 0) }
     private var isReady: Bool { page.phase == .ready }
     private var hasFailed: Bool { if case .failed = page.phase { true } else { false } }
+    /// Not over a film, and not while the app is away.
+    private var waitsForName: Bool { page.hasAtlas && !page.isWide && phase == .active }
     private var showsStrip: Bool {
         ears.isListening || !isTyping && !page.isWide && !page.isAtlasOpen && (!isReady || page.showsControls || UIAccessibility.isVoiceOverRunning || page.lesson?.save == .failed)
     }
@@ -64,7 +67,9 @@ private struct Reader: View {
         }
         .onAppear { account.library.opened(course) }
         .onChange(of: page.isAtlasOpen) { if !page.isAtlasOpen { ears.hush() } }
+        .onChange(of: waitsForName, initial: true) { if waitsForName { ears.watchForName { summon() } } else { ears.stopWatching() } }
         .onDisappear {
+            ears.stopWatching()
             ears.stop()
             ears.hush()
             page.setWide(false)
@@ -128,7 +133,7 @@ private struct Reader: View {
             }
             .accessibilityLabel("Contents. You are at \(here.text)")
             if page.lesson?.save == .failed { Text("Not saved").foregroundStyle(.red).fixedSize() }
-            if page.hasAtlas { Button("Atlas", action: summon).foregroundStyle(Color.ink).padding(.horizontal, 12).frame(minHeight: 52).accessibilityHint("Listens to a question about this") }
+            if page.hasAtlas { Button("Atlas", action: summon).foregroundStyle(ears.isWatching ? Color.here : .ink).padding(.horizontal, 12).frame(minHeight: 52).accessibilityHint("Listens to a question about this") }
             Button(action: forward) {
                 HStack(spacing: 10) {
                     Text(forwardLabel).lineLimit(1)

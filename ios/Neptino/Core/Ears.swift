@@ -113,7 +113,8 @@ final class Ears {
         pauseWatching()
     }
 
-    private func pauseWatching() {
+    /// Also while something else needs the microphone, such as a spoken answer.
+    func pauseWatching() {
         watchRestart?.cancel()
         watchRestart = nil
         guard isWatching else { return }

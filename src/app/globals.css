@@ -160,6 +160,11 @@
 :root[data-look="paper"] {
   /* The iPhone's text size setting reaches the page: every rem follows it. */
   font: -apple-system-body;
+  /* At the largest sizes the words get the room, not the margins, and a long word in a title still fits. */
+  --spacing: min(0.25rem, 5px);
+  --text-xl: min(1.25rem, 12vw);
+  --text-2xl: min(1.5rem, 12vw);
+  --text-3xl: min(1.875rem, 12vw);
   scroll-snap-type: y mandatory;
 }
 /* The page must not move under someone who is writing. */

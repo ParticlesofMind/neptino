@@ -367,21 +367,25 @@ private struct AtlasSheet: View, Animatable {
         let others = chart.ranked.filter { $0.id != chosen?.id }
         let ranked = kind == nil ? others : others.filter { $0.kind == kind } + others.filter { $0.kind != kind }
         var taken: [CGRect] = [], names: [String: CGSize] = [:]
-        for entry in (chosen.map { [$0] } ?? []) + ranked {
+        for (rank, entry) in ((chosen.map { [$0] } ?? []) + ranked).enumerated() {
             guard let place = places[entry.id], let length = chart.lengths[entry.id] else { continue }
-            let width = min(124, length), height: CGFloat = length > 124 ? 34 : 18
+            let width = length > 124 ? min(124, length * 0.66) : length, height: CGFloat = length > 124 ? 34 : 18
             let down = dot(entry) / 2 + 3 + height / 2, across = dot(entry) / 2 + 5 + width / 2
+            var best: (away: CGSize, name: CGRect, crossed: Int)?
             for away in [CGSize(width: 0, height: down), CGSize(width: across, height: 0), CGSize(width: -across, height: 0), CGSize(width: 0, height: -down),
                          CGSize(width: across, height: down), CGSize(width: -across, height: down), CGSize(width: across, height: -down), CGSize(width: -across, height: -down)] {
                 let name = CGRect(x: place.x + away.width - width / 2, y: place.y + away.height - height / 2, width: width, height: height)
                 // Seen whole, a name also stays inside the screen. Closer up it may run off, as the sheet itself does.
                 guard camera.scale > 0.3 || abs(place.x + away.width) + width / 2 < middle.x - 4 || entry.id == chosen?.id else { continue }
-                let isFree = !taken.contains { $0.intersects(name) } && !inTheWay.contains { $0.key != entry.id && name.insetBy(dx: -3, dy: -3).contains($0.value) }
-                guard isFree || entry.id == chosen?.id else { continue }
-                taken.append(name)
-                names[entry.id] = away
-                break
+                guard entry.id == chosen?.id || !taken.contains(where: { $0.intersects(name) }) else { continue }
+                let crossed = inTheWay.filter { $0.key != entry.id && name.insetBy(dx: -3, dy: -3).contains($0.value) }.count
+                if crossed < best?.crossed ?? .max { best = (away, name, crossed) }
+                if crossed == 0 { break }
             }
+            // The best connected are always named, over as few points as can be. The rest only where there is room.
+            guard let best, best.crossed == 0 || rank < 6 else { continue }
+            taken.append(best.name)
+            names[entry.id] = best.away
         }
         return names
     }

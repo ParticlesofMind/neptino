@@ -3,6 +3,7 @@ import SwiftUI
 struct YouView: View {
     @Environment(Account.self) private var account
     @Environment(Session.self) private var session
+    @AppStorage("heyAtlas") private var hearsName = false
     @State private var page: SitePage?
     @State private var isRenaming = false
     @State private var isLeaving = false
@@ -30,6 +31,7 @@ struct YouView: View {
                     .listRowSeparator(.hidden, edges: .top)
                 }
                 alerts
+                name(said: "Hey Atlas")
                 if !account.keeper.courses.isEmpty { kept }
                 Section {
                     if account.hasSeveralSchools { link(.schools) }
@@ -72,6 +74,15 @@ struct YouView: View {
             note(account.teaches == true
                 ? "When students hand in work or ask to join. Your iPhone checks from time to time, so an alert can come a while later."
                 : "When your teacher comments on your work. Your iPhone checks from time to time, so an alert can come a while later.")
+        }
+    }
+
+    /// Off until someone asks for it: a microphone that waits is theirs to switch on.
+    private func name(said: String) -> some View {
+        Section {
+            Toggle("“\(said)”", isOn: $hearsName)
+        } footer: {
+            note("Say it inside a lesson, then ask. Your iPhone listens for the name itself. Nothing is kept or sent until you ask.")
         }
     }
 

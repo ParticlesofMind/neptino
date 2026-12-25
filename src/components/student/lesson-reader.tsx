@@ -254,7 +254,7 @@ function ForwardLabel({ hint, title }: { hint: string; title: string }) {
 }
 
 function StepTitle({ ref, level: Level, children }: { ref?: RefObject<HTMLHeadingElement | null>; level: "h1" | "h2"; children: string }) {
-  return <Level ref={ref} tabIndex={-1} className="max-w-[24ch] text-2xl font-bold leading-[1.1] tracking-[-0.02em] sm:max-w-[18ch] sm:text-[clamp(2.25rem,6.2cqi,4.75rem)] sm:leading-[1] sm:tracking-[-0.04em] paper:text-[1.75rem]! paper:font-semibold! paper:leading-[1.15]! paper:tracking-[-0.02em]! outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
+  return <Level ref={ref} tabIndex={-1} className="max-w-[24ch] text-2xl font-bold leading-[1.1] tracking-[-0.02em] sm:max-w-[18ch] sm:text-[clamp(2.25rem,6.2cqi,4.75rem)] sm:leading-[1] sm:tracking-[-0.04em] paper:text-[min(1.75rem,12vw)]! paper:font-semibold! paper:leading-[1.15]! paper:tracking-[-0.02em]! outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
 }
 
 /** One segment for each part of the lesson, filled as its tasks are handed in. */

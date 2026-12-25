@@ -230,6 +230,8 @@ final class WebPage: NSObject {
             phase = .ready
         case "record":
             let limit = message["limit"] as? Double ?? 60
+            Ears.shared.pauseWatching()
+            defer { Ears.shared.resumeWatching() }
             guard let recording = try await RecorderScreen.present(title: message["title"] as? String ?? "", limit: limit) else { return nil }
             return ["audio": recording.audio.base64EncodedString(), "seconds": recording.seconds]
         default: break

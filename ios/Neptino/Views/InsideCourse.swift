@@ -127,6 +127,8 @@ private struct Contents: View {
     let leave: () -> Void
     let go: (Address) -> Void
     @State private var open: Int?
+    @State private var showsReading = false
+    @State private var entry: String?
 
     @ScaledMetric private var column = 48.0
 
@@ -141,6 +143,7 @@ private struct Contents: View {
                             }
                             ForEach(module.lessons) { lesson in VStack(spacing: 0) { row(lesson) }.id(lesson.order) }
                         }
+                        if let reading = outline.reading, !reading.isEmpty { further(reading) }
                         about(outline)
                     }
                     .padding(.horizontal, 16).padding(.bottom, 32)
@@ -190,6 +193,29 @@ private struct Contents: View {
                 }
                 .buttonStyle(Pressable()).accessibilityAddTraits(isHere ? .isSelected : [])
                 .accessibilityValue(part.tasks == 0 ? "" : "\(part.handedIn) of \(part.tasks) handed in")
+            }
+        }
+    }
+
+    /// What the lessons name, for whoever wants to know more. It waits after the last lesson, closed.
+    @ViewBuilder private func further(_ reading: [FurtherReading]) -> some View {
+        Button { withAnimation(.smooth(duration: 0.25)) { showsReading.toggle() } } label: {
+            Text("Further reading").fontWeight(showsReading ? .semibold : .regular).padding(.leading, 48).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+        }
+        .buttonStyle(Pressable()).padding(.top, 24).accessibilityHint(showsReading ? "Hides the list" : "Shows the list")
+        if showsReading {
+            ForEach(reading) { item in
+                Button { withAnimation(.smooth(duration: 0.25)) { entry = entry == item.id ? nil : item.id } } label: {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Text(item.title).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(item.era).font(.subheadline).foregroundStyle(Color.quiet)
+                        }
+                        if entry == item.id, !item.summary.isEmpty { Text(item.summary).font(.subheadline).foregroundStyle(Color.quiet).padding(.bottom, 8) }
+                    }
+                    .multilineTextAlignment(.leading).padding(.leading, 48).padding(.vertical, 8).frame(minHeight: 44).contentShape(.rect)
+                }
+                .buttonStyle(Pressable()).accessibilityHint(entry == item.id ? "Hides what it is" : "Says what it is")
             }
         }
     }
