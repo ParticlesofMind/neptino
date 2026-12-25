@@ -5,13 +5,16 @@ import Link from "next/link"
 import Image from "next/image"
 import { ChevronLeft } from "lucide-react"
 import type { View } from "@/components/coursebuilder/builder-types"
-import { VIEW_LABELS, VIEW_SEQUENCE } from "./page-section-registry"
+import { useCourseSaveStatus } from "@/components/coursebuilder/course-save-status"
+import { inApp, tellApp } from "@/lib/app/host"
+import { isView, VIEW_LABELS, VIEW_SEQUENCE } from "./page-section-registry"
 import { SaveIndicator } from "./save-indicator"
 
 interface CourseBuilderTopBarProps {
   view: View
   setView: (v: View) => void
   courseTitle?: string
+  courseId?: string | null
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -19,7 +22,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return Boolean(target.closest("input, textarea, select, [contenteditable='true']"))
 }
 
-export function CourseBuilderTopBar({ view, setView, courseTitle }: CourseBuilderTopBarProps) {
+export function CourseBuilderTopBar({ view, setView, courseTitle, courseId }: CourseBuilderTopBarProps) {
   // Cmd/Ctrl + 1 to 4 jumps between stages.
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -37,8 +40,18 @@ export function CourseBuilderTopBar({ view, setView, courseTitle }: CourseBuilde
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [setView])
 
+  const save = useCourseSaveStatus((status) => status.state)
+  useEffect(() => {
+    tellApp({ type: "builder", stage: view, title: courseTitle ?? "", courseId: courseId ?? null, save: save === "idle" ? "" : save === "error" ? "failed" : save })
+  }, [courseId, courseTitle, save, view])
+  useEffect(() => {
+    if (!inApp()) return
+    window.neptino = { ...window.neptino, setStage: (stage) => { if (isView(stage)) setView(stage) } }
+    return () => { delete window.neptino?.setStage }
+  }, [setView])
+
   return (
-    <header className="shrink-0 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+    <header className="in-app:hidden shrink-0 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
       <div className="grid h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-2 sm:h-14 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:px-4">
         <div className="flex min-w-0 items-center gap-1">
           <Link

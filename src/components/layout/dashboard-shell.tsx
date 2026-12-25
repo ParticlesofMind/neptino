@@ -40,7 +40,7 @@ export function DashboardShell({
   return (
     <div className="flex min-h-dvh flex-col bg-background">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+      <header className="in-app:hidden sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
         <div className="grid h-14 w-full grid-cols-[auto_1fr_auto] items-center px-4 lg:px-6">
           <Link href={brandHref} className="flex items-center justify-self-start shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">
             <Image
@@ -104,7 +104,7 @@ export function DashboardShell({
       {hasTabBar && (
         <nav
           aria-label="Main"
-          className="sticky bottom-0 z-40 flex border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] md:hidden"
+          className="in-app:hidden sticky bottom-0 z-40 flex border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] md:hidden"
         >
           {headerItems.map((item) => (
             <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} variant="tab" />

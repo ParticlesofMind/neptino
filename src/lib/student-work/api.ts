@@ -1,11 +1,11 @@
 /** Everything the student pages and the teacher's review read and write. Access rules live in the database. */
 
-import { computePageConfig, type CanvasPageConfig } from "@/lib/page-config"
-import type { LessonRow } from "@/components/coursebuilder/course-queries"
-import { buildCourseSessions } from "@/components/coursebuilder/create/hooks/build-course-sessions"
-import type { CourseSession } from "@/components/coursebuilder/create/types"
+import { isAuthRetryableFetchError } from "@supabase/supabase-js"
 import { createClient } from "@/lib/supabase/client"
+import { readStudentCourse, type StudentCourse } from "./course-data"
 import type { StudentResponse } from "./response"
+
+export { pageOf, type StudentCourse } from "./course-data"
 
 export interface StudentCourseSummary {
   id: string
@@ -19,18 +19,6 @@ export interface StudentCourseSummary {
   lesson_count: number
   handed_in_count: number
   feedback_count: number
-}
-
-export interface StudentCourse {
-  id: string
-  name: string
-  description: string
-  teacherName: string
-  /** True for the course's own teacher, who can look but has no work to save. */
-  isPreview: boolean
-  /** The paper its teacher chose. */
-  page: CanvasPageConfig
-  sessions: CourseSession[]
 }
 
 export interface WorkRow {
@@ -64,34 +52,11 @@ export async function decideEnrollments(courseId: string, studentIds: string[], 
   if (error) throw error
 }
 
-const isMargins = (value: unknown): value is CanvasPageConfig["margins"] =>
-  value !== null && typeof value === "object" && ["top", "right", "bottom", "left"].every((side) => Number.isFinite((value as Record<string, unknown>)[side]))
-
-export const pageOf = (settings: Record<string, unknown>): CanvasPageConfig =>
-  computePageConfig(
-    settings.page_size === "us-letter" ? "us-letter" : "a4",
-    settings.page_orientation === "landscape" ? "landscape" : "portrait",
-    1,
-    isMargins(settings.margins_mm) ? settings.margins_mm : undefined,
-  )
-
 /** Null when the student is not in the course, or its teacher has closed it. */
 export async function loadStudentCourse(courseId: string): Promise<StudentCourse | null> {
   const { data, error } = await createClient().rpc("get_student_course", { p_course_id: courseId })
   if (error) throw error
-  if (!data) return null
-  const row = data as Record<string, unknown> & { lessons: LessonRow[] }
-  const text = (value: unknown) => (typeof value === "string" ? value : "")
-  const settings = (row.generation_settings ?? {}) as Record<string, unknown>
-  return {
-    id: courseId,
-    name: text(row.course_name),
-    description: text(row.course_description),
-    teacherName: text(settings.teacher_name),
-    isPreview: row.is_preview === true,
-    page: pageOf(settings),
-    sessions: buildCourseSessions(courseId, row, row.lessons),
-  }
+  return data ? readStudentCourse(courseId, data) : null
 }
 
 /** Supabase returns at most this many rows at once. */
@@ -114,10 +79,18 @@ export const listWork = (courseId: string, studentId: string) => allPages((from,
 export const listClassWork = (courseId: string) => allPages((from, to) =>
   createClient().rpc("list_class_work", { p_course_id: courseId }).select(WORK_COLUMNS).order("id").range(from, to))
 
+const LAST_USER = "neptino:last-user"
+
 export async function currentUserId(): Promise<string> {
-  const { data } = await createClient().auth.getSession()
-  if (!data.session) throw new Error("Sign in again to continue.")
-  return data.session.user.id
+  const { data, error } = await createClient().auth.getSession()
+  if (data.session) {
+    try { localStorage.setItem(LAST_USER, data.session.user.id) } catch { /* Storage can be full or blocked. */ }
+    return data.session.user.id
+  }
+  // Still signed in, but the hourly renewal had no connection. Saved lessons go on working.
+  const last = error && isAuthRetryableFetchError(error) ? localStorage.getItem(LAST_USER) : null
+  if (last) return last
+  throw new Error("Sign in again to continue.")
 }
 
 export async function saveWork(input: {

@@ -54,7 +54,7 @@ const VIEWERS: Partial<Record<CardType, ComponentType<ViewerProps>>> = {
 const PANELS = new Set<string>(["image", "video", "audio", "animation", "slides", "flashcards", "document", "source-excerpt", "citation", "timeline", "chart", "diagram", "map", "embed", "code-snippet"])
 export const isPanel = (cardType: string) => PANELS.has(cardType)
 
-export const materialTitle = (card: DroppedCard) => readString(card.content.title).trim() || CARD_TYPE_META[card.cardType]?.label || ""
+export { materialTitle } from "./title"
 
 /** A text card only has the heading its teacher gave it, and not when the text opens with the same words. */
 export function showsTitle({ cardType, content }: DroppedCard) {

@@ -20,6 +20,8 @@ export function useStudentCourse(courseId: string) {
     queryFn: () => loadStudentCourse(courseId),
     // Never show one course while another loads.
     placeholderData: undefined,
+    // Without a connection the iPhone app answers from its saved copy, so ask anyway.
+    networkMode: "offlineFirst",
   })
   const work = useQuery<MyWork>({
     queryKey: workKey(courseId),
@@ -28,6 +30,7 @@ export function useStudentCourse(courseId: string) {
       return { studentId, rows: await listWork(courseId, studentId) }
     },
     placeholderData: undefined,
+    networkMode: "offlineFirst",
     staleTime: 0,
     refetchOnWindowFocus: true,
   })

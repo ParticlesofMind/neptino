@@ -4,6 +4,23 @@
 <dict>
 	<key>NeptinoURL</key>
 	<string>$(NEPTINO_URL)</string>
+	<key>WKAppBoundDomains</key>
+	<array>
+		<string>$(NEPTINO_HOST)</string>
+	</array>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.particlesofmind.neptino.refresh</string>
+	</array>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
 	<key>CFBundleDisplayName</key>
 	<string>Neptino</string>
 	<key>LSApplicationCategoryType</key>
@@ -13,7 +30,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Neptino records your voice when a lesson asks for a spoken answer.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Neptino uses the camera when you take a photo to add to a course.</string>
+	<string>Neptino uses the camera to scan a class code, or to take a photo for a course.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Neptino saves a picture to your photos when you choose to keep it.</string>
 	<key>UIApplicationSceneManifest</key>

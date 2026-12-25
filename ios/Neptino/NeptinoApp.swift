@@ -1,16 +1,74 @@
+import BackgroundTasks
 import SwiftUI
+import UserNotifications
 
 @main
 struct NeptinoApp: App {
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
+    @Environment(\.scenePhase) private var phase
+    @State private var session = Session()
+    @State private var route = Route.shared
+
     var body: some Scene {
         WindowGroup {
-            WebScreen()
-                .ignoresSafeArea()
+            RootView()
+                .environment(session)
+                .environment(route)
+                .tint(Color.brand)
+                .onOpenURL { route.open($0) }
+                .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
+                    if let url = activity.webpageURL { route.open(url) }
+                }
         }
+        .onChange(of: phase) { if phase == .background { Alerts.schedule() } }
+        .backgroundTask(.appRefresh(Alerts.task)) { await Self.lookForNews() }
+    }
+
+    /// iOS starts the app for a moment to see whether there is anything to tell.
+    @MainActor private static func lookForNews() async {
+        Alerts.schedule()
+        let session = Session()
+        await session.start()
+        guard let userId = session.userId else { return }
+        let account = Account(session: session, userId: userId)
+        guard account.teaches != nil else { return }
+        if account.teaches == true { await account.classroom.refresh() }
+        await account.library.refresh()
+        await account.alerts.announce(library: account.library, classroom: account.classroom)
     }
 }
 
-private struct WebScreen: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> WebViewController { WebViewController() }
-    func updateUIViewController(_ controller: WebViewController, context: Context) {}
+/// Where the app should go next, asked for by a link, an alert or another screen.
+@MainActor @Observable
+final class Route {
+    static let shared = Route()
+
+    enum Place: String, Hashable { case learn, search, feedback, courses, review, atlas, you }
+
+    var tab: Place?
+    /// A class link that was opened, kept until someone is signed in.
+    var joining: Joining?
+
+    struct Joining: Identifiable { let id: String }
+
+    func open(_ url: URL) {
+        if let course = Site.courseToJoin(in: url.absoluteString) { joining = Joining(id: course) }
+    }
+}
+
+final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
+        URLCache.shared = URLCache(memoryCapacity: 32 << 20, diskCapacity: 256 << 20)
+        return true
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let tab = response.notification.request.content.userInfo["tab"] as? String
+        await MainActor.run { Route.shared.tab = tab.flatMap(Route.Place.init) }
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
+    }
 }

@@ -11,7 +11,7 @@ export function CourseBuilderStageTabs({ view, setView }: StageTabsProps) {
   return (
     <nav
       aria-label="Course stages"
-      className="grid shrink-0 grid-cols-4 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] sm:hidden"
+      className="in-app:hidden grid shrink-0 grid-cols-4 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] sm:hidden"
     >
       {VIEW_SEQUENCE.map((id) => {
         const Icon = VIEW_ICONS[id]

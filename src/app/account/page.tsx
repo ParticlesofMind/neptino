@@ -19,7 +19,7 @@ export default async function AccountPage() {
   return (
     <PublicShell hideNavActions>
       <div className="mx-auto w-full max-w-2xl px-5 py-12">
-        <Link href="/select-institution" className="text-sm text-primary hover:underline">Back to Neptino</Link>
+        <Link href="/select-institution" className="in-app:hidden text-sm text-primary hover:underline">Back to Neptino</Link>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-foreground">Your account</h1>
         <p className="mt-2 break-words text-sm text-muted-foreground">Signed in as {user.email}</p>
 

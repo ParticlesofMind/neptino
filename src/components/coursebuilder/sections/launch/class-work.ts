@@ -1,0 +1,56 @@
+/** A class and its work, put together from database rows. Runs in the browser and on the server. */
+
+import type { CourseEnrollmentRow, LessonRow } from "@/components/coursebuilder/course-queries"
+import { buildCourseSessions } from "@/components/coursebuilder/create/hooks/build-course-sessions"
+import type { DroppedCard } from "@/components/coursebuilder/create/types"
+import { lessonSteps, stepCards } from "@/components/student/lesson-steps"
+import type { WorkRow } from "@/lib/student-work/api"
+import { taskKind } from "@/lib/student-work/response"
+
+export interface ClassTask {
+  card: DroppedCard
+  lesson: string
+}
+
+export interface ClassStudent {
+  id: string
+  name: string
+  email: string
+  work: WorkRow[]
+}
+
+export interface ClassWork {
+  tasks: ClassTask[]
+  students: ClassStudent[]
+  /** Asked to join and waiting for the teacher. */
+  pending: ClassStudent[]
+  /** Declined, or removed from the course. */
+  declined: ClassStudent[]
+}
+
+function studentName({ metadata, student_id }: CourseEnrollmentRow): { name: string; email: string } {
+  const read = (key: string) => (typeof metadata?.[key] === "string" ? (metadata[key] as string).trim() : "")
+  const email = read("email")
+  const full = [read("first_name"), read("last_name")].filter(Boolean).join(" ")
+  return { name: read("display_name") || full || email || `Student ${student_id.slice(0, 8)}`, email }
+}
+
+/** Handed in and not yet answered by the teacher. */
+export const needsReview = (row: WorkRow) =>
+  row.status === "handed_in" && (!row.feedback_at || (row.handed_in_at !== null && row.handed_in_at > row.feedback_at))
+
+/** What the course row must hold for `readClassWork`. */
+export const CLASS_COURSE_COLUMNS = "course_name, institution, generation_settings, curriculum_data, schedule_settings, template_settings"
+
+export function readClassWork(courseId: string, course: Record<string, unknown>, lessons: LessonRow[], enrollments: CourseEnrollmentRow[], rows: WorkRow[]): ClassWork {
+  const seen = new Set<string>()
+  const tasks = buildCourseSessions(courseId, course, lessons).flatMap((session) =>
+    lessonSteps(session).flatMap(stepCards)
+      .filter((card) => taskKind(card) && !seen.has(card.id) && seen.add(card.id))
+      .map((card) => ({ card, lesson: `${session.order}. ${session.title}` })))
+  const withStatus = (status: string): ClassStudent[] => enrollments
+    .filter((row) => row.status === status)
+    .map((row) => ({ id: row.student_id, ...studentName(row), work: rows.filter((entry) => entry.student_id === row.student_id) }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+  return { tasks, students: withStatus("active"), pending: withStatus("pending"), declined: withStatus("declined") }
+}

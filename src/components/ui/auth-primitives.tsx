@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react"
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-input bg-muted/30 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-[3px] focus:ring-primary/15 disabled:opacity-50 transition-all duration-150"
+  "w-full min-w-0 appearance-none rounded-xl border border-input bg-muted/30 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-[3px] focus:ring-primary/15 disabled:opacity-50 transition-all duration-150"
 
 /** Wrapper for an icon-prefixed auth input field. */
 export function AuthInputWrapper({ children }: { children: ReactNode }) {
