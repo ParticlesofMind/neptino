@@ -158,7 +158,7 @@ test.describe("Course Setup Backend Persistence", () => {
     await goToSection(page, "Templates")
     await page.getByLabel("Template", { exact: true }).selectOption({ label: "Quiz" })
     await page.getByRole("button", { name: "Make my own version" }).click()
-    await page.getByLabel("Name").fill("Backend Quiz Template")
+    await page.getByLabel("Name", { exact: true }).fill("Backend Quiz Template")
     await page.getByRole("button", { name: "Use for every lesson" }).click()
 
     await waitForDebounce(page)

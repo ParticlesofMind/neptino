@@ -104,7 +104,7 @@ test.describe("Course Setup Continued", () => {
 
     const templateName = `Continued Lesson Template ${Date.now()}`
     await page.getByRole("button", { name: "Make my own version" }).click()
-    await page.getByLabel("Name").fill(templateName)
+    await page.getByLabel("Name", { exact: true }).fill(templateName)
     await waitForDebounce(page)
 
     const row = await fetchCourse(courseId)
