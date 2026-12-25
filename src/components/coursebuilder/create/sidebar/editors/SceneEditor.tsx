@@ -14,7 +14,7 @@ import { describeDistance } from "./decision-fields"
 import { EditorSplitLayout } from "./editor-split-layout"
 import { SceneScriptList } from "./scene-script-list"
 import { StartingPoint } from "./starting-point"
-import { StudioFieldGrid, StudioInput, StudioOptionsPanel, StudioSection, StudioSelect, StudioSlider, StudioTextarea } from "./studio-primitives"
+import { StudioFieldGrid, StudioInput, StudioOptionsPanel, StudioSection, StudioSelect, StudioSlider, StudioTextarea, StudioToggle } from "./studio-primitives"
 import type { EditorProps } from "./types"
 
 const LOOK_NAMES: Record<Look, string> = { gallant: "Man in a feathered cap", man: "Man", king: "King", woman: "Woman", queen: "Queen" }
@@ -96,9 +96,12 @@ export function SceneEditor({ content, onChange }: EditorProps) {
             <Segmented
               label="The stage"
               value={script.stage}
-              options={[{ value: "candle", label: "Indoors, at night" }, { value: "daylight", label: "Open air, by day" }]}
+              options={[{ value: "candle", label: "Hall at night" }, { value: "forest", label: "Forest at night" }, { value: "daylight", label: "Playhouse by day" }]}
               onChange={(stage) => onChange("stage", stage)}
             />
+            {script.stage === "candle" && (
+              <StudioToggle label="Other people in the hall" checked={script.hasGuests} onChange={(guests) => onChange("guests", guests)} />
+            )}
             <StudioInput label="Where and when" placeholder="Verona. A party, after dark." value={readString(content.place)} onChange={setText("place")} />
             <StudioTextarea label="Before the first line" rows={3} value={readString(content.opening)} onChange={setText("opening")} />
             <StudioTextarea label="After the last line" rows={3} value={readString(content.closing)} onChange={setText("closing")} />

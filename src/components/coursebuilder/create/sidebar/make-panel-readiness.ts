@@ -1,6 +1,6 @@
 import { readDebate } from "@/lib/student-work/debate"
 import { readScene } from "@/lib/student-work/scene"
-import { nextPair, readVerse } from "@/lib/student-work/verse"
+import { hasBeats, nextPair, readVerse } from "@/lib/student-work/verse"
 import type { CardType } from "../types"
 
 export interface BlockReadiness {
@@ -88,7 +88,7 @@ export function hasActualContent(cardType: CardType, content: Record<string, unk
       return Boolean(cast?.every(({ name }) => name)) && steps.some(({ kind }) => kind === "line") && steps.some(({ kind }) => kind === "ask")
     }
     case "verse":
-      return nextPair(readVerse(content), []) !== null
+      return nextPair(readVerse(content), []) !== null || hasBeats(readVerse(content))
     case "debate":
       return readDebate(content).positions.length > 1
     case "flashcards":
