@@ -1,12 +1,35 @@
 "use client"
 
-import { useState, useRef, useEffect } from "react"
+import { Fragment, useState, useRef, useEffect } from "react"
 import { ChevronDown, Search } from "lucide-react"
+
+export interface SearchableOption {
+  value: string
+  /** Heading shown above the first option of each run with the same group. */
+  group?: string
+  /** Extra text that search matches but the list does not show. */
+  keywords?: string
+}
+
+/** Lower-cases and strips accents, so "quebec" finds "Québec". */
+function normalizeForSearch(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
+}
+
+/** Keeps the options that contain every word of the query, in any order. */
+export function filterOptions(options: SearchableOption[], query: string): SearchableOption[] {
+  const words = normalizeForSearch(query).split(/\s+/).filter(Boolean)
+  if (words.length === 0) return options
+  return options.filter(({ value, group = "", keywords = "" }) => {
+    const text = normalizeForSearch(`${value} ${group} ${keywords}`)
+    return words.every((word) => text.includes(word))
+  })
+}
 
 interface SearchableSelectProps {
   value: string
   onChange: (value: string) => void
-  options: string[]
+  options: (string | SearchableOption)[]
   placeholder?: string
   disabled?: boolean
   searchThreshold?: number // Show search when options exceed this number (default: 8)
@@ -27,9 +50,10 @@ export function SearchableSelect({
 
   const showSearch = options.length > searchThreshold
 
-  const filteredOptions = searchQuery
-    ? options.filter((opt) => opt.toLowerCase().includes(searchQuery.toLowerCase()))
-    : options
+  const filteredOptions = filterOptions(
+    options.map((opt) => (typeof opt === "string" ? { value: opt } : opt)),
+    searchQuery,
+  )
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -64,9 +88,9 @@ export function SearchableSelect({
         onClick={() => !disabled && setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground transition-colors hover:bg-muted/40 focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span className={value ? "text-foreground" : "text-muted-foreground"}>{displayValue}</span>
+        <span className={`text-left ${value ? "text-foreground" : "text-muted-foreground"}`}>{displayValue}</span>
         <ChevronDown
-          className={`h-4 w-4 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -92,17 +116,21 @@ export function SearchableSelect({
             {filteredOptions.length === 0 ? (
               <div className="px-3 py-6 text-center text-sm text-muted-foreground">No results found</div>
             ) : (
-              filteredOptions.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => handleSelect(option)}
-                  className={`w-full text-left px-3 py-2 text-sm hover:bg-accent transition-colors ${
-                    value === option ? "bg-accent text-primary font-medium" : "text-foreground"
-                  }`}
-                >
-                  {option}
-                </button>
+              filteredOptions.map((option, index) => (
+                <Fragment key={option.value}>
+                  {option.group && option.group !== filteredOptions[index - 1]?.group && (
+                    <div className="px-3 pb-1 pt-3 text-xs font-semibold text-muted-foreground">{option.group}</div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(option.value)}
+                    className={`w-full text-left px-3 py-2 text-sm hover:bg-accent transition-colors ${
+                      value === option.value ? "bg-accent text-primary font-medium" : "text-foreground"
+                    }`}
+                  >
+                    {option.value}
+                  </button>
+                </Fragment>
               ))
             )}
           </div>

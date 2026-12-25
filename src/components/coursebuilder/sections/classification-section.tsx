@@ -23,7 +23,8 @@ import {
 } from "@/components/coursebuilder"
 import iscedData from "@/data/isced2011.json"
 import { OverlineLabel } from "@/components/ui/overline-label"
-import { CLASS_YEARS, CURRICULAR_FRAMEWORKS } from "./classification-section-data"
+import { CURRICULAR_FRAMEWORKS } from "@/lib/curriculum/frameworks"
+import { CLASS_YEARS } from "./classification-section-data"
 import { ClassificationContextFields } from "./classification-context-fields"
 import type { CourseCreatedData } from "@/components/coursebuilder/builder-types"
 
