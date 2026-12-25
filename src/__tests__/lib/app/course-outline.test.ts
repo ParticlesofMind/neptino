@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { reviewClass } from "@/lib/app/class-review"
-import { outlineCourse } from "@/lib/app/course-outline"
+import { furtherReading, outlineCourse } from "@/lib/app/course-outline"
 import { readClassWork } from "@/components/coursebuilder/sections/launch/class-work"
 import { lessonSteps, stepTasks } from "@/components/student/lesson-steps"
 import { readStudentCourse } from "@/lib/student-work/course-data"
@@ -53,5 +53,22 @@ describe("reviewClass", () => {
     expect(result.work.map(({ id, needsReview }) => [id, needsReview])).toEqual([["new", true], ["old", false]])
     expect(result.students).toMatchObject([{ name: "Ada s", waiting: 1 }])
     expect(result.pending).toMatchObject([{ id: "p" }])
+  })
+})
+
+describe("furtherReading", () => {
+  const library = [
+    { id: "twelfth", title: "Twelfth Night", knowledge_type: "Work", era_label: "1601", summary: "A comedy." },
+    { id: "romeo", title: "Romeo and Juliet", knowledge_type: "Work", era_label: null, summary: null },
+    { id: "kepler", title: "Johannes Kepler", knowledge_type: "Person", era_label: "1571-1630", summary: "An astronomer." },
+    { id: "a", title: "A", knowledge_type: "Concept", era_label: null, summary: "Too short to be a name." },
+  ]
+
+  it("names the entries the lessons name, with the lessons that name them, and nothing else", () => {
+    const reading = furtherReading(course, library)
+    expect(reading.map(({ id }) => id)).toEqual(["romeo", "twelfth"])
+    expect(reading[0]).toMatchObject({ title: "Romeo and Juliet", kind: "Work", era: "", summary: "" })
+    expect(reading[0]!.lessons[0]).toBe(1)
+    expect(reading[1]!.lessons.length).toBeGreaterThan(0)
   })
 })
