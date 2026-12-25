@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react"
-import { vi } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { CourseBuilderTopBar } from "@/app/(coursebuilder)/teacher/coursebuilder/course-builder-top-bar"
 
 // minimal mock for view navigation used inside the component

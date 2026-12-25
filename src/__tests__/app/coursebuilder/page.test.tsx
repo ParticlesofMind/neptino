@@ -1,7 +1,7 @@
 import React from "react"
 import { render, screen } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { vi } from "vitest"
+import { beforeEach, describe, expect, it, vi } from "vitest"
 
 // we need to mock the hook used inside CourseBuilderPageInner
 vi.mock("@/app/(coursebuilder)/teacher/coursebuilder/use-course-builder-state", () => {

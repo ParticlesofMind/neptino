@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react"
+import { beforeEach, describe, expect, it } from "vitest"
 import { PageNavStrip } from "@/components/coursebuilder/create/canvas/CanvasPageNavStrip"
 import { useCanvasStore } from "@/components/coursebuilder/create/store/canvasStore"
 import type { CanvasId, CourseSession } from "@/components/coursebuilder/create/types"
