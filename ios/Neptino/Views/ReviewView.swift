@@ -50,7 +50,7 @@ struct ReviewView: View {
             Spacer()
             Text(course.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
         }
-        .padding(18).background(Color.accentColor.opacity(0.1), in: .rect(cornerRadius: 24))
+        .padding(18).background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 24))
     }
 }
 

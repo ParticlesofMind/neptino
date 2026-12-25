@@ -38,7 +38,7 @@ struct SignInView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .scrollBounceBehavior(.basedOnSize)
-        .background { LinearGradient(colors: [Color.accentColor.opacity(0.14), .clear], startPoint: .top, endPoint: .center).ignoresSafeArea() }
+        .background { LinearGradient(colors: [Color.brand.opacity(0.14), .clear], startPoint: .top, endPoint: .center).ignoresSafeArea() }
         .sheet(item: $page) { page in
             SiteSheet(title: page.title, url: page.url(joining: route.joining?.id)) { address in
                 // The site moves on by itself once someone is signed in.

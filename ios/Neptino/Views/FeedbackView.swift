@@ -49,7 +49,7 @@ private struct CommentCard: View {
             HStack {
                 Text(item.comment.task).font(.headline)
                 Spacer()
-                if isNew { Text("New").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4).background(Color.accentColor, in: .capsule) }
+                if isNew { Text("New").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4).background(Color.brand, in: .capsule) }
             }
             Text(item.comment.comment).font(.body)
             if !item.comment.answer.isEmpty {
@@ -59,7 +59,7 @@ private struct CommentCard: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            if item.comment.givenBack { Label("Given back, so you can change your answer", systemImage: "arrow.uturn.backward").font(.subheadline.weight(.medium)).foregroundStyle(Color.accentColor) }
+            if item.comment.givenBack { Label("Given back, so you can change your answer", systemImage: "arrow.uturn.backward").font(.subheadline.weight(.medium)).foregroundStyle(Color.brand) }
             Text([item.lesson, When.ago(item.comment.at)].compactMap { $0 }.joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary)
         }
         .multilineTextAlignment(.leading)
@@ -86,7 +86,7 @@ struct AlertsCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(18)
-            .background(Color.accentColor.opacity(0.1), in: .rect(cornerRadius: 24))
+            .background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 24))
         }
     }
 }

@@ -91,7 +91,7 @@ struct TaughtCourseView: View {
                     NavigationLink(value: Stage.Place(course: id, stage: stage)) {
                         Label {
                             VStack(alignment: .leading, spacing: 2) { Text(stage.title).font(.headline); Text(stage.purpose).font(.subheadline).foregroundStyle(.secondary) }
-                        } icon: { Image(systemName: stage.symbol).foregroundStyle(Color.accentColor) }
+                        } icon: { Image(systemName: stage.symbol).foregroundStyle(Color.brand) }
                         .padding(.vertical, 4)
                     }
                 }
@@ -117,7 +117,7 @@ struct TaughtCourseView: View {
                                     Text("\(student.handedIn) of \(review.tasks) tasks").font(.subheadline).foregroundStyle(.secondary)
                                 }
                             }
-                            if student.waiting > 0 { Text("\(student.waiting) new").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4).background(Color.accentColor, in: .capsule) }
+                            if student.waiting > 0 { Text("\(student.waiting) new").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4).background(Color.brand, in: .capsule) }
                         }
                         .padding(.vertical, 4)
                     }

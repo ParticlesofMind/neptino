@@ -1,6 +1,9 @@
 import SwiftUI
 
 extension Color {
+    /// Neptino's blue, dark enough for white words on it.
+    static let brand = Color("AccentColor")
+
     /// From the site's own "#1b3560".
     init(hex: String) {
         let value = UInt32(hex.dropFirst(), radix: 16) ?? 0x1B3560
@@ -77,7 +80,7 @@ struct Cover: View {
 struct PartTrack: View {
     let parts: [LessonPart]
     var current: Int?
-    var colour = Color.accentColor
+    var colour = Color.brand
 
     var body: some View {
         HStack(spacing: 4) {

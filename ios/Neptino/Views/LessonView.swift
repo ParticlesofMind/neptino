@@ -149,7 +149,7 @@ private struct PartsSheet: View {
                 let part = parts[index]
                 Button { pick(index); dismiss() } label: {
                     HStack(spacing: 14) {
-                        Text("\(index + 1)").font(.headline.monospacedDigit()).foregroundStyle(index == current ? Color.accentColor : .secondary)
+                        Text("\(index + 1)").font(.headline.monospacedDigit()).foregroundStyle(index == current ? Color.brand : .secondary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(part.title).font(index == current ? .headline : .body).foregroundStyle(Color.primary)
                             if !part.block.isEmpty { Text(part.block).font(.subheadline).foregroundStyle(.secondary) }

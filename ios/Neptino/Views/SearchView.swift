@@ -38,7 +38,7 @@ struct SearchView: View {
                         NavigationLink(value: hit.place) {
                             if let part = hit.part {
                                 HStack(spacing: 14) {
-                                    Image(systemName: "text.page").font(.title3).foregroundStyle(Color.accentColor).frame(width: 72, height: 56)
+                                    Image(systemName: "text.page").font(.title3).foregroundStyle(Color.brand).frame(width: 72, height: 56)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(hit.lesson.parts[part].title).font(.headline)
                                         Text("Lesson \(hit.lesson.order), \(hit.lesson.title)").font(.subheadline).foregroundStyle(.secondary)

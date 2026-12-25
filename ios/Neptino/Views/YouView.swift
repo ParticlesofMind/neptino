@@ -19,13 +19,13 @@ struct YouView: View {
                 Section {
                     Button { isRenaming = true } label: {
                         HStack(spacing: 16) {
-                            Text(initials).font(.title2.bold()).foregroundStyle(.white).frame(width: 64, height: 64).background(Color.accentColor, in: .circle).accessibilityHidden(true)
+                            Text(initials).font(.title2.bold()).foregroundStyle(.white).frame(width: 64, height: 64).background(Color.brand, in: .circle).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(name).font(.title3.bold()).foregroundStyle(Color.primary)
                                 Text(account.person?.email ?? "").font(.subheadline).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text("Edit").foregroundStyle(Color.accentColor)
+                            Text("Edit").foregroundStyle(Color.brand)
                         }
                         .padding(.vertical, 6)
                     }

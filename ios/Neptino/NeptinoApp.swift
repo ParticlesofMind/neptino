@@ -14,7 +14,7 @@ struct NeptinoApp: App {
             RootView()
                 .environment(session)
                 .environment(route)
-                .tint(.accentColor)
+                .tint(Color.brand)
                 .onOpenURL { route.open($0) }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     if let url = activity.webpageURL { route.open(url) }

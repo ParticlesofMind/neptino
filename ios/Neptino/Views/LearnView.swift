@@ -107,7 +107,7 @@ private struct ContinueCard: View {
         }
         .foregroundStyle(.white)
         .padding(22)
-        .frame(maxWidth: .infinity, minHeight: 430, alignment: .bottomLeading)
+        .frame(maxWidth: .infinity, minHeight: 380, alignment: .bottomLeading)
         .background { Cover(lesson: lesson, numberSize: 320) }
         .clipShape(.rect(cornerRadius: 32))
         .accessibilityElement(children: .combine)
