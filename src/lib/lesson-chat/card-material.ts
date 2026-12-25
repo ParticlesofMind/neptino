@@ -22,6 +22,9 @@ const STUDENT_WORK_TYPES = new Set<CardType>([
   "games",
   "flashcards",
   "sorter",
+  "scene",
+  "verse",
+  "debate",
   "voice-recorder",
   "text-editor",
   "code-editor",
@@ -158,6 +161,26 @@ function describeContent(cardType: CardType, content: CardContent): string {
       ])
     case "text-editor":
       return joinParts([readText(content, "prompt"), readText(content, "document")])
+    case "scene":
+      return joinParts([
+        readText(content, "opening"),
+        ...readRecords(content.script).map((step) => {
+          const line = readText(step, "text")
+          return line ? joinParts([readText(step, "say"), line], ": ") : `Decision for the student: ${readText(step, "question")}`
+        }),
+      ])
+    case "verse":
+      return joinParts([
+        readText(content, "prompt"),
+        ...readRecords(content.lines).map((line) => joinParts([readText(line, "by"), readText(line, "text")], ": ")),
+      ])
+    case "debate":
+      return joinParts([
+        readText(content, "prompt"),
+        ...readRecords(content.positions).map((position) =>
+          joinParts([`Position: ${readText(position, "label")}`, `Evidence against it: ${readText(position, "quote")}`], ". ")),
+        readText(content, "task"),
+      ])
     default:
       return joinParts([
         readText(content, "prompt"),
