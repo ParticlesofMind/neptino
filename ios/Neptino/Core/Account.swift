@@ -19,6 +19,8 @@ final class Account {
     private(set) var schools: [String] = []
     /// Runs a school, and so manages its people.
     private(set) var isAdmin = false
+    /// Atlas is offered only while an AI answers.
+    private(set) var atlasAnswers = false
     /// Set when the first load has no connection and nothing is saved yet.
     private(set) var problem: Problem?
 
@@ -57,6 +59,7 @@ final class Account {
             if teaches == nil { problem = Problem(error) }
         }
         await refresh()
+        atlasAnswers = await api.atlasIsConnected()
     }
 
     func refresh() async {

@@ -4,6 +4,7 @@ import SwiftUI
 /// a larger point is connected to more, and a line is a connection.
 struct AtlasView: View {
     @Environment(Account.self) private var account
+    @Environment(Route.self) private var route
     @Environment(\.accessibilityReduceMotion) private var isStill
     @State private var chart = AtlasChart(entries: [])
     @State private var camera = AtlasCamera(x: AtlasChart.size.width / 2, y: AtlasChart.size.height / 2, scale: 0.4)
@@ -151,6 +152,10 @@ struct AtlasView: View {
                 .foregroundStyle(Color.ink).multilineTextAlignment(.leading).padding(.top, 12).padding(.trailing, 8).contentShape(.rect)
             }
             .buttonStyle(Pressable()).accessibilityHint("Opens the whole entry")
+            if account.atlasAnswers {
+                Button("Ask Atlas about \(entry.title)") { route.summonAtlas(about: entry.title) }
+                    .buttonStyle(Pressable()).foregroundStyle(Color.here).frame(minHeight: 44)
+            }
             let others = atlas.neighbours(of: entry)
             if !others.isEmpty {
                 ScrollView(.horizontal) {

@@ -87,6 +87,26 @@ struct API {
         guard try JSONDecoder().decode([[String: String]].self, from: rows).isEmpty == false else { throw Problem.message("Your name could not be saved.") }
     }
 
+    // MARK: Atlas
+
+    /// One turn with Atlas from a native screen: what is pointed at, and the talk so far. The site holds the rules.
+    func askAtlas(selection: String?, messages: [[String: String]]) async throws -> String {
+        var body: [String: Any] = ["messages": messages]
+        if let selection { body["selection"] = ["text": selection, "sentence": selection, "isMine": false] }
+        var request = URLRequest(url: Site.page("/api/atlas/ask"))
+        request.httpMethod = "POST"
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        struct Answer: Decodable { let message: String }
+        return try JSONDecoder().decode(Answer.self, from: try await perform(request)).message
+    }
+
+    /// Whether an AI answers at all, so Atlas is only offered when it can speak.
+    func atlasIsConnected() async -> Bool {
+        struct State: Decodable { let connected: Bool }
+        return (try? JSONDecoder().decode(State.self, from: try await site("/api/atlas/ask")).connected) ?? false
+    }
+
     // MARK: Sending
 
     private func rpc(_ name: String, _ body: [String: Any] = [:]) async throws -> Data {
