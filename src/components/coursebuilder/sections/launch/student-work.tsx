@@ -40,7 +40,7 @@ function Review({ courseId, task, row, onSaved }: { courseId: string; task: Clas
   return (
     <div className="space-y-5 border-t border-border bg-surface p-4 sm:p-5">
       {prompt && <p className="whitespace-pre-wrap text-base leading-relaxed">{prompt}</p>}
-      <Activity courseId={courseId} card={task.card} response={row.response} readOnly marks={checkParts(task.card, row.response)} onChange={() => undefined} />
+      <div className="@container"><Activity courseId={courseId} card={task.card} response={row.response} readOnly marks={checkParts(task.card, row.response)} onChange={() => undefined} /></div>
       {handedIn && (
         <div className="space-y-3">
           <Field label="Your comment" hint="The student sees this next to their answer.">

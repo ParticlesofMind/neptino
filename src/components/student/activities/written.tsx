@@ -10,7 +10,8 @@ import type { ActivityProps } from "./activity-props"
 const WritingEditor = dynamic(() => import("./writing-editor"), { ssr: false, loading: () => <div className="h-72 rounded-xl border border-border bg-muted" /> })
 const CodeBox = dynamic(() => import("./code-box"), { ssr: false, loading: () => <div className="h-72 rounded-xl border border-border bg-muted" /> })
 
-const READ_CLASS = "min-h-12 whitespace-pre-wrap rounded-xl border border-border bg-background px-4 py-3 text-base leading-relaxed [overflow-wrap:anywhere]"
+const READ_CLASS = "min-h-12 max-w-[60ch] whitespace-pre-wrap text-xl leading-relaxed [overflow-wrap:anywhere]"
+const WRITE_CLASS = "min-h-40 rounded-xl border-2 px-4 py-3.5 text-lg leading-relaxed [field-sizing:content]"
 
 export function ShortAnswer({ card, response, onChange, readOnly }: ActivityProps) {
   const sample = readString(card.content.sampleAnswer)
@@ -18,12 +19,17 @@ export function ShortAnswer({ card, response, onChange, readOnly }: ActivityProp
     return (
       <div className="space-y-3">
         <p className={READ_CLASS}>{response.text || "No answer"}</p>
-        {sample && <p className="text-[15px] leading-relaxed text-muted-foreground">Example answer: {sample}</p>}
+        {sample && (
+          <div className="mt-6 max-w-[60ch] border-t border-border pt-5">
+            <p className="font-sans text-[15px] text-muted-foreground">One way to answer it</p>
+            <p className="mt-1.5 text-lg leading-relaxed">{sample}</p>
+          </div>
+        )}
       </div>
     )
   }
   return (
-    <Textarea aria-label="Your answer" value={response.text ?? ""} placeholder="Write your answer" className="text-base" onChange={(event) => onChange({ text: event.target.value })} />
+    <Textarea aria-label="Your answer" value={response.text ?? ""} placeholder="Write your answer" className={WRITE_CLASS} onChange={(event) => onChange({ text: event.target.value })} />
   )
 }
 
@@ -36,15 +42,15 @@ export function Form({ card, response, onChange, readOnly }: ActivityProps) {
         if (readOnly) {
           return (
             <div key={field.id}>
-              <p className="mb-1.5 font-sans text-sm font-medium">{field.label}</p>
+              <p className="mb-1 font-sans text-base text-muted-foreground">{field.label}</p>
               <p className={READ_CLASS}>{value || "No answer"}</p>
             </div>
           )
         }
         return (
-          <Field key={field.id} label={field.label} optional={!field.required}>
+          <Field key={field.id} label={<span className="text-lg leading-snug">{field.label}</span>} optional={!field.required}>
             {field.type === "textarea" ? (
-              <Textarea value={value} className="text-base" onChange={(event) => update(field.id, event.target.value)} />
+              <Textarea value={value} className={WRITE_CLASS} onChange={(event) => update(field.id, event.target.value)} />
             ) : field.type === "select" ? (
               <Select value={value} className="text-base" onChange={(event) => update(field.id, event.target.value)}>
                 <option value="">Choose one</option>
