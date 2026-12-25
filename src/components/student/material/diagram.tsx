@@ -67,13 +67,13 @@ export function Diagram({ content }: ViewerProps) {
           const [start, end] = [border(from, to, 2), border(to, from, 5)]
           const isLevel = Math.abs(end.x - start.x) > Math.abs(end.y - start.y)
           const lines = isLevel ? wrap(label, Math.abs(end.x - start.x)) : [label]
-          const middle = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 }
+          const middle = { x: (start.x + end.x) / 2 + (isLevel ? 0 : 10), y: (start.y + end.y) / 2 }
           const firstLine = isWayBack(index) ? middle.y + 20 : middle.y - 7 - (lines.length - 1) * LINE
           const active = !picked || from.id === picked || to.id === picked
           return (
             <g key={index} className="transition-opacity duration-300" opacity={active ? 1 : 0.12}>
               <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} pathLength={1} strokeWidth={2} markerEnd="url(#diagram-arrow)" className="stroke-foreground transition-opacity duration-500" style={{ opacity: seen ? 1 : 0, transitionDelay: `${300 + index * 140}ms` }} />
-              {label && <text textAnchor="middle" className="fill-muted-foreground stroke-surface font-sans text-[14px] @max-md:text-[17px] [paint-order:stroke] [stroke-width:5px]">{lines.map((line, order) => <tspan key={order} x={middle.x} y={firstLine + order * LINE}>{line}</tspan>)}</text>}
+              {label && <text textAnchor={isLevel ? "middle" : "start"} className="fill-muted-foreground stroke-surface font-sans text-[14px] @max-md:text-[17px] [paint-order:stroke] [stroke-width:5px]">{lines.map((line, order) => <tspan key={order} x={middle.x} y={firstLine + order * LINE}>{line}</tspan>)}</text>}
             </g>
           )
         })}
