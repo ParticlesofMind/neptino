@@ -167,7 +167,8 @@ private struct EntryView: View {
             Text(entry.title).font(.system(size: 40, weight: .bold)).tracking(-1.4).minimumScaleFactor(0.6)
             Text([entry.eraLabel, entry.domain].compactMap(\.self).joined(separator: ", ")).font(.subheadline).opacity(0.85)
         }
-        .foregroundStyle(.white).padding(20)
+        // The room at the top keeps large text clear of the clock and the back button.
+        .foregroundStyle(.white).padding(20).padding(.top, 96)
         .frame(maxWidth: .infinity, minHeight: 440, alignment: .leading)
         .background { EntryPicture(entry: entry, picture: account.atlas.pictures[entry.id], symbolSize: 140) }
         .clipped()
