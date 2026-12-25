@@ -9,6 +9,7 @@ import {
   type FitMode,
   type Preset,
 } from "./image-editor-sidebar"
+import { ImageSpots } from "./image-spots"
 import { EditorSplitLayout } from "./editor-split-layout"
 import { EditorPreviewFrame } from "./editor-preview-frame"
 import { MAKE_BLUE_BUTTON } from "../make-theme"
@@ -116,7 +117,7 @@ export function ImageEditor({ content, onChange }: ImageEditorProps) {
   return (
     <EditorSplitLayout
       sidebarWidthClassName="md:w-[30rem] md:flex-none xl:w-[32rem]"
-      previewClassName="bg-[#f5f7fb]"
+      previewClassName="bg-surface"
       sidebar={(
         <ImageEditorSidebar
           sourceTab={sourceTab}
@@ -136,6 +137,7 @@ export function ImageEditor({ content, onChange }: ImageEditorProps) {
           blur={blur}
           opacity={opacity}
           cropMode={cropMode}
+          spots={url && <ImageSpots url={url} value={content.hotspots} onChange={(spots) => onChange("hotspots", spots)} />}
           onSourceTabChange={setSourceTab}
           onUrlDraftChange={(value) => {
             setUrlDraft(value)
@@ -172,7 +174,7 @@ export function ImageEditor({ content, onChange }: ImageEditorProps) {
                   <button
                     type="button"
                     onClick={() => setCropMode(false)}
-                    className="flex h-9 items-center gap-1 rounded-md border border-neutral-200 bg-white px-3.5 py-2 text-[11px] font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
+                    className="flex h-9 items-center gap-1 rounded-md border border-neutral-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
                   >
                     <X size={10} /> Cancel
                   </button>
@@ -180,7 +182,7 @@ export function ImageEditor({ content, onChange }: ImageEditorProps) {
                     type="button"
                     onClick={handleApplyCrop}
                     disabled={applying}
-                    className={`flex h-9 items-center gap-1 rounded-md border px-3.5 py-2 text-[11px] font-semibold transition-colors focus:outline-none focus:ring-[3px] focus:ring-primary/15 ${MAKE_BLUE_BUTTON} disabled:opacity-60`}
+                    className={`flex h-9 items-center gap-1 rounded-md border px-3.5 py-2 text-[13px] font-semibold transition-colors focus:outline-none focus:ring-[3px] focus:ring-primary/15 ${MAKE_BLUE_BUTTON} disabled:opacity-60`}
                   >
                     <Check size={10} /> Apply
                   </button>
@@ -215,7 +217,7 @@ export function ImageEditor({ content, onChange }: ImageEditorProps) {
               >
                 <ImageIcon size={28} className="text-neutral-300" />
                 <p className="text-[13px] font-medium text-neutral-700">No image loaded</p>
-                <p className="text-[11px] leading-relaxed text-neutral-400">
+                <p className="text-[13px] leading-relaxed text-muted-foreground">
                   Add a remote image URL or upload a file from the source panel.
                 </p>
               </EditorPreviewFrame>

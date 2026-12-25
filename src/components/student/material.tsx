@@ -10,6 +10,7 @@ import {
   resolveVideoEmbedUrl,
   type VideoAspectRatio,
 } from "@/components/coursebuilder/create/sidebar/editors/video-utils"
+import { ModelView, SceneView, SimulationView } from "@/components/lesson-cards"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { Button } from "@/components/ui/button"
 import { htmlToPlainText } from "@/lib/lesson-chat/card-material"
@@ -267,8 +268,9 @@ export function Material({ card }: { card: DroppedCard }) {
     case "table": return <Table content={content} />
     case "timeline": return <Timeline content={content} />
     case "code-snippet": return <Snippet content={content} />
-    case "rich-sim":
-    case "village-3d": return <p className={NOTE_CLASS}>This activity isn&apos;t ready yet. You can go on without it.</p>
+    case "rich-sim": return <SimulationView content={content} />
+    case "village-3d": return <SceneView content={content} />
+    case "model-3d": return <ModelView content={content} />
     default: return <Drawn card={card} />
   }
 }

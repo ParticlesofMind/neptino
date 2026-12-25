@@ -72,7 +72,7 @@ export function FilesBrowser() {
               onChange={(e) => setSearch(e.target.value)}
               className="w-full min-w-0 bg-transparent text-[12px] text-neutral-700 outline-none placeholder:text-neutral-400"
             />
-            <div className="flex max-w-[12rem] shrink-0 items-center gap-1 rounded-md border border-neutral-200 bg-neutral-50 px-2 py-1 text-neutral-600 transition-colors focus-within:border-[#9eb9da] focus-within:bg-white">
+            <div className="flex max-w-[12rem] shrink-0 items-center gap-1 rounded-md border border-neutral-200 bg-neutral-50 px-2 py-1 text-neutral-600 transition-colors focus-within:border-primary/40 focus-within:bg-white">
               <SlidersHorizontal size={12} className="shrink-0 text-neutral-400" />
               <select
                 aria-label="Filter card purpose"

@@ -16,8 +16,6 @@ import {
   ChartPreview,
   DiagramPreview,
   LegendPreview,
-  MapPreview,
-  RichSimPlaceholder,
   TimelinePreview,
 } from "./card-type-preview-visual-subviews"
 
@@ -422,5 +420,5 @@ function AnimationPreviewWrapper(props: AnimationPreviewProps) {
   return <AnimationPreviewBase {...props} />
 }
 
-export { AnimationPreviewWrapper as AnimationPreview, ChartPreview, DiagramPreview, LegendPreview, MapPreview, RichSimPlaceholder, TimelinePreview }
+export { AnimationPreviewWrapper as AnimationPreview, ChartPreview, DiagramPreview, LegendPreview, TimelinePreview }
 

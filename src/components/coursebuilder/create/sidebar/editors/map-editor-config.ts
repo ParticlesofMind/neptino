@@ -26,8 +26,6 @@ export const TILE_LAYERS: Record<MapStyleName, TileLayerConfig> = {
   },
 }
 
-export const OVERLAY_LAYERS: OverlayLayer[] = ["Labels", "Choropleth", "Points", "Territories"]
-
 const OVERLAY_ALIASES: Record<string, OverlayLayer> = {
   label: "Labels",
   labels: "Labels",
@@ -71,23 +69,23 @@ export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }
 
-export interface DemoPoint {
+export interface MapPlace {
   lat: number
   lng: number
   label: string
 }
 
-export function generateDemoPoints(lat: number, lng: number): DemoPoint[] {
-  return [
-    { lat, lng, label: "Center" },
-    { lat: lat + 0.12, lng: lng + 0.2, label: "District A" },
-    { lat: lat + 0.1, lng: lng - 0.18, label: "District B" },
-    { lat: lat - 0.14, lng: lng + 0.1, label: "District C" },
-    { lat: lat - 0.16, lng: lng - 0.16, label: "District D" },
-  ]
+/** The places a teacher or the Atlas put on the map. Entries without a position are left out. */
+export function readPlaces(raw: unknown): MapPlace[] {
+  if (!Array.isArray(raw)) return []
+  return raw.flatMap((entry) => {
+    const { lat, lng, label } = (entry ?? {}) as Record<string, unknown>
+    if (typeof lat !== "number" || typeof lng !== "number" || !Number.isFinite(lat) || !Number.isFinite(lng)) return []
+    return [{ lat, lng, label: typeof label === "string" ? label : "" }]
+  })
 }
 
-export interface DemoCell {
+export interface MapCell {
   /** [minLat, minLng, maxLat, maxLng] */
   id: number
   bounds: [number, number, number, number]
@@ -116,22 +114,8 @@ export interface TerritoryLayer {
   sourceUrl?: string
 }
 
-export function generateDemoChoropleth(lat: number, lng: number): DemoCell[] {
-  const size = 0.22
-  const cells = [
-    { dx: -size, dy: size, score: 0.25 },
-    { dx: size, dy: size, score: 0.72 },
-    { dx: -size, dy: -size, score: 0.58 },
-    { dx: size, dy: -size, score: 0.91 },
-  ]
-  return cells.map((c, i) => ({
-    id: i + 1,
-    bounds: [
-      lat + c.dy - size * 0.5,
-      lng + c.dx - size * 0.6,
-      lat + c.dy + size * 0.5,
-      lng + c.dx + size * 0.6,
-    ] as [number, number, number, number],
-    score: c.score,
-  }))
+/** Light to dark blue, for a score from 0 to 1. */
+export function scoreToColor(score: number): string {
+  const [low, high] = [[219, 232, 246], [28, 79, 159]]
+  return `rgb(${low.map((channel, index) => Math.round(channel + (high[index] - channel) * score)).join(",")})`
 }

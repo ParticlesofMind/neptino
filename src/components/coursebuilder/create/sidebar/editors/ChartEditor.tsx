@@ -123,11 +123,11 @@ export function ChartEditor({ content, onChange }: ChartEditorProps) {
         <div className="flex h-full flex-col bg-white">
           <div className="shrink-0 border-b border-neutral-100 bg-white px-3 py-2.5">
             <label className="space-y-1">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Chart type</span>
+              <span className="text-[13px] font-medium text-muted-foreground">Chart type</span>
               <select
                 value={chartType}
                 onChange={(e) => setChartType(e.target.value as ChartType)}
-                className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-sm text-neutral-700 outline-none focus:border-neutral-400"
               >
                 {CHART_TYPES.map(({ id, label }) => (
                   <option key={id} value={id}>{label}</option>
@@ -138,19 +138,19 @@ export function ChartEditor({ content, onChange }: ChartEditorProps) {
 
           <div className="space-y-2 border-b border-neutral-100 px-3 py-2.5 overflow-x-auto">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Data</p>
+              <p className="text-[13px] font-medium text-muted-foreground">Data</p>
               <div className="flex gap-1">
                 <button
                   type="button"
                   onClick={addColumn}
-                  className="flex min-h-8 items-center gap-1 rounded-md border border-neutral-200 px-2 py-1.5 text-[10px] font-medium text-neutral-600 hover:bg-neutral-50"
+                  className="flex min-h-8 items-center gap-1 rounded-md border border-neutral-200 px-2 py-1.5 text-[13px] font-medium text-neutral-600 hover:bg-neutral-50"
                 >
                   <Plus size={10} /> Column
                 </button>
                 <button
                   type="button"
                   onClick={addRow}
-                  className="flex min-h-8 items-center gap-1 rounded-md border border-neutral-200 px-2 py-1.5 text-[10px] font-medium text-neutral-600 hover:bg-neutral-50"
+                  className="flex min-h-8 items-center gap-1 rounded-md border border-neutral-200 px-2 py-1.5 text-[13px] font-medium text-neutral-600 hover:bg-neutral-50"
                 >
                   <Plus size={10} /> Row
                 </button>
@@ -158,7 +158,7 @@ export function ChartEditor({ content, onChange }: ChartEditorProps) {
             </div>
 
             <div className="min-w-full overflow-x-auto rounded-lg border border-neutral-200">
-              <table className="w-full text-[11px] border-collapse">
+              <table className="w-full text-[13px] border-collapse">
                 <thead>
                   <tr>
                     {columns.map((col, ci) => (
@@ -168,7 +168,7 @@ export function ChartEditor({ content, onChange }: ChartEditorProps) {
                             type="text"
                             value={col}
                             onChange={(e) => setColumn(ci, e.target.value)}
-                            className="w-full min-w-[64px] bg-transparent px-2 py-1.5 text-[11px] font-semibold text-neutral-700 outline-none"
+                            className="w-full min-w-[64px] bg-transparent px-2 py-1.5 text-[13px] font-semibold text-neutral-700 outline-none"
                           />
                           {ci > 1 && (
                             <button type="button" onClick={() => removeColumn(ci)} className="pr-1 text-neutral-300 hover:text-destructive">
@@ -190,7 +190,7 @@ export function ChartEditor({ content, onChange }: ChartEditorProps) {
                             type="text"
                             value={row[ci] ?? ""}
                             onChange={(e) => setCell(ri, ci, e.target.value)}
-                            className="w-full min-w-[64px] bg-transparent px-2 py-1.5 text-[11px] text-neutral-700 outline-none hover:bg-neutral-50 focus:bg-white"
+                            className="w-full min-w-[64px] bg-transparent px-2 py-1.5 text-[13px] text-neutral-700 outline-none hover:bg-neutral-50 focus:bg-white"
                             placeholder={ci === 0 ? "Label" : "0"}
                           />
                         </td>
@@ -210,29 +210,29 @@ export function ChartEditor({ content, onChange }: ChartEditorProps) {
           <div className="space-y-2.5 px-3 py-2.5">
             <div className="grid grid-cols-2 gap-2">
               <label className="space-y-1">
-                <span className="text-[11px] font-medium text-neutral-600">X-axis label</span>
+                <span className="text-[13px] font-medium text-neutral-600">X-axis label</span>
                 <input
                   type="text"
                   value={xLabel}
                   placeholder="e.g. Year"
                   onChange={(e) => onChange("xLabel", e.target.value)}
-                  className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                  className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-sm text-neutral-700 outline-none focus:border-neutral-400"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] font-medium text-neutral-600">Y-axis label</span>
+                <span className="text-[13px] font-medium text-neutral-600">Y-axis label</span>
                 <input
                   type="text"
                   value={yLabel}
                   placeholder="e.g. °C"
                   onChange={(e) => onChange("yLabel", e.target.value)}
-                  className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                  className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-2 text-sm text-neutral-700 outline-none focus:border-neutral-400"
                 />
               </label>
             </div>
 
             <div className="space-y-1">
-              <p className="text-[11px] font-medium text-neutral-600">Color scheme</p>
+              <p className="text-[13px] font-medium text-neutral-600">Color scheme</p>
               <div className="flex gap-1.5 flex-wrap">
                 {Object.entries(COLOR_SCHEMES).map(([name, scheme]) => (
                   <button
@@ -240,8 +240,8 @@ export function ChartEditor({ content, onChange }: ChartEditorProps) {
                     type="button"
                     onClick={() => { setColorScheme(name); onChange("colorScheme", name) }}
                     className={[
-                      "flex min-h-8 items-center gap-1.5 rounded-md border px-2 py-1.5 text-[10px] font-medium transition-colors",
-                      colorScheme === name ? "border-[#9eb9da] bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]" : "border-neutral-200 text-neutral-600 hover:bg-neutral-50",
+                      "flex min-h-8 items-center gap-1.5 rounded-md border px-2 py-1.5 text-[13px] font-medium transition-colors",
+                      colorScheme === name ? "border-primary bg-accent text-accent-foreground" : "border-neutral-200 text-neutral-600 hover:bg-neutral-50",
                     ].join(" ")}
                   >
                     <div className="flex gap-0.5">
@@ -261,18 +261,18 @@ export function ChartEditor({ content, onChange }: ChartEditorProps) {
                   type="checkbox"
                   checked={showLegend}
                   onChange={(e) => onChange("showLegend", e.target.checked)}
-                  className="accent-neutral-900"
+                  className="accent-primary"
                 />
-                <span className="text-[11px] text-neutral-600">Show legend</span>
+                <span className="text-[13px] text-neutral-600">Show legend</span>
               </label>
               <label className="flex items-center gap-2">
                 <input
                   type="checkbox"
                   checked={showGrid}
                   onChange={(e) => onChange("showGrid", e.target.checked)}
-                  className="accent-neutral-900"
+                  className="accent-primary"
                 />
-                <span className="text-[11px] text-neutral-600">Show grid</span>
+                <span className="text-[13px] text-neutral-600">Show grid</span>
               </label>
             </div>
           </div>

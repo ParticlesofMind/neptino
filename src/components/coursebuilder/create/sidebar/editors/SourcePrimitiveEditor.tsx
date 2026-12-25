@@ -222,7 +222,7 @@ export function SourcePrimitiveEditor({ cardType, content, onChange }: SourcePri
   return (
     <EditorSplitLayout
       sidebarWidthClassName="md:w-[30rem] md:flex-none xl:w-[34rem]"
-      previewClassName="bg-[#f5f7fb]"
+      previewClassName="bg-surface"
       sidebar={(
         <div className="h-full min-h-0 overflow-y-auto bg-white">
           <SpecificFields cardType={cardType} content={content} onChange={onChange} />

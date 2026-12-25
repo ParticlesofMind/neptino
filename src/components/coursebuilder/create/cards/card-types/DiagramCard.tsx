@@ -31,7 +31,7 @@ const ShapeNode = memo(function ShapeNode({ data, selected }: NodeProps<Node<Dia
       className={[
         "min-w-[112px] border bg-white px-3 py-2 text-center text-[12px] font-medium text-neutral-700 shadow-sm",
         shapeClasses[data.shape],
-        selected ? "border-[#9eb9da] ring-2 ring-[#dbe8f6]" : "border-neutral-300",
+        selected ? "border-primary/40 ring-2 ring-[#dbe8f6]" : "border-neutral-300",
       ].join(" ")}
     >
       <PretextText

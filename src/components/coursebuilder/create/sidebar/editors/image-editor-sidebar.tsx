@@ -1,5 +1,6 @@
 "use client"
 
+import type { ReactNode } from "react"
 import {
   Crop,
   FlipHorizontal2,
@@ -56,6 +57,8 @@ interface ImageEditorSidebarProps {
   onRotate: () => void
   onResetAdjustments: () => void
   onStartCrop: () => void
+  /** Tappable spots, shown right after the picture itself. */
+  spots?: ReactNode
 }
 
 export function ImageEditorSidebar({
@@ -84,6 +87,7 @@ export function ImageEditorSidebar({
   onRotate,
   onResetAdjustments,
   onStartCrop,
+  spots,
 }: ImageEditorSidebarProps) {
   return (
     <StudioOptionsPanel>
@@ -120,6 +124,8 @@ export function ImageEditorSidebar({
         )}
       </StudioSection>
 
+      {spots}
+
       <StudioSection label="Display">
         <StudioSegment<FitMode>
           label="Fit"
@@ -140,8 +146,8 @@ export function ImageEditorSidebar({
             className={[
               "flex min-h-8 items-center justify-center rounded-md transition-all",
               flipH
-                ? "bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
-                : "bg-neutral-100 text-neutral-500 hover:bg-neutral-200",
+                ? "bg-accent text-accent-foreground"
+                : "bg-neutral-100 text-muted-foreground hover:bg-neutral-200",
             ].join(" ")}
           >
             <FlipHorizontal2 size={14} />
@@ -153,8 +159,8 @@ export function ImageEditorSidebar({
             className={[
               "flex min-h-8 items-center justify-center rounded-md transition-all",
               flipV
-                ? "bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
-                : "bg-neutral-100 text-neutral-500 hover:bg-neutral-200",
+                ? "bg-accent text-accent-foreground"
+                : "bg-neutral-100 text-muted-foreground hover:bg-neutral-200",
             ].join(" ")}
           >
             <FlipVertical2 size={14} />
@@ -163,7 +169,7 @@ export function ImageEditorSidebar({
             type="button"
             title="Rotate 90°"
             onClick={onRotate}
-            className="flex min-h-8 items-center justify-center rounded-md bg-neutral-100 text-neutral-500 transition-all hover:bg-neutral-200"
+            className="flex min-h-8 items-center justify-center rounded-md bg-neutral-100 text-muted-foreground transition-all hover:bg-neutral-200"
           >
             <RotateCw size={14} />
           </button>
@@ -176,7 +182,7 @@ export function ImageEditorSidebar({
           <button
             type="button"
             onClick={onResetAdjustments}
-            className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-400 transition-colors hover:text-neutral-700"
+            className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-neutral-700"
           >
             Reset
           </button>

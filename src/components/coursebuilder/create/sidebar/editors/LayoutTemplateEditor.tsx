@@ -88,7 +88,7 @@ function PaletteItem({ cardType }: { cardType: CardType }) {
       ref={setNodeRef}
       type="button"
       className={[
-        "flex items-center gap-2 rounded-md border border-neutral-200 bg-white px-2 py-1.5 text-left text-[11px] text-neutral-700 transition-all",
+        "flex items-center gap-2 rounded-md border border-neutral-200 bg-white px-2 py-1.5 text-left text-[13px] text-neutral-700 transition-all",
         isDragging ? "opacity-55" : "hover:border-neutral-300 hover:bg-neutral-50",
       ].join(" ")}
       {...attributes}
@@ -140,14 +140,14 @@ function SlotDropzone({
       ].join(" ")}
     >
       <div className="mb-1">
-        <p className="text-[10px] font-semibold uppercase tracking-wide text-neutral-700">{slot.label}</p>
-        <p className="text-[9px] text-neutral-500">{slot.role} • {slot.sizeClass ?? "Auto"}</p>
-        <p className="text-[9px] text-neutral-400">{slotAcceptsText(slot)}</p>
+        <p className="text-[13px] font-medium text-neutral-700">{slot.label}</p>
+        <p className="text-[13px] text-muted-foreground">{slot.role} • {slot.sizeClass ?? "Auto"}</p>
+        <p className="text-[13px] text-muted-foreground">{slotAcceptsText(slot)}</p>
       </div>
 
       {items.length === 0 ? (
         <div className="rounded-md border border-dashed border-neutral-200 bg-neutral-50 px-2 py-2 max-lg:hidden">
-          <p className="text-[10px] text-neutral-400">Drop component</p>
+          <p className="text-[13px] text-muted-foreground">Drop component</p>
         </div>
       ) : (
         <div className="space-y-1">
@@ -166,11 +166,11 @@ function SlotDropzone({
                     <span className="flex h-4 w-4 items-center justify-center rounded border border-neutral-200 bg-neutral-50">
                       <meta.icon size={10} className="shrink-0 text-neutral-600" />
                     </span>
-                    <span className="truncate text-[10px] text-neutral-700">{itemTitle}</span>
+                    <span className="truncate text-[13px] text-neutral-700">{itemTitle}</span>
                   </div>
                   <button
                     type="button"
-                    className="flex items-center justify-center rounded p-0.5 text-neutral-400 pointer-coarse:h-10 pointer-coarse:w-10 hover:bg-neutral-100 hover:text-neutral-600"
+                    className="flex items-center justify-center rounded p-0.5 text-muted-foreground pointer-coarse:h-10 pointer-coarse:w-10 hover:bg-neutral-100 hover:text-neutral-600"
                     onClick={() => onRemove(slotKey, index)}
                     aria-label="Remove slot item"
                   >
@@ -255,7 +255,7 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-white">
       <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[11rem_1fr]">
         <aside className="border-r border-neutral-200 bg-white p-2 max-lg:hidden">
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Components</p>
+          <p className="mb-2 text-[13px] font-medium text-muted-foreground">Components</p>
           <div className="grid max-h-full grid-cols-1 gap-1 overflow-auto pr-1">
             {paletteTypes.map((type) => (
               <PaletteItem key={type} cardType={type} />
@@ -267,8 +267,8 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
           <div className="mb-2 rounded-md border border-neutral-200 bg-white px-2.5 py-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-[12px] font-semibold text-neutral-800">{def.label} layout</p>
-                <p className="text-[10px] text-neutral-500 max-lg:hidden">Drag components into slots to preview the composition.</p>
+                <p className="text-sm font-semibold text-neutral-800">{def.label} layout</p>
+                <p className="text-[13px] text-muted-foreground max-lg:hidden">Drag components into slots to preview the composition.</p>
               </div>
               <div className="min-w-0 flex-1 max-w-[18rem]">
                 <input
@@ -277,11 +277,11 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
                   onChange={(event) => onChange("title", event.target.value)}
                   placeholder="Composition name"
                   aria-label="Composition name"
-                  className="h-8 w-full rounded-md border border-neutral-200 bg-white px-2 text-[11px] text-neutral-700 outline-none max-lg:h-11 max-lg:text-base focus:border-[#9eb9da]"
+                  className="h-8 w-full rounded-md border border-neutral-200 bg-white px-2 text-[13px] text-neutral-700 outline-none max-lg:h-11 max-lg:text-base focus:border-primary/40"
                 />
               </div>
             </div>
-            {message && <p className="mt-1 text-[10px] text-amber-700">{message}</p>}
+            {message && <p className="mt-1 text-[13px] text-amber-700">{message}</p>}
           </div>
 
           <div

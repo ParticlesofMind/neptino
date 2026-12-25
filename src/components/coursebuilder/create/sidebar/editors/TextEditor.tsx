@@ -186,8 +186,8 @@ export function TextEditor({ content, onChange }: TextEditorProps) {
 
           <div className="border-b border-neutral-100 bg-neutral-50 px-4 py-4 space-y-3">
             <div className="flex items-center gap-1.5">
-              <Sparkles size={11} className="text-neutral-400" />
-              <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-400">AI Generation</span>
+              <Sparkles size={11} className="text-muted-foreground" />
+              <span className="text-[13px] font-medium text-muted-foreground">AI Generation</span>
             </div>
 
             <StudioTextarea
@@ -221,14 +221,14 @@ export function TextEditor({ content, onChange }: TextEditorProps) {
             </div>
 
             {generationError && (
-              <p className="text-[11px] text-destructive">{generationError}</p>
+              <p className="text-[13px] text-destructive">{generationError}</p>
             )}
 
             <button
               type="button"
               onClick={() => void handleGenerate()}
               disabled={!canGenerate}
-              className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-neutral-900 px-3 py-2.5 text-[11px] font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-neutral-400"
+              className="flex min-h-10 w-full items-center justify-center gap-1.5 rounded-md border border-neutral-200 bg-neutral-900 px-3 py-2.5 text-[13px] font-semibold text-white transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:border-neutral-200 disabled:bg-neutral-100 disabled:text-muted-foreground"
             >
               {isGenerating ? <Loader2 size={11} className="animate-spin" /> : <Sparkles size={11} />}
               {isGenerating ? "Generating..." : "Generate"}

@@ -71,8 +71,8 @@ export function DocumentEditor({ content, onChange }: DocumentEditorProps) {
                   type="button"
                   onClick={() => onChange("documentType", t)}
                   className={[
-                    "px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider transition-colors",
-                    documentType === t ? "bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]" : "bg-white text-neutral-500 hover:bg-neutral-50",
+                    "px-3 py-1.5 text-[13px] font-medium transition-colors",
+                    documentType === t ? "bg-accent text-accent-foreground" : "bg-white text-muted-foreground hover:bg-neutral-50",
                   ].join(" ")}
                 >
                   {t === "pdf" ? "PDF" : t === "slides" ? "Slides" : "Web"}
@@ -94,12 +94,12 @@ export function DocumentEditor({ content, onChange }: DocumentEditorProps) {
                 onChange={(e) => setUrlDraft(e.target.value)}
                 onBlur={commitUrl}
                 onKeyDown={(e) => e.key === "Enter" && commitUrl()}
-                className="min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                className="min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-neutral-400"
               />
               <button
                 type="button"
                 onClick={commitUrl}
-                className="min-h-10 rounded-md border border-neutral-200 bg-white px-3.5 py-2.5 text-[11px] font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
+                className="min-h-10 rounded-md border border-neutral-200 bg-white px-3.5 py-2.5 text-[13px] font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
               >
                 Load
               </button>
@@ -108,44 +108,44 @@ export function DocumentEditor({ content, onChange }: DocumentEditorProps) {
 
           <div className="space-y-3 border-b border-neutral-100 px-4 py-3">
             <label className="space-y-1">
-              <span className="text-[11px] font-medium text-neutral-600">Pages</span>
+              <span className="text-[13px] font-medium text-neutral-600">Pages</span>
               <input
                 type="number"
                 value={pages}
                 min={0}
                 max={5000}
                 onChange={(e) => onChange("pages", Number(e.target.value))}
-                className="min-h-10 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                className="min-h-10 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-neutral-400"
               />
             </label>
 
             <label className="space-y-1">
-              <span className="text-[11px] font-medium text-neutral-600">Excerpt</span>
+              <span className="text-[13px] font-medium text-neutral-600">Excerpt</span>
               <textarea
                 value={excerpt}
                 rows={3}
                 placeholder="Key excerpt or abstract…"
                 onChange={(e) => onChange("excerpt", e.target.value)}
-                className="w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                className="w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-neutral-400"
               />
             </label>
           </div>
 
           <div className="space-y-2 px-4 py-3">
             <div className="flex items-center justify-between">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Sections</p>
+              <p className="text-[13px] font-medium text-muted-foreground">Sections</p>
               <button
                 type="button"
                 onClick={addSection}
                 disabled={sections.length >= 10}
-                className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[10px] font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
+                className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
               >
                 <Plus size={10} /> Add
               </button>
             </div>
 
             {sections.length === 0 && (
-              <p className="text-[11px] italic text-neutral-400">Add sections to structure the document card.</p>
+              <p className="text-[13px] italic text-muted-foreground">Add sections to structure the document card.</p>
             )}
 
             <div className="space-y-3">
@@ -157,9 +157,9 @@ export function DocumentEditor({ content, onChange }: DocumentEditorProps) {
                       value={s.heading}
                       onChange={(e) => updateSection(i, "heading", e.target.value)}
                       placeholder="Section heading"
-                      className="min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] font-semibold text-neutral-700 outline-none focus:border-neutral-400"
+                      className="min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm font-semibold text-neutral-700 outline-none focus:border-neutral-400"
                     />
-                    <button type="button" onClick={() => removeSection(i)} className="flex h-9 w-9 items-center justify-center rounded-md text-neutral-400 hover:bg-destructive/10 hover:text-destructive">
+                    <button type="button" onClick={() => removeSection(i)} className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
                       <Trash2 size={13} />
                     </button>
                   </div>
@@ -168,7 +168,7 @@ export function DocumentEditor({ content, onChange }: DocumentEditorProps) {
                     rows={3}
                     onChange={(e) => updateSection(i, "body", e.target.value)}
                     placeholder="Section body…"
-                    className="w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                    className="w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-neutral-400"
                   />
                 </div>
               ))}
@@ -188,7 +188,7 @@ export function DocumentEditor({ content, onChange }: DocumentEditorProps) {
             >
               <FileText size={28} className="text-neutral-300" />
               <p className="text-[13px] font-medium text-neutral-700">No document loaded</p>
-              <p className="text-[11px] text-neutral-400">Paste a document URL in the settings panel to preview it here.</p>
+              <p className="text-[13px] text-muted-foreground">Paste a document URL in the settings panel to preview it here.</p>
             </EditorPreviewFrame>
           ) : isPdf ? (
             <EditorPreviewFrame
@@ -201,12 +201,12 @@ export function DocumentEditor({ content, onChange }: DocumentEditorProps) {
               <object data={`${url}#view=FitH`} type="application/pdf" className="h-full w-full">
                 <div className="flex h-full flex-col items-center justify-center gap-2">
                   <FileText size={28} className="text-neutral-300" />
-                  <p className="text-[11px] text-neutral-400">PDF preview unavailable</p>
+                  <p className="text-[13px] text-muted-foreground">PDF preview unavailable</p>
                   <a
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[11px] text-neutral-600 hover:bg-neutral-50"
+                    className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] text-neutral-600 hover:bg-neutral-50"
                   >
                     <LinkIcon size={11} /> Open PDF
                   </a>

@@ -77,7 +77,7 @@ export function LegendEditor({ content, onChange }: LegendEditorProps) {
               <button
                 type="button"
                 onClick={addItem}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-[10px] font-semibold text-neutral-600 hover:bg-neutral-50"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-2.5 text-[13px] font-semibold text-neutral-600 hover:bg-neutral-50"
               >
                 <Plus size={11} />
                 Item
@@ -88,12 +88,12 @@ export function LegendEditor({ content, onChange }: LegendEditorProps) {
               {items.map((item, index) => (
                 <div key={`${item.label}-${index}`} className="rounded-lg border border-neutral-200 bg-neutral-50/70 p-3">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-neutral-500">Item {index + 1}</span>
+                    <span className="text-[13px] font-medium text-muted-foreground">Item {index + 1}</span>
                     {items.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeItem(index)}
-                        className="rounded p-1 text-neutral-400 hover:bg-white hover:text-destructive"
+                        className="rounded p-1 text-muted-foreground hover:bg-white hover:text-destructive"
                         aria-label="Remove legend item"
                       >
                         <Trash2 size={12} />

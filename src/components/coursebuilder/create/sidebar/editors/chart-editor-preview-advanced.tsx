@@ -33,7 +33,7 @@ export function renderAdvancedChart(props: ChartEditorPreviewProps, commonProps:
     case "histogram": {
       const seriesKey = getFirstSeries(seriesKeys)
       const values = getSeriesValues(chartData, seriesKey)
-      if (values.length === 0) return <p className="py-8 text-center text-[11px] text-neutral-400">Need numeric values for a histogram</p>
+      if (values.length === 0) return <p className="py-8 text-center text-[13px] text-muted-foreground">Need numeric values for a histogram</p>
       const min = Math.min(...values)
       const max = Math.max(...values)
       const range = Math.max(1, max - min)
@@ -62,7 +62,7 @@ export function renderAdvancedChart(props: ChartEditorPreviewProps, commonProps:
     case "box": {
       const seriesKey = getFirstSeries(seriesKeys)
       const values = getSeriesValues(chartData, seriesKey).sort((a, b) => a - b)
-      if (values.length < 2) return <p className="py-8 text-center text-[11px] text-neutral-400">Need at least 2 values for a box plot</p>
+      if (values.length < 2) return <p className="py-8 text-center text-[13px] text-muted-foreground">Need at least 2 values for a box plot</p>
       const min = values[0]
       const q1 = quantile(values, 0.25)
       const median = quantile(values, 0.5)
@@ -95,7 +95,7 @@ export function renderAdvancedChart(props: ChartEditorPreviewProps, commonProps:
     }
 
     case "heatmap": {
-      if (seriesKeys.length === 0) return <p className="py-8 text-center text-[11px] text-neutral-400">Need at least 1 numeric series for a heatmap</p>
+      if (seriesKeys.length === 0) return <p className="py-8 text-center text-[13px] text-muted-foreground">Need at least 1 numeric series for a heatmap</p>
       const values = chartData.flatMap((datum) => seriesKeys.map((key) => toNumber((datum as Record<string, unknown>)[key])))
       const min = Math.min(...values)
       const max = Math.max(...values)
@@ -161,7 +161,7 @@ export function renderAdvancedChart(props: ChartEditorPreviewProps, commonProps:
 
     case "treemap": {
       const seriesKey = getFirstSeries(seriesKeys)
-      if (!seriesKey) return <p className="py-8 text-center text-[11px] text-neutral-400">Need at least 1 numeric series for a treemap</p>
+      if (!seriesKey) return <p className="py-8 text-center text-[13px] text-muted-foreground">Need at least 1 numeric series for a treemap</p>
       const treeData = chartData
         .map((datum, index) => {
           const rawName = String((datum as Record<string, unknown>)[columns[0]] ?? "")
@@ -175,7 +175,7 @@ export function renderAdvancedChart(props: ChartEditorPreviewProps, commonProps:
         .filter((node) => node.size > 0)
 
       if (treeData.length === 0) {
-        return <p className="py-8 text-center text-[11px] text-neutral-400">Need positive numeric values for a treemap</p>
+        return <p className="py-8 text-center text-[13px] text-muted-foreground">Need positive numeric values for a treemap</p>
       }
 
       return <Treemap data={treeData} dataKey="size" stroke="#fff" fill={colors[0]} isAnimationActive={false} />
@@ -183,7 +183,7 @@ export function renderAdvancedChart(props: ChartEditorPreviewProps, commonProps:
 
     case "funnel": {
       const seriesKey = getFirstSeries(seriesKeys)
-      if (!seriesKey) return <p className="py-8 text-center text-[11px] text-neutral-400">Need at least 1 numeric series for a funnel chart</p>
+      if (!seriesKey) return <p className="py-8 text-center text-[13px] text-muted-foreground">Need at least 1 numeric series for a funnel chart</p>
       const funnelData = chartData.map((datum) => ({
         name: String((datum as Record<string, unknown>)[columns[0]] ?? "Stage"),
         value: Math.max(0, toNumber((datum as Record<string, unknown>)[seriesKey])),
@@ -200,7 +200,7 @@ export function renderAdvancedChart(props: ChartEditorPreviewProps, commonProps:
     }
 
     case "sankey": {
-      if (chartData.length < 2) return <p className="py-8 text-center text-[11px] text-neutral-400">Need at least 2 rows for a Sankey diagram</p>
+      if (chartData.length < 2) return <p className="py-8 text-center text-[13px] text-muted-foreground">Need at least 2 rows for a Sankey diagram</p>
       const seriesKey = getFirstSeries(seriesKeys)
       const labels = chartData.map((datum, index) => String((datum as Record<string, unknown>)[columns[0]] ?? `Node ${index + 1}`))
       const nodes = labels.map((name) => ({ name }))
@@ -218,7 +218,7 @@ export function renderAdvancedChart(props: ChartEditorPreviewProps, commonProps:
         .filter((series) => series.values.length >= 2)
 
       if (validSeries.length === 0) {
-        return <p className="py-8 text-center text-[11px] text-neutral-400">Need at least 2 values per series for normal distribution curves</p>
+        return <p className="py-8 text-center text-[13px] text-muted-foreground">Need at least 2 values per series for normal distribution curves</p>
       }
 
       const stats = validSeries.map((series) => {

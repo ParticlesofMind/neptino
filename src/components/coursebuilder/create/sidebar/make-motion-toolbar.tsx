@@ -162,7 +162,7 @@ export function MakeMotionToolbar({ content, onChange, compact = false }: MakeMo
                   strokeLinecap="round"
                 />
               </svg>
-              <span className={`text-[8px] font-semibold uppercase tracking-wider ${easing === e ? "text-[#3a6ea0]" : "text-muted-foreground"}`}>
+              <span className={`text-[8px] font-semibold uppercase tracking-wider ${easing === e ? "text-accent-foreground" : "text-muted-foreground"}`}>
                 {e === "ease-in-out" ? "ease" : e === "spring" ? "spring" : e.replace("ease-", "")}
               </span>
             </button>

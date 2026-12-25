@@ -137,7 +137,7 @@ export function renderBasicChart(props: ChartEditorPreviewProps, commonProps: Co
 
     case "radar": {
       const seriesKey = getFirstSeries(seriesKeys)
-      if (!seriesKey) return <p className="py-8 text-center text-[11px] text-neutral-400">Need at least 1 numeric series for a radar chart</p>
+      if (!seriesKey) return <p className="py-8 text-center text-[13px] text-muted-foreground">Need at least 1 numeric series for a radar chart</p>
       const radarData = chartData.map((datum) => {
         const row = datum as Record<string, unknown>
         return { subject: String(row[columns[0]] ?? ""), value: toNumber(row[seriesKey]) }
@@ -157,7 +157,7 @@ export function renderBasicChart(props: ChartEditorPreviewProps, commonProps: Co
 
     case "waterfall": {
       const seriesKey = getFirstSeries(seriesKeys)
-      if (!seriesKey) return <p className="py-8 text-center text-[11px] text-neutral-400">Need at least 1 numeric series for a waterfall chart</p>
+      if (!seriesKey) return <p className="py-8 text-center text-[13px] text-muted-foreground">Need at least 1 numeric series for a waterfall chart</p>
       let cumulative = 0
       const waterfallData = chartData.map((datum) => {
         const row = datum as Record<string, unknown>

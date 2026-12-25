@@ -168,7 +168,7 @@ export function AnimationEditor({ content, onChange }: AnimationEditorProps) {
             >
               <Film size={28} className="text-neutral-300" />
               <p className="text-[13px] font-medium text-neutral-700">No animation loaded</p>
-              <p className="text-[11px] text-neutral-400">Add an asset URL from the settings panel to preview it here.</p>
+              <p className="text-[13px] text-muted-foreground">Add an asset URL from the settings panel to preview it here.</p>
             </EditorPreviewFrame>
           ) : (
             <EditorPreviewFrame
@@ -190,7 +190,7 @@ export function AnimationEditor({ content, onChange }: AnimationEditorProps) {
                   )}
                   {loadError && (
                     <div className="flex aspect-[4/3] items-center justify-center rounded-[28px] border border-destructive/20 bg-destructive/5">
-                      <span className="text-[11px] text-destructive">Failed to load — check the URL</span>
+                      <span className="text-[13px] text-destructive">Failed to load — check the URL</span>
                     </div>
                   )}
                   {lottieData && !loading && !loadError && (
@@ -206,7 +206,7 @@ export function AnimationEditor({ content, onChange }: AnimationEditorProps) {
                   )}
                   {!lottieData && !loading && !loadError && (
                     <div className="flex aspect-[4/3] items-center justify-center rounded-[28px] border border-neutral-200 bg-white">
-                      <span className="text-[11px] text-neutral-400">Load a Lottie JSON file to preview the animation.</span>
+                      <span className="text-[13px] text-muted-foreground">Load a Lottie JSON file to preview the animation.</span>
                     </div>
                   )}
 
@@ -215,14 +215,14 @@ export function AnimationEditor({ content, onChange }: AnimationEditorProps) {
                       <button
                         type="button"
                         onClick={togglePlay}
-                        className="flex h-9 w-9 items-center justify-center rounded-full border border-[#9eb9da] bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] transition-colors hover:bg-[#cedef0]"
+                        className="flex h-9 w-9 items-center justify-center rounded-full border border-primary bg-accent text-accent-foreground transition-colors hover:bg-accent"
                       >
                         {playing ? <Pause size={14} /> : <Play size={14} />}
                       </button>
                       <button
                         type="button"
                         onClick={replay}
-                        className="flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[11px] font-medium text-neutral-600 transition-colors hover:bg-neutral-50"
+                        className="flex items-center gap-1.5 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[13px] font-medium text-neutral-600 transition-colors hover:bg-neutral-50"
                       >
                         <RotateCcw size={11} />
                         Replay

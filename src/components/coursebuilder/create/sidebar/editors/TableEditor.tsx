@@ -101,10 +101,10 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
       sidebar={(
         <div className="space-y-3 px-4 py-4">
           <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
+            <p className="text-[13px] font-medium text-muted-foreground">
               Structure
             </p>
-            <p className="mt-1 text-[12px] text-neutral-700">
+            <p className="mt-1 text-sm text-neutral-700">
               {rows.length} rows × {columns.length} columns
             </p>
             <div className="mt-3 flex gap-2">
@@ -112,7 +112,7 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
                 type="button"
                 onClick={addColumn}
                 disabled={columns.length >= 8}
-                className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[10px] font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
+                className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[13px] font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
               >
                 <Plus size={10} /> Column
               </button>
@@ -120,7 +120,7 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
                 type="button"
                 onClick={addRow}
                 disabled={rows.length >= 50}
-                className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[10px] font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
+                className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[13px] font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
               >
                 <Plus size={10} /> Row
               </button>
@@ -128,27 +128,27 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
           </div>
 
           <div className="space-y-3 rounded-xl border border-neutral-200 bg-white px-4 py-3">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Options</p>
+            <p className="text-[13px] font-medium text-muted-foreground">Options</p>
             <div className="grid grid-cols-1 gap-3">
               <label className="space-y-1">
-                <span className="text-[11px] font-medium text-neutral-600">Row limit</span>
+                <span className="text-[13px] font-medium text-neutral-600">Row limit</span>
                 <input
                   type="number"
                   value={rowLimit}
                   min={1}
                   max={1000}
                   onChange={(e) => onChange("rowLimit", Number(e.target.value))}
-                  className="min-h-10 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                  className="min-h-10 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-neutral-400"
                 />
               </label>
               <label className="space-y-1">
-                <span className="text-[11px] font-medium text-neutral-600">Highlight rule</span>
+                <span className="text-[13px] font-medium text-neutral-600">Highlight rule</span>
                 <input
                   type="text"
                   value={highlightRule}
                   placeholder="e.g. value > 90"
                   onChange={(e) => onChange("highlightRule", e.target.value)}
-                  className="min-h-10 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none focus:border-neutral-400"
+                  className="min-h-10 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none focus:border-neutral-400"
                 />
               </label>
             </div>
@@ -162,7 +162,7 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
                 aria-label="Sortable columns"
                 className={[
                   "relative inline-flex h-7 w-12 shrink-0 items-center overflow-hidden rounded-full border p-[2px] transition-all",
-                  sortable ? "border-[#9eb9da] bg-[#dbe8f6]" : "border-neutral-300 bg-neutral-100",
+                  sortable ? "border-primary/40 bg-accent" : "border-neutral-300 bg-neutral-100",
                 ].join(" ")}
               >
                 <span className={[
@@ -170,11 +170,11 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
                   sortable ? "translate-x-5" : "translate-x-0",
                 ].join(" ")} />
               </button>
-              <span className="text-[11px] font-medium text-neutral-600">Sortable columns</span>
+              <span className="text-[13px] font-medium text-neutral-600">Sortable columns</span>
             </label>
           </div>
 
-          <p className="text-[10px] text-neutral-400">Tab advances cells. Enter moves to the same column on the next row.</p>
+          <p className="text-[13px] text-muted-foreground">Tab advances cells. Enter moves to the same column on the next row.</p>
         </div>
       )}
       preview={(
@@ -186,7 +186,7 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
             className="max-h-full w-full max-w-5xl"
             bodyClassName="overflow-auto p-5"
           >
-              <table ref={tableRef} className="w-full text-[11px] border-collapse">
+              <table ref={tableRef} className="w-full text-[13px] border-collapse">
                 <thead>
                   <tr className="bg-neutral-50">
                     {columns.map((col, ci) => (
@@ -196,7 +196,7 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
                             type="text"
                             value={col}
                             onChange={(e) => setColumn(ci, e.target.value)}
-                            className="w-full bg-transparent px-3 py-2.5 text-[11px] font-semibold text-neutral-700 outline-none"
+                            className="w-full bg-transparent px-3 py-2.5 text-[13px] font-semibold text-neutral-700 outline-none"
                           />
                           {columns.length > 1 && (
                             <button type="button" onClick={() => removeColumn(ci)} className="pr-1 text-neutral-300 hover:text-destructive shrink-0">
@@ -219,7 +219,7 @@ export function TableEditor({ content, onChange }: TableEditorProps) {
                             value={row[ci] ?? ""}
                             onChange={(e) => setCell(ri, ci, e.target.value)}
                             onKeyDown={(e) => handleCellKeyDown(e, ri, ci)}
-                            className="w-full bg-transparent px-3 py-2 text-[11px] text-neutral-700 outline-none focus:bg-primary/5"
+                            className="w-full bg-transparent px-3 py-2 text-[13px] text-neutral-700 outline-none focus:bg-primary/5"
                             placeholder="—"
                           />
                         </td>
