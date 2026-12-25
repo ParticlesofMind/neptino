@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { ArrowRight, RotateCcw } from "lucide-react"
 import type { StudentResponse } from "@/lib/student-work/response"
 import { chosen, isDirected, readScene, sceneAsks, stageAt, type Ask } from "@/lib/student-work/scene"
@@ -29,6 +29,7 @@ export function Scene({ card, response, onChange, readOnly, responseOf }: SceneP
   const [index, setIndex] = useState(0)
   /** Playing the finished scene without stopping. */
   const [isWatching, setIsWatching] = useState(false)
+  const frame = useRef<HTMLDivElement>(null)
 
   const step = script.steps[index]
   const { distance, pace } = stageAt(script, directions, phase === "opening" ? -1 : phase === "closing" ? script.steps.length : index)
@@ -40,7 +41,12 @@ export function Scene({ card, response, onChange, readOnly, responseOf }: SceneP
     setPhase(next >= script.steps.length ? "closing" : "playing")
     if (next >= script.steps.length) setIsWatching(false)
   }
-  const start = (watching: boolean) => { setIsWatching(watching); goTo(0) }
+  const start = (watching: boolean) => {
+    setIsWatching(watching)
+    goTo(0)
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    frame.current?.scrollIntoView({ block: "start", behavior: isStill ? "auto" : "smooth" })
+  }
 
   const option = step?.kind === "ask" ? chosen(step, directions) : undefined
   const afterAnswer = () => (option && option.hold > 0 ? setPhase("silence") : goTo(index + 1))
@@ -67,7 +73,7 @@ export function Scene({ card, response, onChange, readOnly, responseOf }: SceneP
   const panel = "border-t border-[#e0b070]/25 bg-[#120c09] px-5 pb-6 pt-5 sm:px-8 sm:pb-8"
 
   return (
-    <div className="relative flex min-h-[min(44rem,82dvh)] flex-col overflow-hidden bg-[#0d0907] text-[#f6ead6] sm:rounded-2xl">
+    <div ref={frame} className="relative flex min-h-[min(44rem,82dvh)] scroll-mt-16 flex-col overflow-hidden bg-[#0d0907] text-[#f6ead6] sm:rounded-2xl">
       <div aria-hidden className="absolute inset-x-0 top-0 z-20 h-1 bg-white/10">
         <div className="h-full bg-[#e0b070] transition-[width] duration-500" style={{ width: `${phase === "closing" ? 100 : phase === "opening" ? 0 : (index / script.steps.length) * 100}%` }} />
       </div>
@@ -84,14 +90,14 @@ export function Scene({ card, response, onChange, readOnly, responseOf }: SceneP
             <span className="block font-sans text-sm font-semibold" style={{ color: speakerColour(script, step.by) }}>
               {script.cast?.find(({ id }) => id === step.by)?.name}
             </span>
-            <span key={index} className="mt-2 block text-[1.45rem] font-light leading-snug tracking-[0.005em] sm:text-4xl sm:leading-tight">
+            <span key={index} className="mt-2 block font-voice text-[1.4rem] leading-snug sm:text-[1.9rem] sm:leading-[1.3]">
               {step.text.split("\n").map((row, rowIndex, rows) => {
                 const before = rows.slice(0, rowIndex).join(" ").split(/\s+/).filter(Boolean).length
                 return (
-                  <span key={rowIndex} className="block">
+                  <span key={rowIndex} className={`block ${rows.length > 1 ? "pl-6 -indent-6" : ""}`}>
                     {row.split(/\s+/).map((word, position) => (
                       <span key={position}>
-                        <span className="inline-block motion-safe:animate-[fade-in_0.5s_ease-out_both]" style={{ animationDelay: `${(before + position) * WORD_MS[pace]}ms` }}>{word}</span>{" "}
+                        <span className="inline-block indent-0 motion-safe:animate-[fade-in_0.5s_ease-out_both]" style={{ animationDelay: `${(before + position) * WORD_MS[pace]}ms` }}>{word}</span>{" "}
                       </span>
                     ))}
                   </span>
@@ -132,7 +138,7 @@ export function Scene({ card, response, onChange, readOnly, responseOf }: SceneP
       {phase === "answered" && option && (
         <div className={panel} role="status">
           <p className="font-sans text-sm font-semibold text-[#e0b070]">The text answers</p>
-          {option.evidence && <p className="mt-2 max-w-2xl text-2xl font-light leading-snug">‘{option.evidence}’</p>}
+          {option.evidence && <p className="mt-2 max-w-2xl font-voice text-2xl leading-snug">‘{option.evidence}’</p>}
           <p className="mt-2 max-w-2xl text-[17px] leading-relaxed">{option.answer}</p>
           <div className="mt-5 flex flex-wrap gap-2.5">
             <button type="button" className={LIGHT_BUTTON} onClick={afterAnswer}>Play on <ArrowRight aria-hidden className="h-4 w-4" /></button>

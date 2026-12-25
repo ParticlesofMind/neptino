@@ -39,7 +39,7 @@ export function Debate({ card, response, onChange, readOnly }: ActivityProps) {
       {position && (
         <div key={position.id} className="mt-8 motion-safe:animate-fade-up">
           <p className="font-sans text-sm font-semibold text-muted-foreground">Against you</p>
-          <blockquote className="mt-2 whitespace-pre-wrap text-2xl font-light leading-snug sm:text-3xl">{position.quote}</blockquote>
+          <blockquote className="mt-2 whitespace-pre-wrap font-voice text-2xl leading-snug sm:text-3xl">{position.quote}</blockquote>
           {position.source && <p className="mt-2 text-[15px] text-muted-foreground">{position.source}</p>}
           <p className="mt-4 max-w-2xl text-[17px] leading-relaxed">{position.challenge}</p>
 

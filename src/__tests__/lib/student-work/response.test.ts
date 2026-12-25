@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { CardType } from "@/components/coursebuilder/create/types"
-import { canHandIn, checkResponse, currentOrder, describeResponse, finalResponse, isComplete, taskKind } from "@/lib/student-work/response"
+import { canHandIn, checkResponse, currentOrder, describeResponse, finalResponse, isComplete, placedOrder, taskKind } from "@/lib/student-work/response"
 
 const card = (cardType: CardType, content: Record<string, unknown>) => ({ cardType, content })
 const choice = card("interactive", { interactionType: "multiple-choice", options: [{ text: "Sun", correct: true }, { text: "Moon" }] })
@@ -45,6 +45,13 @@ describe("student answers", () => {
     expect(isComplete(match, { matches: { Ice: "Solid" } })).toBe(false)
     expect(isComplete(blanks, { blanks: ["x", " "] })).toBe(false)
     expect(isComplete(card("code-editor", { code: "a = 1" }), { text: "a = 1 " })).toBe(false)
+  })
+
+  it("counts an order as finished only when every item is placed", () => {
+    expect(isComplete(order, {})).toBe(false)
+    expect(isComplete(order, { order: ["b", "a"] })).toBe(false)
+    expect(placedOrder(order, { order: ["b", "a"] })).toEqual(["b", "a"])
+    expect(isComplete(order, { order: ["b", "a", "c"] })).toBe(true)
   })
 
   it("describes an answer for the chat", () => {
