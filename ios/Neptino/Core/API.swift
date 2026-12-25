@@ -54,6 +54,13 @@ struct API {
         return url
     }
 
+    func atlas() async throws -> Data {
+        try await database("encyclopedia_items", query: [
+            "select": "id,title,knowledge_type,domain,era_label,summary,tags,metadata,encyclopedia_media(id,media_type,title,description,url)",
+            "order": "title.asc", "limit": "1000",
+        ])
+    }
+
     // MARK: The person
 
     func person(_ id: String) async throws -> Person? {

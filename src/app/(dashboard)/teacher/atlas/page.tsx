@@ -19,6 +19,11 @@ export default async function TeacherAtlasPage({
   const params = (await searchParams) ?? {}
   const d = await fetchAtlasPageData(params)
 
+  // The iPhone app has its own list of entries, and opens only this part of the page.
+  if (params.bring) {
+    return <AtlasRetrievalPanel overview={d.overview} sourceStatuses={d.sourceStatuses} initialQuery={d.queryText} />
+  }
+
   return (
     <div className="atlas-page atlas-sans -mx-4 -mt-8 -mb-8 lg:-mx-8">
       <div className="meridian-line meridian-left" />

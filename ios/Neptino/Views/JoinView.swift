@@ -42,7 +42,7 @@ struct JoinView: View {
                     }
             }
             VStack(alignment: .leading, spacing: 10) {
-                Text("Or use the link they sent you").font(.headline)
+                Text(DataScannerViewController.isSupported ? "Or use the link they sent you" : "Use the link your teacher sent you").font(.headline)
                 TextField("Paste the class link", text: $link)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                     .padding(.horizontal, 16).frame(minHeight: 54).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16))

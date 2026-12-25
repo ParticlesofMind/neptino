@@ -162,8 +162,8 @@ export function AtlasRetrievalPanel({ overview, sourceStatuses, initialQuery = "
       })
       const importedTitle = payload.entityCandidates?.[0]?.title ?? result.title
       setMessage(promote
-        ? `${importedTitle} was imported, promoted, and packed.`
-        : `${importedTitle} was imported for review.`)
+        ? `${importedTitle} is in the Atlas now.`
+        : `${importedTitle} is saved for review.`)
     } catch (importError) {
       setError(importError instanceof Error ? importError.message : "Atlas import failed.")
     } finally {
@@ -173,7 +173,7 @@ export function AtlasRetrievalPanel({ overview, sourceStatuses, initialQuery = "
 
   return (
     <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
-      <div className="rounded-lg border border-[var(--atlas-border)]/60 bg-[var(--atlas-bg-elevated)]/35 p-4 backdrop-blur-sm">
+      <div className="in-app:hidden rounded-lg border border-[var(--atlas-border)]/60 bg-[var(--atlas-bg-elevated)]/35 p-4 backdrop-blur-sm">
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {[
             ["Atlas entries", overview.localItems],
@@ -217,22 +217,22 @@ export function AtlasRetrievalPanel({ overview, sourceStatuses, initialQuery = "
         </div>
       </div>
 
-      <div className="rounded-lg border border-[var(--atlas-border)]/60 bg-[var(--atlas-bg-elevated)]/35 p-4 backdrop-blur-sm">
+      <div className="rounded-lg border border-[var(--atlas-border)]/60 bg-[var(--atlas-bg-elevated)]/35 p-4 backdrop-blur-sm in-app:border-0 in-app:bg-transparent in-app:p-0">
         <form onSubmit={(event) => void handleSubmit(event)} className="space-y-3">
           <div className="relative">
             <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--atlas-text-dim)]" />
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search external Atlas sources"
-              className="h-10 w-full rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] pl-9 pr-3 text-sm text-[var(--atlas-text)] outline-none transition-colors placeholder:text-[var(--atlas-text-dim)] focus:border-[var(--primary)]"
+              placeholder="Search outside sources"
+              className="h-10 in-app:h-13 in-app:rounded-2xl in-app:text-base w-full rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] pl-9 pr-3 text-sm text-[var(--atlas-text)] outline-none transition-colors placeholder:text-[var(--atlas-text-dim)] focus:border-[var(--primary)]"
             />
           </div>
           <div className="flex gap-2">
             <select
               value={resourceType}
               onChange={(event) => setResourceType(event.target.value as AtlasResourceType)}
-              className="h-9 min-w-0 flex-1 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-2 text-xs font-semibold text-[var(--atlas-text)] outline-none focus:border-[var(--primary)]"
+              className="h-9 in-app:h-12 in-app:rounded-2xl in-app:text-base min-w-0 flex-1 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-2 text-xs font-semibold text-[var(--atlas-text)] outline-none focus:border-[var(--primary)]"
             >
               {RESOURCE_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>{option.label}</option>
@@ -241,10 +241,10 @@ export function AtlasRetrievalPanel({ overview, sourceStatuses, initialQuery = "
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3 text-xs font-semibold text-[var(--atlas-text)] transition-colors hover:border-[var(--primary)]/50 disabled:cursor-wait disabled:text-[var(--atlas-text-dim)]"
+              className="inline-flex h-9 in-app:h-12 in-app:rounded-2xl in-app:px-5 in-app:text-base items-center justify-center gap-2 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-3 text-xs font-semibold text-[var(--atlas-text)] transition-colors hover:border-[var(--primary)]/50 disabled:cursor-wait disabled:text-[var(--atlas-text-dim)]"
             >
               <Database size={14} />
-              {busy ? "Searching" : "Retrieve"}
+              {busy ? "Searching" : "Search"}
             </button>
           </div>
         </form>
@@ -268,8 +268,8 @@ export function AtlasRetrievalPanel({ overview, sourceStatuses, initialQuery = "
                       <span className="rounded-full border border-[var(--atlas-border)] px-2 py-0.5 text-[10px] text-[var(--atlas-text-dim)]">{result.license}</span>
                     )}
                   </div>
-                  <h3 className="mt-2 line-clamp-1 text-sm font-semibold text-[var(--atlas-text)]">{result.title}</h3>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[var(--atlas-text-dim)]">
+                  <h3 className="mt-2 line-clamp-1 in-app:line-clamp-2 text-sm in-app:text-base font-semibold text-[var(--atlas-text)]">{result.title}</h3>
+                  <p className="mt-1 line-clamp-2 text-xs in-app:text-sm leading-relaxed text-[var(--atlas-text-dim)]">
                     {result.description ?? "No source description available."}
                   </p>
                 </div>
@@ -292,24 +292,24 @@ export function AtlasRetrievalPanel({ overview, sourceStatuses, initialQuery = "
                       type="button"
                       onClick={() => void importResult(result, false)}
                       disabled={Boolean(importingKey)}
-                      className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-2.5 text-[11px] font-semibold text-[var(--atlas-text)] transition-colors hover:border-[var(--primary)]/50 disabled:cursor-wait disabled:text-[var(--atlas-text-dim)]"
+                      className="inline-flex h-8 in-app:h-11 in-app:px-4 in-app:text-sm items-center justify-center gap-1.5 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)] px-2.5 text-[11px] font-semibold text-[var(--atlas-text)] transition-colors hover:border-[var(--primary)]/50 disabled:cursor-wait disabled:text-[var(--atlas-text-dim)]"
                     >
                       <Database size={13} />
-                      {importingKey === `${result.sourceId}:${result.externalId}:import` ? "Importing" : importedKeys.has(`${result.sourceId}:${result.externalId}`) ? "Imported" : "Import"}
+                      {importingKey === `${result.sourceId}:${result.externalId}:import` ? "Importing" : importedKeys.has(`${result.sourceId}:${result.externalId}`) ? "Saved" : "Save for review"}
                     </button>
                     <button
                       type="button"
                       onClick={() => void importResult(result, true)}
                       disabled={Boolean(importingKey)}
-                      className="inline-flex h-8 items-center justify-center gap-1.5 rounded-md border border-[var(--primary)]/35 bg-[var(--primary)]/10 px-2.5 text-[11px] font-semibold text-[var(--primary)] transition-colors hover:border-[var(--primary)]/60 disabled:cursor-wait disabled:text-[var(--atlas-text-dim)]"
+                      className="inline-flex h-8 in-app:h-11 in-app:px-4 in-app:text-sm items-center justify-center gap-1.5 rounded-md border border-[var(--primary)]/35 bg-[var(--primary)]/10 px-2.5 text-[11px] font-semibold text-[var(--primary)] transition-colors hover:border-[var(--primary)]/60 disabled:cursor-wait disabled:text-[var(--atlas-text-dim)]"
                     >
                       <CheckCircle2 size={13} />
-                      {importingKey === `${result.sourceId}:${result.externalId}:promote` ? "Promoting" : "Import and promote"}
+                      {importingKey === `${result.sourceId}:${result.externalId}:promote` ? "Adding" : "Add to the Atlas"}
                     </button>
                   </>
                 ) : (
                   <span className="rounded-md border border-[var(--atlas-border)] px-2.5 py-1 text-[11px] text-[var(--atlas-text-dim)]">
-                    Import connector pending
+                    Can only be viewed for now
                   </span>
                 )}
               </div>
@@ -318,7 +318,7 @@ export function AtlasRetrievalPanel({ overview, sourceStatuses, initialQuery = "
 
           {!busy && results.length === 0 && (
             <div className="rounded-md border border-dashed border-[var(--atlas-border)] bg-[var(--atlas-bg)]/40 px-3 py-6 text-center text-xs text-[var(--atlas-text-dim)]">
-              External results appear after retrieval.
+              Search for a person, work, place or idea to bring it into the Atlas.
             </div>
           )}
         </div>

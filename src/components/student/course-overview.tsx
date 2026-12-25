@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, type CSSProperties } from "react"
+import { useMemo, useSyncExternalStore, type CSSProperties } from "react"
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react"
 import { coverOf, isDone, nextOf, progressOf, type LessonProgress } from "./course-progress"
 import { CourseClosed, LoadFailed, PageSkeleton } from "./page-states"
@@ -15,7 +15,11 @@ function describe({ steps, tasks, handedIn, hasFeedback }: LessonProgress): stri
   return parts.join(", ")
 }
 
+const subscribeToNothing = () => () => {}
+
 export function CourseOverview({ courseId }: { courseId: string }) {
+  // The builder's Preview shows this page in a frame, next to its own way back.
+  const isFramed = useSyncExternalStore(subscribeToNothing, () => window !== window.parent, () => false)
   const { course, work, loading, failed, refresh } = useStudentCourse(courseId)
   const lessons = useMemo(() => {
     const rows = new Map((work?.rows ?? []).map((row) => [row.card_id, row]))
@@ -40,9 +44,11 @@ export function CourseOverview({ courseId }: { courseId: string }) {
     <main className="w-full pb-16">
       <div className="ink stage" style={next && stageStyle(course.sessions, next.session)}>
         <div className="mx-auto w-full max-w-[72rem] px-4 pb-10 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:px-8 sm:pb-16 sm:pt-6">
-          <Link target={course.isPreview ? "_top" : undefined} href={course.isPreview ? `/teacher/coursebuilder?id=${courseId}&view=launch` : "/student"} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-sans text-[15px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
-            <ArrowLeft aria-hidden className="h-4 w-4" /> {course.isPreview ? "Back to Launch" : "My courses"}
-          </Link>
+          {!isFramed && (
+            <Link target={course.isPreview ? "_top" : undefined} href={course.isPreview ? `/teacher/coursebuilder?id=${courseId}&view=launch` : "/student"} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-sans text-[15px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+              <ArrowLeft aria-hidden className="h-4 w-4" /> {course.isPreview ? "Back to Launch" : "My courses"}
+            </Link>
+          )}
           {course.isPreview && <p className="mt-4 max-w-[60ch] text-base leading-relaxed">You are looking at your course as a student sees it. Answers you try here are not saved.</p>}
           <h1 className="mt-16 max-w-[14ch] text-[clamp(2.75rem,9vw,7.5rem)] font-bold leading-[0.94] tracking-[-0.045em] [text-wrap:balance] [overflow-wrap:anywhere] sm:mt-28">{course.name}</h1>
           <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">

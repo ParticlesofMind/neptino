@@ -267,7 +267,7 @@ function Opening({ session, picture, heading, title }: { session: CourseSession;
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={text("url")} alt={text("alt")} className="absolute inset-0 h-full w-full animate-fade-in object-cover" />
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(14_17_22/0.92),rgb(14_17_22/0.55)_45%,rgb(14_17_22/0.1))]" />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(14_17_22/0.94),rgb(14_17_22/0.68)_45%,rgb(14_17_22/0.15))]" />
         </>
       )}
       <div className="relative mx-auto w-full max-w-[72rem] px-4 pb-8 pt-24 sm:px-8 sm:pb-14">

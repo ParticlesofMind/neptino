@@ -69,7 +69,7 @@ struct Cover: View {
             } else {
                 Picture(address: lesson.cover)
             }
-            LinearGradient(stops: [.init(color: .clear, location: 0.2), .init(color: .black.opacity(0.75), location: 1)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: .black.opacity(0.1), location: 0), .init(color: .black.opacity(0.55), location: 0.5), .init(color: .black.opacity(0.85), location: 1)], startPoint: .top, endPoint: .bottom)
                 .opacity(lesson.cover == nil ? 0.35 : 1)
         }
         .clipped()

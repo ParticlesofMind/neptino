@@ -9,6 +9,7 @@ final class Account {
     let api: API
     let library: Library
     let classroom: Classroom
+    let atlas: Atlas
     let keeper: Keeper
     let alerts: Alerts
     private(set) var person: Person?
@@ -25,6 +26,7 @@ final class Account {
         shelf = Shelf(userId: userId)
         library = Library(api: api, shelf: shelf)
         classroom = Classroom(api: api, shelf: shelf, userId: userId)
+        atlas = Atlas(api: api, shelf: shelf)
         keeper = Keeper(shelf: shelf)
         alerts = Alerts(shelf: shelf)
         person = shelf.read("person", as: Person.self)

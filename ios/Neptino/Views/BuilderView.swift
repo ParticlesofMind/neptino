@@ -65,19 +65,3 @@ private struct Builder: View {
             .onDisappear { Task { await account.classroom.refresh() } }
     }
 }
-
-struct AtlasView: View {
-    var body: some View {
-        NavigationStack {
-            PageHost(url: Site.page("/teacher/atlas")) { page in
-                WebPageView(page: page, bottomSpace: 96)
-                    .ignoresSafeArea(edges: .bottom)
-                    .overlay { PageCover(page: page) }
-                    .toolbar {
-                        if page.canGoBack { ToolbarItem(placement: .topBarLeading) { Button("Back", systemImage: "chevron.left") { page.view.goBack() } } }
-                    }
-            }
-            .navigationTitle("Atlas").navigationBarTitleDisplayMode(.inline)
-        }
-    }
-}
