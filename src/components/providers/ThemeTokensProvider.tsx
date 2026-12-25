@@ -5,19 +5,19 @@ import { useEffect } from "react"
 export const THEME_TOKENS_KEY = "neptino-theme-tokens"
 
 export const DEFAULT_TOKENS: Record<string, string> = {
-  "--primary":              "#4a94ff",
+  "--primary":              "#2467d4",
   "--primary-foreground":   "#ffffff",
   "--secondary":            "#00ccb3",
   "--secondary-foreground": "#ffffff",
   "--background":           "#ffffff",
   "--foreground":           "#171717",
-  "--muted":                "#f5f5f5",
-  "--muted-foreground":     "#737373",
-  "--accent":               "#f5f9ff",
-  "--accent-foreground":    "#3a6ea0",
-  "--destructive":          "#ef4444",
+  "--muted":                "#f0f1f3",
+  "--muted-foreground":     "#62666d",
+  "--accent":               "#eef4fe",
+  "--accent-foreground":    "#1c4f9f",
+  "--destructive":          "#c93434",
   "--destructive-foreground": "#ffffff",
-  "--border":               "#e5e5e5",
+  "--border":               "#e2e4e8",
   "--radius":               "0.5rem",
 }
 

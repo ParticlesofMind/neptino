@@ -127,7 +127,7 @@ export function CurriculumSection({ courseId }: { courseId: string | null }) {
   })
 
   useCurriculumPersistence({
-    courseId, moduleOrg, contentVolume, courseType, certificateMode,
+    courseId, hydrated: curriculumHydrated, moduleOrg, contentVolume, courseType, certificateMode,
     effectiveSessionCount, moduleCount, moduleNames, topics, objectives, tasks,
     sequencingMode, namingRules, sessionRows, scheduleEntries,
     optCtx, previewMode, lastAction, generationSettingsRef,

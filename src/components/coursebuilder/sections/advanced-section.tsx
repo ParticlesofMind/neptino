@@ -6,7 +6,7 @@ import {
   SetupSection,
   deleteCourseById,
   DANGER_ACTION_BUTTON_CLASS,
-  PRIMARY_ACTION_BUTTON_CLASS,
+  SECONDARY_ACTION_BUTTON_CLASS,
 } from "@/components/coursebuilder"
 
 export function AdvancedSection({ courseId }: { courseId: string | null }) {
@@ -29,11 +29,10 @@ export function AdvancedSection({ courseId }: { courseId: string | null }) {
   }
 
   return (
-    <SetupSection title="Advanced Settings" description="Destructive actions and advanced configuration.">
-      <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-5 space-y-3">
-        <h3 className="text-sm font-semibold text-destructive">Danger Zone</h3>
-        <p className="text-sm text-muted-foreground">
-          Once you delete a course, there is no going back. Please be certain.
+    <SetupSection title="Delete course" description="Remove this course and everything in it.">
+      <div className="max-w-2xl space-y-4 rounded-xl bg-destructive/5 p-5">
+        <p className="text-[15px] text-foreground">
+          Deleting a course cannot be undone.
         </p>
         {!confirm ? (
           <button
@@ -42,12 +41,12 @@ export function AdvancedSection({ courseId }: { courseId: string | null }) {
             onClick={() => setConfirm(true)}
             className={DANGER_ACTION_BUTTON_CLASS}
           >
-            Delete Course
+            Delete course
           </button>
         ) : (
           <div className="space-y-3">
             <p className="text-sm font-medium text-destructive">
-              Are you sure? This action cannot be undone.
+              Delete this course for good?
             </p>
             <div className="flex gap-2">
               <button
@@ -56,13 +55,13 @@ export function AdvancedSection({ courseId }: { courseId: string | null }) {
                 disabled={deleting}
                 className={DANGER_ACTION_BUTTON_CLASS}
               >
-                {deleting ? "Deleting..." : "Yes, Delete Course"}
+                {deleting ? "Deleting..." : "Yes, delete it"}
               </button>
               <button
                 type="button"
                 onClick={() => { setConfirm(false); setDeleteError(null) }}
                 disabled={deleting}
-                className={PRIMARY_ACTION_BUTTON_CLASS}
+                className={SECONDARY_ACTION_BUTTON_CLASS}
               >
                 Cancel
               </button>

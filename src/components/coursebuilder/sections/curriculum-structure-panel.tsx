@@ -15,6 +15,7 @@ import {
   GENERATION_ACTION_CONFIG,
 } from "./curriculum-section-utils"
 import { Divider, RadioCard } from "./curriculum-primitives"
+import { Field } from "@/components/ui/field"
 
 export interface CurriculumStructurePanelProps {
   moduleOrg: string
@@ -159,14 +160,13 @@ export function CurriculumStructurePanel(props: CurriculumStructurePanelProps) {
           />
         ))}
       </div>
-      <div>
-        <FieldLabel>Include certificate</FieldLabel>
+      <Field label="Include certificate">
         <SelectInput value={props.certificateMode} onChange={(e) => props.setCertificateMode(e.target.value as CertificateMode)}>
           <option value="end-module">At the end of each module</option>
           <option value="end-course">At the end of the course</option>
           <option value="never">Never</option>
         </SelectInput>
-      </div>
+      </Field>
 
       <Divider label="Naming Conventions" />
       <p className="text-sm text-muted-foreground -mt-4 mb-3">How generated content items should be named.</p>

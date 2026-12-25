@@ -5,7 +5,9 @@ import { useSearchParams } from "next/navigation"
 import { computePageConfig } from "@/lib/page-config"
 import type { CanvasPageConfig } from "@/lib/page-config"
 import { evaluateCourseSetupReadiness } from "@/lib/curriculum/setup-readiness"
-import { getCurrentAuthUser, selectCourseById } from "@/components/coursebuilder"
+import { getCurrentAuthUser } from "@/components/coursebuilder/course-auth"
+import { selectCourseById } from "@/components/coursebuilder/course-queries"
+import { onCourseRowPatch } from "@/components/coursebuilder/course-row-events"
 import type { View, CourseCreatedData } from "@/components/coursebuilder/builder-types"
 import {
   type SectionId,
@@ -35,7 +37,10 @@ export function useCourseBuilderState() {
   const [completedSetupSections, setCompletedSetupSections] = useState<Record<string, boolean>>({})
   const completionFetchRef = useRef<{ courseId: string | null; at: number }>({ courseId: null, at: 0 })
 
+  const courseRowRef = useRef<Record<string, unknown>>({})
+
   const hydrateSectionCompletion = useCallback((raw: Record<string, unknown>) => {
+    courseRowRef.current = raw
     const report = evaluateCourseSetupReadiness(raw)
     setCompletedSetupSections(
       report.sections.reduce<Record<string, boolean>>((acc, section) => {
@@ -44,6 +49,14 @@ export function useCourseBuilderState() {
       }, {}),
     )
   }, [])
+
+  // Tick sections off as they are filled in, rather than on the next page load.
+  useEffect(() => {
+    if (!courseId) return
+    return onCourseRowPatch((id, patch) => {
+      if (id === courseId) hydrateSectionCompletion({ ...courseRowRef.current, ...patch })
+    })
+  }, [courseId, hydrateSectionCompletion])
 
   useEffect(() => {
     if (!urlCourseId) return

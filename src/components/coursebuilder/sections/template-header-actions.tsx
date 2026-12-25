@@ -212,7 +212,7 @@ export function TemplateHeaderActions({
                     value={createDescription}
                     onChange={(e) => onChangeCreateDescription(e.target.value)}
                     placeholder="Short description"
-                    className="mt-1 w-full resize-none rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/50"
+                    className="mt-1 w-full resize-none rounded-md border border-border bg-background px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/50 pointer-coarse:text-base"
                   />
                 </label>
               </div>

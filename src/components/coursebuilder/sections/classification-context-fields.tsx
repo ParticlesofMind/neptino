@@ -72,7 +72,7 @@ export function ClassificationContextFields({
           onChange={(e) => setPriorKnowledge(e.target.value.slice(0, 500))}
           placeholder="e.g., Students have completed Algebra I and basic geometry. They can solve linear equations and understand coordinate planes."
           rows={3}
-          className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
+          className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 pointer-coarse:text-base"
         />
         <p className="mt-1 text-right text-[11px] text-muted-foreground">{priorKnowledge.length}/500</p>
       </div>
@@ -199,7 +199,7 @@ export function ClassificationContextFields({
           onChange={(e) => setApplicationContext(e.target.value.slice(0, 500))}
           placeholder="e.g., This biology course is taught through a medical sciences lens. Examples should use clinical scenarios, patient cases, and healthcare applications."
           rows={3}
-          className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
+          className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 pointer-coarse:text-base"
         />
         <p className="mt-1 text-right text-[11px] text-muted-foreground">{applicationContext.length}/500</p>
       </div>

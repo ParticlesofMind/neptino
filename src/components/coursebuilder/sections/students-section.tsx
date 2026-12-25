@@ -22,6 +22,8 @@ import {
   rosterStudentFromRecord,
   type RosterStudent,
 } from "./roster-file"
+import { Field } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/input"
 
 export function StudentsSection({ courseId }: { courseId: string | null }) {
   type StudentsOverviewRow = {
@@ -200,26 +202,23 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
               <p className="text-xs text-muted-foreground mt-0.5">Add students one by one or paste bulk CSV.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <FieldLabel>First Name</FieldLabel>
+              <Field label="First Name">
                 <TextInput
                   value={firstName}
                   onChange={(e) => setFirstName(e.target.value)}
                   placeholder="Jane"
                   disabled={method !== "manual"}
                 />
-              </div>
-              <div>
-                <FieldLabel>Last Name</FieldLabel>
+              </Field>
+              <Field label="Last Name">
                 <TextInput
                   value={lastName}
                   onChange={(e) => setLastName(e.target.value)}
                   placeholder="Doe"
                   disabled={method !== "manual"}
                 />
-              </div>
-              <div>
-                <FieldLabel>Email</FieldLabel>
+              </Field>
+              <Field label="Email">
                 <TextInput
                   type="email"
                   value={email}
@@ -228,10 +227,9 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
                   disabled={method !== "manual"}
                 />
                 {emailError && <p className="mt-1 text-xs text-destructive">{emailError}</p>}
-              </div>
+              </Field>
             </div>
-            <div>
-              <FieldLabel>Learning Style Preference</FieldLabel>
+            <Field label="Learning Style Preference">
               <SelectInput
                 value={learningStyle}
                 onChange={(e) => setLearningStyle(e.target.value)}
@@ -244,9 +242,8 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
                 <option value="kinesthetic">Kinesthetic</option>
                 <option value="mixed">Mixed/No strong preference</option>
               </SelectInput>
-            </div>
-            <div>
-              <FieldLabel>Learning Differences</FieldLabel>
+            </Field>
+            <Field label="Learning Differences">
               <SelectInput
                 value={learningDifferences}
                 onChange={(e) => setLearningDifferences(e.target.value)}
@@ -257,19 +254,17 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
                 <option value="identified">Identified learning differences</option>
                 <option value="accommodations">IEP/504 accommodations</option>
               </SelectInput>
-            </div>
+            </Field>
             {(learningDifferences === "identified" || learningDifferences === "accommodations") && (
-              <div>
-                <FieldLabel hint="optional">Accommodations & Notes</FieldLabel>
-                <textarea
+              <Field label="Accommodations & Notes" optional>
+                <Textarea
                   rows={3}
                   value={accommodations}
                   onChange={(e) => setAccommodations(e.target.value)}
                   placeholder="e.g., extended time, reduced reading load, assistive tech"
                   disabled={method !== "manual"}
-                  className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 disabled:opacity-60"
                 />
-              </div>
+              </Field>
             )}
             <button
               type="button"
@@ -290,7 +285,7 @@ export function StudentsSection({ courseId }: { courseId: string | null }) {
                 onChange={(e) => setBulkEntry(e.target.value)}
                 placeholder={"Jane,Doe,jane@school.org,12345\nJohn,Smith,john@school.org,12346"}
                 disabled={method !== "manual"}
-                className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 disabled:opacity-60"
+                className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 disabled:opacity-60 pointer-coarse:text-base"
               />
               <p className="mt-1 text-xs text-muted-foreground">Format: First, Last, Email, optional ID</p>
               {bulkError && <p className="mt-1 text-xs text-destructive">{bulkError}</p>}

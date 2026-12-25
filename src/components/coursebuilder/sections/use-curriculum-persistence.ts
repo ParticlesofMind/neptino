@@ -1,7 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useRef } from "react"
-import { updateCourseById } from "@/components/coursebuilder"
+import { useCallback, useRef } from "react"
+import { updateCourseById, useDebouncedChangeSave } from "@/components/coursebuilder"
 import type { GenerationAction, NamingRules } from "@/lib/curriculum/ai-generation-service"
 import type { CertificateMode } from "./curriculum-derived"
 import type { CurriculumSessionRow, ScheduleGeneratedEntry, PreviewMode } from "./curriculum-section-utils"
@@ -9,6 +9,8 @@ import type { MutableRefObject } from "react"
 
 export interface CurriculumPersistenceParams {
   courseId: string | null
+  /** False until the saved row has been applied. Nothing is written before then. */
+  hydrated: boolean
   moduleOrg: string
   contentVolume: string
   courseType: string
@@ -139,16 +141,11 @@ export function useCurriculumPersistence(params: CurriculumPersistenceParams) {
     p.generationSettingsRef.current = next
   }, [])
 
-  // ── Debounced curriculum_data save ────────────────────────────────────────
+  // ── Autosave ──────────────────────────────────────────────────────────────
   //
-  // useDebouncedChangeSave watches the callback reference for changes.
-  // handleSave has an empty deps array (reads via paramsRef) so its reference
-  // never changes — the debounce would therefore fire only once and be skipped
-  // by the isFirstRun guard, meaning saves would never run.
-  //
-  // Fix: watch a serialized fingerprint of the key fields we want to save.
-  // When any value changes the fingerprint changes, the effect re-runs, and
-  // the 800 ms debounce fires handleSave with fresh data from paramsRef.
+  // Both save functions read the latest values from paramsRef, so they are
+  // wrapped in callbacks keyed on a fingerprint of the fields that matter.
+  // A changed fingerprint gives a new callback, which restarts the debounce.
 
   const sessionRowsFingerprint = params.sessionRows
     .map((r) => [
@@ -168,18 +165,8 @@ export function useCurriculumPersistence(params: CurriculumPersistenceParams) {
   const moduleNamesFingerprint = params.moduleNames.join(",")
   const namingRulesFingerprint = `${params.namingRules.lessonTitleRule}:${params.namingRules.topicRule}:${params.namingRules.objectiveRule}:${params.namingRules.taskRule}`
 
-  const isFirstCurriculumSave = useRef(true)
-  useEffect(() => {
-    if (!params.courseId) return
-    if (isFirstCurriculumSave.current) {
-      isFirstCurriculumSave.current = false
-      return
-    }
-    const timer = setTimeout(() => { void handleSave() }, 800)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    params.courseId,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const saveCurriculum = useCallback(() => handleSave(), [
     params.moduleOrg,
     params.contentVolume,
     params.courseType,
@@ -194,21 +181,10 @@ export function useCurriculumPersistence(params: CurriculumPersistenceParams) {
     moduleNamesFingerprint,
     namingRulesFingerprint,
   ])
+  useDebouncedChangeSave(saveCurriculum, 800, Boolean(params.courseId) && params.hydrated)
 
-  // ── Debounced generation_settings save ────────────────────────────────────
-
-  const isFirstGenSave = useRef(true)
-  useEffect(() => {
-    if (!params.courseId) return
-    if (isFirstGenSave.current) {
-      isFirstGenSave.current = false
-      return
-    }
-    const timer = setTimeout(() => { void persistGenerationSettings() }, 600)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    params.courseId,
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const saveGenerationSettings = useCallback(() => persistGenerationSettings(), [
     params.optCtx.schedule,
     params.optCtx.structure,
     params.optCtx.existing,
@@ -222,6 +198,7 @@ export function useCurriculumPersistence(params: CurriculumPersistenceParams) {
     params.effectiveSessionCount,
     sessionRowsFingerprint,
   ])
+  useDebouncedChangeSave(saveGenerationSettings, 600, Boolean(params.courseId) && params.hydrated)
 
   return { handleSave, persistGenerationSettings }
 }

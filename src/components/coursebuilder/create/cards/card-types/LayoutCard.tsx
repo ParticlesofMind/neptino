@@ -18,6 +18,8 @@
 
 import { useDroppable, useDndContext } from "@dnd-kit/core"
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type SyntheticEvent } from "react"
+import "react-grid-layout/css/styles.css"
+import "react-resizable/css/styles.css"
 import ReactGridLayout, {
   noCompactor,
   useContainerWidth,

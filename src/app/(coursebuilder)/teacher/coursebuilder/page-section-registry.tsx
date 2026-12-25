@@ -22,6 +22,7 @@ import {
   Database,
   Settings,
 } from "lucide-react"
+import { Eye as PreviewIcon, PenTool, Rocket, SlidersHorizontal } from "lucide-react"
 import type { View } from "@/components/coursebuilder/builder-types"
 
 export type SectionId = string
@@ -35,18 +36,15 @@ export const VIEW_LABELS: Record<View, string> = {
   launch:  "Launch",
 }
 
+export const VIEW_ICONS: Record<View, React.ComponentType<{ className?: string }>> = {
+  setup:   SlidersHorizontal,
+  create:  PenTool,
+  preview: PreviewIcon,
+  launch:  Rocket,
+}
+
 export function isView(value: string | null): value is View {
   return typeof value === "string" && VIEW_SEQUENCE.includes(value as View)
-}
-
-export function getPrevView(v: View): View | null {
-  const idx = VIEW_SEQUENCE.indexOf(v)
-  return idx > 0 ? VIEW_SEQUENCE[idx - 1] : null
-}
-
-export function getNextView(v: View): View | null {
-  const idx = VIEW_SEQUENCE.indexOf(v)
-  return idx < VIEW_SEQUENCE.length - 1 ? VIEW_SEQUENCE[idx + 1] : null
 }
 
 export interface SectionItem {
@@ -69,7 +67,7 @@ export function hasText(value: unknown): boolean {
 export function getSections(): SectionGroup[] {
   return [
     {
-      heading: "REQUIRED",
+      heading: "Required",
       items: [
         { id: "essentials", label: "Essentials", icon: FileText },
         { id: "classification", label: "Classification", icon: AlignJustify },
@@ -78,43 +76,47 @@ export function getSections(): SectionGroup[] {
       ],
     },
     {
-      heading: "OPTIONAL",
+      heading: "Optional",
       items: [
         { id: "students", label: "Students", icon: Users },
         { id: "pedagogy", label: "Pedagogy", icon: BookOpen },
         { id: "templates", label: "Templates", icon: LayoutTemplate },
         { id: "resources", label: "Resources", icon: BookOpen },
-        { id: "page-setup", label: "Page Setup", icon: Layers },
-        { id: "llm", label: "AI Model", icon: Brain },
+        { id: "page-setup", label: "Page setup", icon: Layers },
+        { id: "llm", label: "AI model", icon: Brain },
         { id: "context", label: "Context", icon: Braces },
         { id: "interface", label: "Interface", icon: Monitor },
       ],
     },
     {
-      heading: "PUBLISH",
+      heading: "Publish",
       items: [
-        { id: "visibility", label: "Course Visibility", icon: Eye },
+        { id: "visibility", label: "Visibility", icon: Eye },
         { id: "marketplace", label: "Marketplace", icon: Store },
-        { id: "pricing", label: "Pricing & Monetization", icon: DollarSign },
-        { id: "integrations", label: "External Integrations", icon: Plug },
+        { id: "pricing", label: "Pricing", icon: DollarSign },
+        { id: "integrations", label: "Integrations", icon: Plug },
         { id: "communication", label: "Communication", icon: MessageSquare },
       ],
     },
     {
-      heading: "ADVANCED",
+      heading: "Advanced",
       items: [
-        { id: "data-management", label: "Data Management", icon: Database },
-        { id: "advanced", label: "Advanced Settings", icon: Settings },
+        { id: "data-management", label: "Data management", icon: Database },
+        { id: "advanced", label: "Delete course", icon: Settings },
       ],
     },
   ]
 }
 
 export function getSetupSectionIds() {
-  return getSections().find((group) => group.heading === "REQUIRED")?.items.map((item) => item.id) ?? []
+  return getSections().find((group) => group.heading === "Required")?.items.map((item) => item.id) ?? []
 }
 
 export const ALL_SECTION_IDS = getSections().flatMap((group) => group.items.map((item) => item.id))
+
+export function getSectionLabel(id: SectionId): string {
+  return getSections().flatMap((group) => group.items).find((item) => item.id === id)?.label ?? ""
+}
 
 export function isSectionId(value: string | null): value is SectionId {
   return typeof value === "string" && ALL_SECTION_IDS.includes(value)

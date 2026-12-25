@@ -1,28 +1,36 @@
 "use client"
 
 import { Children, useState, type ReactNode } from "react"
+import { Segmented } from "@/components/ui/segmented"
+import { buttonVariants } from "@/components/ui/button"
 
 export type SaveStatus = "empty" | "saving" | "saved" | "error"
 
-export const PRIMARY_ACTION_BUTTON_CLASS = "inline-flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-4 py-2 text-sm font-medium text-accent-foreground backdrop-blur-sm transition hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-foreground/60"
-export const PRIMARY_ACTION_BUTTON_SM_CLASS = "inline-flex items-center gap-2 rounded-md border border-primary/30 bg-primary/10 px-3 py-1.5 text-xs font-medium text-accent-foreground backdrop-blur-sm transition hover:bg-primary/15 focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-foreground/60"
-export const SECONDARY_ACTION_BUTTON_CLASS = "inline-flex items-center gap-2 rounded-md border border-secondary/30 bg-secondary/10 px-4 py-2 text-sm font-medium text-[#0d7a6b] backdrop-blur-sm transition hover:bg-secondary/15 focus:outline-none focus:ring-2 focus:ring-secondary/30 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-foreground/60"
-export const SECONDARY_ACTION_BUTTON_SM_CLASS = "inline-flex items-center gap-2 rounded-md border border-secondary/30 bg-secondary/10 px-3 py-1.5 text-xs font-medium text-[#0d7a6b] backdrop-blur-sm transition hover:bg-secondary/15 focus:outline-none focus:ring-2 focus:ring-secondary/30 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-foreground/60"
-export const DANGER_ACTION_BUTTON_CLASS = "inline-flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2 text-sm font-medium text-destructive backdrop-blur-sm transition hover:bg-destructive/15 focus:outline-none focus:ring-2 focus:ring-destructive/30 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-foreground/60"
-export const DANGER_ACTION_BUTTON_SM_CLASS = "inline-flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive backdrop-blur-sm transition hover:bg-destructive/15 focus:outline-none focus:ring-2 focus:ring-destructive/30 disabled:cursor-not-allowed disabled:border-border disabled:bg-muted disabled:text-foreground/60"
-export const SEGMENTED_CONTROL_GROUP_CLASS = "flex gap-1 rounded-lg border border-border bg-muted/50 p-1"
-export const SEGMENTED_CONTROL_BUTTON_BASE_CLASS = "flex-1 rounded-md border px-3 py-1.5 text-xs font-medium transition focus:outline-none"
-export const SEGMENTED_CONTROL_BUTTON_ACTIVE_CLASS = "border-primary/35 bg-primary/10 text-accent-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
-export const SEGMENTED_CONTROL_BUTTON_INACTIVE_CLASS = "border-transparent text-muted-foreground hover:text-foreground"
+// Class strings for call sites that style a raw <button>. New code should use Button.
+export const PRIMARY_ACTION_BUTTON_CLASS = buttonVariants({ variant: "primary" })
+export const PRIMARY_ACTION_BUTTON_SM_CLASS = buttonVariants({ variant: "primary", size: "sm" })
+export const SECONDARY_ACTION_BUTTON_CLASS = buttonVariants({ variant: "outline" })
+export const SECONDARY_ACTION_BUTTON_SM_CLASS = buttonVariants({ variant: "outline", size: "sm" })
+const QUIET_DANGER_CLASS = "text-destructive hover:border-destructive/40 hover:bg-destructive/5 focus-visible:outline-destructive"
+export const DANGER_ACTION_BUTTON_CLASS = buttonVariants({ variant: "outline", className: QUIET_DANGER_CLASS })
+export const DANGER_ACTION_BUTTON_SM_CLASS = buttonVariants({ variant: "outline", size: "sm", className: QUIET_DANGER_CLASS })
+export const SEGMENTED_CONTROL_GROUP_CLASS = "flex rounded-lg bg-muted p-0.5"
+export const SEGMENTED_CONTROL_BUTTON_BASE_CLASS = "h-9 min-w-0 flex-1 cursor-pointer truncate rounded-md px-3 font-sans text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:h-10"
+export const SEGMENTED_CONTROL_BUTTON_ACTIVE_CLASS = "bg-background text-foreground shadow-sm"
+export const SEGMENTED_CONTROL_BUTTON_INACTIVE_CLASS = "text-muted-foreground hover:text-foreground"
 export const TOGGLE_SWITCH_TRACK_BASE_CLASS = "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition"
 export const TOGGLE_SWITCH_TRACK_ON_CLASS = "bg-primary"
-export const TOGGLE_SWITCH_TRACK_OFF_CLASS = "bg-muted"
+export const TOGGLE_SWITCH_TRACK_OFF_CLASS = "bg-foreground/20"
 
 function formatLastSaved(ts: string | null) {
   if (!ts) return "No data submitted yet"
   return `Last Saved: ${new Date(ts).toLocaleString()}`
 }
 
+/*
+ * Below lg a section is one scrolling page, as on a phone. From lg up the two
+ * columns scroll on their own so the preview stays in view while editing.
+ */
 export function SetupSection({
   title,
   description,
@@ -37,12 +45,12 @@ export function SetupSection({
   className?: string
 }) {
   return (
-    <div className={`flex h-full min-h-0 flex-col overflow-hidden ${className}`}>
+    <div className={`no-scrollbar flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain px-4 pb-8 pt-5 sm:px-6 lg:overflow-hidden lg:px-8 lg:pb-0 lg:pt-7 ${className}`}>
       {(title || headerActions) && (
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border pb-3 mb-4">
-          <div>
-            <h2 className="text-sm font-semibold text-foreground">{title}</h2>
-            {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
+        <div className="mb-5 flex shrink-0 flex-wrap items-end justify-between gap-3 lg:mb-6">
+          <div className="min-w-0">
+            <h2 className="text-2xl font-semibold text-foreground">{title}</h2>
+            {description && <p className="mt-1 max-w-[60ch] text-[15px] text-muted-foreground">{description}</p>}
           </div>
           {headerActions ? <div className="flex flex-wrap items-center gap-2">{headerActions}</div> : null}
         </div>
@@ -60,11 +68,16 @@ export function SetupColumn({
   className?: string
 }) {
   return (
-    <div className={`no-scrollbar h-full min-h-0 max-h-full overflow-y-auto [&_button:not(:disabled)]:cursor-pointer ${className}`}>
+    <div className={`no-scrollbar min-w-0 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pb-8 [&_button:not(:disabled)]:cursor-pointer ${className}`}>
       {children}
     </div>
   )
 }
+
+const PANEL_OPTIONS = [
+  { value: "config", label: "Edit" },
+  { value: "preview", label: "Preview" },
+] as const
 
 export function SetupPanelLayout({
   children,
@@ -77,40 +90,21 @@ export function SetupPanelLayout({
   const kids = Children.toArray(children)
 
   return (
-    <div className={`flex flex-1 min-h-0 flex-col ${className}`}>
-      {/* Mobile config / preview toggle */}
-      <div className="flex shrink-0 border-b border-border pb-2 mb-4 gap-4 lg:hidden">
-        <button
-          type="button"
-          onClick={() => setPanel("config")}
-          className={`pb-1 text-xs font-medium transition border-b-2 -mb-[10px] ${
-            panel === "config"
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Configure
-        </button>
-        <button
-          type="button"
-          onClick={() => setPanel("preview")}
-          className={`pb-1 text-xs font-medium transition border-b-2 -mb-[10px] ${
-            panel === "preview"
-              ? "border-primary text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground"
-          }`}
-        >
-          Preview
-        </button>
-      </div>
+    <div className={`flex min-w-0 flex-col lg:min-h-0 lg:flex-1 ${className}`}>
+      <Segmented
+        label="Show"
+        value={panel}
+        options={PANEL_OPTIONS}
+        onChange={setPanel}
+        className="mb-6 shrink-0 sm:max-w-xs lg:hidden"
+      />
 
-      {/* Panels — thin vertical divider on desktop */}
-      <div className="flex flex-1 min-h-0">
-        <div className={`min-h-0 flex-1 ${panel === "preview" ? "hidden lg:block" : ""} lg:pr-7`}>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:gap-8">
+        {/* Padding and matching negative margin keep focus rings from being cut off by the scroller. */}
+        <div className={`min-w-0 max-w-2xl lg:-mx-1 lg:min-h-0 lg:[&>*]:px-1 ${panel === "preview" ? "hidden lg:block" : ""}`}>
           {kids[0]}
         </div>
-        <div className="hidden lg:block w-px shrink-0 bg-border" />
-        <div className={`min-h-0 flex-1 ${panel === "config" ? "hidden lg:block" : ""} lg:pl-7`}>
+        <div className={`min-w-0 lg:min-h-0 lg:rounded-t-2xl lg:bg-surface lg:px-6 lg:pt-6 ${panel === "config" ? "hidden lg:block" : ""}`}>
           {kids[1]}
         </div>
       </div>

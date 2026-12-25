@@ -4,7 +4,7 @@ import { captureInsertedCourseId, goToSection, waitForDebounce } from "./helpers
 import { deleteCourse, fetchCourse } from "./helpers/supabase-admin"
 
 function selectByFieldLabel(page: Page, label: string) {
-  return page.locator(`xpath=//span[.="${label}"]/parent::div/following-sibling::select[1]`)
+  return page.getByLabel(label)
 }
 
 test.describe("Curriculum Typing Regression", () => {
@@ -34,7 +34,7 @@ test.describe("Curriculum Typing Regression", () => {
     await page.getByPlaceholder("Enter course title").fill(title)
     await page.getByPlaceholder("Describe what students will learn").fill("Regression test for curriculum typing and persistence.")
     await selectByFieldLabel(page, "Course Language").selectOption("English")
-    await selectByFieldLabel(page, "Course Type").selectOption("Online")
+    await page.getByRole("radio", { name: "Online" }).check()
 
     courseId = await captureInsertedCourseId(page, async () => {
       await page.getByRole("button", { name: "Create Course" }).click()

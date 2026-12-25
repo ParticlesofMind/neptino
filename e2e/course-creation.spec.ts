@@ -75,18 +75,11 @@ test.describe.skip("Course Creation Flow", () => {
     await page.getByPlaceholder("Enter course subtitle").fill(SUBTITLE)
     await page.getByPlaceholder("Describe what students will learn").fill(DESCRIPTION)
 
-    // FieldLabel renders as <div><span> – not a real <label> – so getByLabel() won't
-    // match. Use an XPath helper to find the <select> that follows the label span.
     const fieldSelect = (label: string) =>
-      page.locator(`xpath=//span[.="${label}"]/parent::div/following-sibling::select[1]`)
+      page.getByLabel(label)
 
     await fieldSelect("Course Language").selectOption("English")
-    await fieldSelect("Course Type").selectOption("Online")
-
-    // Teacher and Institution are auto-populated from auth user metadata.
-    // Verify they are filled before saving.
-    const teacherSelect = fieldSelect("Teacher")
-    await expect(teacherSelect).not.toHaveValue("")
+    await page.getByRole("radio", { name: "Online" }).check()
 
     // ── Submit and capture the new course ID ─────────────────────────────────
     createdCourseId = await captureInsertedCourseId(page, async () => {
@@ -266,7 +259,7 @@ test.describe.skip("Course Creation Flow", () => {
     const page = sharedPage
 
     await page.goto(`/teacher/coursebuilder?id=${createdCourseId}`)
-    await goToSection(page, "Course Visibility")
+    await goToSection(page, "Visibility")
 
     // The visibility section uses real <label> elements wrapping <input type="checkbox">.
     await page.getByLabel("Course visible to students").click()
@@ -306,10 +299,10 @@ test.describe.skip("Course Creation Flow", () => {
     const page = sharedPage
 
     await page.goto(`/teacher/coursebuilder?id=${createdCourseId}`)
-    await goToSection(page, "Pricing & Monetization")
+    await goToSection(page, "Pricing")
 
     // FieldLabel renders as <div><span> – use XPath. Valid options: free / subscription / one-time / license.
-    const pricingModelSelect = page.locator('xpath=//span[.="Pricing Model"]/parent::div/following-sibling::select[1]')
+    const pricingModelSelect = page.getByLabel("Pricing Model")
     await pricingModelSelect.selectOption("one-time")
 
     // Base Price TextInput has placeholder "99" (not a descriptive label).

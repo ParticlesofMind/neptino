@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useRef, useState } from "react"
+import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
 import {
   mapPedagogyLayoutToPos,
   SetupColumn,
@@ -156,13 +156,27 @@ export function PedagogySection({ courseId }: { courseId: string | null }) {
 
   const clamp = (v: number) => Math.round(Math.max(-100, Math.min(100, v)))
 
-  const updateFromEvent = (e: React.MouseEvent<HTMLDivElement>) => {
+  const updateFromEvent = (e: PointerEvent<HTMLDivElement>) => {
     const rect = gridRef.current?.getBoundingClientRect()
     if (!rect) return
     setPos({
       x: clamp(((e.clientX - rect.left) / rect.width) * 200 - 100),
       y: clamp(-((e.clientY - rect.top) / rect.height) * 200 + 100),
     })
+  }
+
+  const moveWithArrows = (e: KeyboardEvent<HTMLDivElement>) => {
+    const step = e.shiftKey ? 20 : 5
+    const moves: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, step],
+      ArrowDown: [0, -step],
+    }
+    const move = moves[e.key]
+    if (!move) return
+    e.preventDefault()
+    setPos((current) => ({ x: clamp(current.x + move[0]), y: clamp(current.y + move[1]) }))
   }
 
   const approach = getPedagogyApproach(pos.x, pos.y)
@@ -173,25 +187,34 @@ export function PedagogySection({ courseId }: { courseId: string | null }) {
         <SetupColumn>
           <div
             ref={gridRef}
-            className="relative select-none cursor-crosshair overflow-hidden rounded-lg border border-border"
+            className="relative touch-none select-none cursor-crosshair outline-none focus-visible:ring-2 focus-visible:ring-primary overflow-hidden rounded-lg border border-border"
             style={{
               height: 360,
               background:
                 "radial-gradient(circle at 18% 22%, rgba(59,130,246,0.14), transparent 38%), radial-gradient(circle at 82% 20%, rgba(16,185,129,0.14), transparent 40%), radial-gradient(circle at 80% 82%, rgba(239,68,68,0.12), transparent 42%), radial-gradient(circle at 20% 78%, rgba(245,158,11,0.12), transparent 42%), var(--color-muted)",
             }}
-            onMouseDown={(e) => {
+            onPointerDown={(e) => {
               dragging.current = true
+              e.currentTarget.setPointerCapture(e.pointerId)
               updateFromEvent(e)
             }}
-            onMouseMove={(e) => {
+            onPointerMove={(e) => {
               if (dragging.current) updateFromEvent(e)
             }}
-            onMouseUp={() => {
+            onPointerUp={() => {
               dragging.current = false
             }}
-            onMouseLeave={() => {
+            onPointerCancel={() => {
               dragging.current = false
             }}
+            role="slider"
+            tabIndex={0}
+            aria-label="Teaching approach"
+            aria-valuemin={-100}
+            aria-valuemax={100}
+            aria-valuenow={pos.x}
+            aria-valuetext={`${approach.title}. Essentialist to progressive ${pos.x}, behaviorist to constructivist ${pos.y}`}
+            onKeyDown={moveWithArrows}
           >
             <div
               className="pointer-events-none absolute inset-0 opacity-40"

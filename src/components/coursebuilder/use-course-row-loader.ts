@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from "react"
-import { useQuery, type QueryClient } from "@tanstack/react-query"
+import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query"
 import { createClient } from "@/lib/supabase/client"
 
 type LoadState<T> = {
@@ -39,13 +39,38 @@ export function prefetchCourseRow<T>(queryClient: QueryClient, courseId: string,
   })
 }
 
+/** Merge a saved patch into every cached projection of the course row. */
+export function patchCachedCourseRows(
+  queryClient: QueryClient,
+  courseId: string,
+  patch: Record<string, unknown>,
+) {
+  queryClient.setQueriesData<LoadState<Record<string, unknown>>>(
+    { queryKey: ["coursebuilder", "course-row", courseId] },
+    (cached) => {
+      if (!cached?.data) return cached
+      const known = Object.entries(patch).filter(([key]) => key in (cached.data as Record<string, unknown>))
+      if (known.length === 0) return cached
+      return { ...cached, data: { ...cached.data, ...Object.fromEntries(known) } }
+    },
+  )
+}
+
+/**
+ * Loads part of a course row and hands it to the section once.
+ *
+ * `onLoaded` runs a single time per course and select. After that the form owns
+ * its state: replaying it on refetches would overwrite what the user is typing.
+ */
 export function useCourseRowLoader<T>({
   courseId,
   select,
   enabled = true,
   onLoaded,
 }: UseCourseRowLoaderOptions<T>) {
+  const queryClient = useQueryClient()
   const onLoadedRef = useRef(onLoaded)
+  const hydratedKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
     onLoadedRef.current = onLoaded
@@ -59,13 +84,21 @@ export function useCourseRowLoader<T>({
   })
 
   useLayoutEffect(() => {
-    if (!query.data || query.data.error || !query.data.data || !onLoadedRef.current) return
-    onLoadedRef.current(query.data.data)
-  }, [query.data])
+    if (!courseId || !query.data || query.isPlaceholderData) return
+    // Read the cache rather than query.data: the section being left may have
+    // saved after this one rendered.
+    const latest = queryClient.getQueryData<LoadState<T>>(makeCourseRowQueryKey(courseId, select)) ?? query.data
+    if (latest.error || !latest.data || !onLoadedRef.current) return
+
+    const key = `${courseId}:${select}`
+    if (hydratedKeyRef.current === key) return
+    hydratedKeyRef.current = key
+    onLoadedRef.current(latest.data)
+  }, [courseId, query.data, query.isPlaceholderData, queryClient, select])
 
   return {
     loading: Boolean(enabled && courseId && query.isPending && !query.data),
     refreshing: Boolean(enabled && courseId && query.isFetching && Boolean(query.data)),
-    hasData: Boolean(enabled && courseId && query.data && !query.data.error && query.data.data),
+    hasData: Boolean(enabled && courseId && query.data && !query.isPlaceholderData && !query.data.error && query.data.data),
   }
 }

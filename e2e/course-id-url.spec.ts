@@ -12,11 +12,10 @@ test("course id is written to the url and survives reload", async ({ page }) => 
   await page.getByPlaceholder("Describe what students will learn").fill("URL persistence check.")
 
   const fieldSelect = (label: string) =>
-    page.locator(`xpath=//span[.="${label}"]/parent::div/following-sibling::select[1]`)
+    page.getByLabel(label)
 
   await fieldSelect("Course Language").selectOption("English")
-  await fieldSelect("Course Type").selectOption("Online")
-  await expect(fieldSelect("Teacher")).not.toHaveValue("", { timeout: 10_000 })
+  await page.getByRole("radio", { name: "Online" }).check()
 
   await page.getByRole("button", { name: "Create Course" }).click()
   await expect(page).toHaveURL(/[?&]id=[0-9a-f-]{36}/i, { timeout: 15_000 })

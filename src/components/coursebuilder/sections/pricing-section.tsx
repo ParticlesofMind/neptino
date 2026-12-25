@@ -2,7 +2,6 @@
 
 import { useState, useCallback } from "react"
 import {
-  FieldLabel,
   TextInput,
   SelectInput,
   updateCourseById,
@@ -11,6 +10,8 @@ import {
   SetupSection,
   SetupPanels,
 } from "@/components/coursebuilder"
+import { Field } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/input"
 import { OverlineLabel } from "@/components/ui/overline-label"
 
 export function PricingSection({ courseId }: { courseId: string | null }) {
@@ -55,18 +56,16 @@ export function PricingSection({ courseId }: { courseId: string | null }) {
       <SetupPanels
         config={(
           <div className="space-y-4">
-            <div>
-              <FieldLabel>Pricing Model</FieldLabel>
+            <Field label="Pricing Model">
               <SelectInput value={pricingModel} onChange={(e) => setPricingModel(e.target.value)}>
                 <option value="free">Free</option>
                 <option value="subscription">Subscription</option>
                 <option value="one-time">One-time purchase</option>
                 <option value="license">Site license</option>
               </SelectInput>
-            </div>
+            </Field>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <FieldLabel>Base Price</FieldLabel>
+              <Field label="Base Price">
                 <TextInput
                   type="number"
                   min={0}
@@ -75,15 +74,14 @@ export function PricingSection({ courseId }: { courseId: string | null }) {
                   onChange={(e) => setBasePrice(e.target.value)}
                   placeholder="99"
                 />
-              </div>
-              <div>
-                <FieldLabel>Currency</FieldLabel>
+              </Field>
+              <Field label="Currency">
                 <SelectInput value={currency} onChange={(e) => setCurrency(e.target.value)}>
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
                   <option value="GBP">GBP</option>
                 </SelectInput>
-              </div>
+              </Field>
             </div>
             <label className="flex cursor-pointer items-center gap-2.5">
               <input
@@ -94,16 +92,14 @@ export function PricingSection({ courseId }: { courseId: string | null }) {
               />
               <span className="text-sm text-foreground">Offer free trial</span>
             </label>
-            <div>
-              <FieldLabel hint="optional">Discount Notes</FieldLabel>
-              <textarea
+            <Field label="Discount Notes" optional>
+              <Textarea
                 rows={3}
                 value={discountNotes}
                 onChange={(e) => setDiscountNotes(e.target.value)}
                 placeholder="Describe educator or early-bird discounts"
-                className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
               />
-            </div>
+            </Field>
           </div>
         )}
         preview={(

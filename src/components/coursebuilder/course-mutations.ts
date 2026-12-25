@@ -1,4 +1,6 @@
 import { createClient } from "@/lib/supabase/client"
+import { emitCourseRowPatch } from "./course-row-events"
+import { useCourseSaveStatus } from "./course-save-status"
 
 // ─── Lesson mutations ─────────────────────────────────────────────────────────
 
@@ -31,14 +33,27 @@ export async function upsertLessonSession(
 
 // ─── Course mutations ─────────────────────────────────────────────────────────
 
+/**
+ * Update a course row. Cached copies are patched before the request goes out,
+ * so a section opened straight after an edit never starts from the old value.
+ */
 export async function updateCourseById(courseId: string, payload: Record<string, unknown>) {
-  const supabase = createClient()
-  const { error } = await supabase
-    .from("courses")
-    .update(payload)
-    .eq("id", courseId)
+  const { begin, end } = useCourseSaveStatus.getState()
+  emitCourseRowPatch(courseId, payload)
+  begin()
 
-  return { error }
+  let ok = false
+  try {
+    const supabase = createClient()
+    const { error } = await supabase
+      .from("courses")
+      .update(payload)
+      .eq("id", courseId)
+    ok = !error
+    return { error }
+  } finally {
+    end(ok)
+  }
 }
 
 export async function insertCourseReturningId(payload: Record<string, unknown>) {

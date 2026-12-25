@@ -2,27 +2,21 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { CourseBuilderTopBar } from "@/app/(coursebuilder)/teacher/coursebuilder/course-builder-top-bar"
 
-// minimal mock for view navigation used inside the component
-vi.mock("@/app/(coursebuilder)/teacher/coursebuilder/page-section-registry", () => {
-  return {
-    VIEW_SEQUENCE: ["setup", "create", "preview", "launch"],
-    VIEW_LABELS: { setup: "Setup", create: "Create", preview: "Preview", launch: "Launch" },
-    getPrevView: (view: string) => (view === "create" ? "setup" : null),
-    getNextView: () => null,
-  }
-})
-
 describe("CourseBuilderTopBar", () => {
-  it("renders Setup back button when view is create", () => {
+  it("shows every stage and marks the current one", () => {
     render(<CourseBuilderTopBar view="create" setView={vi.fn()} />)
-    expect(screen.getAllByRole("button", { name: /setup cmd\/ctrl \+ 1/i }).length).toBeGreaterThan(0)
+
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Setup", "Canvas", "Preview", "Launch"])
+    expect(screen.getByRole("button", { current: "page" })).toHaveTextContent("Canvas")
     expect(screen.queryByRole("button", { name: /curate/i })).toBeNull()
   })
 
-  it("does not render Setup or ModeBar when view is setup", () => {
-    render(<CourseBuilderTopBar view="setup" setView={vi.fn()} />)
-    expect(screen.queryByRole("button", { name: /setup/i })).toBeNull()
-    expect(screen.queryByRole("button", { name: /curate/i })).toBeNull()
+  it("names the course, or says it is new", () => {
+    const { rerender } = render(<CourseBuilderTopBar view="setup" setView={vi.fn()} courseTitle="Marine biology" />)
+    expect(screen.getByText("Marine biology")).toBeInTheDocument()
+
+    rerender(<CourseBuilderTopBar view="setup" setView={vi.fn()} />)
+    expect(screen.getByText("New course")).toBeInTheDocument()
   })
 
   it("switches views with command number shortcuts", () => {

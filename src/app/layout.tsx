@@ -1,18 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Open_Sans } from "next/font/google";
 import { StyleInspectorOverlay } from "@/components/dev/StyleInspectorOverlay";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ThemeTokensProvider } from "@/components/providers/ThemeTokensProvider";
 import "./globals.css";
-import "maplibre-gl/dist/maplibre-gl.css";
-import "@xyflow/react/dist/style.css";
-import "react-grid-layout/css/styles.css";
-import "react-resizable/css/styles.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
-  preload: false,
 });
 
 const geistMono = Geist_Mono({
@@ -24,13 +19,24 @@ const geistMono = Geist_Mono({
 const openSans = Open_Sans({
   variable: "--font-open-sans",
   subsets: ["latin"],
-  preload: false,
   weight: ["300", "400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
   title: "Neptino",
   description: "Neptino learning platform",
+  applicationName: "Neptino",
+  appleWebApp: { capable: true, title: "Neptino", statusBarStyle: "default" },
+  formatDetection: { telephone: false },
+};
+
+// "cover" lets the app draw behind the notch; shells add the safe-area padding.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({

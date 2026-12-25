@@ -2,7 +2,6 @@
 
 import { useCallback, useRef, useState } from "react"
 import {
-  FieldLabel,
   PRIMARY_ACTION_BUTTON_CLASS,
   SaveStatusBar,
   SelectInput,
@@ -14,6 +13,8 @@ import {
   useDebouncedChangeSave,
 } from "@/components/coursebuilder"
 import { OverlineLabel } from "@/components/ui/overline-label"
+import { Field } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/input"
 
 type DataManagementSettings = {
   license_policy: string
@@ -150,31 +151,28 @@ export function DataManagementSection({ courseId }: { courseId: string | null })
             <div className="rounded-lg border border-border bg-background p-4">
               <OverlineLabel className="mb-4">Sources And Attribution</OverlineLabel>
               <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <FieldLabel>Source And License Policy</FieldLabel>
+                <Field label="Source And License Policy">
                   <SelectInput value={settings.license_policy} onChange={(e) => updateSetting("license_policy", e.target.value)}>
                     <option value="open-first">Open and institution-approved sources first</option>
                     <option value="open-only">Open-licensed and public domain only</option>
                     <option value="institution-approved">Institution-approved sources only</option>
                     <option value="teacher-approved">Teacher-approved sources only</option>
                   </SelectInput>
-                </div>
-                <div>
-                  <FieldLabel>Citation Strictness</FieldLabel>
+                </Field>
+                <Field label="Citation Strictness">
                   <SelectInput value={settings.citation_strictness} onChange={(e) => updateSetting("citation_strictness", e.target.value)}>
                     <option value="strict">Require citation for generated factual claims</option>
                     <option value="standard">Cite primary sources for important claims</option>
                     <option value="light">Cite only external readings and media</option>
                   </SelectInput>
-                </div>
-                <div>
-                  <FieldLabel>Attribution Retention</FieldLabel>
+                </Field>
+                <Field label="Attribution Retention">
                   <SelectInput value={settings.attribution_retention} onChange={(e) => updateSetting("attribution_retention", e.target.value)}>
                     <option value="retain-with-course">Retain with course content</option>
                     <option value="retain-with-exports">Retain with course and exports</option>
                     <option value="retain-audit-only">Retain in audit history only</option>
                   </SelectInput>
-                </div>
+                </Field>
                 <label className="flex items-center gap-2.5 rounded-md border border-border bg-muted/20 px-3 py-2">
                   <input
                     type="checkbox"
@@ -190,61 +188,54 @@ export function DataManagementSection({ courseId }: { courseId: string | null })
             <div className="rounded-lg border border-border bg-background p-4">
               <OverlineLabel className="mb-4">Student Data And Reuse</OverlineLabel>
               <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <FieldLabel>Progress Telemetry</FieldLabel>
+                <Field label="Progress Telemetry">
                   <SelectInput value={settings.telemetry_categories} onChange={(e) => updateSetting("telemetry_categories", e.target.value)}>
                     <option value="progress-and-feedback">Progress, submissions, feedback, and corrections</option>
                     <option value="progress-only">Progress and completion only</option>
                     <option value="minimal">Minimal operational data only</option>
                     <option value="none">No student progress telemetry</option>
                   </SelectInput>
-                </div>
-                <div>
-                  <FieldLabel>Telemetry Retention</FieldLabel>
+                </Field>
+                <Field label="Telemetry Retention">
                   <SelectInput value={settings.telemetry_retention} onChange={(e) => updateSetting("telemetry_retention", e.target.value)}>
                     <option value="course-lifetime">Retain for course lifetime</option>
                     <option value="academic-year">Retain for the academic year</option>
                     <option value="90-days">Retain for 90 days after course end</option>
                     <option value="manual-review">Manual review before deletion</option>
                   </SelectInput>
-                </div>
-                <div>
-                  <FieldLabel>Export Controls</FieldLabel>
+                </Field>
+                <Field label="Export Controls">
                   <SelectInput value={settings.export_policy} onChange={(e) => updateSetting("export_policy", e.target.value)}>
                     <option value="teacher-and-institution">Teacher and institution export allowed</option>
                     <option value="teacher-only">Teacher export only</option>
                     <option value="institution-only">Institution export only</option>
                     <option value="disabled">Exports disabled</option>
                   </SelectInput>
-                </div>
-                <div>
-                  <FieldLabel>Deletion Rules</FieldLabel>
+                </Field>
+                <Field label="Deletion Rules">
                   <SelectInput value={settings.deletion_policy} onChange={(e) => updateSetting("deletion_policy", e.target.value)}>
                     <option value="delete-on-request">Delete student-linked records on request</option>
                     <option value="archive-then-delete">Archive, then delete after review</option>
                     <option value="retain-anonymized">Retain anonymized course analytics</option>
                   </SelectInput>
-                </div>
-                <div>
-                  <FieldLabel>AI Training And Reuse Consent</FieldLabel>
+                </Field>
+                <Field label="AI Training And Reuse Consent">
                   <SelectInput value={settings.ai_reuse_consent} onChange={(e) => updateSetting("ai_reuse_consent", e.target.value)}>
                     <option value="course-only">Use only inside this course</option>
                     <option value="institution-only">Reuse within this institution</option>
                     <option value="anonymized-product-improvement">Allow anonymized product improvement</option>
                     <option value="none">Do not reuse for AI improvement</option>
                   </SelectInput>
-                </div>
+                </Field>
               </div>
-              <div className="mt-4">
-                <FieldLabel hint="optional">Policy Notes</FieldLabel>
-                <textarea
+              <Field label="Policy Notes" optional className="mt-4">
+                <Textarea
                   rows={4}
                   value={settings.notes ?? ""}
                   onChange={(e) => updateSetting("notes", e.target.value.trim() ? e.target.value : null)}
                   placeholder="Institutional requirements, approved repositories, copyright exceptions, or local retention rules"
-                  className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
                 />
-              </div>
+              </Field>
             </div>
             <SaveStatusBar status={saveStatus} lastSavedAt={lastSavedAt} />
           </>

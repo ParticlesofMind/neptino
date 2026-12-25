@@ -12,11 +12,11 @@ const COURSE_SUBTITLE = "Backend persistence verification"
 const COURSE_DESCRIPTION = "Comprehensive setup flow test that verifies Supabase writes and rehydration."
 
 function selectByFieldLabel(page: Page, label: string) {
-  return page.locator(`xpath=//span[.="${label}"]/parent::div/following-sibling::select[1]`)
+  return page.getByLabel(label)
 }
 
 function inputByFieldLabel(page: Page, label: string) {
-  return page.locator(`xpath=//span[.="${label}"]/parent::div/following-sibling::input[1]`)
+  return page.getByLabel(label)
 }
 
 async function pickFirstSearchableOption(page: Page) {
@@ -52,8 +52,7 @@ test.describe("Course Setup Backend Persistence", () => {
     await page.getByPlaceholder("Enter course subtitle").fill(COURSE_SUBTITLE)
     await page.getByPlaceholder("Describe what students will learn").fill(COURSE_DESCRIPTION)
     await selectByFieldLabel(page, "Course Language").selectOption("English")
-    await selectByFieldLabel(page, "Course Type").selectOption("Online")
-    await expect(selectByFieldLabel(page, "Teacher")).not.toHaveValue("")
+    await page.getByRole("radio", { name: "Online" }).check()
 
     courseId = await captureInsertedCourseId(page, async () => {
       await page.getByRole("button", { name: "Create Course" }).click()
