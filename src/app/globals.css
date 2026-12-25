@@ -158,7 +158,11 @@
   --font-geist-sans: -apple-system, system-ui, sans-serif;
 }
 :root[data-look="paper"] {
-  scroll-snap-type: y proximity;
+  scroll-snap-type: y mandatory;
+}
+/* The page must not move under someone who is writing. */
+:root[data-look="paper"]:has(:is(textarea, input, [contenteditable="true"]):focus) {
+  scroll-snap-type: none;
 }
 :root[data-look="paper"],
 :root[data-look="paper"] :is(.ink, .stage) {
