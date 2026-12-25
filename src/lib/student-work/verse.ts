@@ -39,7 +39,7 @@ export function readVerse(content: Content): VersePattern {
     text: readString(entry.text),
     keepsRhyme: entry.keepsRhyme === true,
     note: readString(entry.note),
-  }))
+  })).filter(({ text }) => text)
   return {
     lines: records(content.lines).map((entry) => ({ by: readString(entry.by), text: readString(entry.text), rhyme: readString(entry.rhyme) })),
     parts: records(content.parts).map((entry) => ({ lines: readNumber(entry.lines, 0), label: readString(entry.label) })),
