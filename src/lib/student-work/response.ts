@@ -9,11 +9,15 @@
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { htmlToPlainText } from "@/lib/lesson-chat/card-material"
 import type { WhiteboardScene } from "@/components/coursebuilder/create/cards/card-types/whiteboard-card-inner"
+import { readDebate } from "./debate"
+import { chosen, readScene } from "./scene"
+import { describeVerse, readVerse } from "./verse"
 import { parseFields, parseItems, parseOptions, parsePairs, readString } from "./card-content"
 
 export type TaskKind =
   | "choice" | "true-false" | "short-answer" | "order" | "match" | "blanks"
   | "form" | "writing" | "code" | "voice" | "whiteboard" | "chat"
+  | "scene" | "verse" | "debate"
 
 export interface ChatTurn {
   role: "assistant" | "user"
@@ -33,7 +37,16 @@ export interface StudentResponse {
   recording?: { path: string; seconds: number; recordedAt: string }
   scene?: WhiteboardScene
   messages?: ChatTurn[]
+  /** What the student chose each time a scene stopped. */
+  directions?: Record<string, string>
+  /** Lines of verse whose rhyme the student has found. */
+  found?: number[]
+  swap?: string
+  /** Whether the student still holds the position they took in a debate. */
+  verdict?: Verdict
 }
+
+export type Verdict = "kept" | "changed" | "unsure"
 
 type Card = Pick<DroppedCard, "cardType" | "content">
 
@@ -57,14 +70,19 @@ export function taskKind({ cardType, content }: Card): TaskKind | null {
     case "voice-recorder": return "voice"
     case "whiteboard": return "whiteboard"
     case "chat": return "chat"
+    case "scene": return "scene"
+    case "verse": return "verse"
+    case "debate": return "debate"
     default: return null
   }
 }
 
-/** A chat is a conversation, not something to finish, so it is saved but never handed in. */
+/** Things to try out, over and over. They are saved but never handed in. */
+const EXPLORED = new Set<TaskKind>(["chat", "scene", "verse"])
+
 export const canHandIn = (card: Card) => {
   const kind = taskKind(card)
-  return kind !== null && kind !== "chat"
+  return kind !== null && !EXPLORED.has(kind)
 }
 
 export function orderItems({ cardType, content }: Card): string[] {
@@ -132,6 +150,7 @@ export function isComplete(card: Card, response: StudentResponse): boolean {
     case "blanks": return blankParts(content).slice(1).every((_, index) => response.blanks?.[index]?.trim())
     case "form": return parseFields(content.fields).every((field) => !field.required || response.fields?.[field.id]?.trim())
     case "voice": return Boolean(response.recording)
+    case "debate": return Boolean(response.choice && response.text?.trim() && response.verdict)
     case "whiteboard": return (response.scene?.elements.length ?? 0) > 0
     default: return false
   }
@@ -191,6 +210,17 @@ export function describeResponse(card: Card, response: StudentResponse): string 
     case "form": return parseFields(card.content.fields)
       .filter((field) => response.fields?.[field.id])
       .map((field) => `${field.label}: ${response.fields?.[field.id]}`).join("\n")
+    case "scene":
+      return readScene(card.content).steps.flatMap((step) => {
+        if (step.kind !== "ask") return []
+        const option = chosen(step, response.directions ?? {})
+        return option ? [`${step.question} ${option.label}`] : []
+      }).join("\n")
+    case "verse": return describeVerse(readVerse(card.content), response)
+    case "debate": {
+      const position = readDebate(card.content).positions.find(({ id }) => id === response.choice)
+      return position ? [`Position: ${position.label}`, response.text ?? ""].filter(Boolean).join("\n") : ""
+    }
     default: return ""
   }
 }

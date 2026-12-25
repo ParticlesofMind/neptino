@@ -1,0 +1,80 @@
+import { readNumber, readString } from "./card-content"
+
+type Content = Record<string, unknown>
+
+export interface VerseLine {
+  by: string
+  text: string
+  /** Lines with the same letter rhyme. */
+  rhyme: string
+}
+
+export interface VerseSwap {
+  line: number
+  prompt: string
+  options: Array<{ id: string; text: string; keepsRhyme: boolean; note: string }>
+}
+
+export interface VersePattern {
+  lines: VerseLine[]
+  /** How many lines each part of the poem has, for example 4, 4, 4 and 2. */
+  parts: Array<{ lines: number; label: string }>
+  foundTitle: string
+  foundText: string
+  swap: VerseSwap | null
+}
+
+interface VerseResponse {
+  found?: number[]
+  swap?: string
+}
+
+const records = (value: unknown): Content[] =>
+  Array.isArray(value) ? value.filter((entry): entry is Content => typeof entry === "object" && entry !== null) : []
+
+export function readVerse(content: Content): VersePattern {
+  const swap = (content.swap ?? null) as Content | null
+  const options = records(swap?.options).map((entry, index) => ({
+    id: readString(entry.id) || String(index + 1),
+    text: readString(entry.text),
+    keepsRhyme: entry.keepsRhyme === true,
+    note: readString(entry.note),
+  }))
+  return {
+    lines: records(content.lines).map((entry) => ({ by: readString(entry.by), text: readString(entry.text), rhyme: readString(entry.rhyme) })),
+    parts: records(content.parts).map((entry) => ({ lines: readNumber(entry.lines, 0), label: readString(entry.label) })),
+    foundTitle: readString(content.foundTitle),
+    foundText: readString(content.foundText),
+    swap: options.length > 0 ? { line: readNumber(swap?.line, 0), prompt: readString(swap?.prompt), options } : null,
+  }
+}
+
+/** The word that carries the rhyme, apart from the punctuation after it. */
+export function lastWord(text: string) {
+  const match = /^(.*?)([\p{L}’'-]+)([^\p{L}]*)$/u.exec(text)
+  return match ? { before: match[1]!, word: match[2]!, after: match[3]! } : { before: "", word: text, after: "" }
+}
+
+const rhymes = ({ lines }: VersePattern) =>
+  lines.flatMap(({ rhyme }, index) => (rhyme && lines.some((line, other) => other !== index && line.rhyme === rhyme) ? [index] : []))
+
+export const allFound = (verse: VersePattern, response: VerseResponse) =>
+  rhymes(verse).every((index) => response.found?.includes(index))
+
+export function describeVerse(verse: VersePattern, response: VerseResponse) {
+  const swap = verse.swap?.options.find(({ id }) => id === response.swap)
+  return [
+    response.found?.length ? `Rhymes found in ${response.found.length} of ${rhymes(verse).length} lines.` : "",
+    swap ? `Line ${verse.swap!.line + 1} changed to: ${swap.text}` : "",
+  ].filter(Boolean).join("\n")
+}
+
+/** Two lines that rhyme and are not found yet, for a student who is stuck. */
+export function nextPair(verse: VersePattern, found: number[]): [number, number] | null {
+  for (const index of rhymes(verse)) {
+    if (found.includes(index)) continue
+    const partner = verse.lines.findIndex((line, other) => other !== index && line.rhyme === verse.lines[index]!.rhyme)
+    if (partner !== -1) return [index, partner]
+  }
+  return null
+}

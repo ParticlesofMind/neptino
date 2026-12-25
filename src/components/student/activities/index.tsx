@@ -2,16 +2,25 @@
 
 import type { ComponentType } from "react"
 import type { LessonContext } from "@/lib/lesson-chat/lesson-context"
-import { taskKind, type TaskKind } from "@/lib/student-work/response"
+import { taskKind, type StudentResponse, type TaskKind } from "@/lib/student-work/response"
 import type { ActivityProps } from "./activity-props"
 import { Blanks, Match, Order } from "./arrange"
 import { Chat } from "./chat"
 import { Choice } from "./choice"
+import { Debate } from "./debate"
 import { Drawing } from "./drawing"
+import { Scene } from "./scene"
+import { Verse } from "./verse"
 import { Voice } from "./voice"
 import { Code, Form, ShortAnswer, Writing } from "./written"
 
-const ACTIVITIES: Record<TaskKind, ComponentType<ActivityProps & { getContext?: () => LessonContext | null }>> = {
+interface ActivityHost extends ActivityProps {
+  getContext?: () => LessonContext | null
+  /** Reads the student's answer to another card, for a scene that builds on an earlier one. */
+  responseOf?: (cardId: string) => StudentResponse | undefined
+}
+
+const ACTIVITIES: Record<TaskKind, ComponentType<ActivityHost>> = {
   choice: Choice,
   "true-false": Choice,
   "short-answer": ShortAnswer,
@@ -24,9 +33,12 @@ const ACTIVITIES: Record<TaskKind, ComponentType<ActivityProps & { getContext?: 
   voice: Voice,
   whiteboard: Drawing,
   chat: Chat,
+  scene: Scene,
+  verse: Verse,
+  debate: Debate,
 }
 
-export function Activity(props: ActivityProps & { getContext?: () => LessonContext | null }) {
+export function Activity(props: ActivityHost) {
   const kind = taskKind(props.card)
   if (!kind) return null
   const Component = ACTIVITIES[kind]

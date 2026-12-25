@@ -914,6 +914,23 @@ export function CardTypePreview({ cardType, content, hideTitle, onTitleChange }:
     }
 
     // ─── AI Chat ──────────────────────────────────────────────────────────────────
+    case "scene":
+    case "verse":
+    case "debate": {
+      const Icon = meta.icon
+      const count = (key: string) => (Array.isArray(content[key]) ? content[key].length : 0)
+      const size = cardType === "scene" ? `${count("script")} lines and decisions` : cardType === "verse" ? `${count("lines")} lines` : `${count("positions")} positions`
+      return (
+        <div className="flex items-center gap-3 rounded-xl border border-border bg-surface px-4 py-5">
+          <Icon aria-hidden className="h-6 w-6 shrink-0 text-muted-foreground" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-foreground">{meta.label}</p>
+            <p className="text-sm text-muted-foreground">{size}</p>
+          </div>
+        </div>
+      )
+    }
+
     case "chat": {
       const aiPersona = typeof content["aiPersona"] === "string" ? content["aiPersona"] : "AI Tutor"
       const openingMessage = typeof content["openingMessage"] === "string" ? content["openingMessage"] : ""

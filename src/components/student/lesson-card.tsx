@@ -139,6 +139,7 @@ function TaskCard({ card }: { card: DroppedCard }) {
           marks={marks}
           onChange={(next) => (lesson.isPreview ? setTrial(next) : change(card.id, next))}
           getContext={() => lesson.getContext(card.id)}
+          responseOf={(cardId) => lesson.store.getState().cards[cardId]?.response}
         />
       </div>
 
