@@ -19,7 +19,6 @@ struct YouView: View {
                 Section {
                     Button { isRenaming = true } label: {
                         Row(spacing: 12) {
-                            Text(initials).font(.headline).foregroundStyle(Color.paper).frame(width: 44, height: 44).background(Color.ink, in: .circle).dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(name).font(.headline).foregroundStyle(Color.primary)
                                 Text(account.person?.email ?? "").font(.subheadline).foregroundStyle(.secondary)
@@ -28,19 +27,20 @@ struct YouView: View {
                             Text("Edit").foregroundStyle(Color.ink)
                         }
                     }
+                    .listRowSeparator(.hidden, edges: .top)
                 }
                 alerts
                 if !account.keeper.courses.isEmpty { kept }
                 Section {
-                    if account.hasSeveralSchools { link(.schools, "building.columns") }
-                    link(.account, "person.text.rectangle")
-                    link(.privacy, "hand.raised")
-                    link(.terms, "doc.text")
+                    if account.hasSeveralSchools { link(.schools) }
+                    link(.account)
+                    link(.privacy)
+                    link(.terms)
                 }
                 Section {
                     Button("Sign out", role: .destructive) { isLeaving = true }
                 } footer: {
-                    Text("Neptino \(Site.version)").frame(maxWidth: .infinity).padding(.top, 12)
+                    note("Neptino \(Site.version)")
                 }
             }
             .listStyle(.plain).contentMargins(.top, 8, for: .scrollContent)
@@ -58,9 +58,6 @@ struct YouView: View {
     }
 
     private var name: String { account.person.map { $0.name.isEmpty ? "Add your name" : $0.name } ?? "" }
-    private var initials: String {
-        [account.person?.firstName, account.person?.lastName].compactMap { $0?.first.map(String.init) }.joined().uppercased()
-    }
 
     private var alerts: some View {
         Section {
@@ -72,7 +69,7 @@ struct YouView: View {
                 Toggle("Alerts", isOn: Binding { account.alerts.isOn } set: { on in Task { await account.alerts.turn(on: on) } })
             }
         } footer: {
-            Text(account.teaches == true
+            note(account.teaches == true
                 ? "When students hand in work or ask to join. Your iPhone checks from time to time, so an alert can come a while later."
                 : "When your teacher comments on your work. Your iPhone checks from time to time, so an alert can come a while later.")
         }
@@ -87,8 +84,12 @@ struct YouView: View {
         }
     }
 
-    private func link(_ target: SitePage, _ symbol: String) -> some View {
-        Button { page = target } label: { Label(target.title, systemImage: symbol).foregroundStyle(Color.primary) }
+    private func note(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(Color.quiet).listRowSeparator(.hidden)
+    }
+
+    private func link(_ target: SitePage) -> some View {
+        Button { page = target } label: { Text(target.title).foregroundStyle(Color.ink) }
     }
 }
 

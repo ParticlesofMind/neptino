@@ -37,6 +37,7 @@ export function Film({ content }: ViewerProps) {
           <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {poster && <img src={poster} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-75 transition-[scale,opacity] duration-700 group-hover:scale-[1.02] group-hover:opacity-90" />}
+            {!poster && !embed && <video src={`${url}#t=${start || 0.1}`} muted playsInline preload="metadata" aria-hidden tabIndex={-1} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />}
             <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#0e1116] transition-transform duration-300 group-hover:scale-105 @2xl:h-24 @2xl:w-24">
               <Play aria-hidden className="ml-1 h-8 w-8 fill-current" />
             </span>

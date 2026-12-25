@@ -49,7 +49,7 @@ private struct Reader: View {
         .animation(.smooth(duration: 0.25), value: showsStrip)
         .sensoryFeedback(.success, trigger: finished)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isTyping = true }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isTyping = false }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isTyping = false; page.showControls() }
         .onChange(of: address) { old, new in
             guard let new, new != old else { return }
             if new.order == old?.order, isReady { page.goToPart(new.part) } else { page.open(Site.lesson(course, new.order, part: new.part)) }
@@ -113,8 +113,8 @@ private struct Reader: View {
             Button("Stop") { ears.stop() }.frame(minHeight: 52)
         }
         .buttonStyle(Pressable()).foregroundStyle(Color.ink).padding(.horizontal, 16)
-        .background(Color.paper, ignoresSafeAreaEdges: .bottom)
-        .overlay(alignment: .top) { Color.here.frame(height: 2) }
+        .background(Color.paper, ignoresSafeAreaEdges: [.bottom, .horizontal])
+        .overlay(alignment: .top) { Color.here.frame(height: 2).ignoresSafeArea(edges: .horizontal) }
     }
 
     private var way: some View {
@@ -139,8 +139,8 @@ private struct Reader: View {
             }
         }
         .font(.body).buttonStyle(Pressable())
-        .background(Color.paper, ignoresSafeAreaEdges: .bottom)
-        .overlay(alignment: .top) { Color.line.frame(height: 1) }
+        .background(Color.paper, ignoresSafeAreaEdges: [.bottom, .horizontal])
+        .overlay(alignment: .top) { Color.line.frame(height: 1).ignoresSafeArea(edges: .horizontal) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 

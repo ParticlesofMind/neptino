@@ -7,6 +7,7 @@ struct AtlasView: View {
     @Environment(\.accessibilityReduceMotion) private var isStill
     @State private var chart = AtlasChart(entries: [])
     @State private var camera = AtlasCamera(x: AtlasChart.size.width / 2, y: AtlasChart.size.height / 2, scale: 0.4)
+    @State private var hasOpened = false
     @State private var chosen: AtlasEntry?
     @State private var kind: AtlasEntry.Kind?
     @State private var text = ""
@@ -21,11 +22,17 @@ struct AtlasView: View {
     var body: some View {
         NavigationStack {
             GeometryReader { space in
-                AtlasSheet(chart: chart, camera: camera, chosen: chosen, kind: kind, top: space.safeAreaInsets.top) { choose($0) }
+                let insets = space.safeAreaInsets
+                // The middle of what can be seen, not of what lies under the foot.
+                let middle = CGPoint(x: insets.leading + space.size.width / 2, y: insets.top + space.size.height / 2)
+                AtlasSheet(chart: chart, camera: camera, middle: middle, chosen: chosen, kind: kind, top: insets.top) { choose($0) }
                     .contentShape(.rect)
-                    .onTapGesture { isSearching = false; withAnimation(.smooth(duration: 0.25)) { chosen = nil } }
-                    .gesture(drag).simultaneousGesture(pinch(space.size))
+                    .onTapGesture { tap(at: $0, middle) }
+                    .gesture(drag).simultaneousGesture(pinch(around: middle))
                     .ignoresSafeArea()
+                    .onChange(of: atlas.entries.isEmpty, initial: true) { _, isEmpty in
+                        if !isEmpty, !hasOpened { hasOpened = true; camera = .whole(in: space.size) }
+                    }
             }
             .background(Color.paper)
             .overlay { if atlas.entries.isEmpty { empty } }
@@ -49,6 +56,17 @@ struct AtlasView: View {
         }
     }
 
+    /// The point nearest the finger, or none when the finger is on empty paper.
+    private func tap(at finger: CGPoint, _ middle: CGPoint) {
+        isSearching = false
+        func distance(_ entry: AtlasEntry) -> CGFloat {
+            guard let point = chart.points[entry.id].map({ camera.onScreen($0, middle) }) else { return .infinity }
+            return hypot(point.x - finger.x, point.y - finger.y)
+        }
+        if let nearest = chart.entries.min(by: { distance($0) < distance($1) }), distance(nearest) < 28 { choose(nearest) }
+        else { withAnimation(.smooth(duration: 0.25)) { chosen = nil } }
+    }
+
     private var drag: some Gesture {
         DragGesture(minimumDistance: 6)
             .onChanged { drag in
@@ -64,14 +82,14 @@ struct AtlasView: View {
             }
     }
 
-    private func pinch(_ size: CGSize) -> some Gesture {
+    private func pinch(around middle: CGPoint) -> some Gesture {
         MagnifyGesture()
             .onChanged { pinch in
                 let start = pinchStart ?? camera
                 pinchStart = start
-                let scale = min(2, max(0.24, start.scale * pinch.magnification))
+                let scale = min(2, max(AtlasCamera.farthest, start.scale * pinch.magnification))
                 // What is between the fingers stays between them.
-                let away = CGSize(width: pinch.startLocation.x - size.width / 2, height: pinch.startLocation.y - size.height / 2)
+                let away = CGSize(width: pinch.startLocation.x - middle.x, height: pinch.startLocation.y - middle.y)
                 camera = AtlasCamera(x: start.x + away.width / start.scale - away.width / scale, y: start.y + away.height / start.scale - away.height / scale, scale: scale).kept
             }
             .onEnded { _ in pinchStart = nil }
@@ -128,14 +146,14 @@ struct AtlasView: View {
                 .foregroundStyle(Color.ink).multilineTextAlignment(.leading).padding(.top, 12).padding(.trailing, 8).contentShape(.rect)
             }
             .buttonStyle(Pressable()).accessibilityHint("Opens the whole entry")
-            let others = entry.connections.compactMap { link in atlas.entry(titled: link.title).map { (link, $0) } }
+            let others = atlas.neighbours(of: entry)
             if !others.isEmpty {
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: 20) {
-                        ForEach(others, id: \.1.id) { link, other in
+                        ForEach(others, id: \.entry.id) { relationship, other in
                             Button { choose(other) } label: {
                                 VStack(alignment: .leading, spacing: 0) {
-                                    if let relationship = link.relationship { Text(relationship).font(.footnote).foregroundStyle(Color.quiet) }
+                                    if let relationship { Text(relationship).font(.footnote).foregroundStyle(Color.quiet) }
                                     Text(other.title).font(.subheadline).foregroundStyle(Color.here)
                                 }
                                 .frame(minHeight: 44).contentShape(.rect)
@@ -204,7 +222,18 @@ extension AtlasEntry.Kind {
 
 /// Where the sheet is seen from.
 struct AtlasCamera: Equatable {
+    static let farthest: CGFloat = 0.16
     var x, y, scale: CGFloat
+
+    /// The whole sheet at once.
+    static func whole(in space: CGSize) -> AtlasCamera {
+        let sheet = AtlasChart.size
+        return AtlasCamera(x: sheet.width / 2, y: sheet.height / 2, scale: max(farthest, min(space.width / sheet.width, space.height / sheet.height)))
+    }
+
+    func onScreen(_ point: CGPoint, _ middle: CGPoint) -> CGPoint {
+        CGPoint(x: (point.x - x) * scale + middle.x, y: (point.y - y) * scale + middle.y)
+    }
 
     func moved(by drag: CGSize) -> AtlasCamera { AtlasCamera(x: x - drag.width / scale, y: y - drag.height / scale, scale: scale).kept }
     /// Never off the sheet.
@@ -215,11 +244,11 @@ struct AtlasCamera: Equatable {
 
 /// Where each entry stands, worked out once: across by its year, and down by its field, far enough apart to read.
 struct AtlasChart {
-    static let size = CGSize(width: 3400, height: 1000)
+    static let size = CGSize(width: 1900, height: 2700)
     /// Busy centuries get more of the sheet than quiet ones.
     private static let scaleOfTime: [(year: CGFloat, x: CGFloat)] = [
-        (-3000, 80), (-800, 240), (0, 640), (500, 800), (1000, 900), (1400, 1100), (1500, 1400), (1600, 1980),
-        (1700, 2320), (1800, 2560), (1900, 2880), (2000, 3240), (2100, 3340),
+        (-3000, 80), (-800, 160), (0, 350), (500, 440), (1000, 500), (1400, 620), (1500, 800), (1600, 1100),
+        (1700, 1290), (1800, 1430), (1900, 1610), (2000, 1800), (2100, 1840),
     ]
     static let meridians = [-500, 0, 500, 1000, 1400, 1500, 1600, 1700, 1800, 1900, 2000]
 
@@ -227,6 +256,10 @@ struct AtlasChart {
     private(set) var points: [String: CGPoint] = [:]
     private(set) var lines: [(from: String, to: String)] = []
     private(set) var links: [String: Int] = [:]
+    /// The best connected first.
+    private(set) var ranked: [AtlasEntry] = []
+    /// How long each name is when written on one line.
+    private(set) var lengths: [String: CGFloat] = [:]
 
     init(entries: [AtlasEntry]) {
         self.entries = entries
@@ -239,6 +272,10 @@ struct AtlasChart {
             links[b, default: 0] += 1
         }
         for entry in entries { for link in entry.connections { if let other = byTitle[link.title.lowercased()] { join(entry.id, other) } } }
+
+        let hand = [NSAttributedString.Key.font: UIFont.systemFont(ofSize: 13, weight: .semibold)]
+        for entry in entries { lengths[entry.id] = ceil((entry.title as NSString).size(withAttributes: hand).width) }
+        ranked = entries.sorted { (links[$0.id] ?? 0, $1.id) > (links[$1.id] ?? 0, $0.id) }
 
         let fields = Array(Set(entries.map { $0.domain ?? "" })).sorted()
         var places = entries.enumerated().map { index, entry in
@@ -280,14 +317,18 @@ struct AtlasChart {
 private struct AtlasSheet: View, Animatable {
     let chart: AtlasChart
     var camera: AtlasCamera
+    var middle: CGPoint
     let chosen: AtlasEntry?
     let kind: AtlasEntry.Kind?
     let top: CGFloat
     let choose: (AtlasEntry) -> Void
 
-    nonisolated var animatableData: AnimatablePair<CGFloat, AnimatablePair<CGFloat, CGFloat>> {
-        get { AnimatablePair(camera.x, AnimatablePair(camera.y, camera.scale)) }
-        set { camera = AtlasCamera(x: newValue.first, y: newValue.second.first, scale: newValue.second.second) }
+    nonisolated var animatableData: AnimatablePair<CGPoint.AnimatableData, AnimatablePair<CGFloat, CGPoint.AnimatableData>> {
+        get { AnimatablePair(CGPoint(x: camera.x, y: camera.y).animatableData, AnimatablePair(camera.scale, middle.animatableData)) }
+        set {
+            camera = AtlasCamera(x: newValue.first.first, y: newValue.first.second, scale: newValue.second.first)
+            middle.animatableData = newValue.second.second
+        }
     }
 
     private var near: Set<String> {
@@ -298,66 +339,99 @@ private struct AtlasSheet: View, Animatable {
     var body: some View {
         GeometryReader { space in
             let near = near
+            let names = names
             ZStack {
                 Canvas { context, size in draw(context, size) }.accessibilityHidden(true)
                 ForEach(chart.entries) { entry in
                     if let point = chart.points[entry.id] {
-                        let place = onScreen(point, space.size)
+                        let place = camera.onScreen(point, middle)
                         if CGRect(origin: .zero, size: space.size).insetBy(dx: -90, dy: -60).contains(place) {
-                            mark(entry, isQuiet: chosen != nil ? !near.contains(entry.id) : kind != nil && entry.kind != kind).position(place)
+                            mark(entry, name: names[entry.id], isQuiet: chosen != nil ? !near.contains(entry.id) : kind != nil && entry.kind != kind).position(place)
                         }
                     }
                 }
+                Canvas { context, size in drawYears(context, size) }.frame(height: top + 24)
+                    .frame(maxHeight: .infinity, alignment: .top).accessibilityHidden(true)
             }
         }
     }
 
-    private func onScreen(_ point: CGPoint, _ size: CGSize) -> CGPoint {
-        CGPoint(x: (point.x - camera.x) * camera.scale + size.width / 2, y: (point.y - camera.y) * camera.scale + size.height / 2)
+    /// Where each name stands, seen from its point. The chosen one comes first and then the best connected,
+    /// under its point or else beside or above it. A name that would cover another name or a point is left out.
+    private var names: [String: CGSize] {
+        let places = chart.points.mapValues { camera.onScreen($0, .zero) }
+        let ranked = chart.ranked.filter { $0.id != chosen?.id }
+        var taken: [CGRect] = [], names: [String: CGSize] = [:]
+        for entry in (chosen.map { [$0] } ?? []) + ranked {
+            guard let place = places[entry.id], let length = chart.lengths[entry.id] else { continue }
+            let width = min(124, length), height: CGFloat = length > 124 ? 34 : 18
+            let down = dot(entry) / 2 + 3 + height / 2, across = dot(entry) / 2 + 5 + width / 2
+            for away in [CGSize(width: 0, height: down), CGSize(width: across, height: 0), CGSize(width: -across, height: 0), CGSize(width: 0, height: -down)] {
+                let name = CGRect(x: place.x + away.width - width / 2, y: place.y + away.height - height / 2, width: width, height: height)
+                // Seen whole, a name also stays inside the screen. Closer up it may run off, as the sheet itself does.
+                guard camera.scale > 0.3 || abs(place.x + away.width) + width / 2 < middle.x - 4 || entry.id == chosen?.id else { continue }
+                let isFree = !taken.contains { $0.intersects(name) } && !places.contains { $0.key != entry.id && name.insetBy(dx: -3, dy: -3).contains($0.value) }
+                guard isFree || entry.id == chosen?.id else { continue }
+                taken.append(name)
+                names[entry.id] = away
+                break
+            }
+        }
+        return names
+    }
+
+    private func dot(_ entry: AtlasEntry) -> CGFloat {
+        (9 + CGFloat(min(chart.links[entry.id] ?? 0, 8)) * 1.8) * min(1.3, max(0.6, camera.scale))
+    }
+
+    /// The years, on their own strip so that nothing passes behind them or the clock.
+    private func drawYears(_ context: GraphicsContext, _ size: CGSize) {
+        context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.paper))
+        var lastLabel = -CGFloat.infinity
+        for year in AtlasChart.meridians {
+            let x = camera.onScreen(CGPoint(x: AtlasChart.x(of: year), y: 0), middle).x
+            guard x > -60, x < size.width + 60 else { continue }
+            guard x - lastLabel > 64 else { continue }
+            lastLabel = x
+            context.draw(Text(year < 0 ? String(-year) + " BC" : year == 0 ? "1" : String(year)).font(.system(size: 12)).foregroundStyle(Color.quiet), at: CGPoint(x: x + 5, y: top + 12), anchor: .leading)
+        }
     }
 
     private func draw(_ context: GraphicsContext, _ size: CGSize) {
-        var lastLabel = -CGFloat.infinity
         for year in AtlasChart.meridians {
-            let x = onScreen(CGPoint(x: AtlasChart.x(of: year), y: 0), size).x
+            let x = camera.onScreen(CGPoint(x: AtlasChart.x(of: year), y: 0), middle).x
             guard x > -60, x < size.width + 60 else { continue }
             var line = Path()
             line.move(to: CGPoint(x: x, y: 0))
             line.addLine(to: CGPoint(x: x, y: size.height))
             context.stroke(line, with: .color(.line), lineWidth: 0.5)
-            guard x - lastLabel > 64 else { continue }
-            lastLabel = x
-            context.draw(Text(year < 0 ? "\(-year) BC" : year == 0 ? "1" : "\(year)").font(.system(size: 12)).foregroundStyle(Color.quiet), at: CGPoint(x: x + 5, y: top + 12), anchor: .leading)
         }
         for line in chart.lines {
             guard let from = chart.points[line.from], let to = chart.points[line.to] else { continue }
             let isChosen = chosen.map { $0.id == line.from || $0.id == line.to } ?? false
             var path = Path()
-            path.move(to: onScreen(from, size))
-            path.addLine(to: onScreen(to, size))
+            path.move(to: camera.onScreen(from, middle))
+            path.addLine(to: camera.onScreen(to, middle))
             context.stroke(path, with: .color(isChosen ? .ink : .ink.opacity(chosen == nil ? 0.16 : 0.05)), lineWidth: isChosen ? 1 : 0.5)
         }
     }
 
-    private func mark(_ entry: AtlasEntry, isQuiet: Bool) -> some View {
-        let links = CGFloat(min(chart.links[entry.id] ?? 0, 8))
+    private func mark(_ entry: AtlasEntry, name: CGSize?, isQuiet: Bool) -> some View {
         let isChosen = chosen?.id == entry.id
-        let size = (9 + links * 1.8) * min(1.3, max(0.6, camera.scale))
-        // From far away only the best connected keep their names.
-        let isNamed = isChosen || camera.scale > 0.62 || (camera.scale > 0.34 && links >= 5)
+        let size = dot(entry)
         return Circle().fill(entry.kind.colour)
             .frame(width: size, height: size)
             .overlay { if isChosen { Circle().stroke(Color.ink, lineWidth: 1.5).padding(-4) } }
             .frame(width: 44, height: 44).contentShape(.rect)
-            .overlay(alignment: .top) {
-                if isNamed {
+            .overlay {
+                if let name {
                     Text(entry.title).font(.system(size: 13, weight: isChosen ? .semibold : .regular)).foregroundStyle(Color.ink)
                         .lineLimit(2).multilineTextAlignment(.center).frame(width: 124).fixedSize(horizontal: false, vertical: true)
-                        .offset(y: 26 + size / 2)
+                        .offset(name)
                 }
             }
             .opacity(isQuiet ? 0.18 : 1)
-            .onTapGesture { choose(entry) }
+            .allowsHitTesting(false)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel([entry.title, entry.kind.name, entry.eraLabel].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
@@ -389,11 +463,11 @@ private struct EntryView: View {
                         .frame(maxHeight: 420).frame(maxWidth: .infinity).padding(.horizontal, -16).accessibilityLabel("Picture of \(entry.title)")
                 }
                 if let summary = entry.summary { Text(summary).lineSpacing(4).textSelection(.enabled) }
-                let others = entry.connections.compactMap { link in account.atlas.entry(titled: link.title).map { (link, $0) } }
+                let others = account.atlas.neighbours(of: entry)
                 if !others.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
-                        ForEach(others, id: \.1.id) { link, other in
-                            Button { choose(other) } label: { row(link.relationship ?? other.kind.name, other.title, "arrow.right") }
+                        ForEach(others, id: \.entry.id) { relationship, other in
+                            Button { choose(other) } label: { row(relationship ?? other.kind.name, other.title, "arrow.right") }
                         }
                     }
                 }

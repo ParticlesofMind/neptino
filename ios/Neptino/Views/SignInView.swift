@@ -32,7 +32,7 @@ struct SignInView: View {
                 .font(.body.weight(.medium))
             }
             .frame(maxWidth: 440, alignment: .leading)
-            .padding(24)
+            .padding(16)
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)

@@ -36,6 +36,14 @@ final class Atlas {
 
     func entry(titled title: String) -> AtlasEntry? { entries.first { $0.key == title.lowercased() } }
 
+    /// Every entry a line leads to: those this one names, in its words, and then those that name it.
+    func neighbours(of entry: AtlasEntry) -> [(relationship: String?, entry: AtlasEntry)] {
+        var known: Set = [entry.id]
+        let named = entry.connections.compactMap { link in self.entry(titled: link.title).map { (relationship: link.relationship, entry: $0) } }
+        let naming = entries.filter { other in other.connections.contains { $0.title.lowercased() == entry.key } }.map { (relationship: String?.none, entry: $0) }
+        return (named + naming).filter { known.insert($0.entry.id).inserted }
+    }
+
     private func findPictures() async {
         let missing = entries.filter { pictures[$0.id] == nil }
         guard !missing.isEmpty, let found = try? await Wikipedia.pictures(for: missing), !found.isEmpty else { return }

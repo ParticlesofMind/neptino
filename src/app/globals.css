@@ -153,9 +153,11 @@
  * What a student takes in is black on white. What a student puts out is white on black.
  * The frame has no colour of its own. Scenes, films, maps and pictures keep theirs and run to the edges.
  */
-:root[data-look="paper"] {
+:root[data-look="paper"] body {
   --font-open-sans: -apple-system, system-ui, sans-serif;
   --font-geist-sans: -apple-system, system-ui, sans-serif;
+}
+:root[data-look="paper"] {
   scroll-snap-type: y proximity;
 }
 :root[data-look="paper"],
@@ -191,7 +193,7 @@
 :root[data-look="paper"] :is(.take, .put) {
   min-height: 100dvh;
   margin: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) 1rem 7rem;
+  padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) max(1rem, env(safe-area-inset-right, 0px)) 7rem max(1rem, env(safe-area-inset-left, 0px));
   background: var(--color-background);
   color: var(--color-foreground);
   border-radius: 0;
@@ -199,10 +201,14 @@
   animation: none;
   scroll-snap-align: start;
 }
-/* The first thing to take in shares the screen with the name of its part. */
+/* The first box shares the screen with the name of its part. */
 :root[data-look="paper"] .boxes > .take:first-child {
   min-height: 0;
   padding-top: 0;
+}
+:root[data-look="paper"] .boxes > .put:first-child:not(.edge) {
+  padding-top: 1.25rem;
+  scroll-margin-top: env(safe-area-inset-top, 0px);
 }
 :root[data-look="paper"] .put.edge {
   padding: 0;

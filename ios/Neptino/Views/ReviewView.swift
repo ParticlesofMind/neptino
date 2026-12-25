@@ -62,9 +62,8 @@ private struct WorkCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text(item.work.student).font(.headline)
-                Spacer()
+            Row {
+                Text(item.work.student).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
                 if let ago = When.ago(item.work.handedInAt) { Text(ago).font(.footnote).foregroundStyle(.secondary) }
             }
             Text(item.work.task).font(.subheadline.weight(.medium))
@@ -161,7 +160,7 @@ private struct RecordingPlayer: View {
             ActionButton(action: { try await toggle() }, problem: $problem) {
                 Label(isPlaying ? "Pause" : "Listen to the answer", systemImage: isPlaying ? "pause.fill" : "play.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.bordered)
+            .sideButton()
             if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVPlayerItem.didPlayToEndTimeNotification)) { note in

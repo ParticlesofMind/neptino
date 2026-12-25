@@ -47,8 +47,8 @@ private struct TaughtBox: View {
 
     var body: some View {
         CourseBox(name: course.name, lessons: account.library.outlines[course.id]?.lessons ?? []) {
-            HStack(spacing: 0) {
-                Text(facts).foregroundStyle(Color.quiet).frame(maxWidth: .infinity, alignment: .leading)
+            Row(spacing: 4) {
+                Text(facts).foregroundStyle(Color.quiet).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 if let waiting = review?.waiting, waiting > 0 { Text("\(waiting) to review").foregroundStyle(Color.here) }
             }
         }
@@ -66,7 +66,6 @@ private struct TaughtBox: View {
 struct TaughtCourseView: View {
     @Environment(Account.self) private var account
     @Environment(Route.self) private var route
-    @Environment(\.dynamicTypeSize) private var size
     let id: String
     @State private var problem: String?
     @State private var showsCode = false
@@ -76,8 +75,7 @@ struct TaughtCourseView: View {
 
     var body: some View {
         List {
-            Section { stages }
-            Section { visit }
+            Section { stages; visit }
             if let pending = review?.pending, !pending.isEmpty {
                 Section("Want to join") { ForEach(pending) { PendingRow(course: id, student: $0, problem: $problem) } }
             }
@@ -93,7 +91,7 @@ struct TaughtCourseView: View {
                                     Text("\(student.handedIn) of \(review.tasks) tasks").font(.subheadline).foregroundStyle(.secondary)
                                 }
                             }
-                            if student.waiting > 0 { Text("\(student.waiting) new").font(.caption.bold()).foregroundStyle(Color.paper).padding(.horizontal, 10).padding(.vertical, 4).background(Color.ink, in: .capsule) }
+                            if student.waiting > 0 { Text("\(student.waiting) to review").font(.subheadline).foregroundStyle(Color.here) }
                         }
                         .padding(.vertical, 4)
                     }
@@ -127,23 +125,16 @@ struct TaughtCourseView: View {
         .disabled(account.library.outlines[id]?.openLessons.isEmpty ?? true)
     }
 
-    /// The four stages side by side, so the students are on the first screen too.
     private var stages: some View {
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: size.isAccessibilitySize ? 140 : 72), spacing: 8)], spacing: 8) {
-            ForEach(Stage.allCases) { stage in
-                NavigationLink(value: Stage.Place(course: id, stage: stage)) {
-                    VStack(spacing: 6) {
-                        Image(systemName: stage.symbol).font(.title3).foregroundStyle(Color.ink).frame(height: 24)
-                        Text(stage.title).font(.footnote.weight(.semibold)).foregroundStyle(Color.primary)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(Color.panel, in: .rect(cornerRadius: 16))
-                    .accessibilityElement(children: .combine).accessibilityHint(stage.purpose)
+        ForEach(Stage.allCases) { stage in
+            NavigationLink(value: Stage.Place(course: id, stage: stage)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(stage.title).foregroundStyle(Color.ink)
+                    Text(stage.purpose).font(.subheadline).foregroundStyle(Color.quiet)
                 }
-                .buttonStyle(Pressable())
             }
+            .listRowSeparator(stage == Stage.allCases.first ? .hidden : .automatic, edges: .top)
         }
-        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
     }
 
     @ViewBuilder private var nobody: some View {
@@ -167,7 +158,7 @@ private struct PendingRow: View {
             if !student.email.isEmpty, student.email != student.name { Text(student.email).font(.subheadline).foregroundStyle(.secondary) }
             HStack {
                 ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: true) }, problem: $problem) { Text("Let in") }.buttonStyle(SolidButton())
-                ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: false) }, problem: $problem) { Text("Decline") }.buttonStyle(.bordered)
+                ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: false) }, problem: $problem) { Text("Decline") }.sideButton()
             }
         }
         .padding(.vertical, 4)

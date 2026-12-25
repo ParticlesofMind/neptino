@@ -180,7 +180,7 @@ function Reader({ course, session, store, studentId, refresh }: {
           : null}
         <div className="mx-auto w-full max-w-[72rem] px-4 pb-10 pt-5 paper:max-w-none! paper:p-0! sm:px-8 sm:pb-24 sm:pt-16">
           <div key={step.id}>
-            <div className="mb-6 animate-fade-up paper:mb-0! paper:animate-none! paper:snap-start paper:px-4 paper:pb-6 paper:pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:mb-16">
+            <div className="mb-6 animate-fade-up paper:mb-0! paper:animate-none! paper:snap-start paper:pb-6 paper:pl-[max(1rem,env(safe-area-inset-left,0px))] paper:pr-[max(1rem,env(safe-area-inset-right,0px))] paper:pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:mb-16">
               {onPaper && <p className="mb-1 text-base text-muted-foreground"><span className="mr-3 tabular-nums text-foreground">{session.order}.{current + 1}</span>{session.title}</p>}
               {step.block && !onPaper && <p className="mb-1 font-sans text-sm sm:mb-2 sm:text-base text-muted-foreground">{step.block}</p>}
               <StepTitle ref={current === 0 && !onPaper ? undefined : heading} level={current === 0 && !onPaper ? "h2" : "h1"}>{step.title}</StepTitle>

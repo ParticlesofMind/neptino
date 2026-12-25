@@ -78,10 +78,10 @@ struct AlertsCard: View {
     var body: some View {
         if !wasOffered, !account.alerts.isOn, !account.alerts.isRefused {
             VStack(alignment: .leading, spacing: 12) {
-                Label(text, systemImage: "bell.badge.fill").font(.headline)
+                Text(text).font(.headline)
                 Row {
-                    Button("Turn on alerts") { Task { await account.alerts.turn(on: true); wasOffered = true } }.buttonStyle(SolidButton())
-                    Button("Not now") { withAnimation { wasOffered = true } }.buttonStyle(.bordered)
+                    Button("Turn on alerts") { Task { await account.alerts.turn(on: true); wasOffered = true } }.mainButton()
+                    Button("Not now") { withAnimation { wasOffered = true } }.sideButton()
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(14)

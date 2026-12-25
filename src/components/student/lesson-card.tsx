@@ -82,7 +82,7 @@ function Outcome({ card, result, waiting }: { card: DroppedCard; result: Result 
   const headline = !result ? "Handed in" : result.total === 1 ? (all ? "Correct" : "Not correct") : `${result.correct} of ${result.total} correct`
   return (
     <div role="status" className="animate-fade-up">
-      <p className={`text-3xl font-bold tracking-[-0.02em] pages:text-xl! ${result ? (all ? "text-[#2e6b4a] paper:text-foreground" : "text-foreground") : ""}`}>{headline}</p>
+      <p className={`text-3xl font-bold tracking-[-0.02em] paper:text-xl pages:text-xl! ${result ? (all ? "text-[#2e6b4a] paper:text-foreground" : "text-foreground") : ""}`}>{headline}</p>
       {!waiting && !result && <p className="mt-1 text-base text-muted-foreground">Your teacher will read it.</p>}
       {result && !all && hasKey(card) && <p className="mt-1 text-base text-muted-foreground">You can try this one again at the end of the lesson.</p>}
     </div>
@@ -154,8 +154,8 @@ function TaskCard({ card }: { card: DroppedCard }) {
       )}
       {work.problem && <p role="alert" className="mt-4 text-[15px] leading-relaxed text-destructive">{work.problem}</p>}
       {work.feedback && (
-        <div className="mt-4 rounded-xl border border-border bg-background p-4">
-          <p className="font-sans text-sm font-semibold">From your teacher</p>
+        <div className="mt-4 rounded-xl border border-border bg-background p-4 paper:mt-6 paper:rounded-none paper:border-0 paper:p-0">
+          <p className="font-sans text-sm font-semibold paper:font-normal paper:text-muted-foreground">From your teacher</p>
           <p className="mt-1 whitespace-pre-wrap text-base leading-relaxed [overflow-wrap:anywhere]">{work.feedback}</p>
         </div>
       )}
@@ -166,7 +166,7 @@ function TaskCard({ card }: { card: DroppedCard }) {
 
       {canHandIn(card) && !lesson.isPreview && (
         <div className={`mt-5 sm:mt-8 pages:mt-3 ${EDGE_TO_EDGE.has(card.cardType) ? "px-4 pb-6" : ""}`}>
-          {handedIn ? <Outcome card={card} result={result} waiting={awaitsKey} /> : (
+          {handedIn ? <Outcome card={card} result={result} waiting={awaitsKey || Boolean(work.feedback)} /> : (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               <Button size="lg" loading={sending} disabled={!complete || work.conflict} onClick={() => (hasKey(card) ? void confirmHandIn() : setConfirming(true))} className="h-12 px-6 text-base sm:h-14 sm:px-8 sm:text-lg pages:h-11! pages:px-5! pages:text-base!">
                 {hasKey(card) ? "Check my answer" : "Hand in"}

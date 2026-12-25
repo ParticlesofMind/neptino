@@ -33,6 +33,19 @@ struct SolidButton: ButtonStyle {
     }
 }
 
+/// Another thing that can be done there. The same shape, only its outline.
+struct OutlineButton: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.headline).foregroundStyle(Color.ink)
+            .padding(.horizontal, 20).padding(.vertical, 6).frame(minHeight: 48)
+            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.ink, lineWidth: 1) }
+            .contentShape(.rect).opacity(!isEnabled ? 0.3 : configuration.isPressed ? 0.5 : 1)
+    }
+}
+
 struct Pressable: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.5 : 1) }
 }
@@ -78,7 +91,7 @@ struct Anatomy: View {
                     ForEach(lesson.parts.indices, id: \.self) { PartDot(part: lesson.parts[$0], isHere: lesson.order == next) }
                     if lesson.parts.isEmpty { Rectangle().fill(Color.line).frame(width: 9, height: 1).frame(height: 9) }
                 }
-                .frame(maxWidth: 26)
+                .frame(maxWidth: 26, alignment: .leading)
             }
         }
         .accessibilityHidden(true)
@@ -95,7 +108,7 @@ struct CourseBox<Foot: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(name).font(.title2.weight(.semibold)).foregroundStyle(Color.ink)
-            Anatomy(lessons: lessons, next: next).padding(.top, 20).padding(.bottom, 24).padding(.leading, -4)
+            Anatomy(lessons: lessons, next: next).padding(.top, 20).padding(.bottom, 24)
             foot.font(.body)
         }
         .multilineTextAlignment(.leading)

@@ -101,6 +101,8 @@ final class WebPage: NSObject {
             view.observe(\.url) { [weak self] view, _ in MainActor.assumeIsolated { self?.address = view.url } },
             view.observe(\.canGoBack) { [weak self] view, _ in MainActor.assumeIsolated { self?.canGoBack = view.canGoBack } },
             view.scrollView.observe(\.contentOffset) { [weak self] scroll, _ in MainActor.assumeIsolated { self?.scrolled(scroll) } },
+            // A longer or shorter page has its end somewhere else.
+            view.scrollView.observe(\.contentSize) { [weak self] scroll, _ in MainActor.assumeIsolated { self?.scrolled(scroll) } },
         ]
         network.pathUpdateHandler = { [weak self] path in
             MainActor.assumeIsolated {
@@ -140,6 +142,9 @@ final class WebPage: NSObject {
         }
         if shows != showsControls { showsControls = shows }
     }
+
+    /// The buttons are there again when someone is done writing.
+    func showControls() { (showsControls, turningPoint) = (true, view.scrollView.contentOffset.y) }
 
     /// Back to upright, also when the screen closes before the film does.
     func setWide(_ isOn: Bool) {

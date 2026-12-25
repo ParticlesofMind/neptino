@@ -61,7 +61,7 @@ extension View {
     }
 
     func mainButton() -> some View { buttonStyle(SolidButton()) }
-    func sideButton() -> some View { buttonStyle(.bordered) }
+    func sideButton() -> some View { buttonStyle(OutlineButton()) }
 }
 
 /// An action at the end of a list, for what is needed now and then.

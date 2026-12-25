@@ -30,12 +30,12 @@ struct InsideCourse: View {
                 Contents(outline: outline, here: here, leave: leave) { go(to: $0) }
                     .offset(x: (showsContents ? 0 : -width) + pull)
                     .accessibilityHidden(!showsContents)
-                    .gesture(sideways(width), isEnabled: showsContents && address != nil)
+                    .gesture(sideways(width, isOn: showsContents && address != nil))
                 if let address {
                     LessonView(course: visit.course, address: $address, start: address) { here = $0 } showContents: { turn(to: true) }
                         .overlay(alignment: .leading) {
                             // The edge of the sheet, to pull the contents back in.
-                            Color.clear.frame(width: 18).contentShape(.rect).gesture(sideways(width)).ignoresSafeArea()
+                            Edge().frame(width: 18).gesture(sideways(width, isOn: !showsContents)).ignoresSafeArea()
                         }
                         .offset(x: (showsContents ? width : 0) + pull)
                         .accessibilityHidden(showsContents)
@@ -60,17 +60,56 @@ struct InsideCourse: View {
         withAnimation(isStill ? nil : .smooth(duration: 0.35)) { (showsContents, pull) = (contents, 0) }
     }
 
-    private func sideways(_ width: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 12)
-            .onChanged { drag in
-                guard abs(drag.translation.width) > abs(drag.translation.height) || pull != 0 else { return }
-                pull = showsContents ? min(0, drag.translation.width) : max(0, drag.translation.width)
-            }
-            .onEnded { drag in
-                guard pull != 0 else { return }
-                let hasCrossed = abs(drag.predictedEndTranslation.width) > width * 0.4
-                turn(to: hasCrossed ? !showsContents : showsContents)
-            }
+    private func sideways(_ width: CGFloat, isOn: Bool) -> Sideways {
+        Sideways(isOn: isOn) { moved in
+            pull = showsContents ? min(0, moved) : max(0, moved)
+        } ended: { reach in
+            let hasCrossed = (showsContents ? -reach : reach) > width * 0.4
+            turn(to: hasCrossed ? !showsContents : showsContents)
+        }
+    }
+}
+
+/// Something to touch over a page, which would otherwise take every finger for itself.
+private struct Edge: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView { UIView() }
+    func updateUIView(_ view: UIView, context: Context) {}
+}
+
+/// A finger moving across. It leaves up and down to the list, and a row under the finger is not a tap.
+private struct Sideways: UIGestureRecognizerRepresentable {
+    let isOn: Bool
+    let moved: (CGFloat) -> Void
+    /// Where the finger would have come to rest.
+    let ended: (CGFloat) -> Void
+
+    func makeCoordinator(converter: CoordinateSpaceConverter) -> Judge { Judge() }
+
+    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
+        let pan = UIPanGestureRecognizer()
+        pan.delegate = context.coordinator
+        pan.isEnabled = isOn
+        return pan
+    }
+
+    func updateUIGestureRecognizer(_ pan: UIPanGestureRecognizer, context: Context) { if pan.isEnabled != isOn { pan.isEnabled = isOn } }
+
+    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
+        let across = pan.translation(in: pan.view).x
+        switch pan.state {
+        case .changed: moved(across)
+        case .ended: ended(across + pan.velocity(in: pan.view).x * 0.2)
+        case .cancelled, .failed: ended(0)
+        default: break
+        }
+    }
+
+    final class Judge: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
+            guard let pan = recognizer as? UIPanGestureRecognizer else { return true }
+            let speed = pan.velocity(in: pan.view)
+            return abs(speed.x) > abs(speed.y)
+        }
     }
 }
 
@@ -98,7 +137,7 @@ private struct Contents: View {
                             if !module.name.isEmpty {
                                 Text(module.name).font(.subheadline).foregroundStyle(Color.quiet).padding(.leading, 48).padding(.top, 24).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
                             }
-                            ForEach(module.lessons) { lesson in row(lesson).id(lesson.order) }
+                            ForEach(module.lessons) { lesson in VStack(spacing: 0) { row(lesson) }.id(lesson.order) }
                         }
                         about(outline)
                     }
@@ -112,12 +151,12 @@ private struct Contents: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            HStack(spacing: 4) {
+            HStack(spacing: 0) {
                 IconButton("Leave the course", systemImage: "xmark", action: leave)
-                Text(outline?.name ?? "").font(.headline).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                Text(outline?.name ?? "").font(.headline).lineLimit(1).padding(.leading, 16).frame(maxWidth: .infinity, alignment: .leading)
                 if let outline, !outline.isPreview { KeepButton(outline: outline) }
             }
-            .padding(.leading, 4).padding(.trailing, 8).background(Color.paper)
+            .padding(.horizontal, 4).background(Color.paper)
         }
         .overlay { if outline == nil { ProgressView() } }
         .background(Color.paper.ignoresSafeArea())
@@ -165,6 +204,10 @@ private struct KeepButton: View {
     let outline: CourseOutline
 
     var body: some View {
+        state.labelStyle(.iconOnly).font(.system(size: 18)).frame(width: 44, height: 44)
+    }
+
+    @ViewBuilder private var state: some View {
         let keeper = account.keeper
         switch keeper.state(outline.id) {
         case .none: Button("Save for offline", systemImage: "arrow.down.circle") { Task { await keeper.keep(outline) } }

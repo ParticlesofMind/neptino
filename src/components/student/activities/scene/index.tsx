@@ -70,10 +70,10 @@ export function Scene({ card, response, onChange, readOnly, responseOf }: SceneP
   }
 
   const daylight = script.stage === "daylight"
-  const panel = "border-t border-[#e0b070]/25 bg-[#120c09] px-5 pb-6 pt-5 sm:px-8 sm:pb-8"
+  const panel = "border-t border-[#e0b070]/25 bg-[#120c09] px-5 pb-6 pt-5 sm:px-8 sm:pb-8 paper:px-4"
 
   return (
-    <div ref={frame} className="relative flex min-h-[min(44rem,82dvh)] paper:min-h-dvh paper:pt-[env(safe-area-inset-top,0px)] scroll-mt-16 flex-col overflow-hidden bg-[#0d0907] text-[#f6ead6] sm:rounded-2xl">
+    <div ref={frame} className="relative flex min-h-[min(44rem,82dvh)] paper:min-h-dvh paper:pb-24 scroll-mt-16 flex-col overflow-hidden bg-[#0d0907] text-[#f6ead6] sm:rounded-2xl">
       <div aria-hidden className="absolute inset-x-0 top-0 z-20 h-1 bg-white/10">
         <div className="h-full bg-[#e0b070] transition-[width] duration-500" style={{ width: `${phase === "closing" ? 100 : phase === "opening" ? 0 : (index / script.steps.length) * 100}%` }} />
       </div>
@@ -84,7 +84,7 @@ export function Scene({ card, response, onChange, readOnly, responseOf }: SceneP
         <button
           type="button"
           onClick={() => goTo(index + 1)}
-          className={`absolute inset-0 flex w-full cursor-pointer flex-col px-5 pb-4 pt-6 text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#e0b070] sm:px-10 sm:pt-10 ${daylight ? "bg-gradient-to-b from-[#f4f1e6] from-35% to-transparent to-65% text-[#211a14]" : "bg-gradient-to-b from-[#120b07] from-25% to-transparent to-70%"}`}
+          className={`absolute inset-0 flex w-full cursor-pointer flex-col px-5 pb-4 pt-6 text-left paper:px-4 paper:pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[#e0b070] sm:px-10 sm:pt-10 ${daylight ? "bg-gradient-to-b from-[#f4f1e6] from-35% to-transparent to-65% text-[#211a14]" : "bg-gradient-to-b from-[#120b07] from-25% to-transparent to-70%"}`}
         >
           <span aria-live="polite" className={`block w-full max-w-3xl ${script.cast?.[1].id === step.by ? "self-end sm:text-right" : ""}`}>
             <span className="block font-sans text-sm font-semibold" style={{ color: speakerColour(script, step.by) }}>
