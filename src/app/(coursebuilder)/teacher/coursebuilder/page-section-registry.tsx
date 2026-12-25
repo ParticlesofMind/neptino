@@ -13,8 +13,6 @@ import {
   Calendar,
   BookMarked,
   Eye,
-  Store,
-  DollarSign,
   Plug,
   MessageSquare,
   Layers,
@@ -92,8 +90,6 @@ export function getSections(): SectionGroup[] {
       heading: "Publish",
       items: [
         { id: "visibility", label: "Visibility", icon: Eye },
-        { id: "marketplace", label: "Marketplace", icon: Store },
-        { id: "pricing", label: "Pricing", icon: DollarSign },
         { id: "integrations", label: "Integrations", icon: Plug },
         { id: "communication", label: "Communication", icon: MessageSquare },
       ],

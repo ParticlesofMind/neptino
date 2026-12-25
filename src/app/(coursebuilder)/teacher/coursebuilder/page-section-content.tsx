@@ -21,8 +21,6 @@ const load = {
   curriculum: () => import("@/components/coursebuilder/sections/curriculum-section").then((m) => ({ default: m.CurriculumSection })),
   llm: () => import("@/components/coursebuilder/sections/llm-section").then((m) => ({ default: m.LLMSection })),
   visibility: () => import("@/components/coursebuilder/sections/visibility-section").then((m) => ({ default: m.VisibilitySection })),
-  marketplace: () => import("@/components/coursebuilder/sections/marketplace-section").then((m) => ({ default: m.MarketplaceSection })),
-  pricing: () => import("@/components/coursebuilder/sections/pricing-section").then((m) => ({ default: m.PricingSection })),
   integrations: () => import("@/components/coursebuilder/sections/integrations-section").then((m) => ({ default: m.IntegrationsSection })),
   communication: () => import("@/components/coursebuilder/sections/communication-section").then((m) => ({ default: m.CommunicationSection })),
   "data-management": () => import("@/components/coursebuilder/sections/data-management-section").then((m) => ({ default: m.DataManagementSection })),

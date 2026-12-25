@@ -35,7 +35,6 @@ const guides: Array<{
     articles: [
       { title: "User management and roles", updated: "Yesterday" },
       { title: "Course approval workflow", updated: "5 days ago" },
-      { title: "Marketplace moderation", updated: "2 weeks ago" },
       { title: "Platform configuration reference", updated: "1 month ago" },
     ],
   },
