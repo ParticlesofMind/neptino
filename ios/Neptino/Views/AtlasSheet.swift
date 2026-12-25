@@ -4,6 +4,7 @@ import SwiftUI
 /// The talk is paper and ink, with nothing saved. A spoken question is answered aloud, and Atlas then listens for the next one.
 struct AtlasSheet: View {
     @Environment(Account.self) private var account
+    @Environment(Route.self) private var route
     @Environment(\.dismiss) private var dismiss
     let summons: Route.Summons
     @State private var talk: AtlasTalk?
@@ -18,7 +19,7 @@ struct AtlasSheet: View {
                 asking
             }
             .background(Color.paper)
-            .navigationTitle(summons.about ?? "Atlas").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(summons.about ?? (summons.comment == nil ? "Atlas" : "Your teacher\u{2019}s comment")).navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.paper, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { leave() } } }
         }
@@ -32,23 +33,36 @@ struct AtlasSheet: View {
         ScrollViewReader { reader in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
-                    if talk.turns.isEmpty, !talk.isThinking, summons.about == nil {
+                    if talk.turns.isEmpty, !talk.isThinking, talk.problem == nil, summons.about == nil, summons.comment == nil {
                         Text(ears.isListening ? "Listening." : "Ask Atlas about anything in Neptino: a word, an idea, a lesson, a person.")
                             .foregroundStyle(Color.quiet)
                     }
+                    if let comment = summons.comment?.comment.comment { Text(comment).foregroundStyle(Color.quiet) }
                     ForEach(talk.turns) { turn in
                         Text(turn.text)
                             .foregroundStyle(turn.side == .person ? Color.quiet : Color.ink)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityLabel(turn.side == .person ? "You: \(turn.text)" : "Atlas: \(turn.text)")
                             .id(turn.id)
+                        // Only teachers have the chart, so only they are led to it.
+                        if account.teaches == true, !turn.entries.isEmpty {
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(turn.entries, id: \.self) { title in
+                                    Button(title) { route.entry = title; route.tab = .atlas; leave() }
+                                        .buttonStyle(Pressable()).foregroundStyle(Color.here).frame(minHeight: 44).accessibilityHint("Shows it in the Atlas")
+                                }
+                            }
+                        }
                     }
                     if talk.isThinking {
                         Rectangle().fill(Color.ink).frame(width: 1, height: 20).opacity(0.8)
                             .accessibilityLabel("Atlas is thinking")
                             .phaseAnimator([1, 0.1]) { view, phase in view.opacity(phase) } animation: { _ in .easeInOut(duration: 0.6) }
                     }
-                    if let problem = talk.problem { Text(problem).foregroundStyle(Color.quiet) }
+                    if let problem = talk.problem {
+                        Text(problem).foregroundStyle(Color.quiet)
+                        Button("Ask again") { Task { await talk.askAgain() } }.buttonStyle(Pressable()).foregroundStyle(Color.ink).frame(minHeight: 44)
+                    }
                     if ears.isListening, !ears.words.isEmpty { Text(ears.words).foregroundStyle(Color.quiet).italic() }
                     Color.clear.frame(height: 1).id("end")
                 }
@@ -84,10 +98,10 @@ struct AtlasSheet: View {
     }
 
     private func begin() async {
-        let talk = AtlasTalk(api: account.api, about: summons.about)
+        let talk = AtlasTalk(api: account.api, over: summons)
         self.talk = talk
         if summons.spoken { await listen() }
-        else if summons.about != nil { await talk.ask("") }
+        else if summons.about != nil || summons.comment != nil { await talk.ask("") }
         else { isTyping = true }
     }
 

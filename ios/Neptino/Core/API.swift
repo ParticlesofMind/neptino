@@ -90,15 +90,18 @@ struct API {
     // MARK: Atlas
 
     /// One turn with Atlas from a native screen: what is pointed at, and the talk so far. The site holds the rules.
-    func askAtlas(selection: String?, messages: [[String: String]]) async throws -> String {
+    func askAtlas(over summons: Route.Summons, messages: [[String: String]]) async throws -> AtlasAnswer {
         var body: [String: Any] = ["messages": messages]
-        if let selection { body["selection"] = ["text": selection, "sentence": selection, "isMine": false] }
+        if let about = summons.about { body["selection"] = ["text": about] }
+        if let comment = summons.comment?.comment {
+            body["selection"] = ["text": comment.comment, "isComment": true]
+            body["card"] = ["title": comment.task, "answer": comment.answer, "isTask": true, "handedIn": !comment.givenBack] as [String: Any]
+        }
         var request = URLRequest(url: Site.page("/api/atlas/ask"))
         request.httpMethod = "POST"
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        struct Answer: Decodable { let message: String }
-        return try JSONDecoder().decode(Answer.self, from: try await perform(request)).message
+        return try JSONDecoder().decode(AtlasAnswer.self, from: try await perform(request))
     }
 
     /// Whether an AI answers at all, so Atlas is only offered when it can speak.

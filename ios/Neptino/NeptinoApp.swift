@@ -57,13 +57,22 @@ final class Route {
         let id = UUID()
         /// What was pointed at, such as an entry's name.
         var about: String?
+        /// A teacher's comment that was pointed at, with the work it is about.
+        var comment: Library.Comment?
         /// The summons was spoken, so the answer is spoken too.
         var spoken = false
     }
 
+    /// What is open on the screen, such as an entry of the chart, so that "Hey Atlas" knows what "this" is.
+    var looking: String?
+    /// An entry the chart should go to, by its title.
+    var entry: String?
+
     func summonAtlas(about: String? = nil, spoken: Bool = false) {
-        atlas = Summons(about: about, spoken: spoken)
+        atlas = Summons(about: about ?? (spoken ? looking : nil), spoken: spoken)
     }
+
+    func summonAtlas(over comment: Library.Comment) { atlas = Summons(comment: comment) }
 
     struct Joining: Identifiable { let id: String }
 

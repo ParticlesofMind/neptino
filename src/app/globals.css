@@ -227,6 +227,23 @@
   scroll-snap-align: end;
   scroll-snap-stop: always;
 }
+/* Drawing tools for a finger: as high as a button, and as wide as ten of them in a row can be. */
+:root[data-look="paper"] .excalidraw {
+  --default-button-size: 2.75rem;
+  /* The board never reaches the edges of the iPhone, so it leaves no room for the camera. */
+  --sat: 0px;
+  --sar: 0px;
+  --sab: 0px;
+  --sal: 0px;
+}
+/* Shapes from other people's libraries: no part of a task, and it covered the last tool. */
+:root[data-look="paper"] .excalidraw .mobile-misc-tools-container > .sidebar-trigger__label-element {
+  display: none;
+}
+:root[data-look="paper"] .excalidraw .App-toolbar-container .ToolIcon__icon {
+  width: min(2.75rem, calc((100vw - 3.5rem) / 10));
+  height: 2.75rem;
+}
 /* The first box shares the screen with the name of its part. */
 :root[data-look="paper"] .boxes > .take:first-child {
   min-height: 0;

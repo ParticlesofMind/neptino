@@ -45,8 +45,21 @@ struct AtlasView: View {
         }
         .sheet(item: $reading) { entry in EntryView(entry: entry) { other in reading = nil; choose(other) } }
         .task { await atlas.refresh() }
-        .onChange(of: atlas.entries, initial: true) { _, entries in chart = AtlasChart(entries: entries) }
+        .onChange(of: atlas.entries, initial: true) { _, entries in chart = AtlasChart(entries: entries); goToAsked() }
         .sensoryFeedback(.selection, trigger: chosen)
+        .onChange(of: chosen) { route.looking = chosen?.title }
+        .onChange(of: route.entry, initial: true) { goToAsked() }
+        .onAppear { route.looking = chosen?.title }
+        .onDisappear { route.looking = nil }
+    }
+
+    /// Goes to an entry that another screen asked for.
+    private func goToAsked() {
+        guard let entry = route.entry.flatMap(atlas.entry(titled:)), chart.points[entry.id] != nil else { return }
+        route.entry = nil
+        // The sheet is set out once before it moves, or it would open on the whole again.
+        hasOpened = true
+        choose(entry)
     }
 
     private func choose(_ entry: AtlasEntry) {
@@ -350,7 +363,7 @@ private struct ChartSheet: View, Animatable {
     var body: some View {
         GeometryReader { space in
             let near = near
-            let names = names
+            let names = names(near: near)
             ZStack {
                 Canvas { context, size in draw(context, size) }.accessibilityHidden(true)
                 ForEach(chart.entries) { entry in
@@ -369,19 +382,24 @@ private struct ChartSheet: View, Animatable {
 
     /// Where each name stands, seen from its point. The chosen one comes first, then those of the
     /// chosen kind, then the best connected, under its point or else beside, above or at a corner of it. A name that would cover another name or a point is left out.
-    private var names: [String: CGSize] {
+    /// The dark lines of the chosen one pass beside the names wherever there is a place for that.
+    private func names(near: Set<String>) -> [String: CGSize] {
         let places = chart.points.mapValues { camera.onScreen($0, .zero) }
         // Points of the other kinds are faint, so a name may cross them.
         let shown = Set(chart.entries.filter { kind == nil || $0.kind == kind }.map(\.id))
         let inTheWay = places.filter { shown.contains($0.key) }
         let others = chart.ranked.filter { $0.id != chosen?.id }
-        let ranked = kind == nil ? others : others.filter { $0.kind == kind } + others.filter { $0.kind != kind }
+        let ranked = chosen != nil ? others.filter { near.contains($0.id) } + others.filter { !near.contains($0.id) }
+            : kind == nil ? others : others.filter { $0.kind == kind } + others.filter { $0.kind != kind }
+        let start = chosen.flatMap { places[$0.id] }
+        let ends = near.filter { $0 != chosen?.id }.compactMap { places[$0] }
         var taken: [CGRect] = [], names: [String: CGSize] = [:]
         for (rank, entry) in ((chosen.map { [$0] } ?? []) + ranked).enumerated() {
             guard let place = places[entry.id], let length = chart.lengths[entry.id] else { continue }
             let width = length > 124 ? min(124, length * 0.66) : length, height: CGFloat = length > 124 ? 34 : 18
-            let down = dot(entry) / 2 + 3 + height / 2, across = dot(entry) / 2 + 5 + width / 2
-            var best: (away: CGSize, name: CGRect, crossed: Int)?
+            let ring: CGFloat = entry.id == chosen?.id ? 5 : 0
+            let down = dot(entry) / 2 + ring + 3 + height / 2, across = dot(entry) / 2 + ring + 5 + width / 2
+            var best: (away: CGSize, name: CGRect, crossed: Int, lines: Int)?
             for away in [CGSize(width: 0, height: down), CGSize(width: across, height: 0), CGSize(width: -across, height: 0), CGSize(width: 0, height: -down),
                          CGSize(width: across, height: down), CGSize(width: -across, height: down), CGSize(width: across, height: -down), CGSize(width: -across, height: -down)] {
                 let name = CGRect(x: place.x + away.width - width / 2, y: place.y + away.height - height / 2, width: width, height: height)
@@ -389,8 +407,9 @@ private struct ChartSheet: View, Animatable {
                 guard camera.scale > 0.3 || abs(place.x + away.width) + width / 2 < middle.x - 4 || entry.id == chosen?.id else { continue }
                 guard entry.id == chosen?.id || !taken.contains(where: { $0.intersects(name) }) else { continue }
                 let crossed = inTheWay.filter { $0.key != entry.id && name.insetBy(dx: -3, dy: -3).contains($0.value) }.count
-                if crossed < best?.crossed ?? .max { best = (away, name, crossed) }
-                if crossed == 0 { break }
+                let lines = start.map { start in ends.filter { name.insetBy(dx: -2, dy: 0).isCrossed(from: start, to: $0) }.count } ?? 0
+                if best.map({ (crossed, lines) < ($0.crossed, $0.lines) }) ?? true { best = (away, name, crossed, lines) }
+                if crossed == 0, lines == 0 { break }
             }
             // The best connected are always named, over as few points as can be. The rest only where there is room.
             guard let best, best.crossed == 0 || rank < 6 else { continue }
@@ -456,6 +475,19 @@ private struct ChartSheet: View, Animatable {
             .accessibilityLabel([entry.title, entry.kind.name, entry.eraLabel].compactMap { $0 }.joined(separator: ", "))
             .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
             .accessibilityAction { choose(entry) }
+    }
+}
+
+private extension CGRect {
+    /// Whether a straight line passes through, found by cutting the line at each side in turn.
+    func isCrossed(from a: CGPoint, to b: CGPoint) -> Bool {
+        var (first, last): (CGFloat, CGFloat) = (0, 1)
+        for (start, way, low, high) in [(a.x, b.x - a.x, minX, maxX), (a.y, b.y - a.y, minY, maxY)] {
+            if abs(way) < 0.001 { if start < low || start > high { return false }; continue }
+            let (one, other) = ((low - start) / way, (high - start) / way)
+            (first, last) = (max(first, min(one, other)), min(last, max(one, other)))
+        }
+        return first < last
     }
 }
 

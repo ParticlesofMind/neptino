@@ -16,7 +16,7 @@ export function Slides({ content }: ViewerProps) {
       <div key={index} aria-live="polite" className={`grid min-h-[19rem] animate-fade-in items-stretch @2xl:min-h-[30rem] pages:min-h-60! ${image ? "@3xl:grid-cols-2" : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {image && <img src={image} alt={readString(slide.alt)} className="h-full max-h-[34rem] w-full object-cover" />}
-        <div className="flex flex-col justify-center px-5 py-8 @2xl:px-12">
+        <div className="flex flex-col justify-center px-5 py-8 paper:@max-2xl:px-4! @2xl:px-12">
           <p className="text-[clamp(1.875rem,6cqi,3.75rem)] font-bold leading-[1.05] tracking-[-0.03em] [text-wrap:balance] [overflow-wrap:anywhere]">{readString(slide.title)}</p>
           {readString(slide.body) && <p className="mt-5 max-w-[56ch] whitespace-pre-wrap text-lg leading-relaxed text-muted-foreground @2xl:text-xl">{readString(slide.body)}</p>}
         </div>

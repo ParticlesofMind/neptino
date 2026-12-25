@@ -70,12 +70,12 @@ private struct CommentCard: View {
         .accessibilityElement(children: .combine)
         .contextMenu {
             if account.atlasAnswers {
-                Button("Ask Atlas about this comment", systemImage: "point.3.connected.trianglepath.dotted") { route.summonAtlas(about: item.comment.comment) }
+                Button("Ask Atlas about this comment", systemImage: "point.3.connected.trianglepath.dotted") { route.summonAtlas(over: item) }
             }
         }
         .accessibilityActions {
             if account.atlasAnswers {
-                Button("Ask Atlas about this comment") { route.summonAtlas(about: item.comment.comment) }
+                Button("Ask Atlas about this comment") { route.summonAtlas(over: item) }
             }
         }
     }

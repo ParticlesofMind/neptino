@@ -82,7 +82,7 @@ describe("how Atlas is summoned", () => {
   })
 
   it("adds library entries as a source", () => {
-    const prompt = buildAtlasSystemPrompt(summons(null, { text: "Globe" }), [{ title: "Globe Theatre", era: "1599", summary: "An open-air playhouse." }])
+    const prompt = buildAtlasSystemPrompt(summons(null, { text: "Globe" }), [{ id: "globe", title: "Globe Theatre", era: "1599", summary: "An open-air playhouse.", links: [] }])
     expect(prompt).toContain("FROM THE ATLAS LIBRARY")
     expect(prompt).toContain("Globe Theatre (1599): An open-air playhouse.")
   })

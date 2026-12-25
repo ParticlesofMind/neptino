@@ -3,16 +3,17 @@ import { AI_UNAVAILABLE_ERROR, sendAiChat } from "@/lib/ai/chat"
 import { refuseWhenOverDailyLimit } from "@/lib/ai/daily-limit"
 import { hasHostedAi } from "@/lib/ai/hosts"
 import { appCaller, refuse, type AppCaller } from "@/lib/app/server"
-import { buildAtlasMessages, plainReply, type AtlasSelection, type LibraryEntry } from "@/lib/lesson-chat/atlas"
+import { buildAtlasMessages, plainReply, type AtlasListener, type AtlasRequest } from "@/lib/lesson-chat/atlas"
+import { findInLibrary } from "@/lib/lesson-chat/library"
 import { parseAtlasRequest } from "@/lib/lesson-chat/request"
 import { createClient } from "@/lib/supabase/server"
+
+const STAFF = new Set(["teacher", "admin", "owner"])
 
 /** GET /api/atlas/ask: whether an AI is connected, so Atlas is only offered when it can answer. */
 export function GET() {
   return NextResponse.json({ connected: hasHostedAi() })
 }
-
-const NAME_WORDS = 5
 
 /** The person asking: a lesson page signs in with its cookies, the iPhone app with its token. */
 async function whoAsks(request: Request): Promise<AppCaller | NextResponse> {
@@ -22,26 +23,29 @@ async function whoAsks(request: Request): Promise<AppCaller | NextResponse> {
   return user ? { supabase, userId: user.id } : refuse("Please sign in first.", 401)
 }
 
-/** Entries of the library named by the selection. A lookup that fails costs Atlas a source, not its answer. */
-async function lookUp({ supabase }: AppCaller, selection: AtlasSelection | null): Promise<LibraryEntry[]> {
-  const name = selection?.text.replace(/[^\p{L}\p{N}\s'’-]/gu, " ").trim() ?? ""
-  if (name.length < 4 || name.split(/\s+/).length > NAME_WORDS) return []
-  const { data } = await supabase.from("encyclopedia_items").select("title,era_label,summary").ilike("title", `%${name}%`).limit(2)
-  return (data ?? []).filter(({ summary }) => summary).map(({ title, era_label, summary }) => ({ title, era: era_label ?? "", summary }))
-}
-
-/** Whether this person made the course. Only then does Atlas speak as to a teacher, and may give answers. */
-async function isMaker({ supabase, userId }: AppCaller, courseId?: string): Promise<boolean> {
-  if (!courseId) return false
-  const { data } = await supabase.from("courses").select("id").eq("id", courseId).eq("teacher_id", userId).maybeSingle()
-  return data !== null
+/**
+ * Whom Atlas speaks to. A teacher may be given answers, so what the browser says is never enough:
+ * the course has to be theirs, or, where no lesson is open, their account has to be a teacher's.
+ */
+async function whoListens({ supabase, userId }: AppCaller, { courseId, lesson, card }: AtlasRequest): Promise<AtlasListener> {
+  if (!courseId && (lesson || card)) return "student"
+  if (courseId) {
+    const { data } = await supabase.from("courses").select("id").eq("id", courseId).eq("teacher_id", userId).limit(1)
+    return data?.length ? "maker" : "student"
+  }
+  const [person, schools] = await Promise.all([
+    supabase.from("users").select("role").eq("id", userId).limit(1),
+    supabase.from("institution_memberships").select("role").eq("user_id", userId).eq("status", "active").limit(50),
+  ])
+  const roles = [...(person.data ?? []), ...(schools.data ?? [])].map(({ role }) => String(role))
+  return roles.some((role) => STAFF.has(role)) ? "teacher" : "student"
 }
 
 /**
  * POST /api/atlas/ask
  * Atlas for the lesson pages and the iPhone app. Send what the student points at, the card, the
  * lesson, and the talk so far. Each of them may be missing, but not all. Someone making a course also
- * sends its `courseId`.
+ * sends its `courseId`. The answer comes with the library entries it could draw on.
  */
 export async function POST(request: Request) {
   const caller = await whoAsks(request)
@@ -56,9 +60,9 @@ export async function POST(request: Request) {
   const overLimit = await refuseWhenOverDailyLimit("chat", caller.supabase)
   if (overLimit) return overLimit
 
-  const [library, isMaking] = await Promise.all([lookUp(caller, asked.selection), isMaker(caller, asked.courseId)])
-  const message = await sendAiChat(buildAtlasMessages(asked, library, isMaking))
+  const [library, listener] = await Promise.all([findInLibrary(caller.supabase, asked), whoListens(caller, asked)])
+  const message = await sendAiChat(buildAtlasMessages(asked, library, listener))
   return message
-    ? NextResponse.json({ message: plainReply(message) })
+    ? NextResponse.json({ message: plainReply(message), entries: library.map(({ id, title }) => ({ id, title })) })
     : NextResponse.json({ error: AI_UNAVAILABLE_ERROR }, { status: 503 })
 }
