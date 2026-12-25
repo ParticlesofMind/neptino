@@ -18,9 +18,15 @@ export interface AppCommands {
   goToPart?: (index: number) => void
   /** Switches between Setup, Canvas, Preview and Launch. */
   setStage?: (stage: string) => void
+  /** Opens Atlas on the selection, or else on the card in view. `words` is a question to answer at once. Set only while an AI is connected. */
+  summonAtlas?: (request?: { words?: string }) => Promise<AtlasAnswer>
+  dismissAtlas?: () => void
   /** Saves a course for use without a connection. */
   keepCourse?: typeof import("./keep-course").keepCourse
 }
+
+/** An empty message means Atlas is open and waits for a question. */
+export type AtlasAnswer = { message: string } | { problem: "limit" | "unavailable" }
 
 export type SaveStatus = "" | "saving" | "saved" | "failed"
 
@@ -28,6 +34,8 @@ export type AppMessage =
   | { type: "lesson"; current: number; parts: Array<{ title: string; block: string; tasks: number; handedIn: number }>; save: SaveStatus; next: { order: number; title: string } | null }
   | { type: "builder"; stage: string; title: string; courseId: string | null; save: SaveStatus }
   | { type: "closed" }
+  | { type: "atlas"; open: boolean }
+  | { type: "listen" }
   | { type: "record"; title: string; limit: number }
 
 const handler = () => (typeof window === "undefined" ? undefined : window.webkit?.messageHandlers?.neptino)
@@ -36,6 +44,12 @@ export const inApp = () => handler() !== undefined
 
 export function tellApp(message: AppMessage) {
   handler()?.postMessage(message).catch(() => undefined)
+}
+
+/** What the person says to the iPhone, as text. Null when they cancel or the app can't listen. */
+export async function listenInApp(): Promise<string | null> {
+  const heard = await handler()?.postMessage({ type: "listen" }).catch(() => null) as { words?: string } | null | undefined
+  return heard?.words?.trim() || null
 }
 
 export interface Recording { blob: Blob; seconds: number }
