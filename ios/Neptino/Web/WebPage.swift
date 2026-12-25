@@ -41,6 +41,23 @@ final class WebPage: NSObject {
     /// Lessons say when they have something to show. Other pages are ready once they have loaded.
     @ObservationIgnored private let speaks: Bool
 
+    /// iOS zooms in on a field with small text and stays there, which pushes buttons off the screen.
+    /// The page keeps its size while someone types, and can still be pinched the rest of the time.
+    private static let steadyWhileTyping = """
+    (() => {
+      const typing = (e) => e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')
+      const hold = (on) => {
+        const meta = document.querySelector('meta[name="viewport"]')
+        if (!meta) return
+        const rest = meta.content.replace(/, maximum-scale=1$/, '')
+        meta.content = on ? rest + ', maximum-scale=1' : rest
+      }
+      document.addEventListener('touchstart', (e) => { if (typing(e)) hold(true) }, { capture: true, passive: true })
+      document.addEventListener('focusin', (e) => { if (typing(e)) hold(true) }, true)
+      document.addEventListener('focusout', () => hold(false), true)
+    })()
+    """
+
     init(_ url: URL) {
         start = url
         speaks = url.path.contains("/lessons/")
@@ -52,6 +69,9 @@ final class WebPage: NSObject {
         configuration.limitsNavigationsToAppBoundDomains = true
         configuration.userContentController.addUserScript(WKUserScript(
             source: "document.documentElement.dataset.app = 'ios'", injectionTime: .atDocumentStart, forMainFrameOnly: true
+        ))
+        configuration.userContentController.addUserScript(WKUserScript(
+            source: Self.steadyWhileTyping, injectionTime: .atDocumentStart, forMainFrameOnly: true
         ))
         view = WKWebView(frame: .zero, configuration: configuration)
         super.init()
