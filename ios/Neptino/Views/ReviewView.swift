@@ -84,13 +84,14 @@ private struct WorkView: View {
     @Environment(\.dismiss) private var dismiss
     let item: Classroom.Item
     @State private var comment = ""
+    @FocusState private var isWriting: Bool
     @State private var problem: String?
     @State private var done = false
 
     private var isUnchanged: Bool { comment.trimmingCharacters(in: .whitespacesAndNewlines) == item.work.comment }
 
     var body: some View {
-        ScrollView {
+        ScrollViewReader { reader in ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(item.work.student).font(.largeTitle.bold())
@@ -100,7 +101,7 @@ private struct WorkView: View {
                 answer
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Your comment").font(.headline)
-                    TextField("What did they do well, and what next?", text: $comment, axis: .vertical).lineLimit(4...12)
+                    TextField("What did they do well, and what next?", text: $comment, axis: .vertical).lineLimit(4...12).focused($isWriting)
                         .padding(16).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20))
                     if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
                     ActionButton(action: { try await send(giveBack: false) }, problem: $problem) { Text("Send comment").font(.headline).frame(maxWidth: .infinity, minHeight: 38) }
@@ -109,9 +110,14 @@ private struct WorkView: View {
                         .sideButton()
                     Text("Giving it back lets \(item.work.student) change the answer and hand it in again.").font(.footnote).foregroundStyle(.secondary)
                 }
+                .id("comment")
             }
             .padding(20)
         }
+        // Lifts the comment and its buttons above the keyboard once it is up.
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+            if isWriting { withAnimation { reader.scrollTo("comment", anchor: .bottom) } }
+        } }
         .scrollDismissesKeyboard(.interactively)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
