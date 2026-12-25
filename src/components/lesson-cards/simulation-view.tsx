@@ -15,7 +15,7 @@ const GRAPH_STEPS = 80
 
 function Results({ model, scope }: { model: Model; scope: Scope }) {
   return (
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-6 gap-y-4 bg-surface px-4 py-5 sm:px-6" aria-live="polite">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-6 gap-y-4 bg-surface px-4 py-5 sm:px-6 paper:sticky paper:top-[env(safe-area-inset-top,0px)] paper:z-10 paper:border-b paper:border-border paper:bg-background paper:py-3" aria-live="polite">
       {model.results.map((result) => (
         <div key={result.id} className="min-w-0">
           <dt className="font-sans text-sm text-muted-foreground">{result.label}</dt>
@@ -65,7 +65,7 @@ function ModelPlayground({ model }: { model: Model }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-background">
+    <div className="overflow-clip rounded-2xl border border-border bg-background">
       <Results model={model} scope={scope} />
 
       <div className="space-y-6 px-4 py-5 sm:px-6">

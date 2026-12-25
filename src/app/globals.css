@@ -480,3 +480,9 @@ body {
   background-color: var(--foreground);
   color: var(--background);
 }
+
+/* The map's zoom buttons, large enough for a finger. */
+:root[data-app] .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}

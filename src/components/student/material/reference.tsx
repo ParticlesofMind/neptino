@@ -34,30 +34,42 @@ export function Sources({ content }: ViewerProps) {
   )
 }
 
-/** Rows to compare. A phone shows one row at a time as its own block, a wide lesson shows the grid. */
+const SHORT_CELL = 20
+const SHORT_WORD = 9
+
+/** Yes and no, or numbers: a grid that also fits a phone, where it can be read across and down. */
+function isCompact(columns: string[], rows: string[][]): boolean {
+  const isShort = (text: string) => text.length <= SHORT_CELL && text.split(/\s+/).every((word) => word.length <= SHORT_WORD)
+  return columns.length <= 5
+    && columns.slice(1).every(isShort)
+    && rows.every((row) => row.slice(1).every(isShort))
+}
+
+/** Rows to compare. A phone shows long rows one at a time, each as its own block. A wide lesson shows the grid. */
 export function Table({ content }: ViewerProps) {
   const columns = Array.isArray(content.columns) ? content.columns.map(String) : []
   const rows = Array.isArray(content.rows) ? content.rows.filter(Array.isArray).map((row) => (row as unknown[]).map((cell) => String(cell ?? ""))) : []
   if (rows.length === 0) return null
+  const isGrid = isCompact(columns, rows)
   return (
     <div className="@container">
-      <div className="hidden overflow-x-auto @2xl:block" tabIndex={0} role="region" aria-label={readString(content.title) || "Table"}>
+      <div className={`overflow-x-auto ${isGrid ? "" : "hidden @2xl:block"}`} tabIndex={0} role="region" aria-label={readString(content.title) || "Table"}>
         <table className="w-full border-collapse text-left">
           <thead>
-            <tr>{columns.map((column, index) => <th key={index} scope="col" className="border-b-2 border-foreground py-3 pr-8 align-bottom text-lg font-semibold leading-snug">{column}</th>)}</tr>
+            <tr>{columns.map((column, index) => <th key={index} scope="col" className="border-b-2 border-foreground py-3 pr-3 align-bottom text-sm font-semibold leading-snug last:pr-0 @2xl:pr-8 @2xl:text-lg">{column}</th>)}</tr>
           </thead>
           <tbody>
             {rows.map((row, index) => (
               <tr key={index} className="border-b border-border align-top">
                 {columns.map((_, cell) => cell === 0
-                  ? <th key={cell} scope="row" className="py-4 pr-8 text-base font-medium text-muted-foreground">{row[cell] ?? ""}</th>
-                  : <td key={cell} className="py-4 pr-8 text-[17px] leading-relaxed">{row[cell] ?? ""}</td>)}
+                  ? <th key={cell} scope="row" className="py-3 pr-3 text-base font-medium leading-snug text-muted-foreground @2xl:py-4 @2xl:pr-8 @2xl:leading-normal">{row[cell] ?? ""}</th>
+                  : <td key={cell} className="py-3 pr-3 text-base leading-snug tabular-nums last:pr-0 @2xl:py-4 @2xl:pr-8 @2xl:text-[17px] @2xl:leading-relaxed">{row[cell] ?? ""}</td>)}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <ul className="divide-y divide-border border-y border-border @2xl:hidden">
+      {!isGrid && <ul className="divide-y divide-border border-y border-border @2xl:hidden">
         {rows.map((row, index) => (
           <li key={index} className="py-5">
             <p className="text-xl font-semibold leading-snug">{row[0]}</p>
@@ -68,7 +80,7 @@ export function Table({ content }: ViewerProps) {
             </dl>
           </li>
         ))}
-      </ul>
+      </ul>}
     </div>
   )
 }
