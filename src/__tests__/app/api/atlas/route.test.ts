@@ -103,6 +103,8 @@ describe("POST /api/atlas/ask", () => {
     await post(asked)
     expect(sent(asStudent)[0]?.content).toContain("GUIDANCE RULES")
     expect(sent(asStudent)[0]?.content).toContain("No lesson is open")
+    expect(sent(asStudent)[0]?.content).toContain("decline in one plain clause")
+    expect(sent(asStudent)[0]?.content).toContain("End with a question only when it follows")
     session.schoolRole = "owner"
     const byMembership = stubModel()
     await post(asked)
