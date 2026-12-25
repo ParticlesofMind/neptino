@@ -88,7 +88,10 @@ export const DEFAULT_CARD_REGISTRY: CardRegistry = {
   whiteboard: { Editor: WhiteboardCard, Preview: WhiteboardPreviewCard },
   // audio / document / table use the generic fallback in CardRenderer
 
-  // ── Simulations and 3D places, still on the page ───────────────────────────
+  // ── Things students explore, still on the page ─────────────────────────────
+  scene:        { Editor: ExperienceCard },
+  verse:        { Editor: ExperienceCard },
+  debate:       { Editor: ExperienceCard },
   "rich-sim":   { Editor: ExperienceCard },
   "village-3d": { Editor: ExperienceCard },
   // ── Layout containers ─────────────────────────────────────────

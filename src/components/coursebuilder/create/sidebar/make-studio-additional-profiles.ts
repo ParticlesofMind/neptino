@@ -1,6 +1,33 @@
 import { SAMPLE_SIMULATION } from "@/components/lesson-cards/sample-simulation"
 import type { StudioProfile } from "./studio-profile-types"
 
+export const SCENE_PROFILE: StudioProfile = {
+  mediaType: "Interactive",
+  productType: "Scene",
+  defaults: {
+    title: "",
+    stage: "candle",
+    distance: 80,
+    cast: [{ id: "character-1", name: "" }, { id: "character-2", name: "" }],
+    script: [],
+  },
+  sections: [],
+}
+
+export const VERSE_PROFILE: StudioProfile = {
+  mediaType: "Interactive",
+  productType: "Verse",
+  defaults: { title: "", prompt: "", lines: [], parts: [] },
+  sections: [],
+}
+
+export const DEBATE_PROFILE: StudioProfile = {
+  mediaType: "Interactive",
+  productType: "Debate",
+  defaults: { title: "", prompt: "", positions: [] },
+  sections: [],
+}
+
 export const SIMULATION_PROFILE: StudioProfile = {
   mediaType: "Interactive",
   productType: "Simulation",
@@ -8,7 +35,7 @@ export const SIMULATION_PROFILE: StudioProfile = {
   sections: [],
 }
 
-export const SCENE_PROFILE: StudioProfile = {
+export const PLACE_PROFILE: StudioProfile = {
   mediaType: "Interactive",
   productType: "3D place",
   defaults: { title: "", scene: "playhouse", prompt: "" },

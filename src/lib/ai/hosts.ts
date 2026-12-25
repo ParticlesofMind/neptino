@@ -24,6 +24,8 @@ export interface AiMessage {
 interface HostedChatOptions {
   maxTokens: number
   timeoutMs: number
+  /** Turns down a reply that is no use, so the next model gets a try. */
+  accept?: (reply: string) => boolean
 }
 
 function readHost(name: string, baseUrl?: string, apiKey?: string, model?: string): AiHost[] {
@@ -102,7 +104,9 @@ export async function askHostedAi(messages: AiMessage[], options: HostedChatOpti
   ]
   for (const { name, ask } of attempts) {
     try {
-      return await ask()
+      const reply = await ask()
+      if (options.accept && !options.accept(reply)) throw new Error("gave a reply that could not be used")
+      return reply
     } catch (error) {
       console.error(`[ai] ${name} failed:`, error instanceof Error ? error.message : error)
     }

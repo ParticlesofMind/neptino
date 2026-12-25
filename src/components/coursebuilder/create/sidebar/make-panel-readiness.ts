@@ -1,3 +1,6 @@
+import { readDebate } from "@/lib/student-work/debate"
+import { readScene } from "@/lib/student-work/scene"
+import { nextPair, readVerse } from "@/lib/student-work/verse"
 import type { CardType } from "../types"
 
 export interface BlockReadiness {
@@ -78,6 +81,14 @@ export function hasActualContent(cardType: CardType, content: Record<string, unk
       return readTrimmedString(content.url).length > 0 || (hasNamedEntries(content.variables) && hasNamedEntries(content.results))
     case "village-3d":
       return true
+    case "scene": {
+      const { cast, steps } = readScene(content)
+      return Boolean(cast?.every(({ name }) => name)) && steps.some(({ kind }) => kind === "line") && steps.some(({ kind }) => kind === "ask")
+    }
+    case "verse":
+      return nextPair(readVerse(content), []) !== null
+    case "debate":
+      return readDebate(content).positions.length > 1
     case "flashcards":
       return hasNamedEntries(content.pairs)
     case "code-snippet":
