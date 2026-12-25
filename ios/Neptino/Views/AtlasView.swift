@@ -226,10 +226,10 @@ struct AtlasCamera: Equatable {
     static let farthest: CGFloat = 0.16
     var x, y, scale: CGFloat
 
-    /// The whole sheet at once.
+    /// The whole sheet at once, with room around it for the outer names and years.
     static func whole(in space: CGSize) -> AtlasCamera {
         let sheet = AtlasChart.size
-        return AtlasCamera(x: sheet.width / 2, y: sheet.height / 2, scale: max(farthest, min(space.width / sheet.width, space.height / sheet.height)))
+        return AtlasCamera(x: sheet.width / 2, y: sheet.height / 2, scale: max(farthest, 0.88 * min(space.width / sheet.width, space.height / sheet.height)))
     }
 
     func onScreen(_ point: CGPoint, _ middle: CGPoint) -> CGPoint {
@@ -357,11 +357,15 @@ private struct AtlasSheet: View, Animatable {
         }
     }
 
-    /// Where each name stands, seen from its point. The chosen one comes first and then the best connected,
-    /// under its point or else beside or above it. A name that would cover another name or a point is left out.
+    /// Where each name stands, seen from its point. The chosen one comes first, then those of the
+    /// chosen kind, then the best connected, under its point or else beside or above it. A name that would cover another name or a point is left out.
     private var names: [String: CGSize] {
         let places = chart.points.mapValues { camera.onScreen($0, .zero) }
-        let ranked = chart.ranked.filter { $0.id != chosen?.id }
+        // Points of the other kinds are faint, so a name may cross them.
+        let shown = Set(chart.entries.filter { kind == nil || $0.kind == kind }.map(\.id))
+        let inTheWay = places.filter { shown.contains($0.key) }
+        let others = chart.ranked.filter { $0.id != chosen?.id }
+        let ranked = kind == nil ? others : others.filter { $0.kind == kind } + others.filter { $0.kind != kind }
         var taken: [CGRect] = [], names: [String: CGSize] = [:]
         for entry in (chosen.map { [$0] } ?? []) + ranked {
             guard let place = places[entry.id], let length = chart.lengths[entry.id] else { continue }
@@ -371,7 +375,7 @@ private struct AtlasSheet: View, Animatable {
                 let name = CGRect(x: place.x + away.width - width / 2, y: place.y + away.height - height / 2, width: width, height: height)
                 // Seen whole, a name also stays inside the screen. Closer up it may run off, as the sheet itself does.
                 guard camera.scale > 0.3 || abs(place.x + away.width) + width / 2 < middle.x - 4 || entry.id == chosen?.id else { continue }
-                let isFree = !taken.contains { $0.intersects(name) } && !places.contains { $0.key != entry.id && name.insetBy(dx: -3, dy: -3).contains($0.value) }
+                let isFree = !taken.contains { $0.intersects(name) } && !inTheWay.contains { $0.key != entry.id && name.insetBy(dx: -3, dy: -3).contains($0.value) }
                 guard isFree || entry.id == chosen?.id else { continue }
                 taken.append(name)
                 names[entry.id] = away
