@@ -117,7 +117,8 @@ export default function SignupPage() {
   const [nextPath, setNextPath] = useState<string | null>(null)
   const configError = getSupabaseClientConfigError()
   const router = useRouter()
-  const loginHref = nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"
+  const inviteHref = inviteToken ? `/invite/${encodeURIComponent(inviteToken)}` : null
+  const loginHref = inviteHref ? `/login?next=${encodeURIComponent(inviteHref)}` : nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -136,6 +137,8 @@ export default function SignupPage() {
         setIntent(requestedIntent)
       }
       if (token?.trim()) setInviteToken(token.trim())
+      const invitedEmail = params.get('email')
+      if (token?.trim() && invitedEmail) setEmail(invitedEmail)
     }, 0)
     return () => window.clearTimeout(timer)
   }, [])

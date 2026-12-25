@@ -191,3 +191,36 @@ export function formatInstitutionRoles(roles: InstitutionRole[]): string {
     .map((role) => (role === "owner" ? "Owner" : role.charAt(0).toUpperCase() + role.slice(1)))
     .join(", ")
 }
+
+export type DashboardArea = "admin" | "teacher" | "student"
+
+const AREA_ROLES: Record<Exclude<DashboardArea, "student">, InstitutionRole[]> = {
+  admin: ["owner", "admin"],
+  teacher: ["owner", "admin", "teacher"],
+}
+
+/**
+ * Where to send someone who opened a dashboard area, or null to let them in.
+ * Accounts without any membership fall back to the role on their profile.
+ */
+export function getAreaRedirect(input: {
+  area: DashboardArea
+  current: InstitutionContext | null
+  all: InstitutionContext[]
+  profileRole: LegacyUserRole | null
+}): string | null {
+  const { area, current, all, profileRole } = input
+  if (area === "student") return null
+
+  const allowed = AREA_ROLES[area]
+  const canEnter = (context: InstitutionContext) => context.roles.some((role) => allowed.includes(role))
+
+  if (current) {
+    if (canEnter(current)) return null
+    return all.some(canEnter) ? "/select-institution" : current.dashboardPath
+  }
+
+  const role = profileRole ?? "student"
+  if (allowed.includes(role)) return null
+  return getDashboardPathForRole(role)
+}

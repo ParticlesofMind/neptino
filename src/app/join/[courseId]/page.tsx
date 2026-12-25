@@ -13,20 +13,7 @@ type CourseJoinRow = {
   id: string
   course_name: string
   course_description: string | null
-  teacher_id: string | null
-  institution_id: string | null
-  visibility_settings: Record<string, unknown> | null
-}
-
-type UserProfileRow = {
-  email: string | null
-  first_name: string | null
-  last_name: string | null
-}
-
-function isEnrollmentOpen(course: CourseJoinRow | null) {
-  const settings = course?.visibility_settings ?? {}
-  return settings.visible === true && settings.enrollment === true
+  is_teacher: boolean
 }
 
 function safeNextPath(courseId: string) {
@@ -67,9 +54,7 @@ export default function JoinCoursePage({ params }: { params: Promise<{ courseId:
 
       const supabase = createClient()
       const { data: courseRow, error: courseError } = await supabase
-        .from("courses")
-        .select("id, course_name, course_description, teacher_id, institution_id, visibility_settings")
-        .eq("id", courseId)
+        .rpc("get_join_course", { p_course_id: courseId })
         .maybeSingle()
 
       if (cancelled) return
@@ -83,7 +68,7 @@ export default function JoinCoursePage({ params }: { params: Promise<{ courseId:
       const loadedCourse = (courseRow as CourseJoinRow | null) ?? null
       setCourse(loadedCourse)
 
-      if (!loadedCourse || !isEnrollmentOpen(loadedCourse)) {
+      if (!loadedCourse) {
         setStatus("unavailable")
         return
       }
@@ -96,71 +81,17 @@ export default function JoinCoursePage({ params }: { params: Promise<{ courseId:
         return
       }
 
-      if (loadedCourse.teacher_id === authData.user.id) {
+      if (loadedCourse.is_teacher) {
         setStatus("teacher")
         return
       }
 
       setStatus("joining")
 
-      const { data: profileRow } = await supabase
-        .from("users")
-        .select("email, first_name, last_name")
-        .eq("id", authData.user.id)
-        .maybeSingle()
-
-      if (cancelled) return
-
-      const profile = (profileRow as UserProfileRow | null) ?? null
-      const firstName = profile?.first_name?.trim() ?? ""
-      const lastName = profile?.last_name?.trim() ?? ""
-      const email = profile?.email?.trim() || authData.user.email || ""
-      const displayName = [firstName, lastName].filter(Boolean).join(" ") || email || "Student"
-      const joinedAt = new Date().toISOString()
-      const joinedVia = new URLSearchParams(window.location.search).get("source") || "link"
-
-      if (loadedCourse.institution_id) {
-        const { error: membershipError } = await supabase
-          .from("institution_memberships")
-          .upsert(
-            {
-              institution_id: loadedCourse.institution_id,
-              user_id: authData.user.id,
-              role: "student",
-              status: "active",
-              joined_at: joinedAt,
-            },
-            { onConflict: "institution_id,user_id,role" },
-          )
-
-        if (cancelled) return
-
-        if (membershipError) {
-          setStatus("error")
-          setMessage(membershipError.message)
-          return
-        }
-      }
-
-      const { error: enrollmentError } = await supabase
-        .from("enrollments")
-        .upsert(
-          {
-            course_id: loadedCourse.id,
-            student_id: authData.user.id,
-            status: "active",
-            enrolled_at: joinedAt,
-            metadata: {
-              display_name: displayName,
-              email,
-              first_name: firstName,
-              last_name: lastName,
-              joined_via: joinedVia,
-              last_joined_at: joinedAt,
-            },
-          },
-          { onConflict: "student_id,course_id" },
-        )
+      const { error: enrollmentError } = await supabase.rpc("join_course", {
+        p_course_id: loadedCourse.id,
+        p_source: new URLSearchParams(window.location.search).get("source") || "link",
+      })
 
       if (cancelled) return
 
