@@ -18,6 +18,7 @@ import { LegendEditor } from "./LegendEditor"
 import { MapEditor } from "./MapEditor"
 import { Model3DEditor } from "./Model3DEditor"
 import { RichSimEditor } from "./RichSimEditor"
+import { SceneEditor } from "./SceneEditor"
 import { SorterEditor } from "./SorterEditor"
 import { SourcePrimitiveEditor } from "./SourcePrimitiveEditor"
 import { SlidesEditor } from "./SlidesEditor"
@@ -63,8 +64,8 @@ const EDITOR_RENDERERS: Partial<Record<CardType, EditorRenderer>> = {
   "voice-recorder": ({ content, onChange }) => <VoiceRecorderEditor content={content} onChange={onChange} />,
   sorter: ({ content, onChange }) => <SorterEditor content={content} onChange={onChange} />,
   dataset: ({ content, onChange }) => <DatasetEditor content={content} onChange={onChange} />,
-  "rich-sim": ({ content, onChange }) => <RichSimEditor content={content} onChange={onChange} variant="rich-sim" />,
-  "village-3d": ({ content, onChange }) => <RichSimEditor content={content} onChange={onChange} variant="village-3d" />,
+  "rich-sim": ({ content, onChange }) => <RichSimEditor content={content} onChange={onChange} />,
+  "village-3d": ({ content, onChange }) => <SceneEditor content={content} onChange={onChange} />,
   games: ({ cardType, content, onChange }) => <GamesEditor cardType={cardType} content={content} onChange={onChange} />,
   chat: ({ content, onChange }) => <ChatEditor content={content} onChange={onChange} />,
   "text-editor": ({ content, onChange }) => <TextProductEditor content={content} onChange={onChange} />,

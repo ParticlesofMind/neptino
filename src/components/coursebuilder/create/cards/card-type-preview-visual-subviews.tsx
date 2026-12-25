@@ -397,37 +397,6 @@ export function AnimationPreview({ format, url, lottieData }: AnimationPreviewPr
 
 // ─── Map Preview ───────────────────────────────────────────────────────────────
 
-export function MapPreview({ lat, lng, zoom, layers }: { lat: number; lng: number; zoom: number; layers: string[] }) {
-  const W = 380
-  const H = 213  // 16:9 of 380
-
-  const gH = [37, 75, 106, 142, 178]
-  const gV = [48, 100, 152, 200, 248, 296, 340]
-
-  return (
-    <div>
-      <div style={{ aspectRatio: "16/9", width: "100%", overflow: "hidden" }}>
-      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" style={{ background: "hsl(var(--muted)/0.3)", display: "block" }} className="select-none">
-        {gH.map((y, i) => <line key={`h${i}`} x1={0} y1={y} x2={W} y2={y} stroke="hsl(var(--border))" strokeWidth={0.7} />)}
-        {gV.map((x, i) => <line key={`v${i}`} x1={x} y1={0} x2={x} y2={H} stroke="hsl(var(--border))" strokeWidth={0.7} />)}
-        <path d="M20,62 Q55,44 90,56 Q112,68 104,90 Q88,108 62,97 Q24,88 20,62Z" fill="hsl(var(--muted-foreground)/0.18)" />
-        <path d="M103,38 Q162,22 202,44 Q225,62 206,86 Q175,108 146,92 Q103,74 103,38Z" fill="hsl(var(--muted-foreground)/0.18)" />
-        <path d="M210,52 Q244,40 272,56 Q290,74 274,96 Q252,114 226,99 Q207,82 210,52Z" fill="hsl(var(--muted-foreground)/0.18)" />
-        <path d="M103,116 Q132,100 155,115 Q168,133 148,148 Q124,158 100,144 Q84,130 103,116Z" fill="hsl(var(--muted-foreground)/0.18)" />
-        <path d="M196,120 Q228,112 250,128 Q256,144 238,154 Q213,160 194,146 Q184,132 196,120Z" fill="hsl(var(--muted-foreground)/0.18)" />
-        <circle cx={W / 2} cy={H / 2} r={14} fill="hsl(var(--primary)/0.15)" />
-        <circle cx={W / 2} cy={H / 2} r={5} fill="hsl(var(--primary))" />
-      </svg>
-      </div>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <span className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground font-mono">{lat.toFixed(1)}°, {lng.toFixed(1)}°</span>
-        <span className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground">Zoom {zoom}</span>
-        {layers.map((l) => <span key={l} className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground">{l}</span>)}
-      </div>
-    </div>
-  )
-}
-
 // ─── Chart Preview ─────────────────────────────────────────────────────────────
 
 type ChartData = Record<string, unknown>[]
@@ -692,17 +661,6 @@ export function DiagramPreview({
       <div className="mt-3 flex flex-wrap gap-2">
         <span className="rounded-full border border-border px-2.5 py-1 text-[11px] text-muted-foreground capitalize">{diagramType}</span>
       </div>
-    </div>
-  )
-}
-
-// ─── Rich Sim Placeholder ──────────────────────────────────────────────────────
-
-export function RichSimPlaceholder() {
-  return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border h-40 gap-2">
-      <Sparkles className="h-7 w-7 text-muted-foreground/40" />
-      <span className="text-[12px] text-muted-foreground">Paste a simulation URL to preview</span>
     </div>
   )
 }

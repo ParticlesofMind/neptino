@@ -77,7 +77,7 @@ export function FormEditor({ content, onChange }: FormEditorProps) {
               <button
                 type="button"
                 onClick={() => setFields([...fields, { id: `field-${fields.length + 1}`, label: "", type: "text", required: false }])}
-                className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[10px] font-semibold text-neutral-600 hover:bg-neutral-50"
+                className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-semibold text-neutral-600 hover:bg-neutral-50"
               >
                 <Plus size={10} /> Add
               </button>
@@ -112,7 +112,7 @@ export function FormEditor({ content, onChange }: FormEditorProps) {
                       type="button"
                       onClick={() => setFields(fields.filter((_, fieldIndex) => fieldIndex !== index))}
                       disabled={fields.length <= 1}
-                      className="flex h-9 w-9 items-center justify-center rounded-md text-neutral-400 hover:bg-destructive/10 hover:text-destructive disabled:opacity-30"
+                      className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive disabled:opacity-30"
                     >
                       <Trash2 size={13} />
                     </button>

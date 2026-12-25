@@ -1,4 +1,19 @@
+import { SAMPLE_SIMULATION } from "@/components/lesson-cards/sample-simulation"
 import type { StudioProfile } from "./studio-profile-types"
+
+export const SIMULATION_PROFILE: StudioProfile = {
+  mediaType: "Interactive",
+  productType: "Simulation",
+  defaults: { title: "", url: "", ...SAMPLE_SIMULATION },
+  sections: [],
+}
+
+export const SCENE_PROFILE: StudioProfile = {
+  mediaType: "Interactive",
+  productType: "3D place",
+  defaults: { title: "", scene: "playhouse", prompt: "" },
+  sections: [],
+}
 
 export const DATASET_PROFILE: StudioProfile = {
   mediaType: "Structured Data",

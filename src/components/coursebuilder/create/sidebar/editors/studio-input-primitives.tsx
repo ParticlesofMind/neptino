@@ -1,43 +1,20 @@
 "use client"
 
-import {
-  type InputHTMLAttributes,
-  type ReactNode,
-  type SelectHTMLAttributes,
-  type TextareaHTMLAttributes,
-} from "react"
-import { ChevronDown } from "lucide-react"
-import {
-  MAKE_BLUE_ACTIVE,
-  MAKE_BLUE_BADGE,
-  MAKE_BLUE_BORDER_HEX,
-  MAKE_BLUE_INPUT_FOCUS,
-  MAKE_BLUE_SURFACE_HEX,
-  MAKE_BLUE_TEXT,
-} from "../make-theme"
+import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react"
+import { Minus, Plus } from "lucide-react"
+import { CONTROL_CLASS, CONTROL_HEIGHT_CLASS } from "@/components/ui/control-styles"
+import { Input, Select, Textarea } from "@/components/ui/input"
+import { cn } from "@/lib/utils"
 
-const BASE_INPUT =
-  `min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50/80 px-2.5 py-2 text-[12px] text-neutral-800 placeholder:text-neutral-400 outline-none transition-all disabled:cursor-not-allowed disabled:opacity-50 ${MAKE_BLUE_INPUT_FOCUS}`
+const LABEL_CLASS = "font-sans text-sm font-medium text-foreground"
+const HINT_CLASS = "font-sans text-[13px] leading-snug text-muted-foreground"
 
-interface StudioOptionsPanelProps {
-  children: ReactNode
-  className?: string
-}
-
-export function StudioOptionsPanel({ children, className }: StudioOptionsPanelProps) {
-  return (
-    <div className={["flex h-full min-h-0 flex-col overflow-y-auto bg-white", className].filter(Boolean).join(" ")}>
-      {children}
-    </div>
-  )
+export function StudioOptionsPanel({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("flex h-full min-h-0 flex-col overflow-y-auto bg-background", className)}>{children}</div>
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-[9px] font-bold uppercase tracking-widest text-neutral-400">
-      {children}
-    </p>
-  )
+  return <p className={LABEL_CLASS}>{children}</p>
 }
 
 interface StudioSectionProps {
@@ -50,58 +27,34 @@ interface StudioSectionProps {
   priority?: "primary" | "normal" | "compact"
 }
 
-export function StudioSection({
-  label,
-  description,
-  action,
-  children,
-  className,
-  noBorder,
-  priority = "normal",
-}: StudioSectionProps) {
-  const spacing = priority === "compact" ? "px-3 py-2 space-y-2" : priority === "primary" ? "px-4 py-3 space-y-3" : "px-3 py-2.5 space-y-2.5"
-
+export function StudioSection({ label, description, action, children, className, noBorder, priority = "normal" }: StudioSectionProps) {
   return (
-    <div
-      className={[
-        spacing,
-        priority === "primary" && "bg-white",
-        !noBorder && "border-b border-neutral-100",
-        className,
-      ]
-        .filter(Boolean)
-        .join(" ")}
-    >
+    <section className={cn("space-y-4 px-4", priority === "compact" ? "py-3" : "py-5", !noBorder && "border-b border-border", className)}>
       {(label || action) && (
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            {label && <SectionLabel>{label}</SectionLabel>}
-            {description && <p className="mt-1 text-[10px] leading-relaxed text-neutral-400">{description}</p>}
+            {label && <h3 className="font-sans text-base font-semibold">{label}</h3>}
+            {description && <p className={cn("mt-0.5", HINT_CLASS)}>{description}</p>}
           </div>
           {action}
         </div>
       )}
       {children}
-    </div>
+    </section>
   )
 }
 
-interface StudioFieldGridProps {
-  children: ReactNode
-  columns?: 2 | 3
-  className?: string
+export function StudioFieldGrid({ children, columns = 2, className }: { children: ReactNode; columns?: 2 | 3; className?: string }) {
+  return <div className={cn("grid gap-3", columns === 3 ? "grid-cols-3" : "grid-cols-1 min-[400px]:grid-cols-2", className)}>{children}</div>
 }
 
-export function StudioFieldGrid({ children, columns = 2, className }: StudioFieldGridProps) {
+function LabelRow({ id, label, badge, icon, required }: { id: string; label?: string; badge?: string; icon?: ReactNode; required?: boolean }) {
+  if (!label && !badge) return null
   return (
-    <div
-      className={[
-        "grid gap-2",
-        columns === 3 ? "grid-cols-3" : "grid-cols-2",
-        className,
-      ].filter(Boolean).join(" ")}
-    >
-      {children}
+    <div className="flex items-center gap-1.5">
+      {icon && <span className="flex items-center text-muted-foreground">{icon}</span>}
+      {label && <label htmlFor={id} className={LABEL_CLASS}>{label}</label>}
+      {badge && <span className={cn("font-sans text-[13px]", required ? "text-destructive" : "text-muted-foreground")}>{badge}</span>}
     </div>
   )
 }
@@ -114,36 +67,14 @@ interface StudioInputProps extends InputHTMLAttributes<HTMLInputElement> {
   icon?: ReactNode
 }
 
-export function StudioInput({
-  label,
-  hint,
-  badge,
-  badgeVariant = "required",
-  icon,
-  className,
-  ...props
-}: StudioInputProps) {
-  const badgeClass = {
-    required: "bg-destructive/10 text-destructive",
-    optional: "bg-neutral-100 text-neutral-500",
-    info: MAKE_BLUE_BADGE,
-  }[badgeVariant]
-
+export function StudioInput({ label, hint, badge, badgeVariant = "required", icon, id, ...props }: StudioInputProps) {
+  const ownId = useId()
+  const controlId = id ?? ownId
   return (
     <div className="space-y-1.5">
-      {(label || badge) && (
-        <div className="flex items-center gap-1.5">
-          {icon && <span className="flex items-center text-neutral-400">{icon}</span>}
-          {label && <SectionLabel>{label}</SectionLabel>}
-          {badge && (
-            <span className={`rounded px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide ${badgeClass}`}>
-              {badge}
-            </span>
-          )}
-        </div>
-      )}
-      <input className={[BASE_INPUT, className].filter(Boolean).join(" ")} {...props} />
-      {hint && <p className="text-[10px] text-neutral-400">{hint}</p>}
+      <LabelRow id={controlId} label={label} badge={badge} icon={icon} required={badgeVariant === "required"} />
+      <Input id={controlId} {...props} />
+      {hint && <p className={HINT_CLASS}>{hint}</p>}
     </div>
   )
 }
@@ -155,31 +86,14 @@ interface StudioTextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement
   badge?: string
 }
 
-export function StudioTextarea({ label, hint, icon, badge, className, ...props }: StudioTextareaProps) {
+export function StudioTextarea({ label, hint, icon, badge, id, ...props }: StudioTextareaProps) {
+  const ownId = useId()
+  const controlId = id ?? ownId
   return (
     <div className="space-y-1.5">
-      {(label || badge) && (
-        <div className="flex items-center gap-1.5">
-          {icon && <span className="flex items-center text-neutral-400">{icon}</span>}
-          {label && <SectionLabel>{label}</SectionLabel>}
-          {badge && (
-            <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-wide text-neutral-500">
-              {badge}
-            </span>
-          )}
-        </div>
-      )}
-      <textarea
-        className={[
-          "w-full resize-none rounded-md border border-neutral-200 bg-neutral-50/80 px-2.5 py-2 text-[12px] leading-relaxed text-neutral-800 placeholder:text-neutral-400 outline-none transition-all",
-          MAKE_BLUE_INPUT_FOCUS,
-          className,
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        {...props}
-      />
-      {hint && <p className="text-[10px] text-neutral-400">{hint}</p>}
+      <LabelRow id={controlId} label={label} badge={badge} icon={icon} />
+      <Textarea id={controlId} {...props} />
+      {hint && <p className={HINT_CLASS}>{hint}</p>}
     </div>
   )
 }
@@ -189,28 +103,14 @@ interface StudioSelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   hint?: string
 }
 
-export function StudioSelect({ label, hint, className, children, ...props }: StudioSelectProps) {
+export function StudioSelect({ label, hint, id, children, ...props }: StudioSelectProps) {
+  const ownId = useId()
+  const controlId = id ?? ownId
   return (
     <div className="space-y-1.5">
-      {label && <SectionLabel>{label}</SectionLabel>}
-      <div className="relative">
-        <select
-          className={[
-            `min-h-9 w-full appearance-none rounded-md border border-neutral-200 bg-neutral-50/80 py-2 pl-2.5 pr-8 text-[12px] text-neutral-800 outline-none transition-all cursor-pointer ${MAKE_BLUE_INPUT_FOCUS}`,
-            className,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          {...props}
-        >
-          {children}
-        </select>
-        <ChevronDown
-          size={11}
-          className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400"
-        />
-      </div>
-      {hint && <p className="text-[10px] text-neutral-400">{hint}</p>}
+      <LabelRow id={controlId} label={label} />
+      <Select id={controlId} {...props}>{children}</Select>
+      {hint && <p className={HINT_CLASS}>{hint}</p>}
     </div>
   )
 }
@@ -226,48 +126,28 @@ interface StudioNumberInputProps {
   unit?: string
 }
 
-export function StudioNumberInput({
-  label,
-  hint,
-  value,
-  onChange,
-  min = 0,
-  max = Infinity,
-  step = 1,
-  unit,
-}: StudioNumberInputProps) {
-  const dec = () => onChange(Math.max(min, Number((value - step).toFixed(10))))
-  const inc = () => onChange(Math.min(max, Number((value + step).toFixed(10))))
-
+export function StudioNumberInput({ label, hint, value, onChange, min = 0, max = Infinity, step = 1, unit }: StudioNumberInputProps) {
+  const id = useId()
+  const nudge = (by: number) => onChange(Math.min(max, Math.max(min, Number((value + by).toFixed(10)))))
+  const buttonClass = "flex w-10 shrink-0 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary pointer-coarse:w-11"
   return (
     <div className="space-y-1.5">
-      {label && <SectionLabel>{label}</SectionLabel>}
-      <div className="flex min-h-9 items-stretch overflow-hidden rounded-md border border-neutral-200 bg-white">
-        <button
-          type="button"
-          onClick={dec}
-          className="shrink-0 border-r border-neutral-200 px-3 py-2 text-[13px] font-light text-neutral-500 transition-colors select-none hover:bg-neutral-100"
-        >
-          −
-        </button>
+      <LabelRow id={id} label={label} />
+      <div className={cn(CONTROL_CLASS, CONTROL_HEIGHT_CLASS, "flex items-stretch overflow-hidden focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/20")}>
+        <button type="button" aria-label={`Less${label ? ` ${label}` : ""}`} onClick={() => nudge(-step)} className={buttonClass}><Minus aria-hidden className="h-4 w-4" /></button>
         <input
+          id={id}
           type="number"
           value={value}
           min={min}
           max={max}
           step={step}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="min-w-0 flex-1 bg-transparent px-2.5 py-2 text-center font-mono text-[12px] text-neutral-800 outline-none"
+          onChange={(event) => onChange(Number(event.target.value))}
+          className="min-w-0 flex-1 bg-transparent px-1 text-center tabular-nums outline-none [appearance:textfield]"
         />
-        <button
-          type="button"
-          onClick={inc}
-          className="shrink-0 border-l border-neutral-200 px-3 py-2 text-[13px] font-light text-neutral-500 transition-colors select-none hover:bg-neutral-100"
-        >
-          +
-        </button>
+        <button type="button" aria-label={`More${label ? ` ${label}` : ""}`} onClick={() => nudge(step)} className={buttonClass}><Plus aria-hidden className="h-4 w-4" /></button>
       </div>
-      {(unit || hint) && <p className="text-[10px] text-neutral-400">{unit ?? hint}</p>}
+      {(unit || hint) && <p className={HINT_CLASS}>{unit ?? hint}</p>}
     </div>
   )
 }
@@ -283,34 +163,23 @@ interface StudioSliderProps {
 }
 
 export function StudioSlider({ label, value, min, max, step = 1, format, onChange }: StudioSliderProps) {
-  const pct = Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100))
-
+  const id = useId()
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        {label && <SectionLabel>{label}</SectionLabel>}
-        <span className="text-[11px] font-mono font-semibold text-neutral-700">
-          {format ? format(value) : value}
-        </span>
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <LabelRow id={id} label={label} />
+        <output htmlFor={id} className="font-sans text-sm tabular-nums text-muted-foreground">{format ? format(value) : value}</output>
       </div>
-      <div className="relative flex h-4 items-center">
-        <div className="absolute inset-x-0 h-1 rounded-full bg-neutral-200">
-          <div className="h-full rounded-full bg-[#3a6ea0] transition-all" style={{ width: `${pct}%` }} />
-        </div>
-        <input
-          type="range"
-          min={min}
-          max={max}
-          step={step}
-          value={value}
-          onChange={(e) => onChange(Number(e.target.value))}
-          className="absolute inset-0 w-full cursor-pointer opacity-0"
-        />
-        <div
-          className="pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 rounded-full border-2 border-[#3a6ea0] bg-white shadow-sm transition-all"
-          style={{ left: `${pct}%` }}
-        />
-      </div>
+      <input
+        id={id}
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="h-8 w-full cursor-pointer accent-primary pointer-coarse:h-11"
+      />
     </div>
   )
 }
@@ -322,12 +191,7 @@ interface StudioToggleProps {
   onChange: (value: boolean) => void
 }
 
-export function StudioToggle({
-  label,
-  description,
-  checked,
-  onChange,
-}: StudioToggleProps) {
+export function StudioToggle({ label, description, checked, onChange }: StudioToggleProps) {
   return (
     <button
       type="button"
@@ -335,31 +199,14 @@ export function StudioToggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={[
-        "flex w-full items-center justify-between gap-2.5 rounded-md border px-2.5 py-2 text-left transition-all",
-        checked
-          ? MAKE_BLUE_ACTIVE
-          : "border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50",
-      ].join(" ")}
+      className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
     >
-      <div className="min-w-0">
-        <p className={["text-[11px] font-semibold", checked ? MAKE_BLUE_TEXT : "text-neutral-700"].join(" ")}>{label}</p>
-        {description && <p className="text-[10px] leading-snug text-neutral-400">{description}</p>}
-      </div>
-      <span
-        className="relative h-5 w-9 shrink-0 rounded-full border transition-all"
-        style={
-          checked
-            ? { borderColor: MAKE_BLUE_BORDER_HEX, backgroundColor: MAKE_BLUE_SURFACE_HEX }
-            : { borderColor: "#d1d5db", backgroundColor: "#e5e7eb" }
-        }
-      >
-        <span
-          className={[
-            "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow-sm transition-transform",
-            checked ? "translate-x-4" : "translate-x-0.5",
-          ].join(" ")}
-        />
+      <span className="min-w-0">
+        <span className={cn("block", LABEL_CLASS)}>{label}</span>
+        {description && <span className={cn("block", HINT_CLASS)}>{description}</span>}
+      </span>
+      <span aria-hidden className={cn("relative h-6 w-10 shrink-0 rounded-full transition-colors", checked ? "bg-primary" : "bg-input")}>
+        <span className={cn("absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow-sm transition-transform", checked && "translate-x-4")} />
       </span>
     </button>
   )

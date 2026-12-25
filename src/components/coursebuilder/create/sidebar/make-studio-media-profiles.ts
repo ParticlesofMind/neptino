@@ -257,7 +257,7 @@ export const MODEL_3D_PROFILE: StudioProfile = {
 export const MAP_PROFILE: StudioProfile = {
   mediaType: "Geospatial",
   productType: "Map Insight",
-  defaults: { title: "", lat: 0, lng: 0, zoom: 2, layers: [] },
+  defaults: { title: "", lat: 20, lng: 0, zoom: 2, layers: [], points: [], route: false },
   sections: [
     {
       title: "Viewport",

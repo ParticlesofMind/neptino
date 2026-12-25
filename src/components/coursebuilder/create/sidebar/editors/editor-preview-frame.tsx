@@ -69,7 +69,7 @@ export function EditorPreviewFrame({
       ].filter(Boolean).join(" ")}
     >
       <div className="flex items-center gap-2.5 border-b border-neutral-100 bg-white px-4 py-2.5">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-500">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-neutral-200 bg-neutral-50 text-muted-foreground">
           <meta.icon size={14} />
         </div>
         <input
@@ -78,7 +78,7 @@ export function EditorPreviewFrame({
           onChange={(event) => onTitleChange(event.target.value)}
           placeholder={`${meta.label} name`}
           aria-label="Card name"
-          className="min-w-0 flex-1 rounded-md bg-transparent px-1 py-1 text-[13px] font-semibold text-neutral-900 outline-none transition placeholder:text-neutral-400 focus:bg-neutral-50 focus:ring-[3px] focus:ring-primary/10"
+          className="min-w-0 flex-1 rounded-md bg-transparent px-1 py-1 text-[13px] font-semibold text-neutral-900 outline-none transition placeholder:text-muted-foreground/80 focus:bg-neutral-50 focus:ring-[3px] focus:ring-primary/10"
         />
       </div>
       <div className={bodyClassName}>{children}</div>

@@ -73,9 +73,11 @@ export function hasActualContent(cardType: CardType, content: Record<string, unk
     case "model-3d":
     case "document":
     case "media":
-    case "rich-sim":
-    case "village-3d":
       return readTrimmedString(content.url).length > 0
+    case "rich-sim":
+      return readTrimmedString(content.url).length > 0 || (hasNamedEntries(content.variables) && hasNamedEntries(content.results))
+    case "village-3d":
+      return true
     case "flashcards":
       return hasNamedEntries(content.pairs)
     case "code-snippet":

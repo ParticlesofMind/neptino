@@ -142,7 +142,7 @@ export function VideoEditor({ content, onChange }: VideoEditorProps) {
   return (
     <EditorSplitLayout
       sidebarWidthClassName="md:w-[32rem] md:flex-none xl:w-[35rem]"
-      previewClassName="bg-[#f5f7fb]"
+      previewClassName="bg-surface"
       sidebar={(
         <StudioOptionsPanel>
           <StudioSection
@@ -224,11 +224,11 @@ export function VideoEditor({ content, onChange }: VideoEditorProps) {
                     onClick={() => setSelectedChapterIdx(i)}
                     className="flex w-full items-center gap-2 rounded-md border border-neutral-100 bg-neutral-50 px-3 py-1.5 text-left transition-all hover:border-neutral-200 hover:bg-white focus:outline-none focus:ring-[3px] focus:ring-primary/15"
                   >
-                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[8px] font-bold text-neutral-600">
+                    <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-neutral-200 text-[13px] font-bold text-neutral-600">
                       {i + 1}
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] text-neutral-500">{ch.time}</span>
-                    <span className="truncate text-[11px] text-neutral-700">{ch.title || "Untitled"}</span>
+                    <span className="shrink-0 font-mono text-[13px] text-muted-foreground">{ch.time}</span>
+                    <span className="truncate text-[13px] text-neutral-700">{ch.title || "Untitled"}</span>
                   </button>
                 ))}
               </div>

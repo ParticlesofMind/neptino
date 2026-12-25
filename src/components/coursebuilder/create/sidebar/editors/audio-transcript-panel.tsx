@@ -47,7 +47,7 @@ export function AudioTranscriptPanel({
           <button
             type="button"
             onClick={onAddAtPlayhead}
-            className="flex items-center gap-1 rounded-md border border-neutral-200 px-2 py-1 text-[10px] font-semibold text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
+            className="flex items-center gap-1 rounded-md border border-neutral-200 px-2 py-1 text-[13px] font-semibold text-neutral-600 transition-colors hover:border-neutral-300 hover:bg-neutral-50"
           >
             <Plus size={10} />
             Add note
@@ -56,7 +56,7 @@ export function AudioTranscriptPanel({
             type="button"
             onClick={onGenerate}
             disabled={!canGenerate || isGenerating}
-            className={`flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${MAKE_BLUE_BUTTON}`}
+            className={`flex items-center gap-1 rounded-md px-2 py-1 text-[13px] font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${MAKE_BLUE_BUTTON}`}
           >
             <Sparkles size={10} />
             {isGenerating ? "Transcribing..." : "Generate"}
@@ -65,19 +65,19 @@ export function AudioTranscriptPanel({
       )}
     >
       {!canGenerate && segments.length === 0 && (
-        <p className="rounded-lg border border-dashed border-neutral-200 bg-neutral-50 px-3 py-2 text-[11px] leading-relaxed text-neutral-500">
+        <p className="rounded-lg border border-dashed border-neutral-200 bg-neutral-50 px-3 py-2 text-[13px] leading-relaxed text-muted-foreground">
           Add a direct audio URL to generate a timestamped transcript.
         </p>
       )}
 
       {error && (
-        <p className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-[11px] leading-relaxed text-destructive">
+        <p className="rounded-lg border border-destructive/20 bg-destructive/5 px-3 py-2 text-[13px] leading-relaxed text-destructive">
           {error}
         </p>
       )}
 
       {segments.length === 0 ? (
-        <p className="text-[11px] italic text-neutral-400">No transcript yet. Generate one with AI or add a note manually.</p>
+        <p className="text-[13px] italic text-muted-foreground">No transcript yet. Generate one with AI or add a note manually.</p>
       ) : (
         <div className="max-h-[22rem] space-y-2 overflow-y-auto pr-1">
           {segments.map((segment, index) => {
@@ -98,7 +98,7 @@ export function AudioTranscriptPanel({
                   <button
                     type="button"
                     onClick={() => onSeek(segment.start)}
-                    className="rounded-md px-1.5 py-0.5 text-[10px] font-semibold transition-colors hover:bg-white/70"
+                    className="rounded-md px-1.5 py-0.5 text-[13px] font-semibold transition-colors hover:bg-white/70"
                     style={{ color: MAKE_BLUE_TEXT_HEX }}
                   >
                     {formatTimestampLabel(segment.start)} - {formatTimestampLabel(segment.end)}
@@ -106,7 +106,7 @@ export function AudioTranscriptPanel({
                   <button
                     type="button"
                     onClick={() => onRemove(index)}
-                    className="p-0.5 text-neutral-400 transition-colors hover:text-destructive"
+                    className="p-0.5 text-muted-foreground transition-colors hover:text-destructive"
                     aria-label={`Remove transcript segment ${index + 1}`}
                   >
                     <Trash2 size={12} />
@@ -116,7 +116,7 @@ export function AudioTranscriptPanel({
                   value={segment.text}
                   onChange={(event) => onChangeText(index, event.target.value)}
                   rows={3}
-                  className={`w-full resize-none rounded-lg border border-white/70 bg-white px-2.5 py-2 text-[12px] leading-relaxed text-neutral-700 outline-none transition-shadow ${MAKE_BLUE_INPUT_FOCUS}`}
+                  className={`w-full resize-none rounded-lg border border-white/70 bg-white px-2.5 py-2 text-sm leading-relaxed text-neutral-700 outline-none transition-shadow ${MAKE_BLUE_INPUT_FOCUS}`}
                   placeholder="Transcript segment text"
                 />
               </div>

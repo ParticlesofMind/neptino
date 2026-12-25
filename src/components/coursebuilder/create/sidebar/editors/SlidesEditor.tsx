@@ -55,23 +55,23 @@ export function SlidesEditor({ content, onChange }: SlidesEditorProps) {
       sidebar={(
         <div className="space-y-4 px-4 py-4">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold text-neutral-600">Deck title</span>
+            <span className="mb-1 block text-[13px] font-semibold text-neutral-600">Deck title</span>
             <input
               type="text"
               value={title}
               onChange={(event) => onChange("title", event.target.value)}
               placeholder="Presentation title"
-              className="min-h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-[12px] text-neutral-700 outline-none focus:border-[#9eb9da]"
+              className="min-h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-700 outline-none focus:border-primary/40"
             />
           </label>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-500">Slides</p>
+              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Slides</p>
               <button
                 type="button"
                 onClick={addSlide}
-                className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 text-[10px] font-semibold text-neutral-600 hover:bg-neutral-50"
+                className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 text-[13px] font-semibold text-neutral-600 hover:bg-neutral-50"
               >
                 <Plus size={12} />
                 Add
@@ -81,12 +81,12 @@ export function SlidesEditor({ content, onChange }: SlidesEditorProps) {
             {slides.map((slide, index) => (
               <div key={index} className="rounded-lg border border-neutral-200 bg-white p-3">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">Slide {index + 1}</p>
+                  <p className="text-[13px] font-medium text-muted-foreground">Slide {index + 1}</p>
                   {slides.length > 1 && (
                     <button
                       type="button"
                       onClick={() => removeSlide(index)}
-                      className="rounded p-1 text-neutral-400 hover:bg-red-50 hover:text-red-600"
+                      className="rounded p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600"
                       aria-label="Remove slide"
                     >
                       <Trash2 size={12} />
@@ -98,21 +98,21 @@ export function SlidesEditor({ content, onChange }: SlidesEditorProps) {
                   value={slide.title}
                   onChange={(event) => updateSlide(index, "title", event.target.value)}
                   placeholder="Slide title"
-                  className="mb-2 min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-[12px] text-neutral-700 outline-none focus:border-[#9eb9da]"
+                  className="mb-2 min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-sm text-neutral-700 outline-none focus:border-primary/40"
                 />
                 <textarea
                   value={slide.body}
                   onChange={(event) => updateSlide(index, "body", event.target.value)}
                   placeholder="Slide body"
                   rows={3}
-                  className="mb-2 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-[12px] text-neutral-700 outline-none focus:border-[#9eb9da]"
+                  className="mb-2 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-sm text-neutral-700 outline-none focus:border-primary/40"
                 />
                 <textarea
                   value={slide.notes}
                   onChange={(event) => updateSlide(index, "notes", event.target.value)}
                   placeholder="Speaker notes"
                   rows={2}
-                  className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-[12px] text-neutral-700 outline-none focus:border-[#9eb9da]"
+                  className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-sm text-neutral-700 outline-none focus:border-primary/40"
                 />
               </div>
             ))}

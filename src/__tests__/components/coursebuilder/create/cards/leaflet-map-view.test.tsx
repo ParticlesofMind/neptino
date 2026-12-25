@@ -35,13 +35,17 @@ const leafletMock = vi.hoisted(() => {
     mapInstance,
     tileLayer,
     L: {
-      circleMarker: vi.fn(() => {
+      divIcon: vi.fn((options: { html: string }) => options),
+      marker: vi.fn(() => {
         const marker = {
-          addTo: vi.fn(),
-          bindTooltip: vi.fn(() => marker),
+          addTo: vi.fn(() => marker),
+          bindTooltip: vi.fn(),
         }
         return marker
       }),
+      polyline: vi.fn(() => ({
+        addTo: vi.fn(),
+      })),
       geoJSON: vi.fn(() => {
         const layer = {
           addTo: vi.fn(),
