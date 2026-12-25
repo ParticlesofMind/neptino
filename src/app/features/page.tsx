@@ -24,7 +24,15 @@ const MORE = [
   },
   {
     title: "Share by link or QR code",
-    body: "Students open the link, sign in and are on your list. You see who has joined.",
+    body: "Students open the link, sign in and are in your course. You see who has joined, and can close it at any time.",
+  },
+  {
+    title: "Lessons students can do",
+    body: "Students go through a lesson one task at a time, on a phone or a computer. Their answers save as they go.",
+  },
+  {
+    title: "Their work, in one place",
+    body: "Read what each student handed in, write a comment, or give it back to improve.",
   },
   {
     title: "Programs",
@@ -37,9 +45,8 @@ const MORE = [
 ]
 
 const NOT_YET = [
-  "Students can join a course, but can't work through its lessons yet.",
   "The tutor that guides students inside a lesson is still being built and tested.",
-  "There is no grading, progress report or messaging.",
+  "There are no grades, progress reports or messages between teachers and students.",
 ]
 
 export default function FeaturesPage() {

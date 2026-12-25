@@ -1,3 +1,4 @@
+import { BookOpen, Settings } from "lucide-react"
 import { AccountLink } from "@/components/auth/account-link"
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { DashboardShell } from "@/components/layout/dashboard-shell"
@@ -14,10 +15,8 @@ export default async function StudentLayout({
     <DashboardShell
       brandHref="/student"
       headerItems={[
-        { href: "/student/courses", label: "Courses" },
-        { href: "/student/progress", label: "Progress" },
-        { href: "/student/messages", label: "Messages" },
-        { href: "/student/settings", label: "Settings" },
+        { href: "/student", label: "Courses", icon: <BookOpen aria-hidden /> },
+        { href: "/student/settings", label: "Settings", icon: <Settings aria-hidden /> },
       ]}
       institutionContext={institutionContext}
       actions={<><AccountLink /><SignOutButton /></>}
