@@ -55,7 +55,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Who can see your data in Neptino">
         <p>
-          Teachers see the students in their own courses. An institution’s admins see its members and courses, and its teachers can view each other’s courses, including the student lists in them. Students do not see the student list or each other’s work. A student’s work can be read by the student, the teacher of that course and the institution’s admins, not by its other teachers.
+          Teachers see the students in their own courses. An institution’s admins see its members and courses, and its teachers can view each other’s courses, including the student lists in them. Students do not see the student list or each other’s work. Work a student hands in, and their conversations with the AI, can be read by the student, the teacher of that course and the institution’s admins, not by its other teachers. Until it is handed in, they only see that a task was started.
         </p>
       </LegalSection>
 

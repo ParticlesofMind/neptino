@@ -29,7 +29,7 @@ function CourseRow({ course }: { course: StudentCourseSummary }) {
       <span className="min-w-0 flex-1">
         <span className="block text-lg font-semibold leading-snug [overflow-wrap:anywhere]">{course.course_name}</span>
         {course.teacher_name && <span className="mt-0.5 block text-[15px] text-muted-foreground">{course.teacher_name}</span>}
-        <span className="mt-1 block text-[15px] text-muted-foreground">{course.is_open ? facts : "Closed by your teacher for now"}</span>
+        <span className="mt-1 block text-[15px] text-muted-foreground">{course.is_pending ? "Waiting for your teacher to let you in" : course.is_open ? facts : "Closed by your teacher for now"}</span>
       </span>
       {course.is_open && <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />}
     </>

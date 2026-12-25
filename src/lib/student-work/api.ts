@@ -13,6 +13,8 @@ export interface StudentCourseSummary {
   course_image: string | null
   teacher_name: string | null
   is_open: boolean
+  /** Asked to join, and the teacher has not decided yet. */
+  is_pending: boolean
   lesson_count: number
   handed_in_count: number
   feedback_count: number
@@ -51,6 +53,14 @@ export async function listStudentCourses(): Promise<StudentCourseSummary[]> {
   return (data ?? []) as StudentCourseSummary[]
 }
 
+/** Lets students in, or declines them. Declining someone already in removes them and keeps their work. */
+export async function decideEnrollments(courseId: string, studentIds: string[], accept: boolean): Promise<void> {
+  const { error } = await createClient().rpc("decide_enrollments", {
+    p_course_id: courseId, p_student_ids: studentIds, p_accept: accept,
+  })
+  if (error) throw error
+}
+
 /** Null when the student is not in the course, or its teacher has closed it. */
 export async function loadStudentCourse(courseId: string): Promise<StudentCourse | null> {
   const { data, error } = await createClient().rpc("get_student_course", { p_course_id: courseId })
@@ -68,18 +78,25 @@ export async function loadStudentCourse(courseId: string): Promise<StudentCourse
   }
 }
 
-/** Work in a course: one student's, or everyone's when the caller teaches it. */
-export async function listWork(courseId: string, studentId?: string): Promise<WorkRow[]> {
+/** Supabase returns at most this many rows at once. */
+async function allPages(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<WorkRow[]> {
   const rows: WorkRow[] = []
   for (;;) {
-    let query = createClient().from("student_work").select(WORK_COLUMNS).eq("course_id", courseId)
-    if (studentId) query = query.eq("student_id", studentId)
-    const { data, error } = await query.order("id").range(rows.length, rows.length + PAGE - 1)
+    const { data, error } = await page(rows.length, rows.length + PAGE - 1)
     if (error) throw error
-    rows.push(...((data ?? []) as WorkRow[]))
-    if ((data ?? []).length < PAGE) return rows
+    const next = (data ?? []) as WorkRow[]
+    rows.push(...next)
+    if (next.length < PAGE) return rows
   }
 }
+
+/** The signed-in student's own work in a course. */
+export const listWork = (courseId: string, studentId: string) => allPages((from, to) =>
+  createClient().from("student_work").select(WORK_COLUMNS).eq("course_id", courseId).eq("student_id", studentId).order("id").range(from, to))
+
+/** Everyone's work, for the course's teacher. Drafts come without the answer. */
+export const listClassWork = (courseId: string) => allPages((from, to) =>
+  createClient().rpc("list_class_work", { p_course_id: courseId }).select(WORK_COLUMNS).order("id").range(from, to))
 
 export async function currentUserId(): Promise<string> {
   const { data } = await createClient().auth.getSession()
@@ -125,10 +142,28 @@ export async function uploadRecording(courseId: string, cardId: string, blob: Bl
   return path
 }
 
+export async function downloadRecording(path: string): Promise<Blob> {
+  const { data, error } = await createClient().storage.from(RECORDINGS).download(path)
+  if (error) throw error
+  return data
+}
+
 export async function recordingUrl(path: string): Promise<string> {
   const { data, error } = await createClient().storage.from(RECORDINGS).createSignedUrl(path, 60 * 60)
   if (error) throw error
   return data.signedUrl
+}
+
+/** Removes the recordings of a course, or all that go with the caller's account. Do this before deleting either. */
+export async function removeRecordings(courseId?: string): Promise<void> {
+  const supabase = createClient()
+  const { data, error } = await supabase.rpc("list_recordings_to_remove", { p_course_id: courseId ?? null })
+  if (error) throw error
+  const paths = data as string[]
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error: removeError } = await supabase.storage.from(RECORDINGS).remove(paths.slice(i, i + 100))
+    if (removeError) throw removeError
+  }
 }
 
 export interface MyName {

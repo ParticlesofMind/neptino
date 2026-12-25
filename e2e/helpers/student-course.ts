@@ -102,7 +102,10 @@ export async function createWaterCourse(teacherId: string, open = true): Promise
 
 export async function remove(courseIds: string[], people: TestPerson[]) {
   const admin = createAdminClient()
-  if (courseIds.length > 0) await admin.from("courses").delete().in("id", courseIds)
+  if (courseIds.length > 0) {
+    const { error } = await admin.from("courses").delete().in("id", courseIds)
+    if (error) throw error
+  }
   for (const person of people) await admin.auth.admin.deleteUser(person.id)
 }
 

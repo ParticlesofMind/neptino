@@ -8,7 +8,7 @@ import { buildCourseSessions } from "@/components/coursebuilder/create/hooks/bui
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { lessonSteps, stepCards } from "@/components/student/lesson-steps"
 import { createClient } from "@/lib/supabase/client"
-import { listWork, type WorkRow } from "@/lib/student-work/api"
+import { listClassWork, type WorkRow } from "@/lib/student-work/api"
 import { taskKind } from "@/lib/student-work/response"
 
 export interface ClassTask {
@@ -26,6 +26,10 @@ export interface ClassStudent {
 export interface ClassWork {
   tasks: ClassTask[]
   students: ClassStudent[]
+  /** Asked to join and waiting for the teacher. */
+  pending: ClassStudent[]
+  /** Declined, or removed from the course. */
+  declined: ClassStudent[]
 }
 
 function studentName({ metadata, student_id }: CourseEnrollmentRow): { name: string; email: string } {
@@ -45,7 +49,7 @@ async function loadClassWork(courseId: string): Promise<ClassWork> {
     selectCourseById<Record<string, unknown>>(courseId, "course_name, institution, generation_settings, curriculum_data, schedule_settings, template_settings"),
     selectLessonsByCourseId(courseId),
     selectEnrollmentsByCourseId(courseId),
-    listWork(courseId),
+    listClassWork(courseId),
   ])
   const error = course.error ?? lessons.error ?? enrollments.error
   if (error || !course.data) throw error ?? new Error("The course did not load.")
@@ -55,11 +59,11 @@ async function loadClassWork(courseId: string): Promise<ClassWork> {
     lessonSteps(session).flatMap(stepCards)
       .filter((card) => taskKind(card) && !seen.has(card.id) && seen.add(card.id))
       .map((card) => ({ card, lesson: `${session.order}. ${session.title}` })))
-  const students = enrollments.data
-    .filter((row) => row.status === "active")
+  const withStatus = (status: string): ClassStudent[] => enrollments.data
+    .filter((row) => row.status === status)
     .map((row) => ({ id: row.student_id, ...studentName(row), work: rows.filter((entry) => entry.student_id === row.student_id) }))
     .sort((a, b) => a.name.localeCompare(b.name))
-  return { tasks, students }
+  return { tasks, students: withStatus("active"), pending: withStatus("pending"), declined: withStatus("declined") }
 }
 
 const classWorkKey = (courseId: string | null) => ["class-work", courseId]

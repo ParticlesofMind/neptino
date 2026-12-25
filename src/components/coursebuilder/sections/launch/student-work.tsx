@@ -10,6 +10,7 @@ import { Field } from "@/components/ui/field"
 import { Textarea } from "@/components/ui/input"
 import { reviewWork, type WorkRow } from "@/lib/student-work/api"
 import { canHandIn, checkParts, checkResponse } from "@/lib/student-work/response"
+import { RemoveStudent } from "./join-requests"
 import { needsReview, type ClassStudent, type ClassTask, type ClassWork } from "./use-class-work"
 
 const ROW = "flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
@@ -113,6 +114,7 @@ function StudentDetail({ courseId, student, tasks, onBack, onSaved }: {
           </section>
         ))}
       </div>
+      <RemoveStudent courseId={courseId} student={student} onRemoved={onSaved} />
       {orphaned > 0 && <p className="mt-4 text-[15px] text-muted-foreground">{orphaned === 1 ? "1 answer belongs" : `${orphaned} answers belong`} to tasks you have since removed.</p>}
     </div>
   )

@@ -8,6 +8,7 @@ import {
   DANGER_ACTION_BUTTON_CLASS,
   SECONDARY_ACTION_BUTTON_CLASS,
 } from "@/components/coursebuilder"
+import { removeRecordings } from "@/lib/student-work/api"
 
 export function AdvancedSection({ courseId }: { courseId: string | null }) {
   const router = useRouter()
@@ -19,6 +20,14 @@ export function AdvancedSection({ courseId }: { courseId: string | null }) {
     if (!courseId) return
     setDeleting(true)
     setDeleteError(null)
+    // Files first: once the course is gone, nobody is allowed to remove them.
+    try {
+      await removeRecordings(courseId)
+    } catch {
+      setDeleting(false)
+      setDeleteError("The course could not be deleted. Please try again.")
+      return
+    }
     const { error } = await deleteCourseById(courseId)
     if (error) {
       setDeleteError(error.message)
@@ -32,7 +41,7 @@ export function AdvancedSection({ courseId }: { courseId: string | null }) {
     <SetupSection title="Delete course" description="Remove this course and everything in it.">
       <div className="max-w-2xl space-y-4 rounded-xl bg-destructive/5 p-5">
         <p className="text-[15px] text-foreground">
-          Deleting a course cannot be undone.
+          Students lose access, and the work they did in this course is deleted too. This cannot be undone.
         </p>
         {!confirm ? (
           <button
