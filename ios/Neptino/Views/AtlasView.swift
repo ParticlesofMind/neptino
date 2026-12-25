@@ -208,10 +208,11 @@ struct AtlasView: View {
 }
 
 extension AtlasEntry.Kind {
-    /// The Atlas's own five colours, each for one sort of thing.
+    /// The Atlas's own colours, one for each sort of thing, so the key never shows two sorts alike.
     var colour: Color {
         switch self {
-        case .person, .place, .institution: Color(hex: "#6b8fc4")
+        case .person: Color(hex: "#6b8fc4")
+        case .place, .institution: Color(hex: "#8a7f9e")
         case .work: Color(hex: "#b87c5c")
         case .event: Color(hex: "#b87070")
         case .concept, .movement: Color(hex: "#a89450")
