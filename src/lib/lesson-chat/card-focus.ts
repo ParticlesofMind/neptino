@@ -2,6 +2,7 @@
 
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { currentOrder, describeResponse, hasKey, taskKind, type Result, type StudentResponse } from "@/lib/student-work/response"
+import { describeBeatProgress, hasBeats, readVerse } from "@/lib/student-work/verse"
 import { describeCard } from "./card-material"
 
 export interface CardFocus {
@@ -20,6 +21,12 @@ export interface CardFocus {
 
 type Card = Pick<DroppedCard, "cardType" | "content">
 
+/** The student's work in words. An AI that knows which beats they marked hints which are right, so it only hears how far they are. */
+export function describeForAi(card: Card, response: StudentResponse): string {
+  const verse = card.cardType === "verse" ? readVerse(card.content) : null
+  return verse && hasBeats(verse) ? describeBeatProgress(verse, response) : describeResponse(card, response)
+}
+
 /** Every task card has a guide unless the teacher turned it off. A chat already is one. */
 export function hasGuide(card: Card): boolean {
   const kind = taskKind(card)
@@ -30,7 +37,7 @@ export function buildCardFocus(card: Card, response: StudentResponse, handedIn: 
   const title = typeof card.content.title === "string" ? card.content.title : ""
   // An order the student has not touched is still what the card shows them.
   const seen = taskKind(card) === "order" ? { ...response, order: currentOrder(card, response) } : response
-  const answer = describeResponse(card, seen)
+  const answer = describeForAi(card, seen)
   const answerWithheld = !handedIn && hasKey(card) && describeResponse(card, response) !== ""
   return {
     title,
