@@ -38,15 +38,15 @@ function StopList({ stops }: { stops: SceneStop[] }) {
     <ol className="space-y-4">
       {stops.map((stop, index) => (
         <li key={index}>
-          <p className="text-[17px] font-semibold">{index + 1}. {stop.label}</p>
-          <p className="mt-1 text-[17px] leading-relaxed">{stop.description}</p>
+          <p className="font-semibold">{index + 1}. {stop.label}</p>
+          <p className="mt-1 leading-relaxed">{stop.description}</p>
         </li>
       ))}
     </ol>
   )
 }
 
-const CONTROL_CLASS = "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-primary"
+const CONTROL_CLASS = "flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-foreground bg-background/90 text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-primary"
 
 /** A place to look around in 3D, with stops the teacher wrote about. */
 export function SceneView({ content }: { content: Record<string, unknown> }) {
@@ -63,11 +63,11 @@ export function SceneView({ content }: { content: Record<string, unknown> }) {
 
   return (
     <div className="space-y-4">
-      {prompt && <p className="whitespace-pre-wrap text-[17px] leading-relaxed [overflow-wrap:anywhere]">{prompt}</p>}
+      {prompt && <p className="whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">{prompt}</p>}
       {drawable ? (
         <DrawingBoundary fallback={list}>
-          <div className="overflow-hidden rounded-2xl border border-border bg-background paper:-mx-4 paper:rounded-none paper:border-0">
-            <div ref={frame} className="relative isolate h-[min(62dvh,26rem)] paper:h-[68dvh]! bg-[#dfe9f3] bg-[url(/lesson-cards/playhouse.webp)] bg-cover bg-center sm:h-[min(70dvh,34rem)]">
+          <div className="paper:-mx-4">
+            <div ref={frame} className="relative isolate h-[min(62dvh,26rem)] overflow-hidden rounded-[2px] paper:h-[68dvh]! paper:rounded-none bg-[#dfe9f3] bg-[url(/lesson-cards/playhouse.webp)] bg-cover bg-center sm:h-[min(70dvh,34rem)]">
               {near && <PlayhouseScene stops={stops} active={active} onChoose={setActive} handle={handle} label={title} />}
               <div className="absolute bottom-3 right-3 z-30 flex gap-2">
                 <button type="button" aria-label="Turn left" className={CONTROL_CLASS} onClick={() => handle.current?.turn(-30)}><ArrowLeft aria-hidden className="h-5 w-5" /></button>
@@ -76,11 +76,11 @@ export function SceneView({ content }: { content: Record<string, unknown> }) {
                 <button type="button" aria-label="Move back" className={CONTROL_CLASS} onClick={() => handle.current?.zoom(1.33)}><Minus aria-hidden className="h-5 w-5" /></button>
               </div>
             </div>
-            <div className="border-t border-border px-4 py-4 sm:px-6">
+            <div className="pt-4">
               {stop && (
                 <div key={active} className="min-h-24 animate-fade-up pages:min-h-0!" aria-live="polite">
                   <p className={NAME_CLASS}>{stop.label}</p>
-                  <p className="mt-1.5 text-[17px] leading-relaxed pages:text-base!">{stop.description}</p>
+                  <p className="mt-1.5 leading-relaxed">{stop.description}</p>
                 </div>
               )}
               <div className={`flex flex-wrap items-center gap-2 ${stop ? "mt-3" : ""}`}>

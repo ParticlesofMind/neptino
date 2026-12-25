@@ -60,7 +60,7 @@ export function Diagram({ content }: ViewerProps) {
   }
 
   return (
-    <div ref={ref} className="@container overflow-x-auto bg-surface">
+    <div ref={ref} className="@container overflow-x-auto">
       <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block w-full" style={{ minWidth: fits ? undefined : Math.min(width, 620), maxWidth: width * 1.5 }} role="group" aria-label={readString(content.title) || "Diagram"}>
         <defs><marker id="diagram-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1L9,5L0,9Z" className="fill-foreground" /></marker></defs>
         {edges.map(({ from, to, label }, index) => {
@@ -73,7 +73,7 @@ export function Diagram({ content }: ViewerProps) {
           return (
             <g key={index} className="transition-opacity duration-300" opacity={active ? 1 : 0.12}>
               <line x1={start.x} y1={start.y} x2={end.x} y2={end.y} pathLength={1} strokeWidth={2} markerEnd="url(#diagram-arrow)" className="stroke-foreground transition-opacity duration-500" style={{ opacity: seen ? 1 : 0, transitionDelay: `${300 + index * 140}ms` }} />
-              {label && <text textAnchor={isLevel ? "middle" : "start"} className="fill-muted-foreground stroke-surface font-sans text-[14px] @max-md:text-[17px] [paint-order:stroke] [stroke-width:5px]">{lines.map((line, order) => <tspan key={order} x={middle.x} y={firstLine + order * LINE}>{line}</tspan>)}</text>}
+              {label && <text textAnchor={isLevel ? "middle" : "start"} className="fill-muted-foreground stroke-background font-sans text-[14px] @max-md:text-[17px] [paint-order:stroke] [stroke-width:5px]">{lines.map((line, order) => <tspan key={order} x={middle.x} y={firstLine + order * LINE}>{line}</tspan>)}</text>}
             </g>
           )
         })}
@@ -83,7 +83,7 @@ export function Diagram({ content }: ViewerProps) {
               type="button"
               aria-pressed={picked === node.id}
               onClick={() => setPicked(picked === node.id ? null : node.id)}
-              className={`flex h-full w-full cursor-pointer items-center justify-center px-3 text-center font-sans text-[15px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-primary ${isShort ? "@max-md:text-[20px]" : ""} ${SHAPES[node.shape] ?? SHAPES.rect} ${picked === node.id ? "bg-primary text-primary-foreground" : "bg-foreground text-background"}`}
+              className={`flex h-full w-full cursor-pointer items-center justify-center px-3 text-center font-sans text-[15px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-primary ${isShort ? "@max-md:text-[20px]" : ""} ${SHAPES[node.shape] ?? SHAPES.rect} ${picked === node.id ? "bg-foreground text-background" : "border border-foreground bg-background text-foreground"}`}
             >
               {node.label}
             </button>

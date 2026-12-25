@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neptino design directions</title>
+<meta name="claude:search" content="Three design directions for Neptino's lesson cards, each drawn on the same six real cards from a Shakespeare course: a recorded sonnet, a First Folio picture, a 3D playhouse, a text, a true-or-false question and a gap fill. Each direction is shown on a phone, a tablet, a laptop and a classroom screen, in light and dark. A comparison page, like a Figma board of mock-ups.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Source+Sans+3:wght@400;600&family=Hanken+Grotesk:wght@300;400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ---------- The board (the page around the mock-ups) ---------- */
+:root{
+  --board:#ececea; --board-ink:#1b1b1a; --board-mute:#6b6b68; --board-line:#d6d6d2; --board-panel:#ffffff; --board-accent:#1b1b1a;
+  --font-ui:"Source Sans 3",system-ui,sans-serif;
+  /* layout: one bar on top; below it, every device frame of the chosen direction, scaled to fit */
+}
+:root[data-scheme="dark"]{ --board:#121211; --board-ink:#ececea; --board-mute:#8e8e8a; --board-line:#2a2a28; --board-panel:#1b1b1a; --board-accent:#ececea; color-scheme:dark; }
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--board);color:var(--board-ink);font-family:var(--font-ui);font-size:15px;line-height:1.45}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:10px 20px;background:var(--board);border-bottom:1px solid var(--board-line);flex-wrap:wrap}
+.bar h1{font-size:15px;font-weight:600;margin:0 8px 0 0;letter-spacing:.01em}
+.seg{display:flex;border:1px solid var(--board-line);border-radius:999px;overflow:hidden;background:var(--board-panel)}
+.seg button{padding:6px 14px;color:var(--board-mute)}
+.seg button[aria-pressed="true"]{background:var(--board-accent);color:var(--board)}
+.bar .spacer{flex:1}
+.intro{max-width:720px;padding:28px 20px 8px}
+.intro h2{font-size:26px;font-weight:600;margin:0 0 6px;letter-spacing:-.01em}
+.intro p{margin:0 0 6px;color:var(--board-mute);max-width:60ch}
+.intro ul{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:4px;max-width:60ch}
+.intro li{padding-left:14px;position:relative}
+.intro li::before{content:"";position:absolute;left:0;top:.65em;width:6px;height:1px;background:var(--board-mute)}
+.devices{display:grid;grid-template-columns:auto 1fr;gap:28px 24px;padding:16px 20px 60px;align-items:start}
+.device{display:grid;gap:8px}
+.device .label{font-size:13px;color:var(--board-mute)}
+.device.phone,.device.tablet{grid-row:1}
+.device.phone{width:390px;max-width:100%}
+.device.laptop,.device.screen{grid-column:1 / -1}
+@media (max-width:1100px){.devices{grid-template-columns:1fr}.device.phone,.device.tablet{grid-row:auto}}
+.scale{position:relative;overflow:hidden}
+.shell{position:absolute;left:0;top:0;transform-origin:0 0;background:#000;display:grid}
+.phone .shell{width:390px;height:844px;padding:12px;border-radius:52px}
+.tablet .shell{width:834px;height:1194px;padding:18px;border-radius:30px}
+.laptop .shell{width:1440px;height:900px;padding:10px 10px 22px;border-radius:14px 14px 4px 4px}
+.screen .shell{width:1920px;height:1080px;padding:8px;border-radius:6px}
+.frame{overflow:hidden;position:relative;container:lesson / size;height:100%}
+.phone .frame{border-radius:40px}
+.tablet .frame{border-radius:14px}
+.lesson{height:100%;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-font-smoothing:antialiased}
+.lesson::-webkit-scrollbar{display:none}
+.foot{padding:20px 20px 60px;color:var(--board-mute);max-width:60ch}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Shared card anatomy (every direction restyles these) ---------- */
+.lesson{--bg:#fff;--ink:#111;--mute:#666;--rule:#ddd;--act:#111;--actink:#fff;--accent:#111;--stage:#eee;background:var(--bg);color:var(--ink)}
+.lesson img{max-width:100%;display:block}
+.card{position:relative}
+.card .name{margin:0}
+.card .lead{margin:0}
+.poem{list-style:none;margin:0;padding:0}
+.poem li{white-space:pre-wrap}
+.stops{list-style:none;margin:0;padding:0}
+.stops b{font-weight:inherit}
+.gaps input{font:inherit;color:inherit;background:none;border:0;border-bottom:1.5px solid currentColor;width:5.5em;text-align:center;padding:0 .2em}
+.hint{display:none}
+.card.answered .hint{display:block}
+.card.answered .tf button:not([aria-pressed="true"]){opacity:.4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ================= DIRECTION 1: FOLIO (the book) ================= */
+.d-folio{--bg:#faf8f3;--ink:#1c1a17;--mute:#7a746b;--rule:#d9d4ca;--act:#1c1a17;--actink:#faf8f3;--accent:#1c1a17;--stage:#efebe2;
+  --serif:"Source Serif 4",Georgia,serif;--sans:"Source Sans 3",system-ui,sans-serif;
+  font-family:var(--serif);font-size:18px;line-height:1.5;--measure:34em;--gutter:24px}
+:root[data-scheme="dark"] .d-folio{--bg:#151412;--ink:#e9e4d8;--mute:#8f887c;--rule:#2d2a26;--act:#e9e4d8;--actink:#151412;--accent:#e9e4d8;--stage:#1d1b18}
+.d-folio .running{display:flex;justify-content:space-between;padding:18px var(--gutter) 0;font-family:var(--sans);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.d-folio .cards{display:grid;gap:64px;padding:56px var(--gutter) 96px;max-width:calc(var(--measure) + 2*var(--gutter));margin:0 auto}
+.d-folio .card{display:grid;gap:14px}
+.d-folio .label{font-family:var(--sans);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;gap:1.2em}
+.d-folio .lead{font-style:italic;font-size:1.2em;line-height:1.35;text-wrap:pretty}
+.d-folio .name{display:none}
+.d-folio .body{font-size:1em}
+.d-folio .body p{margin:0 0 .8em}
+.d-folio .credit,.d-folio .caption{font-family:var(--sans);font-size:.85em;color:var(--mute);margin:0}
+.d-folio .caption{color:var(--ink);font-family:var(--serif);font-size:.95em}
+.d-folio .player{display:flex;align-items:center;gap:14px;font-family:var(--sans);font-size:.85em;color:var(--mute);padding:6px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.d-folio .play{width:34px;height:34px;border-radius:50%;border:1px solid var(--ink);color:var(--ink);display:grid;place-items:center}
+.d-folio .track{flex:1;height:1px;background:var(--rule);position:relative}
+.d-folio .track i{position:absolute;left:0;top:0;height:100%;width:var(--p);background:var(--ink)}
+.d-folio .poem{font-size:1.12em;line-height:1.6;counter-reset:l}
+.d-folio .poem li{color:var(--mute);transition:color .3s}
+.d-folio .poem li.now{color:var(--ink)}
+.d-folio .poem li.now::before{content:"";position:absolute;left:-14px;width:4px;height:1.6em;background:var(--ink)}
+.d-folio .poem li{position:relative}
+.d-folio .picture{display:grid;gap:10px}
+.d-folio .picture img{width:100%;border-radius:2px}
+.d-folio .look{font-family:var(--sans);font-size:.85em;text-decoration:underline;text-underline-offset:3px;justify-self:end;color:var(--mute)}
+.d-folio .place img{width:100%;border-radius:2px}
+.d-folio .stops{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 20px;font-family:var(--sans);font-size:.9em}
+.d-folio .stops li{display:grid;grid-template-columns:1.6em 1fr;gap:6px}
+.d-folio .stops li span{color:var(--mute)}
+.d-folio .stops li.open{color:var(--ink)}
+.d-folio .stops li.open span{color:var(--ink)}
+.d-folio .stops li.open::after{content:attr(data-d);grid-column:2;font-size:.95em;color:var(--mute);margin:2px 0 6px}
+.d-folio .claim{font-size:1.35em;line-height:1.3;margin:0}
+.d-folio .tf{display:flex;gap:12px;font-family:var(--sans)}
+.d-folio .tf button{padding:10px 22px;border:1px solid var(--ink);border-radius:999px;min-width:7em;min-height:44px}
+.d-folio .tf button[aria-pressed="true"]{background:var(--act);color:var(--actink)}
+.d-folio .hint{font-size:.95em;color:var(--mute);margin:0;border-left:1px solid var(--rule);padding-left:14px}
+.d-folio .gaps{font-size:1.15em;line-height:1.7;margin:0}
+.d-folio .go{font-family:var(--sans);justify-self:start;padding:10px 22px;border:1px solid var(--ink);border-radius:999px;min-height:44px}
+/* wider: the margin column takes the instruction, like notes in a good book */
+@container lesson (min-width: 700px){ .d-folio{--gutter:56px;--measure:34em} .d-folio .cards{padding-top:72px} }
+@container lesson (min-width: 1000px){
+  .d-folio{--gutter:48px;--measure:36em}
+  .d-folio .cards{max-width:none;grid-template-columns:minmax(10em,14em) minmax(0,var(--measure));justify-content:center;column-gap:40px}
+  .d-folio .card{grid-column:1 / -1;display:grid;grid-template-columns:subgrid;align-items:start}
+  .d-folio .card > *{grid-column:2}
+  .d-folio .card > .label,.d-folio .card > .lead,.d-folio .card > .hint{grid-column:1}
+  .d-folio .lead{font-size:1.02em;position:sticky;top:24px}
+  .d-folio .hint{border:0;padding:0}
+}
+@container lesson (min-width: 1300px){ .d-folio{font-size:20px} .d-folio .cards{gap:88px} }
+@container lesson (min-width: 1800px){ .d-folio{font-size:28px;--measure:30em} .d-folio .cards{padding-top:80px} }
+
+/* ================= DIRECTION 2: STAGE (one scene at a time) ================= */
+.d-stage{--bg:#0d0d0f;--ink:#f3f2ee;--mute:#8a8a90;--rule:#2a2a30;--act:#f3f2ee;--actink:#0d0d0f;--accent:#f3f2ee;--stage:#16161a;
+  --sans:"Hanken Grotesk",system-ui,sans-serif;font-family:var(--sans);font-size:18px;line-height:1.4;font-weight:300;
+  scroll-snap-type:y mandatory}
+:root[data-scheme="light"] .d-stage{--bg:#f4f3ef;--ink:#121214;--mute:#77777d;--rule:#dcdbd5;--act:#121214;--actink:#f4f3ef;--accent:#121214;--stage:#e8e7e1}
+.d-stage .running{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:18px 24px 0;font-size:.78em;color:var(--mute);pointer-events:none}
+.d-stage .running .dots{display:flex;gap:6px}
+.d-stage .running .dots i{width:5px;height:5px;border-radius:50%;background:var(--rule)}
+.d-stage .running .dots i.on{background:var(--ink)}
+.d-stage .cards{display:block;margin-top:-40px}
+.d-stage .card{min-height:100cqh;scroll-snap-align:start;display:grid;grid-template-rows:auto auto minmax(0,1fr);padding:64px 24px 28px;gap:24px}
+.d-stage .label{display:flex;gap:1em;font-size:.78em;color:var(--mute);letter-spacing:.02em}
+.d-stage .label .n{display:none}
+.d-stage .lead{font-size:1em;color:var(--mute);max-width:36em;text-wrap:pretty}
+.d-stage .head{display:grid;gap:6px}
+.d-stage .name{display:none}
+.d-stage .mid{display:grid;align-content:center;gap:20px;min-height:0}
+.d-stage .body{font-size:1.5em;line-height:1.3;max-width:24em;font-weight:300;letter-spacing:-.01em}
+.d-stage .body p{margin:0 0 .7em}
+.d-stage .credit,.d-stage .caption{font-size:.8em;color:var(--mute);margin:0;max-width:40em}
+.d-stage .caption{color:var(--ink);font-size:.95em}
+.d-stage .player{display:flex;align-items:center;gap:16px;font-size:.85em;color:var(--mute);font-variant-numeric:tabular-nums}
+.d-stage .play{width:52px;height:52px;border-radius:50%;background:var(--act);color:var(--actink);display:grid;place-items:center;flex:none}
+.d-stage .track{flex:1;height:2px;background:var(--rule);position:relative;border-radius:2px}
+.d-stage .track i{position:absolute;left:0;top:0;height:100%;width:var(--p);background:var(--ink);border-radius:2px}
+.d-stage .poem{display:grid;gap:.1em}
+.d-stage .poem li{font-size:1.05em;color:var(--mute);line-height:1.35;transition:all .4s}
+.d-stage .poem li.now{font-size:1.9em;color:var(--ink);font-weight:400;letter-spacing:-.02em;margin:.25em 0;line-height:1.15}
+.d-stage .card-picture,.d-stage .card-place{height:100cqh}
+.d-stage .card-picture .mid,.d-stage .card-place .mid{grid-template-rows:minmax(0,1fr) auto auto;min-height:0}
+.d-stage .picture{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:14px;height:100%;min-height:0}
+.d-stage .picture img{max-height:100%;width:auto;max-width:100%;justify-self:center;object-fit:contain;border-radius:4px}
+.d-stage .picture .img{min-height:0;height:100%;display:grid;justify-items:center;align-items:center;overflow:hidden}
+.d-stage .picture .img img{height:100%}
+.d-stage .look{position:absolute;right:24px;bottom:28px;width:44px;height:44px;border-radius:50%;background:var(--act);color:var(--actink);display:grid;place-items:center}
+.d-stage .card-place{padding-left:0;padding-right:0}
+.d-stage .card-place .head,.d-stage .card-place .label{padding:0 24px}
+.d-stage .place img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 65%}
+.d-stage .place{min-height:0;position:relative;overflow:hidden;border-radius:4px}
+.d-stage .stops{display:flex;gap:8px;overflow-x:auto;padding:0 24px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.d-stage .stops li{flex:none;padding:10px 16px;border:1px solid var(--rule);border-radius:999px;font-size:.9em;color:var(--mute);scroll-snap-align:start;min-height:44px;display:flex;align-items:center;gap:8px}
+.d-stage .stops li span{display:none}
+.d-stage .stops li.open{background:var(--act);color:var(--actink);border-color:var(--act)}
+.d-stage .stopnote{padding:0 24px;font-size:1em;color:var(--ink);margin:0;max-width:34em}
+.d-stage .claim{font-size:2.2em;line-height:1.1;letter-spacing:-.025em;font-weight:400;max-width:14em;margin:0}
+.d-stage .tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.d-stage .tf button{padding:18px;border-radius:14px;border:1px solid var(--rule);font-size:1.1em;min-height:56px}
+.d-stage .tf button[aria-pressed="true"]{background:var(--act);color:var(--actink);border-color:var(--act)}
+.d-stage .hint{color:var(--mute);margin:0;max-width:36em}
+.d-stage .gaps{font-size:1.6em;line-height:1.5;margin:0;max-width:20em;font-weight:300}
+.d-stage .gaps input{border-bottom-width:2px}
+.d-stage .go{justify-self:start;padding:14px 26px;border-radius:999px;background:var(--act);color:var(--actink);min-height:48px;font-weight:500}
+@container lesson (min-width: 700px){
+  .d-stage{font-size:20px}
+  .d-stage .card{padding:72px 56px 40px}
+  .d-stage .card-place .head,.d-stage .card-place .label,.d-stage .stops,.d-stage .stopnote{padding-left:56px;padding-right:56px}
+  .d-stage .poem li.now{font-size:2.3em}
+  .d-stage .tf{max-width:28em}
+}
+@container lesson (min-width: 1300px){
+  .d-stage{font-size:20px}
+  .d-stage .card{grid-template-columns:minmax(18em,24em) 1fr;grid-template-rows:auto 1fr;padding:88px 80px 48px;column-gap:72px}
+  .d-stage .label{grid-column:1 / -1}
+  .d-stage .head{grid-row:2;align-self:start;position:sticky;top:96px}
+  .d-stage .mid{grid-row:2;grid-column:2}
+  .d-stage .lead{font-size:1.15em;color:var(--ink)}
+  .d-stage .card-place{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr)}
+  .d-stage .card-place .head{grid-row:2;grid-column:1;padding:0 80px;position:static}
+  .d-stage .card-place .mid{grid-row:3}
+  .d-stage .card-place .label{padding:0 80px}
+  .d-stage .card-place .mid{grid-column:1}
+  .d-stage .stops,.d-stage .stopnote{padding-left:80px;padding-right:80px}
+  .d-stage .place img{object-fit:contain;object-position:center}
+  .d-stage .place{background:var(--stage);border-radius:8px}
+  .d-stage .poem li.now{font-size:2.6em}
+}
+@container lesson (min-width: 1800px){ .d-stage{font-size:30px} .d-stage .card{padding:100px 120px 60px} .d-stage .look{right:120px;bottom:60px} }
+
+/* ================= DIRECTION 3: INSTRUMENT (the Braun) ================= */
+.d-instrument{--bg:#f2f2f0;--ink:#161616;--mute:#6f6f6c;--rule:#c9c9c4;--act:#161616;--actink:#f2f2f0;--accent:#e2572b;--stage:#e4e4e0;--key:#e7e7e3;
+  --sans:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  font-family:var(--sans);font-size:17px;line-height:1.45;--u:8px;--gutter:calc(var(--u)*3)}
+:root[data-scheme="dark"] .d-instrument{--bg:#161616;--ink:#ededea;--mute:#8d8d89;--rule:#333331;--act:#ededea;--actink:#161616;--accent:#ff6a3d;--stage:#1f1f1e;--key:#242423}
+.d-instrument .running{display:grid;grid-template-columns:1fr auto;padding:calc(var(--u)*2) var(--gutter);font-family:var(--mono);font-size:.76em;color:var(--mute);border-bottom:1px solid var(--rule)}
+.d-instrument .cards{display:grid}
+.d-instrument .card{display:grid;gap:calc(var(--u)*2);padding:calc(var(--u)*3) var(--gutter) calc(var(--u)*5);border-bottom:1px solid var(--rule)}
+.d-instrument .label{font-family:var(--mono);font-size:.76em;color:var(--mute);display:flex;justify-content:space-between}
+.d-instrument .label .n::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:10px;vertical-align:1px}
+.d-instrument .lead{font-weight:600;font-size:1.15em;line-height:1.3;letter-spacing:-.01em;max-width:30em;text-wrap:pretty}
+.d-instrument .name{display:none}
+.d-instrument .body{max-width:34em}
+.d-instrument .body p{margin:0 0 .7em}
+.d-instrument .credit,.d-instrument .caption{font-size:.85em;color:var(--mute);margin:0;max-width:40em}
+.d-instrument .caption{color:var(--ink);font-size:.95em}
+.d-instrument .player{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:calc(var(--u)*2);font-family:var(--mono);font-size:.8em;background:var(--key);border-radius:8px;padding:var(--u) calc(var(--u)*1.5)}
+.d-instrument .play{width:44px;height:44px;border-radius:8px;background:var(--act);color:var(--actink);display:grid;place-items:center}
+.d-instrument .track{height:4px;background:var(--rule);border-radius:2px;position:relative}
+.d-instrument .track i{position:absolute;left:0;top:0;height:100%;width:var(--p);background:var(--accent);border-radius:2px}
+.d-instrument .poem{counter-reset:l;display:grid}
+.d-instrument .poem li{counter-increment:l;display:grid;grid-template-columns:2.2em 1fr;padding:3px 0;border-bottom:1px solid var(--rule);color:var(--mute)}
+.d-instrument .poem li::before{content:counter(l,decimal-leading-zero);font-family:var(--mono);font-size:.76em;color:var(--mute);align-self:center}
+.d-instrument .poem li.now{color:var(--ink);font-weight:500}
+.d-instrument .poem li.now::before{color:var(--accent)}
+.d-instrument .picture{display:grid;gap:var(--u)}
+.d-instrument .picture img{width:100%;border-radius:4px;background:var(--stage)}
+.d-instrument .controls{display:flex;gap:var(--u);justify-content:flex-end}
+.d-instrument .controls button{min-width:44px;height:44px;padding:0 14px;border-radius:8px;background:var(--key);display:grid;place-items:center;font-family:var(--mono);font-size:.9em}
+.d-instrument .place img{width:100%;border-radius:4px}
+.d-instrument .stops{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.d-instrument .stops li{background:var(--bg);padding:10px 12px;display:grid;grid-template-columns:2em 1fr;gap:4px;font-size:.92em;min-height:44px;align-items:center}
+.d-instrument .stops li span{font-family:var(--mono);font-size:.8em;color:var(--mute)}
+.d-instrument .stops li.open{background:var(--key)}
+.d-instrument .stops li.open span{color:var(--accent)}
+.d-instrument .stopnote{margin:0;font-size:.95em;max-width:34em}
+.d-instrument .claim{font-size:1.4em;line-height:1.25;margin:0;max-width:24em}
+.d-instrument .tf{display:inline-grid;grid-template-columns:1fr 1fr;background:var(--key);border-radius:10px;padding:4px;gap:4px}
+.d-instrument .tf button{padding:10px 26px;border-radius:7px;min-height:44px;min-width:7em}
+.d-instrument .tf button[aria-pressed="true"]{background:var(--act);color:var(--actink)}
+.d-instrument .hint{margin:0;color:var(--mute);max-width:34em;padding-left:14px;border-left:2px solid var(--accent)}
+.d-instrument .gaps{font-size:1.15em;line-height:1.8;margin:0;max-width:28em}
+.d-instrument .gaps input{background:var(--key);border:0;border-radius:6px;padding:2px 6px}
+.d-instrument .go{justify-self:start;padding:0 22px;height:44px;border-radius:8px;background:var(--act);color:var(--actink);font-weight:500}
+@container lesson (min-width: 700px){ .d-instrument{font-size:18px;--gutter:calc(var(--u)*6)} .d-instrument .stops{grid-template-columns:repeat(4,1fr)} }
+@container lesson (min-width: 1000px){
+  .d-instrument{font-size:18px;--gutter:calc(var(--u)*5)}
+  .d-instrument .card{grid-template-columns:minmax(14em,18em) minmax(0,1fr);column-gap:calc(var(--u)*5);padding-top:calc(var(--u)*4);padding-bottom:calc(var(--u)*6)}
+  .d-instrument .label{grid-column:1 / -1}
+  .d-instrument .card > *{grid-column:2}
+  .d-instrument .card > .label{grid-column:1 / -1}
+  .d-instrument .card > .lead{grid-column:1;grid-row:2 / span 6}
+  .d-instrument .stops{grid-template-columns:repeat(4,1fr)}
+}
+@container lesson (min-width: 1300px){
+  .d-instrument{font-size:18px;--gutter:calc(var(--u)*8)}
+  .d-instrument .card{grid-template-columns:minmax(16em,22em) minmax(0,46em)}
+  .d-instrument .cards{max-width:1400px}
+}
+@container lesson (min-width: 1800px){ .d-instrument{font-size:26px;--gutter:calc(var(--u)*10)} .d-instrument .cards{max-width:none} .d-instrument .card{grid-template-columns:minmax(16em,22em) minmax(0,50em)} }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <h1>Neptino directions</h1>
+  <div class="seg" role="tablist" aria-label="Direction">
+    <button role="tab" data-dir="folio" aria-pressed="true">1 · Folio</button>
+    <button role="tab" data-dir="stage" aria-pressed="false">2 · Stage</button>
+    <button role="tab" data-dir="instrument" aria-pressed="false">3 · Instrument</button>
+  </div>
+  <div class="spacer"></div>
+  <div class="seg" aria-label="Scheme">
+    <button data-scheme="light" aria-pressed="false">Light</button>
+    <button data-scheme="dark" aria-pressed="false">Dark</button>
+  </div>
+</header>
+
+<section class="intro" id="intro"></section>
+
+<section class="devices">
+  <div class="device phone"><div class="label">Phone · 390</div><div class="scale"><div class="shell"><div class="frame"></div></div></div></div>
+  <div class="device tablet"><div class="label">Tablet · 834</div><div class="scale"><div class="shell"><div class="frame"></div></div></div></div>
+  <div class="device laptop"><div class="label">Laptop · 1440</div><div class="scale"><div class="shell"><div class="frame"></div></div></div></div>
+  <div class="device screen"><div class="label">Classroom screen · 1920, read from the back of the room</div><div class="scale"><div class="shell"><div class="frame"></div></div></div></div>
+</section>
+
+<p class="foot">Six real cards from Shakespeare in Love, the same six in every direction: a recorded sonnet, the First Folio, the playhouse, a text, a true-or-false question and a gap fill. Every frame scrolls. Pick a direction and it becomes the rule for every card.</p>
+
+<template id="lesson">
+<article class="lesson">
+  <div class="running"><span class="course">Shakespeare in Love</span><span class="where">2 · Across the river</span><span class="dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span></div>
+  <div class="cards">
+
+    <section class="card card-sound">
+      <div class="label"><span class="n">2.1</span><span class="t">Fourteen lines, one voice</span></div>
+      <div class="head"><p class="lead">Listen with your eyes shut. Don’t count anything yet. Notice where the voice turns a corner.</p><h2 class="name">Fourteen lines, one voice</h2></div>
+      <div class="mid">
+        <div class="player"><button class="play" aria-label="Play"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2l11 6-11 6z"/></svg></button><div class="track"><i style="--p:23%"></i></div><span class="time">0:20</span><span class="total">1:26</span></div>
+        <ol class="poem">
+          <li>Shall I compare thee to a summer’s day?</li>
+          <li>Thou art more lovely and more temperate.</li>
+          <li>Rough winds do shake the darling buds of May,</li>
+          <li>And summer’s lease hath all too short a date.</li>
+          <li class="now">Sometime too hot the eye of heaven shines,</li>
+          <li>And often is his gold complexion dimmed;</li>
+          <li>And every fair from fair sometime declines,</li>
+          <li>By chance or nature’s changing course untrimmed.</li>
+          <li>But thy eternal summer shall not fade</li>
+          <li>Nor lose possession of that fair thou ow’st,</li>
+          <li>Nor shall Death brag thou wand’rest in his shade,</li>
+          <li>When in eternal lines to time thou grow’st.</li>
+          <li>So long as men can breathe or eyes can see,</li>
+          <li>So long lives this, and this gives life to thee.</li>
+        </ol>
+        <p class="credit">LibriVox volunteers. Public domain recording, via the Internet Archive.</p>
+      </div>
+    </section>
+
+    <section class="card card-picture">
+      <div class="label"><span class="n">2.2</span><span class="t">His face, and a warning</span></div>
+      <div class="head"><p class="lead">Look at the face for a while before you read a word on the page.</p><h2 class="name">His face, and a warning</h2></div>
+      <div class="mid">
+        <figure class="picture" style="margin:0">
+          <div class="img"><img src="folio.jpg" alt="An open First Folio: the title page with an engraved portrait of a man with a high forehead and a stiff collar." width="820" height="1089"></div>
+          <figcaption class="caption">This is the only portrait of him that the people who knew him approved. Facing it, Ben Jonson wrote ten lines that end: ‘Reader, look / Not on his picture, but his book.’ This copy sold at auction in 2020 for nearly ten million dollars.</figcaption>
+          <p class="credit">Christie’s, 2020. Public domain, via Wikimedia Commons.</p>
+          <div class="controls"><button class="look" aria-label="Look closer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5M11 8v6M8 11h6"/></svg></button></div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="card card-place">
+      <div class="label"><span class="n">2.3</span><span class="t">The playhouse</span></div>
+      <div class="head"><p class="lead">Find the place you would hide, and the place you would want to be seen.</p><h2 class="name">The playhouse</h2></div>
+      <div class="mid">
+        <div class="place"><img src="play.jpg" alt="A round wooden playhouse seen from above: a thatched gallery ring, a yard full of people, a stage with two red pillars, and eight numbered stops." width="1000" height="870"></div>
+        <ol class="stops">
+          <li class="open" data-d="You are a groundling. The stage is at your chin. Three sides of it are yours, and so is the weather."><span>1</span><b>One penny</b></li>
+          <li data-d="A bench, a roof, and a view of the actors’ hats. Three pennies buys a cushion."><span>2</span><b>Two pennies</b></li>
+          <li data-d="Forty feet wide, bare boards, reaching into the crowd."><span>3</span><b>The platform</b></li>
+          <li data-d="Two people can stand either side of this and not see each other. The whole house sees both."><span>4</span><b>Hide here</b></li>
+          <li data-d="Juliet’s window. Also a city wall, a ship’s deck, a tower."><span>5</span><b>Up here</b></li>
+          <li data-d="The way up for ghosts and witches. The way down into a grave, or into hell."><span>6</span><b>Down there</b></li>
+          <li data-d="A painted sky. Heaven over your head, hell under your feet."><span>7</span><b>Look up</b></li>
+          <li data-d="The actors dress behind this wall. A king goes out through one door and comes back as a gravedigger."><span>8</span><b>The way in</b></li>
+        </ol>
+        <p class="stopnote">You are a groundling. The stage is at your chin. Three sides of it are yours, and so is the weather.</p>
+      </div>
+    </section>
+
+    <section class="card card-text">
+      <div class="label"><span class="n">2.4</span><span class="t">Put a hand on your chest</span></div>
+      <div class="head"><p class="lead">Put a hand on your chest and read this at the speed of your pulse.</p><h2 class="name">Put a hand on your chest</h2></div>
+      <div class="mid">
+        <div class="body"><p>da-DUM. da-DUM. da-DUM. A soft beat and then a strong one. It is the first rhythm any of us ever heard, from inside.</p><p>Shakespeare wrote most of his lines on it: five heartbeats, ten syllables, then a breath. Ordinary English falls into it by accident all the time. ‘I’d like a cup of tea, if that’s all right.’</p></div>
+      </div>
+    </section>
+
+    <section class="card card-tf">
+      <div class="label"><span class="n">2.5</span><span class="t">His birthday</span></div>
+      <div class="head"><p class="lead">True or false? Decide before you look anything up.</p><h2 class="name">His birthday</h2></div>
+      <div class="mid">
+        <p class="claim">Shakespeare was born on 23 April 1564.</p>
+        <div class="tf"><button aria-pressed="false">True</button><button aria-pressed="false">False</button></div>
+        <p class="hint">False. The register gives the baptism, 26 April. Babies were usually baptised within a few days, so 23 April is a fair guess. But a guess is what it is.</p>
+      </div>
+    </section>
+
+    <section class="card card-gaps">
+      <div class="label"><span class="n">2.6</span><span class="t">The couplet</span></div>
+      <div class="head"><p class="lead">Fill the gaps from memory, then check them against the poem above.</p><h2 class="name">The couplet</h2></div>
+      <div class="mid">
+        <p class="gaps">So long as men can <input aria-label="gap 1"> or eyes can <input aria-label="gap 2">,<br>So long lives <input aria-label="gap 3">, and this gives <input aria-label="gap 4"> to thee.</p>
+        <button class="go">Check my answer</button>
+      </div>
+    </section>
+
+  </div>
+</article>
+</template>
+
+<script>
+const DIRS = {
+  folio: {
+    name: "1 · Folio",
+    line: "A book you are reading, not a website you are using. One column of serif type at a reading width. Nothing is boxed: space and a hairline do the separating. The instruction comes first, in italic; the card's name shrinks to a running label. On a laptop the instruction moves into the margin and stays beside you as you scroll, like a note in a good edition.",
+    points: ["The material is the only thing with weight on the page.", "Controls are drawn in a line, not a panel: a ring, a rule, an underline.", "Warm white by day, warm black by night, the same ink both ways."]
+  },
+  stage: {
+    name: "2 · Stage",
+    line: "One card fills the screen at a time, and you move through them like scenes. The instruction is a quiet line at the top; the material sits in the middle at a size you can read from across a room; whatever you do sits at the bottom. The spoken line of the sonnet is the biggest thing on the screen, and it changes as the voice moves.",
+    points: ["Dark by nature, like a theatre. A lit version for daylight.", "On a laptop the instruction stands to the left and the material to the right, as a pair.", "Every action is a large soft button where a thumb lands."]
+  },
+  instrument: {
+    name: "3 · Instrument",
+    line: "A precise tool, in the spirit of Braun. An eight-point grid, one grotesk face, a mono face for addresses and numbers. The instruction is the heading, set bold. Surfaces appear only where you act: the player, the keys, the switch. One orange mark says where you are, and nothing else is coloured.",
+    points: ["Every card is a module with the same anatomy: address, instruction, material, controls.", "Lists and stops are set as tables, not prose.", "Cool grey by day, graphite by night, the orange mark in both."]
+  }
+};
+
+const root = document.documentElement;
+let dir = "folio";
+let scheme = root.getAttribute("data-scheme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+root.setAttribute("data-scheme", scheme);
+
+function fill() {
+  const tpl = document.getElementById("lesson");
+  document.querySelectorAll(".frame").forEach((frame) => {
+    frame.innerHTML = "";
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    node.classList.add("d-" + dir);
+    frame.appendChild(node);
+    wire(node);
+  });
+  const d = DIRS[dir];
+  document.getElementById("intro").innerHTML = `<h2>${d.name}</h2><p>${d.line}</p><ul>${d.points.map((p) => `<li>${p}</li>`).join("")}</ul>`;
+  document.querySelectorAll("[data-dir]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dir === dir)));
+  document.querySelectorAll("[data-scheme]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.scheme === scheme)));
+  if (location.hash.slice(1) !== dir) history.replaceState(null, "", "#" + dir);
+}
+
+function wire(lesson) {
+  lesson.querySelectorAll(".poem li").forEach((li, i, all) => li.addEventListener("click", () => {
+    all.forEach((x) => x.classList.remove("now")); li.classList.add("now");
+    const t = lesson.querySelector(".track i"); if (t) t.style.setProperty("--p", Math.round(((i + 0.5) / 14) * 100) + "%");
+    const time = lesson.querySelector(".time"); if (time) { const s = Math.round(((i + 0.5) / 14) * 86); time.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+  }));
+  lesson.querySelectorAll(".stops li").forEach((li, i, all) => li.addEventListener("click", () => {
+    all.forEach((x) => x.classList.remove("open")); li.classList.add("open");
+    const note = lesson.querySelector(".stopnote"); if (note) note.textContent = li.dataset.d;
+  }));
+  lesson.querySelectorAll(".tf button").forEach((b, i, all) => b.addEventListener("click", () => {
+    all.forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true");
+    b.closest(".card").classList.add("answered");
+  }));
+}
+
+function layout() {
+  document.querySelectorAll(".device").forEach((dev) => {
+    const scale = dev.querySelector(".scale"), shell = dev.querySelector(".shell");
+    const w = shell.offsetWidth, h = shell.offsetHeight;
+    const avail = dev.clientWidth;
+    const s = Math.min(1, avail / w);
+    shell.style.transform = `scale(${s})`;
+    scale.style.height = Math.round(h * s) + "px";
+    scale.style.width = dev.classList.contains("phone") ? Math.round(w * s) + "px" : "";
+  });
+}
+
+document.querySelectorAll("[data-dir]").forEach((b) => b.addEventListener("click", () => { dir = b.dataset.dir; fill(); }));
+document.querySelectorAll("[data-scheme]").forEach((b) => b.addEventListener("click", () => { scheme = b.dataset.scheme; root.setAttribute("data-scheme", scheme); fill(); }));
+addEventListener("hashchange", () => { const h = location.hash.slice(1); if (DIRS[h] && h !== dir) { dir = h; fill(); } });
+addEventListener("resize", layout);
+const h0 = location.hash.slice(1); if (DIRS[h0]) dir = h0;
+fill();
+layout();
+requestAnimationFrame(layout);
+</script>
+</body>
+</html>

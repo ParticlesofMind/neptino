@@ -14,7 +14,7 @@ import type { StudentCourse } from "@/lib/student-work/api"
 import { checkResponse } from "@/lib/student-work/response"
 import { createWorkStore, newCardWork, type WorkStore } from "@/lib/student-work/work-store"
 import { Atlas, useAtlasConnected, type AtlasSight } from "./atlas"
-import { LessonCard, LessonWorkProvider, type LessonWork } from "./lesson-card"
+import { LABEL_CLASS, LessonCard, LessonWorkProvider, type LessonWork } from "./lesson-card"
 import { LessonMenu } from "./lesson-menu"
 import { LessonPages, partId } from "./lesson-pages"
 import { PaperFrame } from "./paper-frame"
@@ -162,9 +162,9 @@ function Reader({ course, session, store, studentId, refresh }: {
 
   return (
     <LessonWorkProvider value={value}>
-      <div className="flex min-h-dvh" style={stageStyle(course.sessions, session)}>
+      <div className="folio flex min-h-dvh text-[1.125rem] leading-[1.5]" style={stageStyle(course.sessions, session)}>
       {menuShown && (
-        <aside id="lesson-menu" className="in-app:hidden sticky top-0 hidden h-dvh w-72 shrink-0 animate-fade-in overflow-y-auto overscroll-contain border-r border-border bg-background p-2 lg:block">
+        <aside id="lesson-menu" className="in-app:hidden sticky top-0 hidden h-dvh w-72 shrink-0 animate-fade-in overflow-y-auto overscroll-contain border-r border-border bg-background p-3 lg:block">
           {menu}
         </aside>
       )}
@@ -175,7 +175,7 @@ function Reader({ course, session, store, studentId, refresh }: {
           <button type="button" aria-label={menuShown ? "Hide the menu" : "Show the menu"} aria-expanded={menuShown} aria-controls="lesson-menu" onClick={toggleMenu} className={`${MENU_BUTTON} hidden lg:flex`}>
             {menuShown ? <PanelLeftClose aria-hidden className="h-5 w-5" /> : <PanelLeftOpen aria-hidden className="h-5 w-5" />}
           </button>
-          <p className="min-w-0 truncate px-1 text-base font-semibold">{session.title}<span className="sr-only">, part {current + 1} of {steps.length}</span></p>
+          <p className="min-w-0 truncate px-1 font-sans text-[0.8rem] uppercase tracking-[0.08em] text-muted-foreground">{session.title}<span className="sr-only">, part {current + 1} of {steps.length}</span></p>
           <div className="ml-auto flex items-center gap-2 pl-2 pr-2"><SaveState store={store} isPreview={course.isPreview} />
             {hasAtlas && <Button variant="ghost" className="h-11 px-3 text-base" onClick={() => void window.neptino?.summonAtlas?.()}>Atlas</Button>}
           </div>
@@ -184,7 +184,7 @@ function Reader({ course, session, store, studentId, refresh }: {
       </header>
 
       {asPages ? (
-        <main className="w-full flex-1 bg-neutral-200/70 px-4 py-8 in-app:pb-32">
+        <main className="w-full flex-1 bg-surface px-4 py-8 in-app:pb-32">
           <LessonPages course={course} session={session} steps={steps} heading={heading} startAt={current} onReach={reach} onPick={go} closing={closing} />
           <nav aria-label="Through the lesson" className="in-app:hidden mx-auto mt-8 flex max-w-[794px]">
             <Link href={nextHref} aria-label={nextLesson ? `Next lesson: ${nextLesson.title}` : "Finish"} className={FORWARD_CLASS} style={nextLesson && stageStyle(course.sessions, nextLesson)}>
@@ -200,12 +200,11 @@ function Reader({ course, session, store, studentId, refresh }: {
         <div className="mx-auto w-full max-w-[72rem] px-4 pb-10 pt-5 paper:max-w-none! paper:p-0! sm:px-8 sm:pb-24 sm:pt-16">
           <div key={step.id}>
             <div className="mb-6 animate-fade-up paper:mb-0! paper:animate-none! paper:snap-start paper:pb-6 paper:pl-[max(1rem,env(safe-area-inset-left,0px))] paper:pr-[max(1rem,env(safe-area-inset-right,0px))] paper:pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:mb-16">
-              {onPaper && <p className="mb-1 text-base text-muted-foreground"><span className="mr-3 tabular-nums text-foreground">{session.order}.{current + 1}</span>{session.title}</p>}
-              {step.block && !onPaper && <p className="mb-1 font-sans text-sm sm:mb-2 sm:text-base text-muted-foreground">{step.block}</p>}
+              <p className={`${LABEL_CLASS} mb-2`}><span className="mr-3 tabular-nums">{session.order}.{current + 1}</span>{onPaper ? session.title : step.block}</p>
               <StepTitle ref={current === 0 && !onPaper ? undefined : heading} level={current === 0 && !onPaper ? "h2" : "h1"}>{step.title}</StepTitle>
-              {step.objective && <p className="mt-2 max-w-[46ch] text-base leading-snug sm:mt-4 text-muted-foreground sm:text-2xl paper:mt-1! paper:text-base!">{step.objective}</p>}
+              {step.objective && <p className="mt-2 max-w-[34em] italic leading-snug text-muted-foreground">{step.objective}</p>}
             </div>
-            <div className="boxes space-y-8 paper:space-y-0! sm:space-y-24">
+            <div className="boxes space-y-12 paper:space-y-0! sm:space-y-20">
               {step.areas.flatMap((area) => area.cards).filter((card) => card !== opening).map((card) => <LessonCard key={card.id} card={card} />)}
               {current === steps.length - 1 && !course.isPreview && <PracticeAgain courseId={course.id} cards={tasks} store={store} />}
             </div>
@@ -239,22 +238,22 @@ function Reader({ course, session, store, studentId, refresh }: {
 }
 
 const MENU_BUTTON = "h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
-const FORWARD_CLASS = "ink stage group flex min-h-20 flex-1 cursor-pointer items-end justify-between gap-6 rounded-2xl px-5 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#2467d4] sm:min-h-44 sm:px-9 sm:py-8"
+const FORWARD_CLASS = "group flex min-h-20 flex-1 cursor-pointer items-end justify-between gap-6 border-t border-foreground py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-primary sm:min-h-32 sm:py-7"
 
 function ForwardLabel({ hint, title }: { hint: string; title: string }) {
   return (
     <>
       <span className="min-w-0">
-        <span className="block font-sans text-base text-muted-foreground">{hint}</span>
-        <span className="mt-1 block text-2xl font-bold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere] sm:text-4xl">{title}</span>
+        <span className={`block ${LABEL_CLASS}`}>{hint}</span>
+        <span className="mt-2 block text-[1.5em] font-semibold leading-tight tracking-[-0.01em] [overflow-wrap:anywhere] sm:text-[2em]">{title}</span>
       </span>
-      <ArrowRight aria-hidden className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" />
+      <ArrowRight aria-hidden className="h-7 w-7 shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" />
     </>
   )
 }
 
 function StepTitle({ ref, level: Level, children }: { ref?: RefObject<HTMLHeadingElement | null>; level: "h1" | "h2"; children: string }) {
-  return <Level ref={ref} tabIndex={-1} className="max-w-[24ch] text-2xl font-bold leading-[1.1] tracking-[-0.02em] sm:max-w-[18ch] sm:text-[clamp(2.25rem,6.2cqi,4.75rem)] sm:leading-[1] sm:tracking-[-0.04em] paper:text-[min(1.75rem,12vw)]! paper:font-semibold! paper:leading-[1.15]! paper:tracking-[-0.02em]! outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
+  return <Level ref={ref} tabIndex={-1} className="max-w-[24ch] text-[1.75em] font-semibold leading-[1.1] tracking-[-0.015em] sm:text-[2.25em] paper:text-[min(1.75rem,12vw)]! outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
 }
 
 /** One segment for each part of the lesson, filled as its tasks are handed in. */
@@ -266,8 +265,8 @@ function Track({ steps, current, store }: { steps: LessonStep[]; current: number
         const tasks = stepTasks(step)
         const share = tasks.length > 0 ? tasks.filter((card) => cards[card.id]?.status === "handed_in").length / tasks.length : index < current ? 1 : 0
         return (
-          <span key={step.id} className={`h-1 flex-1 overflow-hidden rounded-full ${index === current ? "bg-input" : "bg-muted"}`}>
-            <span className="block h-full rounded-full bg-primary transition-[width] duration-700" style={{ width: `${share * 100}%` }} />
+          <span key={step.id} className={`h-px flex-1 overflow-hidden ${index === current ? "bg-input" : "bg-border"}`}>
+            <span className="block h-full bg-foreground transition-[width] duration-700" style={{ width: `${share * 100}%` }} />
           </span>
         )
       })}
@@ -283,28 +282,22 @@ function openingPicture(steps: LessonStep[]) {
 
 function Opening({ session, picture, heading, title }: { session: CourseSession; picture: DroppedCard | null; heading: RefObject<HTMLHeadingElement | null>; title: string }) {
   const text = (key: string) => (typeof picture?.content[key] === "string" ? picture.content[key] : "")
-  const words = title.split(/\s+/)
-  const size = title.length > 34 ? "text-3xl sm:text-[clamp(2.75rem,9cqi,8rem)]" : "text-3xl sm:text-[clamp(3.5rem,13cqi,12rem)]"
   return (
-    <div className={`ink ${picture ? "" : "stage"} relative flex flex-col justify-end overflow-hidden ${picture ? "min-h-[36dvh] sm:min-h-[88dvh]" : "sm:min-h-[62dvh]"}`}>
+    <div className="mx-auto w-full max-w-[72rem] px-4 pt-6 sm:px-8 sm:pt-12">
+      <p className={LABEL_CLASS}>Lesson {session.order}{session.moduleName ? ` · ${session.moduleName}` : ""}</p>
+      <h1 ref={heading} tabIndex={-1} className="mt-2 max-w-[18ch] text-[2.25em] font-semibold leading-[1.05] tracking-[-0.02em] outline-none [text-wrap:balance] [overflow-wrap:anywhere] sm:text-[3.25em]">{title}</h1>
       {picture && (
-        <>
+        <figure className="mt-8 grid gap-2 sm:mt-12">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={text("url")} alt={text("alt")} className="absolute inset-0 h-full w-full animate-fade-in object-cover" />
-          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(14_17_22/0.94),rgb(14_17_22/0.68)_45%,rgb(14_17_22/0.15))]" />
-        </>
+          <img src={text("url")} alt={text("alt")} className="w-full animate-fade-in rounded-[2px] bg-surface" />
+          {(text("caption") || text("attribution")) && (
+            <figcaption className="grid gap-1">
+              {text("caption") && <p className="max-w-[60ch] text-[0.95em] leading-relaxed">{text("caption")}</p>}
+              {text("attribution") && <p className="font-sans text-[0.8em] leading-snug text-muted-foreground">{text("attribution")}</p>}
+            </figcaption>
+          )}
+        </figure>
       )}
-      <div className="relative mx-auto w-full max-w-[72rem] px-4 pb-4 pt-4 sm:px-8 sm:pb-14 sm:pt-24">
-        <p className="animate-fade-in font-sans text-sm sm:text-lg">Lesson {session.order}{session.moduleName ? `, ${session.moduleName}` : ""}</p>
-        <h1 ref={heading} tabIndex={-1} aria-label={title} className={`mt-1 font-bold leading-[1.05] tracking-[-0.03em] outline-none sm:mt-3 sm:leading-[0.92] sm:tracking-[-0.05em] sm:-ml-1 ${size}`}>
-          {words.map((word, index) => (
-            <span key={index} aria-hidden className="mr-[0.22em] inline-block overflow-hidden -mb-[0.25em]">
-              <span className="inline-block pb-[0.25em] animate-[rise-in_0.9s_cubic-bezier(0.16,1,0.3,1)_both]" style={{ animationDelay: `${index * 80}ms` }}>{word}</span>
-            </span>
-          ))}
-        </h1>
-        {(text("caption") || text("attribution")) && <p className="mt-2 max-w-[60ch] text-[13px] leading-snug text-muted-foreground sm:mt-6 sm:text-[15px] sm:leading-relaxed">{[text("caption"), text("attribution")].filter(Boolean).join(" ")}</p>}
-      </div>
     </div>
   )
 }

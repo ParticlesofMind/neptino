@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, type CSSProperties } from "react"
+import { useMemo, useState } from "react"
 import { useStore, type StoreApi } from "zustand"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { Button } from "@/components/ui/button"
@@ -8,6 +8,7 @@ import { parsePairs } from "@/lib/student-work/card-content"
 import { checkParts, checkResponse, hasKey, isComplete, orderItems, taskKind, type StudentResponse } from "@/lib/student-work/response"
 import type { WorkStore } from "@/lib/student-work/work-store"
 import { Activity, taskPrompt } from "./activities"
+import { LABEL_CLASS, LEAD_CLASS } from "./lesson-card"
 import { materialTitle } from "./material"
 
 const wasMissed = (card: DroppedCard, response: StudentResponse) => {
@@ -40,9 +41,10 @@ export function PracticeAgain({ courseId, cards, store }: { courseId: string; ca
 
   if (missed.length === 0) return null
   return (
-    <section aria-label="Try again" className="put @container ink stage -mx-4 overflow-hidden px-4 py-6 sm:mx-0 sm:rounded-2xl sm:px-10 sm:py-14 pages:rounded-lg! pages:px-6!">
-      <h2 className="text-xl font-bold tracking-[-0.03em] sm:text-5xl">{card ? "Once more" : "Now you have them all"}</h2>
-      <p className="mt-2 max-w-[50ch] text-base sm:mt-3 sm:text-lg leading-relaxed text-muted-foreground">
+    <section aria-label="Try again" className="put @container border-t border-foreground pt-5">
+      <p className={LABEL_CLASS}>Practice</p>
+      <h2 className="mt-2 text-[1.5em] font-semibold leading-tight tracking-[-0.01em]">{card ? "Once more" : "Now you have them all"}</h2>
+      <p className="mt-2 max-w-[34em] italic leading-relaxed text-muted-foreground">
         {card
           ? `${missed.length === 1 ? "One question" : `${missed.length} questions`} from this lesson didn't go right the first time. This is practice: nothing here is marked, and your teacher doesn't see it.`
           : `You got ${missed.length === 1 ? "the question" : `all ${missed.length} questions`} you missed right.`}
@@ -68,31 +70,17 @@ function Attempt({ courseId, card, isLast, onDone }: { courseId: string; card: D
   const correct = result !== null && result.correct === result.total
   const prompt = taskPrompt(card.content)
   return (
-    <div className="mt-8 animate-fade-up rounded-2xl bg-white px-4 py-7 text-[#171717] sm:px-8 sm:py-9" style={LIGHT}>
-      <h3 className="text-2xl font-bold tracking-[-0.02em]">{materialTitle(card)}</h3>
-      {prompt && <p className="mt-2 max-w-[60ch] whitespace-pre-wrap text-lg leading-relaxed">{prompt}</p>}
-      <div className="mt-6">
+    <div className="mt-8 grid animate-fade-up gap-3">
+      <h3 className={LABEL_CLASS}>{materialTitle(card)}</h3>
+      {prompt && <p className={LEAD_CLASS}>{prompt}</p>}
+      <div className="mt-2">
         <Activity courseId={courseId} card={checked ? card : question} response={response} readOnly={checked} marks={checked ? checkParts(card, response) : null} onChange={setResponse} />
       </div>
-      <div className="mt-7 flex flex-wrap items-center gap-5" aria-live="polite">
+      <div className="mt-3 flex flex-wrap items-center gap-5" aria-live="polite">
         {result
-          ? <><Button size="lg" className="h-14 px-8 text-lg" onClick={() => onDone(correct)}>{correct ? (isLast ? "Finish" : "Next one") : isLast ? "Try again" : "Come back to it"}</Button><p className="text-xl font-bold">{correct ? "Yes, that's it" : `${result.correct} of ${result.total} correct`}</p></>
-          : <Button size="lg" className="h-14 px-8 text-lg" disabled={!isComplete(card, response)} onClick={() => setChecked(true)}>Check</Button>}
+          ? <><Button variant="outline" size="lg" onClick={() => onDone(correct)}>{correct ? (isLast ? "Finish" : "Next one") : isLast ? "Try again" : "Come back to it"}</Button><p className="text-[1.2em] font-semibold">{correct ? "Yes, that's it" : `${result.correct} of ${result.total} correct`}</p></>
+          : <Button variant="outline" size="lg" disabled={!isComplete(card, response)} onClick={() => setChecked(true)}>Check</Button>}
       </div>
     </div>
   )
 }
-
-/** The question itself stays on paper, inside the dark panel. */
-const LIGHT = {
-  colorScheme: "light",
-  "--color-background": "#ffffff",
-  "--color-foreground": "#171717",
-  "--color-surface": "#f3f5f8",
-  "--color-muted": "#f0f1f3",
-  "--color-muted-foreground": "#62666d",
-  "--color-border": "#e2e4e8",
-  "--color-input": "#cfd3d9",
-  "--color-primary": "#2467d4",
-  "--color-primary-foreground": "#ffffff",
-} as CSSProperties

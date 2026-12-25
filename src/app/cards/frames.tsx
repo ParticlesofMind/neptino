@@ -4,7 +4,7 @@ import { useMemo, type ReactNode } from "react"
 import { createStore } from "zustand/vanilla"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { LessonCard, LessonWorkProvider, type LessonWork } from "@/components/student/lesson-card"
-import { Framed } from "@/components/student/lesson-pages"
+import { Framed, RUNNING_CLASS } from "@/components/student/lesson-pages"
 import type { LessonStep } from "@/components/student/lesson-steps"
 import { DEFAULT_PAGE_CONFIG } from "@/lib/page-config"
 import { newCardWork, type WorkStore } from "@/lib/student-work/work-store"
@@ -50,16 +50,16 @@ export function OnPage({ card, sideways = false }: { card: DroppedCard; sideways
   const height = sideways ? SHEET.width : SHEET.height
   const inner = width - PAGE.margins.left - PAGE.margins.right
   return (
-    <div data-format="pages" className="relative shrink-0 [--picture-height:40rem]" style={{ width }}>
-      <div className="flex flex-col justify-between bg-white shadow-md ring-1 ring-neutral-200" style={{ minHeight: height }}>
-        <div className="flex shrink-0 items-center justify-between gap-6 border-b border-border px-5 font-sans text-sm" style={{ height: PAGE.margins.top - BAND }}>
-          <span className="truncate font-semibold">Shakespeare in Love</span>
-          <span className="shrink-0 text-muted-foreground">Nora Whitfield</span>
+    <div data-format="pages" className="folio relative shrink-0 text-[1.0625rem] leading-[1.5] [--picture-height:40rem]" style={{ width }}>
+      <div className="flex flex-col justify-between bg-background shadow-md ring-1 ring-border" style={{ minHeight: height }}>
+        <div className={`${RUNNING_CLASS} items-end pb-2`} style={{ height: PAGE.margins.top - BAND }}>
+          <span className="truncate">Shakespeare in Love</span>
+          <span className="shrink-0">Nora Whitfield</span>
         </div>
         <div className="mx-auto w-full flex-1 py-6" style={{ width: inner }}>
           <Framed card={card} part={null} step={STEP} topic="" />
         </div>
-        <div className="flex shrink-0 items-center justify-between gap-6 border-t border-border px-5 font-sans text-sm text-muted-foreground" style={{ height: PAGE.margins.bottom - BAND }}>
+        <div className={`${RUNNING_CLASS} items-start pt-2`} style={{ height: PAGE.margins.bottom - BAND }}>
           <span className="truncate">Across the river · Where he stood</span>
           <span className="tabular-nums">2</span>
         </div>
@@ -71,9 +71,9 @@ export function OnPage({ card, sideways = false }: { card: DroppedCard; sideways
 /** The same card on a phone, the width of an iPhone, as the lesson flows there. */
 export function OnPhone({ card }: { card: DroppedCard }) {
   return (
-    <div className="@container/lesson w-[390px] shrink-0 overflow-hidden rounded-[2.5rem] border-[6px] border-neutral-900 bg-background shadow-xl" style={{ "--stage": "#1b3560" } as React.CSSProperties}>
-      <div className="h-11 border-b border-border" />
-      <div className="boxes space-y-8 px-4 pb-10 pt-5">
+    <div className="folio @container/lesson w-[390px] shrink-0 overflow-hidden rounded-[2.5rem] border-[6px] border-neutral-900 bg-background text-[1.125rem] leading-[1.5] shadow-xl">
+      <div className="h-11" />
+      <div className="boxes space-y-12 px-5 pb-10 pt-5">
         <LessonCard card={card} />
       </div>
     </div>

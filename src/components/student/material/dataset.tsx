@@ -18,10 +18,10 @@ export function Dataset({ content }: ViewerProps) {
   const description = readString(content.description)
   return (
     <div className="space-y-4">
-      {description && <p className="text-[17px] leading-relaxed">{description}</p>}
+      {description && <p className="leading-relaxed">{description}</p>}
       {rows.length > 0 && (
         <div className="overflow-x-auto border-y border-foreground" tabIndex={0} role="region" aria-label={readString(content.title) || "Data"}>
-          <table className="w-full border-collapse text-left font-sans text-[15px]">
+          <table className="w-full border-collapse text-left font-sans text-[0.85em]">
             <thead>
               <tr className="border-b border-foreground">
                 {fields.map((field, column) => {
@@ -50,7 +50,7 @@ export function Dataset({ content }: ViewerProps) {
         </div>
       )}
       {rows.length > FIRST_ROWS && !showsAll && (
-        <button type="button" onClick={() => setShowsAll(true)} className="min-h-11 cursor-pointer text-base font-medium underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-primary">Show all {rows.length} rows</button>
+        <button type="button" onClick={() => setShowsAll(true)} className="min-h-11 cursor-pointer font-sans text-[0.9em] underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-primary">Show all {rows.length} rows</button>
       )}
       {/^https?:/i.test(source) ? <SafeLink url={source}>Open the source</SafeLink> : source && <p className={NOTE_CLASS}>Source: {source}</p>}
     </div>

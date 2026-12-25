@@ -8,11 +8,11 @@ import { BookWork, OnPage, OnPhone, SHEET } from "./frames"
 const SIDEWAYS = new Set<string>(["scene", "map", "model-3d", "village-3d", "rich-sim"])
 
 const RULES = [
-  `A page is A4: ${SHEET.width} px wide, and a card gets ${SHEET.inner} px of it. A phone gets its whole width, 390 px on an iPhone.`,
-  "A picture, film, chart or map fills the width of its card. Its height follows from its shape, up to 40 rem on a page; a taller picture is shown whole, smaller, on the dark stage.",
-  "Text runs at most 62 characters wide, 17 px on a page and 19 px on a phone. Quotations and spoken lines are the only serif.",
-  "Controls sit inside the thing they control, bottom right, 36 px on a computer and 44 px under a finger.",
-  "What a student takes in is black on white. What a student puts out is white on black on a phone, and a grey panel on a page.",
+  "Folio. Everything a student reads is set in one serif, on warm paper, with the same ink by day and by night. Labels and controls are in a small sans.",
+  "No boxes. A card is separated from the next by space alone. A card's name is a small running label; the instruction, in italic, leads; then the material; then the caption and the credit.",
+  `A page is A4: ${SHEET.width} px wide, and a card gets ${SHEET.inner} px of it, at 17 px. A phone gets its whole width, 390 px on an iPhone, at 18 px.`,
+  "A picture, film, chart or map fills the width of its card. Its height follows from its shape, up to 40 rem on a page; a taller picture is shown whole, smaller, on the quiet ground.",
+  "Controls are drawn in a line: a ring, a rule, an underline. The one you have chosen fills with ink. Picture controls sit inside the picture, bottom right, and are 44 px under a finger.",
 ]
 
 export function CardBook() {
@@ -29,7 +29,7 @@ export function CardBook() {
 
   return (
     <BookWork>
-      <div className="flex min-h-dvh bg-neutral-100 text-foreground">
+      <div className="flex min-h-dvh bg-surface text-foreground">
         <nav aria-label="The cards" className="sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto border-r border-border bg-background px-4 py-6 font-sans lg:block">
           <p className="px-2 text-base font-semibold">The cards</p>
           <p className="mt-0.5 px-2 text-sm text-muted-foreground">Neptino, one card at a time</p>
@@ -78,7 +78,7 @@ export function CardBook() {
 function Shown({ entry, view }: { entry: Entry; view: "both" | "page" | "phone" }) {
   const sideways = SIDEWAYS.has(entry.card.cardType)
   return (
-    <article id={entry.slug} data-entry aria-labelledby={`${entry.slug}-name`} className="mt-10 scroll-mt-6 border-t border-neutral-300 pt-6">
+    <article id={entry.slug} data-entry aria-labelledby={`${entry.slug}-name`} className="mt-10 scroll-mt-6 border-t border-border pt-6">
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
         <h3 id={`${entry.slug}-name`} className="text-2xl font-bold tracking-[-0.02em]">{entry.name}</h3>
         <a href={`#${entry.slug}`} className="font-sans text-sm text-muted-foreground hover:underline">#{entry.slug}</a>

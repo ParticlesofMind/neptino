@@ -7,11 +7,11 @@ import { parseFields, readString } from "@/lib/student-work/card-content"
 import { RichText } from "../rich-text"
 import type { ActivityProps } from "./activity-props"
 
-const WritingEditor = dynamic(() => import("./writing-editor"), { ssr: false, loading: () => <div className="h-72 rounded-xl border border-border bg-muted" /> })
-const CodeBox = dynamic(() => import("./code-box"), { ssr: false, loading: () => <div className="h-72 rounded-xl border border-border bg-muted" /> })
+const WritingEditor = dynamic(() => import("./writing-editor"), { ssr: false, loading: () => <div className="h-72 rounded-[4px] border border-border" /> })
+const CodeBox = dynamic(() => import("./code-box"), { ssr: false, loading: () => <div className="h-72 rounded-[4px] border border-border" /> })
 
-const READ_CLASS = "min-h-12 max-w-[60ch] whitespace-pre-wrap text-xl leading-relaxed [overflow-wrap:anywhere]"
-const WRITE_CLASS = "min-h-40 pages:min-h-28! pages:text-base! rounded-xl border-2 px-4 py-3.5 text-lg leading-relaxed [field-sizing:content]"
+const READ_CLASS = "min-h-12 max-w-[60ch] whitespace-pre-wrap border-l-2 border-foreground pl-4 leading-relaxed [overflow-wrap:anywhere]"
+const WRITE_CLASS = "min-h-40 pages:min-h-28! rounded-[4px] border border-border px-4 py-3 font-serif text-[1em] leading-relaxed [field-sizing:content] hover:border-foreground focus:border-foreground"
 
 export function ShortAnswer({ card, response, onChange, readOnly }: ActivityProps) {
   const sample = readString(card.content.sampleAnswer)
@@ -21,8 +21,8 @@ export function ShortAnswer({ card, response, onChange, readOnly }: ActivityProp
         <p className={READ_CLASS}>{response.text || "No answer"}</p>
         {sample && (
           <div className="mt-6 max-w-[60ch] border-t border-border pt-5">
-            <p className="font-sans text-[15px] text-muted-foreground">One way to answer it</p>
-            <p className="mt-1.5 text-lg leading-relaxed">{sample}</p>
+            <p className="font-sans text-[0.72em] uppercase tracking-[0.08em] text-muted-foreground">One way to answer it</p>
+            <p className="mt-1.5 leading-relaxed">{sample}</p>
           </div>
         )}
       </div>
@@ -42,22 +42,22 @@ export function Form({ card, response, onChange, readOnly }: ActivityProps) {
         if (readOnly) {
           return (
             <div key={field.id}>
-              <p className="mb-1 font-sans text-base text-muted-foreground">{field.label}</p>
+              <p className="mb-1 font-sans text-[0.72em] uppercase tracking-[0.08em] text-muted-foreground">{field.label}</p>
               <p className={READ_CLASS}>{value || "No answer"}</p>
             </div>
           )
         }
         return (
-          <Field key={field.id} label={<span className="text-lg leading-snug">{field.label}</span>} optional={!field.required}>
+          <Field key={field.id} label={<span className="font-serif text-[1em] leading-snug">{field.label}</span>} optional={!field.required}>
             {field.type === "textarea" ? (
               <Textarea value={value} className={WRITE_CLASS} onChange={(event) => update(field.id, event.target.value)} />
             ) : field.type === "select" ? (
-              <Select value={value} className="text-base" onChange={(event) => update(field.id, event.target.value)}>
+              <Select value={value} className="font-serif text-[1em]" onChange={(event) => update(field.id, event.target.value)}>
                 <option value="">Choose one</option>
                 {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
               </Select>
             ) : (
-              <Input value={value} inputMode={field.type === "number" ? "decimal" : undefined} className="text-base" onChange={(event) => update(field.id, event.target.value)} />
+              <Input value={value} inputMode={field.type === "number" ? "decimal" : undefined} className="font-serif text-[1em]" onChange={(event) => update(field.id, event.target.value)} />
             )}
           </Field>
         )
@@ -68,7 +68,7 @@ export function Form({ card, response, onChange, readOnly }: ActivityProps) {
 
 export function Writing({ card, response, onChange, readOnly }: ActivityProps) {
   if (readOnly) {
-    return <div className="rounded-xl border border-border bg-background px-4 py-3"><RichText html={response.html ?? ""} /></div>
+    return <div className="border-l-2 border-foreground pl-4"><RichText html={response.html ?? ""} /></div>
   }
   return (
     <WritingEditor

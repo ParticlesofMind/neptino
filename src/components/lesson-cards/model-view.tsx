@@ -21,8 +21,8 @@ export function ModelView({ content }: { content: Record<string, unknown> }) {
   const credit = readString(content.attribution).trim() || (model ? `${model.title} by ${model.creator}, ${model.license}` : "")
   const unavailable = (
     <div className="flex h-full flex-col items-center justify-center gap-1 px-6 text-center">
-      <p className="text-base text-muted-foreground">This model can&apos;t be shown here.</p>
-      <a href={url} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1.5 font-sans text-base font-medium text-primary underline-offset-4 hover:underline">
+      <p className="text-muted-foreground">This model can&apos;t be shown here.</p>
+      <a href={url} target="_blank" rel="noreferrer noopener" className="inline-flex min-h-11 items-center gap-1.5 font-sans underline decoration-border underline-offset-4 hover:decoration-foreground">
         Open the file <ExternalLink aria-hidden className="h-4 w-4" />
       </a>
     </div>
@@ -30,7 +30,7 @@ export function ModelView({ content }: { content: Record<string, unknown> }) {
 
   return (
     <figure>
-      <div ref={frame} className="relative isolate h-[min(60dvh,24rem)] overflow-hidden rounded-2xl paper:-mx-4 paper:h-[68dvh]! paper:rounded-none paper:landscape:mx-[calc(-1*max(1rem,env(safe-area-inset-left,0px)))]! paper:landscape:h-[calc(100dvh-8rem)]! bg-surface sm:h-[28rem]">
+      <div ref={frame} className="relative isolate h-[min(60dvh,24rem)] overflow-hidden rounded-[2px] paper:-mx-4 paper:h-[68dvh]! paper:rounded-none paper:landscape:mx-[calc(-1*max(1rem,env(safe-area-inset-left,0px)))]! paper:landscape:h-[calc(100dvh-8rem)]! bg-surface sm:h-[28rem]">
         {drawable ? (
           <DrawingBoundary key={url} fallback={unavailable}>
             {near && <ModelCanvas url={url} view={readString(content.cameraPreset, "iso")} turning={turning} label={title} />}
@@ -38,7 +38,7 @@ export function ModelView({ content }: { content: Record<string, unknown> }) {
               type="button"
               aria-label={turning ? "Stop turning" : "Turn the model"}
               onClick={() => setTurning(!turning)}
-              className="absolute bottom-3 right-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-background/90 shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-primary"
+              className="absolute bottom-3 right-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-foreground bg-background/90 transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-primary"
             >
               {turning ? <Pause aria-hidden className="h-5 w-5" /> : <Play aria-hidden className="h-5 w-5" />}
             </button>
@@ -46,9 +46,9 @@ export function ModelView({ content }: { content: Record<string, unknown> }) {
         ) : unavailable}
       </div>
       {(caption || credit) && (
-        <figcaption className="mt-2.5 space-y-1">
-          {caption && <p className="text-[15px] leading-relaxed text-muted-foreground">{caption}</p>}
-          {credit && <p className="text-[13px] leading-snug text-muted-foreground">{credit}</p>}
+        <figcaption className="grid gap-1 pt-3">
+          {caption && <p className="max-w-[60ch] text-[0.95em] leading-relaxed">{caption}</p>}
+          {credit && <p className="font-sans text-[0.8em] leading-snug text-muted-foreground">{credit}</p>}
         </figcaption>
       )}
     </figure>

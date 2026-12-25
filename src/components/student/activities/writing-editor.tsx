@@ -16,7 +16,7 @@ function Tool({ label, active, onClick, children }: { label: string; active: boo
       // Keeps the text selected and the phone keyboard open.
       onPointerDown={(event) => event.preventDefault()}
       onClick={onClick}
-      className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
+      className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary ${active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
     >
       {children}
     </button>
@@ -56,7 +56,7 @@ export default function WritingEditor({ html, placeholder, onChange }: { html: s
 
   const run = () => editor?.chain().focus()
   return (
-    <div className="rounded-xl border border-input bg-background focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/20">
+    <div className="rounded-[4px] border border-border bg-background focus-within:border-foreground">
       <div role="toolbar" aria-label="Text style" className="flex flex-wrap border-b border-border p-1">
         <Tool label="Bold" active={active?.bold ?? false} onClick={() => run()?.toggleBold().run()}><Bold aria-hidden className="h-5 w-5" /></Tool>
         <Tool label="Italic" active={active?.italic ?? false} onClick={() => run()?.toggleItalic().run()}><Italic aria-hidden className="h-5 w-5" /></Tool>

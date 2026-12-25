@@ -7,7 +7,7 @@ import { type ViewerProps } from "./parts"
 import { useInView } from "./use-in-view"
 
 /** Checked for colour blindness and contrast on a light card. Always used in this order. */
-const SERIES = ["#2467d4", "#d9772b", "#2a9474", "#a04fa8"]
+const SERIES = ["var(--color-foreground)", "#b5542e", "#5a7d6e", "#8a7a9e"]
 const GROW = "transition-[width] duration-1000 ease-[cubic-bezier(0.22,1,0.36,1)]"
 
 function Legend({ names }: { names: string[] }) {
@@ -15,7 +15,7 @@ function Legend({ names }: { names: string[] }) {
   return (
     <ul className="mb-5 flex flex-wrap gap-x-5 gap-y-1.5">
       {names.map((name, index) => (
-        <li key={name} className="flex items-center gap-2 text-[15px]"><span aria-hidden className="h-3 w-3 rounded-[3px]" style={{ background: SERIES[index] }} />{name}</li>
+        <li key={name} className="flex items-center gap-2 font-sans text-[0.85em]"><span aria-hidden className="h-2.5 w-2.5 rounded-full" style={{ background: SERIES[index] }} />{name}</li>
       ))}
     </ul>
   )
@@ -34,7 +34,7 @@ function Bars({ data, drawn, predict, guess, onGuess }: { data: ChartData; drawn
   return (
     <>
       {predict && (
-        <p aria-live="polite" className="mb-5 text-lg font-semibold leading-snug">
+        <p aria-live="polite" className="mb-5 italic leading-snug">
           {guess === null ? "Which one do you think is the largest? Tap your guess." : guess === best ? `You guessed it: ${labels[best]}.` : `You guessed ${labels[guess]}. It is ${labels[best]}.`}
         </p>
       )}
@@ -50,21 +50,21 @@ function Bars({ data, drawn, predict, guess, onGuess }: { data: ChartData; drawn
                     style={{ left: `${((Math.min(value, 0) - bottom) / span) * 100}%`, width: drawn && !hidden ? `${(Math.abs(value) / span) * 100}%` : 0, background: SERIES[index], transitionDelay: `${row * 60}ms` }}
                   />
                 </span>
-                <span className={`w-14 shrink-0 text-right font-sans text-[15px] font-medium tabular-nums transition-opacity duration-500 ${hidden ? "opacity-0" : ""}`} aria-hidden={hidden}>{hidden ? "" : formatNumber(value)}</span>
+                <span className={`w-14 shrink-0 text-right font-sans text-[0.85em] tabular-nums transition-opacity duration-500 ${hidden ? "opacity-0" : ""}`} aria-hidden={hidden}>{hidden ? "" : formatNumber(value)}</span>
               </span>
             )
           })
           const name = (
             <span className="block pb-1 text-base leading-snug [overflow-wrap:anywhere] @2xl:pb-0 @2xl:text-right">
-              {label}{guess === row && <span className="text-primary"> (your guess)</span>}
+              {label}{guess === row && <span className="text-muted-foreground"> (your guess)</span>}
             </span>
           )
           const className = "block w-full text-left @2xl:grid @2xl:grid-cols-[minmax(6rem,14rem)_1fr] @2xl:items-center @2xl:gap-5"
           return (
             <li key={`${label}-${row}`}>
               {hidden ? (
-                <button type="button" onClick={() => onGuess(row)} className={`${className} -mx-3 min-h-14 w-[calc(100%+1.5rem)] cursor-pointer rounded-lg px-3 hover:bg-background focus-visible:outline-2 focus-visible:outline-primary`}>
-                  {name}<span className="block h-7 rounded-[4px] border border-dashed border-input" />
+                <button type="button" onClick={() => onGuess(row)} className={`${className} -mx-3 min-h-14 w-[calc(100%+1.5rem)] cursor-pointer rounded-[4px] px-3 hover:bg-surface focus-visible:outline-2 focus-visible:outline-primary`}>
+                  {name}<span className="block h-7 rounded-[2px] border border-dashed border-muted-foreground" />
                 </button>
               ) : <div className={className}>{name}<span className="block space-y-0.5">{bars}</span></div>}
             </li>
@@ -106,7 +106,7 @@ function Plot({ data, kind, drawn, yLabel }: { data: ChartData; kind: "line" | "
 
   return (
     <div>
-      <p aria-live="polite" className="mb-2 min-h-12 text-base leading-snug">
+      <p aria-live="polite" className="mb-2 min-h-12 font-sans text-[0.9em] leading-snug">
         {at === null ? <span className="text-muted-foreground">{yLabel || "Touch the chart to read a value."}</span> : (
           <>
             <span className="font-semibold">{labels[at]}</span>
@@ -123,7 +123,7 @@ function Plot({ data, kind, drawn, yLabel }: { data: ChartData; kind: "line" | "
         role="img"
         aria-label={`Chart of ${series.map(({ name }) => name).join(", ")}. Use the left and right arrow keys to read values.`}
         tabIndex={0}
-        className="block w-full touch-pan-y select-none overflow-visible rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+        className="block w-full touch-pan-y select-none overflow-visible focus-visible:outline-2 focus-visible:outline-primary"
         onPointerMove={point}
         onPointerDown={point}
         onPointerLeave={(event) => { if (event.pointerType === "mouse") setAt(null) }}
@@ -191,21 +191,21 @@ export function Chart({ content }: ViewerProps) {
   const asks = content.predict === true && (kind === "bar" || !KINDS.has(kind))
   const guessing = asks && guess === null
   return (
-    <figure ref={ref} className="@container bg-surface px-4 py-6 @2xl:px-8 @2xl:py-8">
+    <figure ref={ref} className="@container border-t border-foreground pt-4">
       {kind !== "pie" && <Legend names={data.series.map(({ name }) => name)} />}
       {kind === "pie" ? <Shares data={data} drawn={seen} />
         : kind === "line" || kind === "area" || kind === "scatter" ? <Plot data={data} kind={kind} drawn={seen} yLabel={readString(content.yLabel)} />
           : <Bars data={data} drawn={seen} predict={asks} guess={guess} onGuess={setGuess} />}
       {!guessing && (takeaway || source) && (
         <figcaption className="mt-6 border-t border-border pt-4">
-          {takeaway && <p className="max-w-[60ch] text-base leading-relaxed">{takeaway}</p>}
-          {source && <p className="mt-1 text-[13px] text-muted-foreground">Source: {source}</p>}
+          {takeaway && <p className="max-w-[60ch] text-[0.95em] leading-relaxed">{takeaway}</p>}
+          {source && <p className="mt-1 font-sans text-[0.8em] text-muted-foreground">Source: {source}</p>}
         </figcaption>
       )}
       {!guessing && <details className="mt-3">
-        <summary className="flex min-h-11 w-fit cursor-pointer items-center font-sans text-[15px] text-muted-foreground hover:text-foreground">Show the numbers</summary>
+        <summary className="flex min-h-11 w-fit cursor-pointer items-center font-sans text-[0.85em] underline decoration-border underline-offset-4 hover:decoration-foreground">Show the numbers</summary>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="The numbers in this chart">
-          <table className="text-left text-[15px] tabular-nums">
+          <table className="text-left font-sans text-[0.85em] tabular-nums">
             <thead><tr><th scope="col" className="py-1.5 pr-6 font-medium text-muted-foreground">{data.labelName || "Label"}</th>{data.series.map(({ name }) => <th key={name} scope="col" className="py-1.5 pr-6 font-medium text-muted-foreground">{name}</th>)}</tr></thead>
             <tbody>{data.labels.map((label, row) => <tr key={row} className="border-t border-border"><th scope="row" className="py-1.5 pr-6 font-normal">{label}</th>{data.series.map(({ name, values }) => <td key={name} className="py-1.5 pr-6">{formatNumber(values[row] ?? 0)}</td>)}</tr>)}</tbody>
           </table>

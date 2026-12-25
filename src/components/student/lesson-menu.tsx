@@ -9,7 +9,7 @@ import type { StudentCourse } from "@/lib/student-work/api"
 import type { WorkStore } from "@/lib/student-work/work-store"
 import { lessonSteps, stepTasks, type LessonStep } from "./lesson-steps"
 
-const ROW = "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-[15px] leading-snug focus-visible:outline-2 focus-visible:outline-primary"
+const ROW = "flex min-h-11 w-full items-center gap-3 rounded-md px-3 py-2 text-left text-[15px] leading-snug focus-visible:outline-2 focus-visible:outline-primary"
 
 interface LessonMenuProps {
   course: StudentCourse
@@ -44,7 +44,7 @@ export function LessonMenu({ course, session, steps, current, store, onPick }: L
       </Link>
       {modules.map((group, index) => (
         <div key={`${group.name}-${index}`} className="mt-4">
-          {group.name && <p className="px-3 pb-1 text-sm font-semibold text-muted-foreground">{group.name}</p>}
+          {group.name && <p className="px-3 pb-1 text-[0.72rem] uppercase tracking-[0.08em] text-muted-foreground">{group.name}</p>}
           <ol>
             {group.lessons.map((lesson) => {
               const label = <><span className="w-5 shrink-0 tabular-nums text-muted-foreground">{lesson.order}</span><span className="min-w-0 [overflow-wrap:anywhere]">{lesson.title}</span></>
@@ -84,10 +84,10 @@ function Parts({ steps, current, store, onPick }: Pick<LessonMenuProps, "steps" 
               type="button"
               aria-current={index === current ? "step" : undefined}
               onClick={() => onPick(index)}
-              className={`${ROW} cursor-pointer ${index === current ? "bg-accent font-semibold text-accent-foreground" : "hover:bg-muted"}`}
+              className={`${ROW} cursor-pointer ${index === current ? "bg-muted font-semibold" : "hover:bg-muted/60"}`}
             >
               <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{step.title}{step.block && <span className="font-normal text-muted-foreground"> ({step.block})</span>}</span>
-              {done && <CheckCircle2 aria-label="Handed in" className="h-5 w-5 shrink-0 text-[#2e6b4a]" />}
+              {done && <CheckCircle2 aria-label="Handed in" className="h-5 w-5 shrink-0 text-muted-foreground" />}
             </button>
           </li>
         )

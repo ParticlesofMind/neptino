@@ -68,8 +68,8 @@ function BeatLine({ line, given, isSolved, readOnly, onMark, onSolve }: {
 
   return (
     <li className="border-t border-border py-7 first:border-t-0 first:pt-0">
-      <p className="font-voice text-[1.5rem] leading-snug sm:text-[1.9rem]">{line.text}</p>
-      {line.by && <p className="mt-1 text-[15px] text-muted-foreground">{line.by}</p>}
+      <p className="text-[1.35em] leading-snug">{line.text}</p>
+      {line.by && <p className="mt-1 font-sans text-[0.85em] text-muted-foreground">{line.by}</p>}
       <div role="group" aria-label="Syllables. Choose the strong ones." className="mt-5 flex flex-wrap gap-x-2 gap-y-3">
         {words.map((word) => (
           <span key={word[0]!.index} className="inline-flex">
@@ -82,12 +82,12 @@ function BeatLine({ line, given, isSolved, readOnly, onMark, onSolve }: {
                   disabled={readOnly || isSolved}
                   aria-pressed={isStrong}
                   onClick={() => mark(index)}
-                  className="flex min-h-16 min-w-11 flex-col items-center justify-end gap-1.5 rounded-lg px-1.5 pb-1 focus-visible:outline-2 focus-visible:outline-primary enabled:cursor-pointer enabled:hover:bg-muted"
+                  className="flex min-h-16 min-w-11 flex-col items-center justify-end gap-1.5 rounded-[4px] px-1.5 pb-1 focus-visible:outline-2 focus-visible:outline-primary enabled:cursor-pointer enabled:hover:bg-muted"
                 >
                   <span aria-hidden className="flex h-8 items-center">
-                    <span className={`rounded-full transition-all duration-200 ${isStrong ? "h-7 w-7 bg-primary" : "h-2.5 w-2.5 bg-foreground/25"} ${playing === index ? "scale-125 ring-4 ring-primary/25" : ""}`} />
+                    <span className={`rounded-full transition-all duration-200 ${isStrong ? "h-6 w-6 bg-foreground" : "h-2.5 w-2.5 border border-foreground"} ${playing === index ? "scale-125 ring-4 ring-foreground/20" : ""}`} />
                   </span>
-                  <span className={`text-[17px] leading-tight ${isStrong ? "font-bold" : ""} ${doubtful.includes(index) ? "underline decoration-dashed decoration-2 underline-offset-4" : ""}`}>
+                  <span className={`leading-tight ${isStrong ? "font-semibold" : ""} ${doubtful.includes(index) ? "underline decoration-dashed decoration-1 underline-offset-4" : ""}`}>
                     {syllable.text}{syllable.endsWord ? "" : "-"}
                   </span>
                 </button>
@@ -100,7 +100,7 @@ function BeatLine({ line, given, isSolved, readOnly, onMark, onSolve }: {
         <Button variant="outline" onClick={play} disabled={!given.includes("1")}><Drum aria-hidden className="h-4 w-4" /> {isSolved ? "Play it" : "Play my version"}</Button>
         {!isSolved && !readOnly && <Button onClick={check} disabled={!given.includes("1")}>Check</Button>}
       </div>
-      <p role="status" className={`mt-3 max-w-2xl text-[17px] leading-relaxed ${message || isSolved ? "" : "sr-only"}`}>{isSolved ? line.note || "That’s the beat." : message}</p>
+      <p role="status" className={`mt-3 max-w-2xl leading-relaxed ${message || isSolved ? "" : "sr-only"}`}>{isSolved ? line.note || "That’s the beat." : message}</p>
     </li>
   )
 }
@@ -130,11 +130,11 @@ export function Beats({ card, response, onChange, readOnly }: ActivityProps) {
       </ol>
       {next === -1 && (verse.foundTitle || verse.foundText) && (
         <div className="border-t border-border pt-6 motion-safe:animate-fade-up">
-          {verse.foundTitle && <p className="text-2xl font-semibold leading-tight">{verse.foundTitle}</p>}
-          {verse.foundText && <p className="mt-2 whitespace-pre-wrap text-[17px] leading-relaxed">{verse.foundText}</p>}
+          {verse.foundTitle && <p className="text-[1.35em] font-semibold leading-tight">{verse.foundTitle}</p>}
+          {verse.foundText && <p className="mt-2 whitespace-pre-wrap leading-relaxed">{verse.foundText}</p>}
         </div>
       )}
-      {next !== -1 && lines.length > 1 && !readOnly && <p className="text-[15px] text-muted-foreground">Line {next + 1} of {lines.length}</p>}
+      {next !== -1 && lines.length > 1 && !readOnly && <p className="font-sans text-[0.85em] text-muted-foreground">Line {next + 1} of {lines.length}</p>}
     </div>
   )
 }

@@ -98,19 +98,19 @@ export function Voice({ courseId, card, response, onChange, readOnly }: Activity
   }
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-background p-4">
+    <div className="space-y-4 border-y border-border py-4">
       {saved && phase !== "recording" && (
         player.isError
-          ? <p className="text-[15px] text-destructive">The recording could not be opened. Reload the page to try again.</p>
+          ? <p className="font-sans text-[0.9em] text-destructive">The recording could not be opened. Reload the page to try again.</p>
           : <audio controls preload="metadata" src={player.data} className="w-full" aria-label={`Recording, ${clock(saved.seconds)}`} />
       )}
-      {readOnly && !saved && <p className="text-base text-muted-foreground">No recording</p>}
+      {readOnly && !saved && <p className="text-muted-foreground">No recording</p>}
       {!readOnly && (
         <div className="flex flex-wrap items-center gap-4">
           {phase === "recording" ? (
             <>
               <Button variant="destructive" size="lg" onClick={() => recorder.current?.stop()}><Square aria-hidden className="h-4 w-4" /> Stop</Button>
-              <p className="font-sans text-base tabular-nums" role="timer">{clock(seconds)} of {clock(limit)}</p>
+              <p className="font-sans text-[0.9em] tabular-nums" role="timer">{clock(seconds)} of {clock(limit)}</p>
             </>
           ) : (
             <>
@@ -119,12 +119,12 @@ export function Voice({ courseId, card, response, onChange, readOnly }: Activity
               </Button>
               {unsent
                 ? <Button size="lg" onClick={() => void send(unsent.blob, unsent.seconds)}>Send again</Button>
-                : <p className="font-sans text-sm text-muted-foreground">Up to {clock(limit)}</p>}
+                : <p className="font-sans text-[0.85em] text-muted-foreground">Up to {clock(limit)}</p>}
             </>
           )}
         </div>
       )}
-      {problem && <p role="alert" className="text-[15px] leading-relaxed text-destructive">{problem}</p>}
+      {problem && <p role="alert" className="font-sans text-[0.9em] leading-relaxed text-destructive">{problem}</p>}
     </div>
   )
 }

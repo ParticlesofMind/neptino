@@ -56,30 +56,30 @@ export function Timeline({ content }: ViewerProps) {
   const spread = positions.map((at, order) => at * 0.7 + (events.length > 1 ? order / (events.length - 1) : 0) * 0.3)
 
   return (
-    <div className="@container ink stage">
+    <div className="@container">
       <div className={event.image ? "@3xl:grid @3xl:grid-cols-2" : ""}>
         {event.image && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={event.image} src={event.image} alt={event.alt || event.label} className="aspect-[4/3] w-full animate-fade-in object-cover @3xl:aspect-auto @3xl:h-full @3xl:max-h-[34rem]" />
+          <img key={event.image} src={event.image} alt={event.alt || event.label} className="aspect-[4/3] w-full animate-fade-in rounded-[2px] bg-surface object-cover @3xl:aspect-auto @3xl:h-full @3xl:max-h-[30rem]" />
         )}
-        <div className={`flex flex-col justify-end px-4 pb-6 pt-7 @2xl:px-8 @2xl:pt-10 ${event.image ? "min-h-64 @3xl:min-h-[28rem]" : "min-h-72 @3xl:min-h-80"}`}>
+        <div className={`flex flex-col justify-end pt-4 @3xl:pt-0 ${event.image ? "@3xl:pl-8" : ""}`}>
           <div key={index} aria-live="polite" className={`animate-fade-up ${event.image ? "" : "@3xl:grid @3xl:grid-cols-2 @3xl:items-end @3xl:gap-10"}`}>
             <div>
-            <p className="font-sans text-sm font-medium text-muted-foreground">{passed > 1 ? `${passed} years later` : " "}</p>
-            <p className={`mt-1 font-bold tracking-[-0.045em] tabular-nums ${isWords ? "text-[clamp(2.5rem,8cqi,5rem)] leading-[0.95] [overflow-wrap:anywhere]" : "text-[clamp(3.75rem,19cqi,12rem)] leading-[0.85]"}`}>{year === null ? event.date : year < 0 ? `${-year} BC` : year}</p>
+            <p className="font-sans text-[0.72em] uppercase tracking-[0.08em] text-muted-foreground">{passed > 1 ? `${passed} years later` : " "}</p>
+            <p className={`mt-1 font-normal tabular-nums ${isWords ? "text-[clamp(1.75rem,5cqi,2.75rem)] leading-[1.05] [overflow-wrap:anywhere]" : "text-[clamp(2.5rem,9cqi,4.5rem)] leading-[1]"}`}>{year === null ? event.date : year < 0 ? `${-year} BC` : year}</p>
             </div>
             <div>
             <p className={`mt-4 max-w-[24ch] ${NAME_CLASS}`}>{event.label}</p>
-            {year !== null && event.date.trim() !== String(year) && <p className="mt-1.5 font-sans text-[15px] text-primary">{event.date}</p>}
-            {event.description && <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-muted-foreground">{event.description}</p>}
+            {year !== null && event.date.trim() !== String(year) && <p className="mt-1 font-sans text-[0.85em] text-muted-foreground">{event.date}</p>}
+            {event.description && <p className="mt-3 max-w-[52ch] leading-relaxed">{event.description}</p>}
             </div>
           </div>
         </div>
       </div>
-      <div ref={track} className="no-scrollbar relative overflow-x-auto border-t border-border">
-        <div className="relative mx-8 h-20" style={{ width: `max(calc(100% - 4rem), ${width * 0.42}rem / 1.6)` }}>
+      <div ref={track} className="no-scrollbar relative mt-5 overflow-x-auto border-t border-border">
+        <div className="relative mx-4 h-16" style={{ width: `max(calc(100% - 4rem), ${width * 0.42}rem / 1.6)` }}>
           <span aria-hidden className="absolute left-0 right-0 top-1/2 h-px bg-border" />
-          <span aria-hidden className="absolute left-0 top-1/2 h-0.5 -translate-y-1/2 bg-primary transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: `${spread[index]! * 100}%` }} />
+          <span aria-hidden className="absolute left-0 top-1/2 h-px -translate-y-1/2 bg-foreground transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]" style={{ width: `${spread[index]! * 100}%` }} />
           {events.map((entry, order) => (
             <button
               key={order}
@@ -88,15 +88,15 @@ export function Timeline({ content }: ViewerProps) {
               aria-label={`${entry.date}: ${entry.label}`}
               aria-current={order === index}
               onClick={() => setIndex(order)}
-              className="absolute top-1/2 flex h-11 w-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-primary"
+              className="absolute top-1/2 flex h-11 w-7 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary"
               style={{ left: `${spread[order]! * 100}%` }}
             >
-              <span className={`rounded-full transition-all duration-300 ${order === index ? "h-5 w-5 bg-foreground" : order < index ? "h-3 w-3 bg-primary" : "h-3 w-3 border-2 border-muted-foreground bg-background"}`} />
+              <span className={`rounded-full transition-all duration-300 ${order === index ? "h-4 w-4 bg-foreground" : order < index ? "h-2.5 w-2.5 bg-foreground" : "h-2.5 w-2.5 border border-foreground bg-background"}`} />
             </button>
           ))}
         </div>
       </div>
-      <div className="px-4 pb-5 @2xl:px-8"><Stepper index={index} count={events.length} onChange={setIndex} noun="event" /></div>
+      <div><Stepper index={index} count={events.length} onChange={setIndex} noun="event" /></div>
     </div>
   )
 }

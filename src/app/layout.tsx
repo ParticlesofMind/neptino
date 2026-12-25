@@ -1,14 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Newsreader, Open_Sans } from "next/font/google";
+import { Geist_Mono, Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import { AppRuntime } from "@/components/app/app-runtime";
 import { StyleInspectorOverlay } from "@/components/dev/StyleInspectorOverlay";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ThemeTokensProvider } from "@/components/providers/ThemeTokensProvider";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Folio: labels, controls and the chrome around a lesson.
+const sourceSans = Source_Sans_3({
+  variable: "--font-ui",
   subsets: ["latin"],
+  weight: ["400", "600"],
 });
 
 const geistMono = Geist_Mono({
@@ -17,19 +19,13 @@ const geistMono = Geist_Mono({
   preload: false,
 });
 
-const openSans = Open_Sans({
-  variable: "--font-open-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-// For words that belong to someone else: quotations, verse and spoken lines in a lesson.
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+// Folio: everything a student reads inside a lesson, and the voice of a source.
+const sourceSerif = Source_Serif_4({
+  variable: "--font-reading",
   subsets: ["latin"],
   style: ["normal", "italic"],
+  weight: "variable",
   axes: ["opsz"],
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -46,7 +42,7 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   interactiveWidget: "resizes-content",
-  themeColor: "#ffffff",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#faf8f3" }, { media: "(prefers-color-scheme: dark)", color: "#151412" }],
 };
 
 export default function RootLayout({
@@ -55,10 +51,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${sourceSans.variable} ${sourceSerif.variable} ${geistMono.variable}`}>
       <body
         suppressHydrationWarning
-        className={`${geistSans.variable} ${geistMono.variable} ${openSans.variable} ${newsreader.variable} antialiased`}
+        className="antialiased"
       >
         <ThemeTokensProvider />
         <AppRuntime />

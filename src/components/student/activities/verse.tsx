@@ -70,22 +70,22 @@ function Rhymes({ card, response, onChange, readOnly }: ActivityProps) {
           const saysName = line.by && line.by !== verse.lines[index - 1]?.by
           return (
             <li key={index} className={`transition-[padding] duration-700 ease-out ${startsPart && index > 0 ? "pt-6" : ""}`}>
-              {startsPart && <p className="pb-1 font-sans text-sm font-semibold text-muted-foreground">{partStarts.get(index)}</p>}
+              {startsPart && <p className="pb-1 font-sans text-[0.72em] uppercase tracking-[0.08em] text-muted-foreground">{partStarts.get(index)}</p>}
               <button
                 type="button"
                 disabled={readOnly || isFound}
                 aria-pressed={picked === index}
                 onClick={() => pick(index)}
-                className={`block w-full rounded-r-lg border-l-4 px-3 py-2 pages:py-0.5! text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-primary ${
-                  picked === index ? "bg-accent" : isFound || readOnly ? "" : "cursor-pointer hover:bg-muted"
-                } ${isSwapped ? "bg-accent" : ""}`}
+                className={`block w-full border-l-[3px] px-3 py-1.5 pages:py-0.5! text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-primary ${
+                  picked === index ? "bg-muted" : isFound || readOnly ? "" : "cursor-pointer hover:bg-surface"
+                } ${isSwapped ? "bg-muted" : ""}`}
                 style={{ borderColor: shown ? colourOf(index) : "transparent" }}
               >
-                {saysName && <span className="block font-sans text-[13px] font-semibold text-muted-foreground">{line.by}</span>}
-                <span className="font-voice text-[1.2rem] leading-relaxed sm:text-[1.4rem] pages:text-xl! pages:leading-normal!">
+                {saysName && <span className="block font-sans text-[0.72em] uppercase tracking-[0.08em] text-muted-foreground">{line.by}</span>}
+                <span className="text-[1.12em] leading-[1.5]">
                   {before}
                   <span
-                    className={`transition-colors duration-500 ${shown ? "font-bold" : isLoose ? "font-bold underline decoration-dashed decoration-2 underline-offset-4" : ""}`}
+                    className={`transition-colors duration-500 ${shown ? "font-semibold" : isLoose ? "font-semibold underline decoration-dashed decoration-1 underline-offset-4" : ""}`}
                     style={{ color: shown ? colourOf(index) : undefined }}
                   >{word}</span>
                   {after}
@@ -98,7 +98,7 @@ function Rhymes({ card, response, onChange, readOnly }: ActivityProps) {
 
       {!isFound && !readOnly && (
         <div className="mt-4 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2">
-          <p role="status" className="min-w-0 flex-1 basis-56 text-base leading-relaxed">
+          <p role="status" className="min-w-0 flex-1 basis-56 leading-relaxed">
             {message || (picked === null ? "Tap a line, then the line it rhymes with." : `What rhymes with ‘${lastWord(verse.lines[picked]!.text).word}’?`)}
           </p>
           <Button variant="outline" onClick={help}>Help me</Button>
@@ -107,14 +107,14 @@ function Rhymes({ card, response, onChange, readOnly }: ActivityProps) {
 
       {isFound && (
         <div className="mt-8 border-t border-border pt-6 motion-safe:animate-fade-up">
-          {verse.foundTitle && <p className="text-2xl font-semibold leading-tight">{verse.foundTitle}</p>}
-          {verse.foundText && <p className="mt-2 whitespace-pre-wrap text-[17px] leading-relaxed">{verse.foundText}</p>}
+          {verse.foundTitle && <p className="text-[1.35em] font-semibold leading-tight">{verse.foundTitle}</p>}
+          {verse.foundText && <p className="mt-2 whitespace-pre-wrap leading-relaxed">{verse.foundText}</p>}
         </div>
       )}
 
       {isFound && verse.swap && (
         <div className="mt-8">
-          <p className="text-lg font-semibold leading-snug">{verse.swap.prompt}</p>
+          <p className="italic leading-snug">{verse.swap.prompt}</p>
           <div className="mt-3 grid gap-2.5">
             {verse.swap.options.map((option) => (
               <button
@@ -123,13 +123,13 @@ function Rhymes({ card, response, onChange, readOnly }: ActivityProps) {
                 disabled={readOnly}
                 aria-pressed={option.id === response.swap}
                 onClick={() => save({ swap: option.id })}
-                className={`min-h-12 rounded-xl border px-4 py-3 text-left text-[17px] leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${option.id === response.swap ? "border-primary bg-accent" : "cursor-pointer border-border bg-background hover:border-foreground/25"}`}
+                className={`min-h-12 rounded-[4px] border px-4 py-3 text-left leading-snug transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${option.id === response.swap ? "border-foreground font-semibold" : "cursor-pointer border-border bg-background hover:border-foreground"}`}
               >
                 {option.text}
               </button>
             ))}
           </div>
-          {swapped && <p role="status" className="mt-4 text-[17px] leading-relaxed">{swapped.note}</p>}
+          {swapped && <p role="status" className="mt-4 leading-relaxed">{swapped.note}</p>}
         </div>
       )}
     </div>
