@@ -24,18 +24,23 @@ function unsolved(card: DroppedCard): DroppedCard {
   return { ...card, content: { ...card.content, [key]: list } }
 }
 
+/** The self-marked questions a student has handed in with a mistake. */
+export function useMissed(cards: DroppedCard[], store: StoreApi<WorkStore>) {
+  const work = useStore(store, (state) => state.cards)
+  return useMemo(() => cards.filter((card) => hasKey(card) && work[card.id]?.status === "handed_in" && wasMissed(card, work[card.id]!.response)), [cards, work])
+}
+
 /** What the student got wrong in this lesson, one question at a time, until each has been right once. Nothing here is saved or marked. */
 export function PracticeAgain({ courseId, cards, store }: { courseId: string; cards: DroppedCard[]; store: StoreApi<WorkStore> }) {
-  const work = useStore(store, (state) => state.cards)
   const [solved, setSolved] = useState<string[]>([])
   const [skipped, setSkipped] = useState<string[]>([])
-  const missed = useMemo(() => cards.filter((card) => hasKey(card) && work[card.id]?.status === "handed_in" && wasMissed(card, work[card.id]!.response)), [cards, work])
+  const missed = useMissed(cards, store)
   const left = missed.filter(({ id }) => !solved.includes(id)).sort((a, b) => skipped.lastIndexOf(a.id) - skipped.lastIndexOf(b.id))
   const card = left[0]
 
   if (missed.length === 0) return null
   return (
-    <section aria-label="Try again" className="@container ink stage -mx-4 overflow-hidden px-4 py-10 sm:mx-0 sm:rounded-2xl sm:px-10 sm:py-14">
+    <section aria-label="Try again" className="@container ink stage -mx-4 overflow-hidden px-4 py-10 sm:mx-0 sm:rounded-2xl sm:px-10 sm:py-14 pages:rounded-lg! pages:px-6!">
       <h2 className="text-3xl font-bold tracking-[-0.03em] sm:text-5xl">{card ? "Once more" : "Now you have them all"}</h2>
       <p className="mt-3 max-w-[50ch] text-lg leading-relaxed text-muted-foreground">
         {card

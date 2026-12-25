@@ -104,6 +104,9 @@
 }
 
 /* Newsreader: the voice of a source, never Neptino's own */
+/* A card set on a page of the lesson, where it is as compact as print. */
+@custom-variant pages (&:where([data-format="pages"] *));
+
 @utility font-voice {
   font-family: var(--font-newsreader), Georgia, serif;
 }

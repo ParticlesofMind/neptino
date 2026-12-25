@@ -24,7 +24,8 @@ async function handIn(page: Page, title: string) {
 }
 /** Tasks that mark themselves need no confirmation. */
 const check = (page: Page, title: string) => task(page, title).getByRole("button", { name: "Check my answer" }).click()
-const nextStep = (page: Page) => page.getByRole("button", { name: /^Next: / }).click()
+/** A computer shows every part on its pages. A phone shows one at a time. */
+const nextStep = async (page: Page, isPhone: boolean) => { if (isPhone) await page.getByRole("button", { name: /^Next: / }).click() }
 
 for (const { name, ...size } of SIZES) {
   test(`a course from invitation to feedback on a ${name}`, async ({ browser }, info) => {
@@ -81,7 +82,7 @@ for (const { name, ...size } of SIZES) {
         await check(page, "Quick check")
         await expect(task(page, "Quick check").getByRole("status")).toHaveText("Correct")
 
-        await nextStep(page)
+        await nextStep(page, size.isMobile)
         const order = task(page, "Order the steps")
         await expect(order.getByRole("button", { name: "Check my answer" })).toBeDisabled()
         for (const item of ["Condensation", "Evaporation"]) await order.getByRole("button", { name: item, exact: true }).click()
@@ -106,7 +107,7 @@ for (const { name, ...size } of SIZES) {
         await noSidewaysScroll(page)
         await shoot(page, "arrange")
 
-        await nextStep(page)
+        await nextStep(page, size.isMobile)
         await task(page, "In your words").getByRole("textbox").fill("Because clouds get heavy.")
         await handIn(page, "In your words")
         await task(page, "Write a paragraph").getByRole("textbox").fill("The drop left the sea.")
@@ -118,7 +119,7 @@ for (const { name, ...size } of SIZES) {
         await chat.scrollIntoViewIfNeeded()
         await shoot(page, "chat")
 
-        await nextStep(page)
+        await nextStep(page, size.isMobile)
         await expect.poll(async () => (await saved(student.id, CARDS.writing))?.response?.html).toContain("The drop left the sea.")
         const canvas = task(page, "Draw the cycle").locator("canvas").last()
         await expect(canvas).toBeVisible({ timeout: 30_000 })
