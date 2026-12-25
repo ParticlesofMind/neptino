@@ -8,15 +8,18 @@ import { ArrowLeft, ArrowRight, Menu, PanelLeftClose, PanelLeftOpen } from "luci
 import type { CourseSession, DroppedCard } from "@/components/coursebuilder/create/types"
 import { Button } from "@/components/ui/button"
 import { Sheet } from "@/components/ui/sheet"
+import { buildCardFocus } from "@/lib/lesson-chat/card-focus"
 import { buildLessonContext } from "@/lib/lesson-chat/lesson-context"
 import type { StudentCourse } from "@/lib/student-work/api"
-import { createWorkStore, type WorkStore } from "@/lib/student-work/work-store"
+import { checkResponse } from "@/lib/student-work/response"
+import { createWorkStore, newCardWork, type WorkStore } from "@/lib/student-work/work-store"
+import { Atlas, useAtlasConnected, type AtlasSight } from "./atlas"
 import { LessonCard, LessonWorkProvider, type LessonWork } from "./lesson-card"
 import { LessonMenu } from "./lesson-menu"
 import { LessonPages, partId } from "./lesson-pages"
 import { withStudentAnswers } from "./lesson-chat-context"
 import { stageStyle } from "./stage-colour"
-import { lessonSteps, stepTasks, type LessonStep } from "./lesson-steps"
+import { lessonSteps, stepCards, stepTasks, type LessonStep } from "./lesson-steps"
 import { PracticeAgain, useMissed } from "./practice-again"
 import { CourseClosed, LoadFailed, PageMessage, PageSkeleton } from "./page-states"
 import { saveStatus, useAppLesson } from "./use-app-lesson"
@@ -132,6 +135,19 @@ function Reader({ course, session, store, studentId, refresh }: {
     refresh,
   }), [course, refresh, store, studentId])
 
+  const hasAtlas = useAtlasConnected()
+  const look = useCallback((cardId: string | null): AtlasSight => {
+    const cards = steps.flatMap(stepCards)
+    const card = cards.find((entry) => entry.id === cardId)
+    const { response, status } = (card && store.getState().cards[card.id]) ?? newCardWork
+    const handedIn = status === "handed_in"
+    const near = card ?? stepCards(steps[asPages ? reached : current] ?? steps[0]!)[0]
+    return {
+      lesson: near ? value.getContext(near.id) : null,
+      card: card ? buildCardFocus(card, response, handedIn, handedIn ? checkResponse(card, response) : null) : null,
+    }
+  }, [asPages, current, reached, steps, store, value])
+
   const closing = useMemo(() => (hasMissed ? <PracticeAgain courseId={course.id} cards={tasks} store={store} /> : null), [course.id, hasMissed, store, tasks])
 
   if (!step) return <PageMessage title={session.title}>Your teacher hasn&apos;t added anything to this lesson yet.</PageMessage>
@@ -159,7 +175,9 @@ function Reader({ course, session, store, studentId, refresh }: {
             {menuShown ? <PanelLeftClose aria-hidden className="h-5 w-5" /> : <PanelLeftOpen aria-hidden className="h-5 w-5" />}
           </button>
           <p className="min-w-0 truncate px-1 text-base font-semibold">{session.title}<span className="sr-only">, part {current + 1} of {steps.length}</span></p>
-          <div className="ml-auto pl-2 pr-2"><SaveState store={store} isPreview={course.isPreview} /></div>
+          <div className="ml-auto flex items-center gap-2 pl-2 pr-2"><SaveState store={store} isPreview={course.isPreview} />
+            {hasAtlas && <Button variant="ghost" className="h-11 px-3 text-base" onClick={() => void window.neptino?.summonAtlas?.()}>Atlas</Button>}
+          </div>
         </div>
         <Track steps={steps} current={asPages ? reached : current} store={store} />
       </header>
@@ -210,6 +228,7 @@ function Reader({ course, session, store, studentId, refresh }: {
       </div>
       </div>
 
+      {hasAtlas && <Atlas look={look} />}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen} title="Lessons">
         <div className="px-2">{menu}</div>
       </Sheet>
