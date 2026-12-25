@@ -168,8 +168,7 @@ export function parseIcsEntries(raw: string): ScheduleEntry[] {
 
 export async function extractPdfText(file: File): Promise<string> {
   const pdfjs = await import("pdfjs-dist")
-  const workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
-  pdfjs.GlobalWorkerOptions.workerSrc = workerSrc
+  pdfjs.GlobalWorkerOptions.workerSrc = `/vendor/pdfjs/pdf.worker.min.mjs?v=${pdfjs.version}`
 
   const bytes = new Uint8Array(await file.arrayBuffer())
   const doc = await pdfjs.getDocument({ data: bytes }).promise

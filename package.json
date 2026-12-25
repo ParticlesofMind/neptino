@@ -6,7 +6,10 @@
     "node": ">=20.9.0 <25"
   },
   "scripts": {
+    "vendor": "node scripts/copy-vendor-assets.mjs",
+    "predev": "npm run vendor",
     "dev": "next dev",
+    "prebuild": "npm run vendor",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -35,6 +38,7 @@
     "@dnd-kit/react": "^0.3.2",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
+    "@excalidraw/excalidraw": "^0.18.1",
     "@knight-lab/timelinejs": "^3.9.10",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
@@ -60,7 +64,7 @@
     "lottie-react": "^2.4.1",
     "lucide-react": "^0.574.0",
     "maplibre-gl": "^5.19.0",
-    "next": "16.1.6",
+    "next": "16.5.2",
     "pdfjs-dist": "^5.4.624",
     "qrcode.react": "^4.2.0",
     "react": "19.2.3",
@@ -71,7 +75,6 @@
     "recharts": "^3.7.0",
     "tailwind-merge": "^3.4.1",
     "three": "^0.176.0",
-    "tldraw": "^4.4.1",
     "wavesurfer.js": "^7.12.1",
     "zustand": "^5.0.11"
   },
