@@ -1,4 +1,6 @@
 import { readSpeeches } from "@/lib/card-draft/passage"
+import { readPoem } from "@/lib/card-draft/poem"
+import { suggestRhymes, type RhymeBook } from "@/lib/card-draft/rhymes"
 import { readString } from "@/lib/student-work/card-content"
 
 export type Item = Record<string, unknown>
@@ -34,34 +36,12 @@ export function sceneFromPassage(passage: string, cast: Item[]): { cast: Item[];
   }
 }
 
-/** How the last word of a line sounds, guessed from its spelling. */
-function ending(text: string) {
-  const word = text.toLowerCase().replace(/[’']/g, "").match(/\p{L}+/gu)?.at(-1) ?? ""
-  const match = /[aeiouy]+[^aeiouy]+e$|[aeiouy]+[^aeiouy]*$/.exec(word)
-  return (match?.[0] ?? word).replace(/(.)\1+/g, "$1")
-}
-
-/** A letter for every line that seems to rhyme with another, and none for the rest. */
-export function suggestRhymes(lines: string[]): string[] {
-  const endings = lines.map(ending)
-  const letters = new Map<string, string>()
-  return endings.map((sound, index) => {
-    if (!sound || !endings.some((other, at) => at !== index && other === sound)) return ""
-    if (!letters.has(sound)) letters.set(sound, String.fromCharCode(65 + (letters.size % 26)))
-    return letters.get(sound)!
-  })
-}
-
 /** Turns a pasted poem into lines with suggested rhymes. Empty rows between stanzas become its parts. */
-export function verseFromPoem(poem: string): { lines: Item[]; parts: Item[] } {
-  const speeches = readSpeeches(poem)
-  const rows = speeches.length > 0
-    ? speeches.flatMap(({ name, text }) => text.split("\n").map((row) => ({ by: name, text: row.trim() })))
-    : poem.split("\n").map((row) => ({ by: "", text: row.trim() })).filter(({ text }) => text)
-  const rhymes = suggestRhymes(rows.map(({ text }) => text))
-  const stanzas = speeches.length > 0 ? [] : poem.trim().split(/\n\s*\n/).map((stanza) => stanza.split("\n").filter((row) => row.trim()).length)
+export function verseFromPoem(poem: string, book: RhymeBook | null = null): { lines: Item[]; parts: Item[] } {
+  const { lines, stanzas } = readPoem(poem)
+  const rhymes = suggestRhymes(lines.map(({ text }) => text), book)
   return {
-    lines: rows.map((row, index) => ({ ...row, rhyme: rhymes[index] })),
-    parts: stanzas.length > 1 ? stanzas.map((lines) => ({ lines, label: "" })) : [],
+    lines: lines.map((line, index) => ({ ...line, rhyme: rhymes[index] })),
+    parts: stanzas.map((count) => ({ lines: count, label: "" })),
   }
 }

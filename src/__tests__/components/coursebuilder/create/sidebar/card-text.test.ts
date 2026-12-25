@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { sceneFromPassage, suggestRhymes, verseFromPoem } from "@/components/coursebuilder/create/sidebar/editors/card-text"
+import { sceneFromPassage, verseFromPoem } from "@/components/coursebuilder/create/sidebar/editors/card-text"
+import { suggestRhymes } from "@/lib/card-draft/rhymes"
 import { readScene } from "@/lib/student-work/scene"
 
 describe("sceneFromPassage", () => {

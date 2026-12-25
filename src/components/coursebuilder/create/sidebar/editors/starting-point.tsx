@@ -11,22 +11,31 @@ import type { EditorProps } from "./types"
 
 type Content = Record<string, unknown>
 type Way = "paste" | "draft"
+interface Pasted { changes: Content; note?: string }
 
 /** Pastes a text, or has a first version drafted from it. What it replaces can be put back. */
 export function StartingPoint({ content, onChange, hasContent, draftKind, paste }: EditorProps & {
   hasContent: boolean
   draftKind?: DraftKind
-  paste?: { label: string; placeholder: string; button: string; read: (text: string) => { changes: Content; note?: string } }
+  paste?: { label: string; placeholder: string; button: string; read: (text: string) => Pasted | Promise<Pasted> }
 }) {
   const [isOpen, setIsOpen] = useState(!hasContent)
   const [way, setWay] = useState<Way>(paste ? "paste" : "draft")
   const [text, setText] = useState("")
+  const [reading, setReading] = useState(false)
   const [note, setNote] = useState("")
   const [replaced, setReplaced] = useState<Content | null>(null)
 
   function replace(changes: Content) {
     setReplaced(hasContent ? Object.fromEntries(Object.keys(changes).map((key) => [key, content[key]])) : null)
     for (const [key, value] of Object.entries(changes)) onChange(key, value)
+  }
+
+  function use({ changes, note: said }: Pasted) {
+    replace(changes)
+    setNote(said ?? "")
+    setIsOpen(false)
+    setText("")
   }
 
   const undo = replaced && (
@@ -44,12 +53,11 @@ export function StartingPoint({ content, onChange, hasContent, draftKind, paste 
   ) : paste ? (
     <div className="space-y-3">
       <Textarea aria-label={paste.label} rows={7} value={text} placeholder={paste.placeholder} onChange={(event) => setText(event.target.value)} />
-      <Button disabled={!text.trim()} onClick={() => {
-        const { changes, note: said } = paste.read(text)
-        replace(changes)
-        setNote(said ?? "")
-        setIsOpen(false)
-        setText("")
+      <Button loading={reading} disabled={!text.trim()} onClick={() => {
+        const pasted = paste.read(text)
+        if (!(pasted instanceof Promise)) return use(pasted)
+        setReading(true)
+        void pasted.then(use).finally(() => setReading(false))
       }}>
         {paste.button}
       </Button>
