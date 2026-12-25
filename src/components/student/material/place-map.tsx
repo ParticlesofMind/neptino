@@ -129,28 +129,28 @@ export default function PlaceMap({ content }: ViewerProps) {
 
   const place = places[index]
   return (
-    <div className="@container ink">
+    <div className="@container">
       <div className={places.length > 0 ? "@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_23rem]" : ""}>
         {failed ? (
-          <ol className="space-y-1 px-5 py-6">{places.map((spot, order) => <li key={order} className="text-base">{order + 1}. {spot.label}</li>)}</ol>
-        ) : <div ref={holder} role="region" aria-label={readString(content.title) || "Map"} className="relative h-[min(26rem,60dvh)] paper:h-[60dvh] w-full text-[#0e1116] @4xl:h-[36rem]" />}
+          <ol className="space-y-1 py-2">{places.map((spot, order) => <li key={order}>{order + 1}. {spot.label}</li>)}</ol>
+        ) : <div ref={holder} role="region" aria-label={readString(content.title) || "Map"} className="relative h-[min(26rem,60dvh)] paper:h-[60dvh] w-full overflow-hidden rounded-[2px] bg-surface text-[#1c1a17] @4xl:h-[36rem]" />}
         {places.length > 0 && (
-          <div className="flex min-h-56 flex-col justify-between gap-5 border-border @4xl:h-[36rem] @4xl:overflow-y-auto @4xl:border-l">
+          <div className="flex min-h-40 flex-col justify-between gap-5 pt-4 @4xl:h-[36rem] @4xl:overflow-y-auto @4xl:pl-6 @4xl:pt-0">
             <div key={index} aria-live="polite" className="animate-fade-up">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {place?.image && <img src={place.image} alt={place.alt || place.label} className="aspect-[3/2] w-full object-cover" />}
-              <div className="px-4 pt-5 @2xl:px-6">
-                {place?.date && <p className="font-sans text-[15px] text-primary">{place.date}</p>}
+              {place?.image && <img src={place.image} alt={place.alt || place.label} className="aspect-[3/2] w-full rounded-[2px] object-cover" />}
+              <div className="pt-4">
+                {place?.date && <p className="font-sans text-[0.72em] uppercase tracking-[0.08em] text-muted-foreground">{place.date}</p>}
                 <p className={NAME_CLASS}>{place ? place.label : `${places.length} ${places.length === 1 ? "place" : "places"}`}</p>
-                {!place && <p className="mt-2 text-base leading-relaxed text-muted-foreground">{places.map(({ label }) => label).filter(Boolean).join(", ")}</p>}
-                {place?.description && <p className="mt-2.5 text-[17px] leading-relaxed text-muted-foreground">{place.description}</p>}
+                {!place && <p className="mt-2 leading-relaxed text-muted-foreground">{places.map(({ label }) => label).filter(Boolean).join(", ")}</p>}
+                {place?.description && <p className="mt-2 leading-relaxed">{place.description}</p>}
               </div>
             </div>
-            <div className="px-4 pb-5 @2xl:px-6"><Stepper index={index} count={places.length} onChange={setIndex} noun="place" /></div>
+            <div className="border-t border-border pt-3"><Stepper index={index} count={places.length} onChange={setIndex} noun="place" /></div>
           </div>
         )}
       </div>
-      {readString(content.caption) && <p className="border-t border-border px-4 py-3.5 text-[15px] leading-relaxed @2xl:px-6">{readString(content.caption)}</p>}
+      {readString(content.caption) && <p className="pt-3 text-[0.95em] leading-relaxed">{readString(content.caption)}</p>}
     </div>
   )
 }

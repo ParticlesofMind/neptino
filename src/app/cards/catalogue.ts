@@ -46,7 +46,7 @@ const image = (title: string) => sample("image", title)
 export const CHAPTERS: Chapter[] = [
   {
     title: "Take in",
-    lead: "What a student reads, looks at, listens to or watches. Black on white, with the dark stage for pictures, films and quotations.",
+    lead: "What a student reads, looks at, listens to or watches. Ink on paper; a picture or film sits on a quiet ground.",
     entries: [
       entry("text", "Text", "A chunk of explanation, with headings, lists and links.", "Title, the text", sample("text")),
       entry("picture", "Picture", "A picture that fills the width of the card. Look closer with the button in its corner, drag to move, pinch on a phone. The caption and the credit sit under it.", "Picture, alt text, caption, credit", image("The way to the play")),
@@ -90,7 +90,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: "Put out",
-    lead: "What a student answers, writes, says or makes. On a phone these are white on black. Each ends with Check my answer or Hand in.",
+    lead: "What a student answers, writes, says or makes. Controls are rings, rules and underlines; what you chose fills with ink. Each ends with Check my answer or Hand in.",
     entries: [
       entry("true-false", "True or false", "One claim, two buttons, the answer at once.", "The claim, which is right, a hint", sample("interactive", "His birthday")),
       entry("choice", "Multiple choice", "One question, several answers, with feedback on each.", "The question, the answers, which are right, feedback, a hint", sample("interactive", "Which of these would we have lost?")),

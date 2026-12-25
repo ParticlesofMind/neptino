@@ -30,10 +30,11 @@
   --radius-md: calc(var(--radius));
   --radius-lg: calc(var(--radius) + 2px);
 
-  /* Font family tokens — Open Sans: body/display, Geist Sans: UI chrome, Geist Mono: code */
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-open-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Folio: one serif for everything a student reads, one sans for labels and controls, a mono for code. */
+  --font-sans: var(--font-ui), system-ui, sans-serif;
+  --font-display: var(--font-ui), system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Animation tokens */
   --animate-fade-up:       fade-up 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -42,65 +43,67 @@
   --animate-slide-in-left: slide-in-left 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/*
+ * Folio, Neptino's design system (chosen by Ben on 2026-12-25): warm paper and ink, the same ink by day and by night.
+ * There is no second colour. What needs attention is set apart by weight, size, space or a rule.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf8f3;
+  --foreground: #1c1a17;
 
-  /* Neptino Primary (Ocean Blue), dark enough for white text on it to pass WCAG AA */
-  --primary: #2467d4;
-  --primary-foreground: #ffffff;
+  --primary: #1c1a17;
+  --primary-foreground: #faf8f3;
 
-  /* Neptino Secondary (Teal) */
-  --secondary: #00ccb3;
-  --secondary-foreground: #ffffff;
+  --secondary: #1c1a17;
+  --secondary-foreground: #faf8f3;
 
-  --surface: #f3f5f8;
+  /* The quiet ground that a picture, a code block or a form stands on */
+  --surface: #f2eee6;
 
-  /* Muted / Neutral */
-  /* muted-foreground passes AA on background, muted and surface */
-  --muted: #f0f1f3;
-  --muted-foreground: #62666d;
+  --muted: #ece7dd;
+  --muted-foreground: #746e64;
 
-  /* Accent */
-  --accent: #eef4fe;
-  --accent-foreground: #1c4f9f;
+  --accent: #ece7dd;
+  --accent-foreground: #1c1a17;
 
-  /* Destructive */
-  --destructive: #c93434;
-  --destructive-foreground: #ffffff;
+  --destructive: #a33a2a;
+  --destructive-foreground: #faf8f3;
 
-  /* Borders */
-  --border: #e2e4e8;
-  --input: #cfd3d9;
-  --ring: #2467d4;
+  --border: #d9d4ca;
+  --input: #a9a297;
+  --ring: #1c1a17;
 
   --radius: 0.5rem;
+  color-scheme: light;
 }
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --background: #151412;
+    --foreground: #e9e4d8;
 
-  --primary: #4a94ff;
-  --primary-foreground: #ffffff;
+    --primary: #e9e4d8;
+    --primary-foreground: #151412;
 
-  --secondary: #00ccb3;
-  --secondary-foreground: #ffffff;
+    --secondary: #e9e4d8;
+    --secondary-foreground: #151412;
 
-  --surface: #141414;
+    --surface: #1b1a17;
 
-  --muted: #262626;
-  --muted-foreground: #a3a3a3;
+    --muted: #26241f;
+    --muted-foreground: #948c7f;
 
-  --accent: #3a6ea0;
-  --accent-foreground: #ffffff;
+    --accent: #26241f;
+    --accent-foreground: #e9e4d8;
 
-  --destructive: #991b1b;
-  --destructive-foreground: #ffffff;
+    --destructive: #e08a7a;
+    --destructive-foreground: #151412;
 
-  --border: #404040;
-  --input: #404040;
-  --ring: #2f7de0;
+    --border: #322f2a;
+    --input: #5a554c;
+    --ring: #e9e4d8;
+    color-scheme: dark;
+  }
 }
 
 /* Newsreader: the voice of a source, never Neptino's own */
@@ -112,40 +115,23 @@
 /* A lesson that has the whole iPhone to itself: see "Paper" below. */
 @custom-variant paper (:root[data-look="paper"] &);
 
+/* Words in the voice of a source, and everything a student reads inside a lesson: the serif. */
 @utility font-voice {
-  font-family: var(--font-newsreader), Georgia, serif;
+  font-family: var(--font-serif), Georgia, serif;
+}
+/* A lesson, the card book and everything else a student reads: set in the serif, with labels and controls in the sans. */
+.folio {
+  font-family: var(--font-serif), Georgia, serif;
+  font-optical-sizing: auto;
+}
+.folio :is(h1, h2, h3, h4, h5, h6) {
+  font-family: inherit;
 }
 
-/* The dark stage that pictures, maps and quotations sit on inside a light page.
- * It sets the resolved --color-* values, because those are what the utilities read. */
-.ink {
-  color-scheme: dark;
-  --color-background: #0e1116;
-  --color-foreground: #f3f2ee;
-  --color-surface: #171b22;
-  --color-muted: #1f242c;
-  --color-muted-foreground: #a9b0bb;
-  --color-accent: #1d2c45;
-  --color-accent-foreground: #cfe0ff;
-  --color-primary: #8db6ff;
-  --color-primary-foreground: #0e1116;
-  --color-border: #2c323c;
-  --color-input: #3a424e;
-  --color-destructive: #f0a0a0;
-  background-color: var(--color-background);
+/* Folio has no dark stage: a picture, a map or a quotation sits on the paper like everything else.
+ * The names stay, so a part that asks for the stage simply gets the page. */
+.ink, .stage {
   color: var(--color-foreground);
-}
-
-/* Each module of a course has its own deep colour, set in --stage by the page. */
-.stage {
-  --color-background: var(--stage, #0e1116);
-  --color-surface: rgb(255 255 255 / 0.07);
-  --color-muted: rgb(255 255 255 / 0.12);
-  --color-muted-foreground: rgb(255 255 255 / 0.74);
-  --color-border: rgb(255 255 255 / 0.2);
-  --color-input: rgb(255 255 255 / 0.32);
-  --color-primary: #ffffff;
-  --color-primary-foreground: var(--stage, #0e1116);
 }
 
 /*
@@ -153,10 +139,6 @@
  * What a student takes in is black on white. What a student puts out is white on black.
  * The frame has no colour of its own. Scenes, films, maps and pictures keep theirs and run to the edges.
  */
-:root[data-look] body {
-  --font-open-sans: -apple-system, system-ui, sans-serif;
-  --font-geist-sans: -apple-system, system-ui, sans-serif;
-}
 :root[data-look="paper"] {
   /* The iPhone's text size setting reaches the page: every rem follows it. */
   font: -apple-system-body;
@@ -170,37 +152,6 @@
 /* The page must not move under someone who is writing. */
 :root[data-look="paper"]:has(:is(textarea, input, [contenteditable="true"]):focus) {
   scroll-snap-type: none;
-}
-/* The teacher's desk, where a course is made, has the same paper, ink and type. */
-:root[data-look],
-:root[data-look="paper"] :is(.ink, .stage) {
-  color-scheme: light;
-  --color-background: #fff;
-  --color-foreground: #111;
-  --color-surface: transparent;
-  --color-muted: #f0f0f0;
-  --color-muted-foreground: #6b6b6b;
-  --color-accent: #f0f0f0;
-  --color-accent-foreground: #111;
-  --color-primary: #111;
-  --color-primary-foreground: #fff;
-  --color-border: #dcdcdc;
-  --color-input: #b5b5b5;
-}
-:root[data-look="paper"] .put,
-:root[data-look="paper"] .put :is(.ink, .stage) {
-  color-scheme: dark;
-  --color-background: #111;
-  --color-foreground: #fff;
-  --color-muted: #2a2a2a;
-  --color-muted-foreground: #a3a3a3;
-  --color-accent: #2a2a2a;
-  --color-accent-foreground: #fff;
-  --color-primary: #fff;
-  --color-primary-foreground: #111;
-  --color-border: #3d3d3d;
-  --color-input: #6b6b6b;
-  --color-destructive: #f0a0a0;
 }
 :root[data-look="paper"] :is(.take, .put) {
   min-height: 100dvh;
@@ -266,23 +217,17 @@ html {
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: var(--font-open-sans, system-ui, sans-serif);
+  font-family: var(--font-ui), system-ui, sans-serif;
   font-size: 1rem;
-  line-height: 1.6;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ═══ Heading scale ═══
- * Open Sans is intentional here — headings are content, not chrome.
- * All headings use a tight-to-snug line-height and slight negative tracking
- * so they feel authoritative at any size. Chrome elements (buttons, labels,
- * inputs, nav) use font-sans (Geist Sans) instead.
- * Placed in @layer base so Tailwind utility classes always win.
- */
+/* Headings: the same sans as the rest of the chrome, snug. Inside a lesson (.folio) they are serif like the text. */
 @layer base {
   h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-open-sans, system-ui, sans-serif);
+    font-family: var(--font-ui), system-ui, sans-serif;
     font-weight: 600;
     line-height: 1.2;
     letter-spacing: -0.01em;
@@ -497,13 +442,13 @@ body {
 }
 
 .atlas-serif {
-  font-family: var(--font-open-sans, 'Open Sans', sans-serif);
-  font-weight: 300;
+  font-family: var(--font-serif), Georgia, serif;
+  font-weight: 400;
   letter-spacing: 0.02em;
 }
 
 .atlas-sans {
-  font-family: var(--font-open-sans, 'Open Sans', sans-serif);
+  font-family: var(--font-ui), system-ui, sans-serif;
 }
 
 /* The words a student has asked Atlas about, while it is open. */

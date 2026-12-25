@@ -4,12 +4,15 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode
 import type { CourseSession, DroppedCard } from "@/components/coursebuilder/create/types"
 import { DEFAULT_PAGE_CONFIG, type CanvasPageConfig } from "@/lib/page-config"
 import type { StudentCourse } from "@/lib/student-work/api"
-import { LessonCard } from "./lesson-card"
+import { LABEL_CLASS, LessonCard } from "./lesson-card"
 import type { LessonStep } from "./lesson-steps"
 import { paginate, type PageSize } from "./paginate"
 
 /** Cards that need width more than height get a page turned sideways, like a plate in a book. */
 const SIDEWAYS = new Set<string>(["scene", "map", "model-3d", "village-3d", "rich-sim"])
+
+/** Folio's running head and foot: small capitals in the sans, like a book. */
+export const RUNNING_CLASS = "flex shrink-0 justify-between gap-6 px-6 font-sans text-[0.72rem] uppercase tracking-[0.08em] text-muted-foreground"
 
 const MIN_MARGIN = 24
 const HEADER_GAP = 24
@@ -122,14 +125,14 @@ export function LessonPages({ course, session, steps, heading, closing, startAt,
   }, [isMeasured])
 
   return (
-    <div ref={root} data-format="pages" className="relative [--picture-height:40rem]" style={{ height: layout.height }} onPointerDownCapture={settle} onKeyDownCapture={settle}>
+    <div ref={root} data-format="pages" className="folio relative text-[1.0625rem] leading-[1.5] [--picture-height:40rem]" style={{ height: layout.height }} onPointerDownCapture={settle} onKeyDownCapture={settle}>
       {layout.pages.map((page, index) => (
-        <div key={page.firstKey} className="absolute inset-x-0 mx-auto flex flex-col justify-between bg-white shadow-md ring-1 ring-neutral-200" style={{ top: page.top, height: page.height, width: widthOf(page.wide) }}>
-          <div className="flex shrink-0 items-center justify-between gap-6 border-b border-border px-5 font-sans text-sm" style={{ height: size.margins.top - HEADER_GAP }}>
-            <span className="truncate font-semibold">{course.name}</span>
-            <span className="shrink-0 text-muted-foreground">{course.teacherName}</span>
+        <div key={page.firstKey} className="absolute inset-x-0 mx-auto flex flex-col justify-between bg-background shadow-md ring-1 ring-border" style={{ top: page.top, height: page.height, width: widthOf(page.wide) }}>
+          <div className={`${RUNNING_CLASS} items-end pb-2`} style={{ height: size.margins.top - HEADER_GAP }}>
+            <span className="truncate">{course.name}</span>
+            <span className="shrink-0">{course.teacherName}</span>
           </div>
-          <div className="flex shrink-0 items-center justify-between gap-6 border-t border-border px-5 font-sans text-sm text-muted-foreground" style={{ height: size.margins.bottom - HEADER_GAP }}>
+          <div className={`${RUNNING_CLASS} items-start pt-2`} style={{ height: size.margins.bottom - HEADER_GAP }}>
             <span className="truncate">{[session.title, session.moduleName].filter(Boolean).join(" · ")}</span>
             <span className="tabular-nums" aria-label={`Page ${index + 1}`}>{index + 1}</span>
           </div>
@@ -154,23 +157,22 @@ function Opening({ session, steps, heading, onPick }: Pick<LessonPagesProps, "se
   }
   return (
     <>
-      <p className="font-sans text-base text-muted-foreground">Lesson {session.order}</p>
-      <h1 ref={heading} tabIndex={-1} className="mt-1 text-[2.75rem] font-bold leading-[1.05] tracking-[-0.03em] outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{session.title}</h1>
-      <section aria-label="Program" className="mt-5 overflow-hidden rounded-lg border border-border font-sans text-[15px] leading-snug">
-        <h2 className="border-b border-border bg-muted/40 px-3 py-2 font-sans text-sm font-semibold tracking-normal text-muted-foreground">Program</h2>
+      <p className={LABEL_CLASS}>Lesson {session.order}</p>
+      <h1 ref={heading} tabIndex={-1} className="mt-2 text-[2.25rem] font-semibold leading-[1.1] tracking-[-0.015em] outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{session.title}</h1>
+      <section aria-label="Program" className="mt-8 border-t border-foreground text-[0.95em] leading-snug">
         <table className="w-full border-collapse text-left align-top">
-          <thead className="border-b border-border text-sm text-muted-foreground">
-            <tr>{["Topic", "Objective", "Task"].map((name) => <th key={name} className="px-3 py-2 font-medium">{name}</th>)}</tr>
+          <thead className="border-b border-border">
+            <tr>{["Topic", "Objective", "Task"].map((name) => <th key={name} className={`${LABEL_CLASS} py-2 pr-3 font-normal`}>{name}</th>)}</tr>
           </thead>
           <tbody className="align-top">
             {steps.map((step, index) => {
               const topicRows = span("topic", index)
               const objectiveRows = span("objective", index)
               return (
-                <tr key={step.id} className="border-b border-border/70 last:border-b-0">
-                  {topicRows > 0 && <td rowSpan={topicRows} className="w-[26%] px-3 py-2 font-semibold">{step.topic}</td>}
-                  {objectiveRows > 0 && <td rowSpan={objectiveRows} className="w-[40%] px-3 py-2">{step.objective}</td>}
-                  <td><button type="button" onClick={() => onPick(index)} className="min-h-11 w-full cursor-pointer px-3 py-2 text-left text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">{step.title}</button></td>
+                <tr key={step.id} className="border-b border-border last:border-b-0">
+                  {topicRows > 0 && <td rowSpan={topicRows} className="w-[26%] py-2.5 pr-3 font-semibold">{step.topic}</td>}
+                  {objectiveRows > 0 && <td rowSpan={objectiveRows} className="w-[40%] py-2.5 pr-3 italic">{step.objective}</td>}
+                  <td><button type="button" onClick={() => onPick(index)} className="min-h-11 w-full cursor-pointer py-2.5 text-left underline decoration-border underline-offset-4 hover:decoration-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">{step.title}</button></td>
                 </tr>
               )
             })}
@@ -182,21 +184,15 @@ function Opening({ session, steps, heading, onPick }: Pick<LessonPagesProps, "se
 }
 
 /**
- * One card in its box on a page. The card that opens a part carries the part's name once, as a chapter heading;
+ * One card on a page: no box, only space. The card that opens a part carries the part's name once, as a chapter heading;
  * the objective and topic are in the program at the start of the lesson and in the menu, not on the cards.
  */
 export function Framed({ card, part, step, topic }: { card: DroppedCard; part: number | null; step: LessonStep; topic: string }) {
   return (
-    <>
-      {topic && <p className="mb-4 text-2xl font-bold tracking-[-0.02em]">{topic}</p>}
-      <div id={part === null ? undefined : partId(part)} className="scroll-mt-24 overflow-hidden rounded-lg border border-border bg-white">
-        {part !== null && (
-          <div className="border-b border-border bg-muted/40 px-5 py-3">
-            <h2 className="text-xl font-bold leading-snug tracking-[-0.01em] [overflow-wrap:anywhere]">{step.title}</h2>
-          </div>
-        )}
-        <div className="px-5 py-4"><LessonCard card={card} /></div>
-      </div>
-    </>
+    <div id={part === null ? undefined : partId(part)} className="scroll-mt-24 py-4">
+      {topic && <p className={`${LABEL_CLASS} mb-6`}>{topic}</p>}
+      {part !== null && <h2 className="mb-5 text-[1.5em] font-semibold leading-[1.15] tracking-[-0.01em] [overflow-wrap:anywhere]">{step.title}</h2>}
+      <LessonCard card={card} />
+    </div>
   )
 }

@@ -15,11 +15,11 @@ const GRAPH_STEPS = 80
 
 function Results({ model, scope }: { model: Model; scope: Scope }) {
   return (
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-6 gap-y-4 bg-surface px-4 py-5 sm:px-6 paper:sticky paper:top-[env(safe-area-inset-top,0px)] paper:z-10 paper:border-b paper:border-border paper:bg-background paper:py-3" aria-live="polite">
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-6 gap-y-4 border-b border-foreground pb-4 paper:sticky paper:top-[env(safe-area-inset-top,0px)] paper:z-10 paper:border-b paper:border-border paper:bg-background paper:py-3" aria-live="polite">
       {model.results.map((result) => (
         <div key={result.id} className="min-w-0">
-          <dt className="font-sans text-sm text-muted-foreground">{result.label}</dt>
-          <dd className={cn("mt-0.5 font-sans text-2xl font-semibold tabular-nums tracking-tight [overflow-wrap:anywhere]", scope[result.id] < 0 && "text-destructive")}>
+          <dt className="font-sans text-[0.72em] uppercase tracking-[0.08em] text-muted-foreground">{result.label}</dt>
+          <dd className={cn("mt-0.5 text-[1.5em] tabular-nums [overflow-wrap:anywhere]", scope[result.id] < 0 && "text-destructive")}>
             {formatAmount(scope[result.id], result.unit, result.decimals)}
           </dd>
         </div>
@@ -65,18 +65,18 @@ function ModelPlayground({ model }: { model: Model }) {
   }
 
   return (
-    <div className="overflow-clip rounded-2xl border border-border bg-background">
+    <div className="overflow-clip">
       <Results model={model} scope={scope} />
 
-      <div className="space-y-6 px-4 py-5 sm:px-6">
+      <div className="space-y-6 pt-5">
         <Graph model={model} compiled={compiled} values={values} />
 
         <div className="space-y-2">
           {model.variables.map((variable) => (
             <div key={variable.id}>
               <div className="flex items-baseline justify-between gap-4">
-                <label htmlFor={`${id}-${variable.id}`} className="font-sans text-base font-medium">{variable.label}</label>
-                <output htmlFor={`${id}-${variable.id}`} className="shrink-0 font-sans text-base font-semibold tabular-nums">
+                <label htmlFor={`${id}-${variable.id}`} className="font-sans text-[0.9em]">{variable.label}</label>
+                <output htmlFor={`${id}-${variable.id}`} className="shrink-0 font-sans text-[0.9em] tabular-nums">
                   {formatAmount(values[variable.id], variable.unit, stepDecimals(variable.step))}
                 </output>
               </div>
@@ -89,7 +89,7 @@ function ModelPlayground({ model }: { model: Model }) {
                 value={values[variable.id]}
                 aria-valuetext={formatAmount(values[variable.id], variable.unit, stepDecimals(variable.step))}
                 onChange={(event) => move(variable.id, Number(event.target.value))}
-                className="h-11 w-full cursor-pointer touch-pan-y accent-primary"
+                className="folio-range h-11 w-full cursor-pointer touch-pan-y accent-foreground"
               />
             </div>
           ))}
@@ -99,12 +99,12 @@ function ModelPlayground({ model }: { model: Model }) {
           <ul className="space-y-3 border-t border-border pt-5" aria-live="polite">
             {model.challenges.map((challenge, index) => (
               <li key={index} className="flex items-start gap-3">
-                <span aria-hidden className={cn("mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors", met.has(index) ? "border-primary bg-primary text-primary-foreground" : "border-input")}>
+                <span aria-hidden className={cn("mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors", met.has(index) ? "border-foreground bg-foreground text-background" : "border-foreground")}>
                   {met.has(index) && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
                 </span>
-                <span className="text-base leading-relaxed">
+                <span className="leading-relaxed">
                   {challenge.text}
-                  {met.has(index) && <span className="font-sans text-sm font-medium text-primary"> Done</span>}
+                  {met.has(index) && <span className="font-sans text-[0.8em] text-muted-foreground"> Done</span>}
                 </span>
               </li>
             ))}
@@ -122,7 +122,7 @@ function ModelPlayground({ model }: { model: Model }) {
 function EmbeddedSimulation({ url, title }: { url: string; title: string }) {
   return (
     <div>
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-surface sm:aspect-video">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[2px] bg-surface sm:aspect-video">
         <iframe
           src={url}
           title={title}
@@ -132,7 +132,7 @@ function EmbeddedSimulation({ url, title }: { url: string; title: string }) {
           className="absolute inset-0 h-full w-full border-0"
         />
       </div>
-      <a href={url} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-sans text-base font-medium text-primary underline-offset-4 hover:underline">
+      <a href={url} target="_blank" rel="noreferrer noopener" className="mt-1 inline-flex min-h-11 items-center gap-1.5 font-sans underline decoration-border underline-offset-4 hover:decoration-foreground">
         Open full screen <ExternalLink aria-hidden className="h-4 w-4" />
       </a>
     </div>
@@ -147,13 +147,13 @@ export function SimulationView({ content }: { content: Content }) {
   const embedded = /^https:\/\//i.test(url)
   return (
     <div className="space-y-4">
-      {prompt && <p className="whitespace-pre-wrap text-[17px] leading-relaxed [overflow-wrap:anywhere]">{prompt}</p>}
+      {prompt && <p className="whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">{prompt}</p>}
       {embedded ? (
         <EmbeddedSimulation url={url} title={readString(content.title) || "Simulation"} />
       ) : model.variables.length > 0 ? (
         <ModelPlayground model={model} />
       ) : (
-        <p className="rounded-2xl bg-surface px-5 py-8 text-center text-base text-muted-foreground">This simulation is empty.</p>
+        <p className="border-y border-border py-6 text-center text-muted-foreground">This simulation is empty.</p>
       )}
     </div>
   )
@@ -169,7 +169,7 @@ export function SimulationSummary({ content }: { content: Content }) {
   return (
     <div>
       <Results model={model} scope={compiled.evaluate(values)} />
-      <div className="px-4 py-4"><Graph model={model} compiled={compiled} values={values} /></div>
+      <div className="py-4"><Graph model={model} compiled={compiled} values={values} /></div>
     </div>
   )
 }

@@ -7,7 +7,7 @@ export function Mark({ correct }: { correct: boolean }) {
     <span
       role="img"
       aria-label={correct ? "Correct" : "Not correct"}
-      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${correct ? "bg-[#dcefe3] text-[#2e6b4a]" : "bg-[#f6e0e0] text-[#8a3030]"}`}
+      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${correct ? "bg-foreground text-background" : "border border-foreground text-foreground"}`}
     >
       <Icon aria-hidden className="h-4 w-4" />
     </span>

@@ -90,9 +90,9 @@ export function Picture({ content }: ViewerProps) {
 
   const current = spots[spot]
   return (
-    <figure className="@container ink">
+    <figure className="@container">
       <div className={spots.length > 0 ? "@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_21rem]" : ""}>
-        <div className="relative flex justify-center overflow-hidden">
+        <div className="relative flex justify-center overflow-hidden rounded-[2px] bg-surface">
           <div
             ref={frame}
             className={`relative w-full overflow-hidden ${zoomed ? "touch-none cursor-grab active:cursor-grabbing" : "touch-pan-y"}`}
@@ -132,7 +132,7 @@ export function Picture({ content }: ViewerProps) {
                   className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-white"
                   style={{ left: `${entry.x * 100}%`, top: `${entry.y * 100}%`, scale: String(1 / look.zoom) }}
                 >
-                  <span className={`flex h-8 w-8 items-center justify-center rounded-full font-sans text-sm font-semibold shadow-[0_0_0_3px_rgb(0_0_0/0.35)] transition-colors ${index === spot ? "bg-primary text-primary-foreground" : "bg-white text-[#0e1116]"}`}>{index + 1}</span>
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-full font-sans text-sm font-semibold shadow-[0_0_0_3px_rgb(0_0_0/0.35)] transition-colors ${index === spot ? "bg-[#1c1a17] text-[#faf8f3]" : "bg-[#faf8f3] text-[#1c1a17]"}`}>{index + 1}</span>
                 </button>
               ))}
             </div>
@@ -144,14 +144,14 @@ export function Picture({ content }: ViewerProps) {
           </div>
         </div>
         {spots.length > 0 && (
-          <div className="flex min-h-44 flex-col gap-5 border-border px-4 py-5 @2xl:px-6 @4xl:justify-between @4xl:border-l">
+          <div className="flex min-h-44 flex-col gap-5 pt-4 @4xl:justify-between @4xl:pl-6 @4xl:pt-0">
             <div aria-live="polite" key={spot} className="animate-fade-up">
               {current ? (
                 <>
                   <p className={NAME_CLASS}>{current.label}</p>
-                  <p className="mt-2 text-base leading-relaxed text-muted-foreground">{current.description}</p>
+                  <p className="mt-2 leading-relaxed text-muted-foreground">{current.description}</p>
                 </>
-              ) : <p className="font-sans text-[15px] text-muted-foreground">{spots.length === 1 ? "One detail" : `${spots.length} details`}</p>}
+              ) : <p className="font-sans text-[0.85em] text-muted-foreground">{spots.length === 1 ? "One detail" : `${spots.length} details`}</p>}
             </div>
             <Stepper index={spot} count={spots.length} onChange={show} noun="detail" />
           </div>

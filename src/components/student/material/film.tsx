@@ -30,16 +30,16 @@ export function Film({ content }: ViewerProps) {
   )
   const player = embed ? <iframe src={embed} title={title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen className="absolute inset-0 h-full w-full" /> : file
   return (
-    <figure className="@container ink">
+    <figure className="@container">
       {playing && onWholeScreen && <WholeScreen isWide={!["1", "9 / 16"].includes(aspectRatio)} onClose={() => setPlaying(false)}>{player}</WholeScreen>}
-      <div className="relative mx-auto max-h-[85dvh] overflow-hidden bg-black" style={{ aspectRatio }}>
+      <div className="relative mx-auto max-h-[85dvh] overflow-hidden rounded-[2px] bg-black" style={{ aspectRatio }}>
         {!onWholeScreen && (!embed || playing) ? player : (
           <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {poster && <img src={poster} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-75 transition-[scale,opacity] duration-700 group-hover:scale-[1.02] group-hover:opacity-90" />}
             {!poster && !embed && <video src={`${url}#t=${start || 0.1}`} muted playsInline preload="metadata" aria-hidden tabIndex={-1} className="pointer-events-none absolute inset-0 h-full w-full object-cover" />}
-            <span className="absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#0e1116] transition-transform duration-300 group-hover:scale-105 @2xl:h-24 @2xl:w-24">
-              <Play aria-hidden className="ml-1 h-8 w-8 fill-current" />
+            <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/80 bg-black/30 text-white backdrop-blur-sm transition-transform duration-300 group-hover:scale-105 @2xl:h-20 @2xl:w-20">
+              <Play aria-hidden className="ml-1 h-7 w-7 fill-current" />
             </span>
             <span className="sr-only">Play {title}</span>
           </button>
@@ -72,14 +72,14 @@ export function Embed({ content }: ViewerProps) {
   const url = readString(content.url)
   if (!/^https:/i.test(url)) return null
   return (
-    <figure className="@container bg-surface">
+    <figure className="@container">
       <iframe
         src={url}
         title={readString(content.title) || "Embedded page"}
         loading="lazy"
         allow="fullscreen"
         sandbox="allow-same-origin allow-scripts allow-popups allow-forms"
-        className="block h-[min(42rem,75dvh)] w-full bg-background"
+        className="block h-[min(42rem,75dvh)] w-full rounded-[2px] bg-surface"
       />
       <Caption content={content} />
     </figure>
