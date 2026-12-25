@@ -8,6 +8,7 @@ import {
 } from "@/components/coursebuilder/layout-primitives"
 import { FieldLabel, SelectInput, TextInput } from "@/components/coursebuilder/form-primitives"
 import { DAYS, type ScheduleMode, type RepeatUnit } from "./schedule-section-utils"
+import { Field } from "@/components/ui/field"
 
 export interface ScheduleFormColumnProps {
   scheduleMode: ScheduleMode
@@ -88,19 +89,16 @@ export function ScheduleFormColumn({
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <FieldLabel>Start Date</FieldLabel>
+        <Field label="Start Date">
           <TextInput type="text" placeholder="DD.MM.YYYY" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-        </div>
+        </Field>
         {scheduleMode === "date-range" && (
-          <div>
-            <FieldLabel>End Date</FieldLabel>
+          <Field label="End Date">
             <TextInput type="text" placeholder="DD.MM.YYYY" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-          </div>
+          </Field>
         )}
         {scheduleMode === "session-count" && (
-          <div>
-            <FieldLabel>Target Sessions</FieldLabel>
+          <Field label="Target Sessions">
             <TextInput
               type="number"
               min={1}
@@ -108,14 +106,13 @@ export function ScheduleFormColumn({
               value={targetSessions}
               onChange={(e) => setTargetSessions(Math.min(240, Math.max(1, Number(e.target.value) || 1)))}
             />
-          </div>
+          </Field>
         )}
       </div>
 
       {scheduleMode === "date-range" && (
         <div className="grid gap-4 sm:grid-cols-3">
-          <div>
-            <FieldLabel>Repeats</FieldLabel>
+          <Field label="Repeats">
             <SelectInput
               value={repeatUnit}
               onChange={(e) => setRepeatUnit(e.target.value as RepeatUnit)}
@@ -125,11 +122,10 @@ export function ScheduleFormColumn({
               <option value="months">Every X Months</option>
               <option value="years">Every X Years</option>
             </SelectInput>
-          </div>
+          </Field>
           {repeatUnit !== "none" && (
             <>
-              <div>
-                <FieldLabel>Repeat Every</FieldLabel>
+              <Field label="Repeat Every">
                 <TextInput
                   type="number"
                   min={1}
@@ -137,9 +133,8 @@ export function ScheduleFormColumn({
                   value={repeatEvery}
                   onChange={(e) => setRepeatEvery(Math.min(24, Math.max(1, Number(e.target.value) || 1)))}
                 />
-              </div>
-              <div>
-                <FieldLabel>Cycles to Generate</FieldLabel>
+              </Field>
+              <Field label="Cycles to Generate">
                 <TextInput
                   type="number"
                   min={1}
@@ -147,7 +142,7 @@ export function ScheduleFormColumn({
                   value={repeatCycles}
                   onChange={(e) => setRepeatCycles(Math.min(12, Math.max(1, Number(e.target.value) || 1)))}
                 />
-              </div>
+              </Field>
             </>
           )}
         </div>
@@ -173,8 +168,7 @@ export function ScheduleFormColumn({
         </div>
       </div>
 
-      <div>
-        <FieldLabel>Sessions Per Day</FieldLabel>
+      <Field label="Sessions Per Day">
         <TextInput
           type="number"
           min={1}
@@ -182,17 +176,15 @@ export function ScheduleFormColumn({
           value={sessionsPerDay}
           onChange={(e) => setSessionsPerDay(Math.min(6, Math.max(1, Number(e.target.value) || 1)))}
         />
-      </div>
+      </Field>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <FieldLabel>Start Time</FieldLabel>
+        <Field label="Start Time">
           <TextInput type="text" placeholder="HH:MM" value={startTime} onChange={(e) => setStartTime(e.target.value)} />
-        </div>
-        <div>
-          <FieldLabel>End Time</FieldLabel>
+        </Field>
+        <Field label="End Time">
           <TextInput type="text" placeholder="HH:MM" value={endTime} onChange={(e) => setEndTime(e.target.value)} />
-        </div>
+        </Field>
       </div>
 
       {scheduleMode === "manual-list" && (
@@ -209,7 +201,7 @@ export function ScheduleFormColumn({
             onChange={(e) => setImportText(e.target.value)}
             rows={5}
             placeholder="Paste one session per line, e.g. 12.03.2026 09:00-10:30"
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
+            className="w-full rounded-md border border-border bg-background px-3 py-2 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 pointer-coarse:text-base"
           />
           <button type="button" onClick={() => applyImportedSchedule(importText)} className={PRIMARY_ACTION_BUTTON_CLASS}>
             Apply Imported Schedule

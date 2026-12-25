@@ -1,5 +1,6 @@
 "use client"
 
+import "@xyflow/react/dist/style.css"
 import { memo, useEffect, useMemo, useState } from "react"
 import {
   addEdge,

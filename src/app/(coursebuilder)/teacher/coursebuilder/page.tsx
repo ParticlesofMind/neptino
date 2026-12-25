@@ -1,16 +1,24 @@
 "use client"
 
-import { Suspense, useEffect, useRef } from "react"
+import { Suspense, startTransition, useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
-import { CreateEditorLayout } from "@/components/coursebuilder/create/CreateEditorLayout"
-import { prefetchCourseRow, useSteadyLoading } from "@/components/coursebuilder"
+import { onCourseRowPatch } from "@/components/coursebuilder/course-row-events"
+import { patchCachedCourseRows, prefetchCourseRow } from "@/components/coursebuilder/use-course-row-loader"
 import { useCourseBuilderState } from "./use-course-builder-state"
-import { SectionContent, PreviewView, LaunchView } from "./page-section-content"
+import {
+  CreateEditorLayout,
+  LaunchView,
+  PreviewView,
+  SectionContent,
+  SectionSkeleton,
+  preloadSetupSections,
+} from "./page-section-content"
 import { CourseBuilderTopBar } from "./course-builder-top-bar"
 import { CourseBuilderSidebarNav } from "./course-builder-sidebar-nav"
 import { CourseBuilderMobileNav } from "./course-builder-mobile-nav"
+import { CourseBuilderStageTabs } from "./course-builder-stage-tabs"
 import { ALL_SECTION_IDS, type SectionId } from "./page-section-registry"
-import { CURRICULUM_LOADER_SELECT } from "@/components/coursebuilder/sections/use-curriculum-loader"
+import { CURRICULUM_LOADER_SELECT } from "@/components/coursebuilder/sections/curriculum-loader-select"
 
 const VIEW_SURFACE_CLASS = "flex flex-1 min-h-0 overflow-hidden bg-background"
 const VIEW_FRAME_CLASS = "flex flex-1 min-w-0 overflow-hidden bg-background"
@@ -43,11 +51,7 @@ const SECTION_SELECTS: Record<string, string[]> = {
 
 export default function CourseBuilderPage() {
   return (
-    <Suspense fallback={
-      <div className="flex h-full items-center justify-center">
-        <span className="text-xs text-muted-foreground">Loading…</span>
-      </div>
-    }>
+    <Suspense fallback={<SectionSkeleton />}>
       <CourseBuilderPageInner />
     </Suspense>
   )
@@ -71,7 +75,19 @@ function CourseBuilderPageInner() {
   } = useCourseBuilderState()
 
   const setupSectionsLocked = !courseId
-  const showLoadingCourse = useSteadyLoading(loadingCourse)
+
+  // Keep cached rows in step with every save, whichever section made it.
+  useEffect(
+    () => onCourseRowPatch((id, patch) => patchCachedCourseRows(queryClient, id, patch)),
+    [queryClient],
+  )
+
+  // Fetch the other sections once the first screen has settled.
+  useEffect(() => {
+    if (!courseId || view !== "setup") return
+    const timer = window.setTimeout(preloadSetupSections, 1500)
+    return () => window.clearTimeout(timer)
+  }, [courseId, view])
 
   useEffect(() => {
     if (!setupSectionsLocked) return
@@ -82,7 +98,8 @@ function CourseBuilderPageInner() {
 
   const setActiveSection = (id: SectionId) => {
     if (setupSectionsLocked && id !== "essentials") return
-    setRawActiveSection(id)
+    // Hold the current section on screen until the next one is ready.
+    startTransition(() => setRawActiveSection(id))
   }
 
   useEffect(() => {
@@ -113,7 +130,7 @@ function CourseBuilderPageInner() {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-muted/20">
-      <CourseBuilderTopBar view={view} setView={setView} />
+      <CourseBuilderTopBar view={view} setView={setView} courseTitle={courseCreatedData?.title} />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {accessError ? (
@@ -131,57 +148,60 @@ function CourseBuilderPageInner() {
             />
 
             <div className={SETUP_FRAME_CLASS}>
-              <main className="min-w-0 flex-1 overflow-hidden p-4 md:p-5">
-                <div className="mx-auto flex h-full min-h-0 flex-col bg-background">
-                  {showLoadingCourse ? (
-                    <div className="flex items-center justify-center h-48">
-                      <span className="text-sm text-muted-foreground">Loading course…</span>
-                    </div>
-                  ) : (
-                    <SectionContent
-                      key={courseId ? `${courseId}-${initialEssentials ? "loaded" : "loading"}` : "new"}
-                      id={activeSection}
-                      onCourseCreated={handleCourseCreated}
-                      courseCreatedData={courseCreatedData}
-                      initialEssentials={initialEssentials}
-                      courseId={courseId}
-                      pageConfig={pageConfig}
-                      onPageConfigChange={setPageConfig}
-                    />
-                  )}
-                </div>
-              </main>
-
               <CourseBuilderMobileNav
                 activeSection={activeSection}
                 setActiveSection={setActiveSection}
                 completedSetupSections={completedSetupSections}
                 setupSectionsLocked={setupSectionsLocked}
               />
+              <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
+                {loadingCourse ? (
+                  <SectionSkeleton />
+                ) : (
+                  <SectionContent
+                    key={courseId ? `${courseId}-${initialEssentials ? "loaded" : "loading"}` : "new"}
+                    id={activeSection}
+                    onCourseCreated={handleCourseCreated}
+                    courseCreatedData={courseCreatedData}
+                    initialEssentials={initialEssentials}
+                    courseId={courseId}
+                    pageConfig={pageConfig}
+                    onPageConfigChange={setPageConfig}
+                  />
+                )}
+              </main>
             </div>
           </div>
         ) : view === "create" ? (
           <div className={VIEW_SURFACE_CLASS}>
             <div className={VIEW_FRAME_CLASS}>
-              <CreateEditorLayout courseId={courseId} />
+              <Suspense fallback={<SectionSkeleton />}>
+                <CreateEditorLayout courseId={courseId} />
+              </Suspense>
             </div>
           </div>
         ) : view === "preview" ? (
           <div className={VIEW_SURFACE_CLASS}>
             <div className={VIEW_FRAME_CLASS}>
-              <PreviewView courseId={courseId} courseData={courseCreatedData} />
+              <Suspense fallback={<SectionSkeleton />}>
+                <PreviewView courseId={courseId} courseData={courseCreatedData} />
+              </Suspense>
             </div>
           </div>
         ) : (
           <div className={VIEW_SURFACE_CLASS}>
             <div className="no-scrollbar flex min-w-0 flex-1 overflow-y-auto bg-muted/20 p-4 md:p-5">
               <div className="no-scrollbar flex min-h-full flex-1 overflow-y-auto rounded-xl border border-border bg-background shadow-sm">
-                <LaunchView courseId={courseId} />
+                <Suspense fallback={<SectionSkeleton />}>
+                  <LaunchView courseId={courseId} />
+                </Suspense>
               </div>
             </div>
           </div>
         )}
       </div>
+
+      <CourseBuilderStageTabs view={view} setView={setView} />
     </div>
   )
 }

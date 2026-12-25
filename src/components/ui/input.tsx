@@ -1,21 +1,47 @@
-import { type InputHTMLAttributes, type TextareaHTMLAttributes, forwardRef } from "react"
+import { type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes, forwardRef } from "react"
+import { ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { CONTROL_CLASS, CONTROL_HEIGHT_CLASS } from "./control-styles"
+import { useFieldControlProps } from "./field"
 
-const inputBase =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-sans text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-150"
-
-export const Input = forwardRef<
-  HTMLInputElement,
-  InputHTMLAttributes<HTMLInputElement> & { className?: string }
->(({ className, ...props }, ref) => (
-  <input ref={ref} className={cn(inputBase, className)} {...props} />
-))
+export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(
+  ({ className, ...props }, ref) => (
+    <input
+      ref={ref}
+      {...props}
+      {...useFieldControlProps(props)}
+      className={cn(CONTROL_CLASS, CONTROL_HEIGHT_CLASS, "px-3", className)}
+    />
+  ),
+)
 Input.displayName = "Input"
 
-export const Textarea = forwardRef<
-  HTMLTextAreaElement,
-  TextareaHTMLAttributes<HTMLTextAreaElement> & { className?: string }
->(({ className, ...props }, ref) => (
-  <textarea ref={ref} className={cn(inputBase, "min-h-[80px] resize-y", className)} {...props} />
-))
+export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<HTMLTextAreaElement>>(
+  ({ className, ...props }, ref) => (
+    <textarea
+      ref={ref}
+      {...props}
+      {...useFieldControlProps(props)}
+      className={cn(CONTROL_CLASS, "field-sizing-content min-h-24 resize-none px-3 py-2.5 leading-relaxed", className)}
+    />
+  ),
+)
 Textarea.displayName = "Textarea"
+
+/** A native select, so phones open their own picker. */
+export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
+  ({ className, children, ...props }, ref) => (
+    <div className="relative">
+      <select
+        ref={ref}
+        {...props}
+        {...useFieldControlProps(props)}
+        className={cn(CONTROL_CLASS, CONTROL_HEIGHT_CLASS, "cursor-pointer appearance-none truncate pl-3 pr-9", className)}
+      >
+        {children}
+      </select>
+      <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    </div>
+  ),
+)
+Select.displayName = "Select"

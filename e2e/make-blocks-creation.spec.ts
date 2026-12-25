@@ -259,10 +259,10 @@ test.describe("Make Panel Block Creation", () => {
     await page.getByPlaceholder("Describe what students will learn").fill("Each block type should be addable to the canvas")
 
     const fieldSelect = (label: string) =>
-      page.locator(`xpath=//span[.="${label}"]/parent::div/following-sibling::select[1]`)
+      page.getByLabel(label)
 
     await fieldSelect("Course Language").selectOption("English")
-    await fieldSelect("Course Type").selectOption("Online")
+    await page.getByRole("radio", { name: "Online" }).check()
 
     // Create course
     courseId = await captureInsertedCourseId(page, async () => {

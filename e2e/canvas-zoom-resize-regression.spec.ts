@@ -4,7 +4,7 @@ import { captureInsertedCourseId } from "./helpers/course-test-utils"
 import { createAdminClient, deleteCourse } from "./helpers/supabase-admin"
 
 function selectByFieldLabel(page: Page, label: string) {
-  return page.locator(`xpath=//span[.="${label}"]/parent::div/following-sibling::select[1]`)
+  return page.getByLabel(label)
 }
 
 async function createCourseForCreateView(page: Page): Promise<string> {
@@ -14,7 +14,7 @@ async function createCourseForCreateView(page: Page): Promise<string> {
   await page.getByPlaceholder("Enter course title").fill(title)
   await page.getByPlaceholder("Describe what students will learn").fill("Regression test for create canvas zoom and panel resizing.")
   await selectByFieldLabel(page, "Course Language").selectOption("English")
-  await selectByFieldLabel(page, "Course Type").selectOption("Online")
+  await page.getByRole("radio", { name: "Online" }).check()
 
   return captureInsertedCourseId(page, async () => {
     await page.getByRole("button", { name: "Create Course" }).click()

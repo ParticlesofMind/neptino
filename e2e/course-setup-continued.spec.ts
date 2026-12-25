@@ -116,7 +116,7 @@ test.describe("Course Setup Continued", () => {
       /.+/,
       { timeout: 10_000 },
     )
-    await expect(page.getByRole("button", { name: "Save Changes" })).toBeVisible({ timeout: 8_000 })
+    await expect(page.getByRole("button", { name: "Copy course ID" })).toBeVisible({ timeout: 8_000 })
 
     await goToSection(page, "Students")
     await expect(page.getByText("alice.testington@example.com")).toBeVisible({ timeout: 8_000 })

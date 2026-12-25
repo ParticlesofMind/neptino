@@ -2,7 +2,6 @@
 
 import { useState, useCallback } from "react"
 import {
-  FieldLabel,
   TextInput,
   SelectInput,
   updateCourseById,
@@ -12,6 +11,8 @@ import {
   SetupPanels,
 } from "@/components/coursebuilder"
 import { OverlineLabel } from "@/components/ui/overline-label"
+import { Field } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/input"
 
 export function CommunicationSection({ courseId }: { courseId: string | null }) {
   const [welcomeMessage, setWelcomeMessage] = useState("")
@@ -52,24 +53,21 @@ export function CommunicationSection({ courseId }: { courseId: string | null }) 
       <SetupPanels
         config={(
           <div className="space-y-4">
-            <div>
-              <FieldLabel>Welcome Message</FieldLabel>
-              <textarea
+            <Field label="Welcome Message">
+              <Textarea
                 rows={4}
                 value={welcomeMessage}
                 onChange={(e) => setWelcomeMessage(e.target.value)}
                 placeholder="Send a short welcome note to enrolled students"
-                className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
               />
-            </div>
-            <div>
-              <FieldLabel>Announcement Channel</FieldLabel>
+            </Field>
+            <Field label="Announcement Channel">
               <SelectInput value={announcementChannel} onChange={(e) => setAnnouncementChannel(e.target.value)}>
                 <option value="email">Email</option>
                 <option value="in-app">In-app</option>
                 <option value="sms">SMS</option>
               </SelectInput>
-            </div>
+            </Field>
             <label className="flex cursor-pointer items-center gap-2.5">
               <input
                 type="checkbox"
@@ -79,14 +77,13 @@ export function CommunicationSection({ courseId }: { courseId: string | null }) 
               />
               <span className="text-sm text-foreground">Enable weekly update digest</span>
             </label>
-            <div>
-              <FieldLabel hint="optional">Office Hours</FieldLabel>
+            <Field label="Office Hours" optional>
               <TextInput
                 value={officeHours}
                 onChange={(e) => setOfficeHours(e.target.value)}
                 placeholder="Thursdays 3–5pm CET"
               />
-            </div>
+            </Field>
           </div>
         )}
         preview={(

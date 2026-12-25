@@ -225,7 +225,7 @@ export function ProgramSetupClient({
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
-          <main className="min-w-0 flex-1 overflow-hidden p-4 md:p-5">
+          <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
             <SetupSection title={active.label} description={active.description}>
               <SetupPanelLayout>
                 <SetupColumn className="space-y-5">

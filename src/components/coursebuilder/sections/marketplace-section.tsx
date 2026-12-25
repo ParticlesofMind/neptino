@@ -2,7 +2,6 @@
 
 import { useState, useCallback } from "react"
 import {
-  FieldLabel,
   TextInput,
   SelectInput,
   updateCourseById,
@@ -12,6 +11,8 @@ import {
   SetupPanels,
 } from "@/components/coursebuilder"
 import { OverlineLabel } from "@/components/ui/overline-label"
+import { Field } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/input"
 
 export function MarketplaceSection({ courseId }: { courseId: string | null }) {
   const [listingStatus, setListingStatus] = useState("draft")
@@ -52,24 +53,21 @@ export function MarketplaceSection({ courseId }: { courseId: string | null }) {
       <SetupPanels
         config={(
           <div className="space-y-4">
-            <div>
-              <FieldLabel>Listing Status</FieldLabel>
+            <Field label="Listing Status">
               <SelectInput value={listingStatus} onChange={(e) => setListingStatus(e.target.value)}>
                 <option value="draft">Draft</option>
                 <option value="pending">Pending Review</option>
                 <option value="published">Published</option>
               </SelectInput>
-            </div>
-            <div>
-              <FieldLabel>Target Audience</FieldLabel>
+            </Field>
+            <Field label="Target Audience">
               <TextInput
                 value={targetAudience}
                 onChange={(e) => setTargetAudience(e.target.value)}
                 placeholder="e.g., Grade 11 Humanities"
               />
-            </div>
-            <div>
-              <FieldLabel hint="0–100">Revenue Share (%)</FieldLabel>
+            </Field>
+            <Field label="Revenue Share (%)" hint="0–100">
               <TextInput
                 type="number"
                 min={0}
@@ -78,17 +76,15 @@ export function MarketplaceSection({ courseId }: { courseId: string | null }) {
                 onChange={(e) => setRevenueShare(Math.min(100, Math.max(0, Number(e.target.value))))}
                 placeholder="30"
               />
-            </div>
-            <div>
-              <FieldLabel hint="optional">Distribution Channels</FieldLabel>
-              <textarea
+            </Field>
+            <Field label="Distribution Channels" optional>
+              <Textarea
                 rows={3}
                 value={distribution}
                 onChange={(e) => setDistribution(e.target.value)}
                 placeholder="List marketplaces or partner channels"
-                className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
               />
-            </div>
+            </Field>
           </div>
         )}
         preview={(

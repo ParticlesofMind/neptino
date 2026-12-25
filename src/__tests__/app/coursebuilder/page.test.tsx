@@ -44,7 +44,7 @@ beforeEach(() => {
 })
 
 describe("CourseBuilderPage", () => {
-  it("renders a ModeBar above the editor when view=create", () => {
+  it("renders a ModeBar above the editor when view=create", async () => {
     const queryClient = new QueryClient()
 
     render(
@@ -55,6 +55,6 @@ describe("CourseBuilderPage", () => {
     expect(screen.getAllByRole("button", { name: /setup/i }).length).toBeGreaterThan(0)
     expect(screen.queryByRole("button", { name: /curate/i })).toBeNull()
     // Create layout should render in create view.
-    expect(screen.getByTestId("create-layout")).toBeInTheDocument()
+    expect(await screen.findByTestId("create-layout")).toBeInTheDocument()
   })
 })

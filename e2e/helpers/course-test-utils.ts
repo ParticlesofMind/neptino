@@ -36,7 +36,10 @@ export async function captureInsertedCourseId(
  * Navigates the sidebar to the given section label by clicking its nav item.
  */
 export async function goToSection(page: Page, sectionLabel: string) {
-  await page.getByRole("button", { name: sectionLabel, exact: true }).click()
+  await page
+    .getByRole("navigation", { name: "Course setup" })
+    .getByRole("button", { name: sectionLabel })
+    .click()
   // Allow time for the section to fully render.
   await page.waitForTimeout(300)
 }

@@ -2,7 +2,6 @@
 
 import { useState, useCallback } from "react"
 import {
-  FieldLabel,
   TextInput,
   SelectInput,
   updateCourseById,
@@ -12,6 +11,8 @@ import {
   SetupPanels,
 } from "@/components/coursebuilder"
 import { OverlineLabel } from "@/components/ui/overline-label"
+import { Field } from "@/components/ui/field"
+import { Textarea } from "@/components/ui/input"
 
 export function IntegrationsSection({ courseId }: { courseId: string | null }) {
   const [lmsProvider, setLmsProvider] = useState("")
@@ -52,15 +53,14 @@ export function IntegrationsSection({ courseId }: { courseId: string | null }) {
       <SetupPanels
         config={(
           <div className="space-y-4">
-            <div>
-              <FieldLabel>LMS Provider</FieldLabel>
+            <Field label="LMS Provider">
               <SelectInput value={lmsProvider} onChange={(e) => setLmsProvider(e.target.value)}>
                 <option value="">None</option>
                 <option value="Canvas">Canvas</option>
                 <option value="Moodle">Moodle</option>
                 <option value="Schoology">Schoology</option>
               </SelectInput>
-            </div>
+            </Field>
             <label className="flex cursor-pointer items-center gap-2.5">
               <input
                 type="checkbox"
@@ -70,25 +70,22 @@ export function IntegrationsSection({ courseId }: { courseId: string | null }) {
               />
               <span className="text-sm text-foreground">Enable API access for this course</span>
             </label>
-            <div>
-              <FieldLabel hint="optional">Webhook URL</FieldLabel>
+            <Field label="Webhook URL" optional>
               <TextInput
                 type="url"
                 value={webhookUrl}
                 onChange={(e) => setWebhookUrl(e.target.value)}
                 placeholder="https://example.com/webhook"
               />
-            </div>
-            <div>
-              <FieldLabel hint="optional">Integration Notes</FieldLabel>
-              <textarea
+            </Field>
+            <Field label="Integration Notes" optional>
+              <Textarea
                 rows={3}
                 value={integrationNotes}
                 onChange={(e) => setIntegrationNotes(e.target.value)}
                 placeholder="Describe external automation related to this course"
-                className="w-full resize-none rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/15"
               />
-            </div>
+            </Field>
           </div>
         )}
         preview={(

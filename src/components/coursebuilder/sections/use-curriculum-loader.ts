@@ -1,5 +1,6 @@
 "use client"
 
+import { CURRICULUM_LOADER_SELECT } from "./curriculum-loader-select"
 import { type MutableRefObject } from "react"
 import { useCourseRowLoader } from "@/components/coursebuilder"
 import { getPedagogyApproach } from "@/components/coursebuilder/sections/pedagogy-section"
@@ -56,9 +57,6 @@ export interface CurriculumLoaderSetters {
   setMissing: (v: Record<string, boolean>) => void
   generationSettingsRef: MutableRefObject<Record<string, unknown> | null>
 }
-
-export const CURRICULUM_LOADER_SELECT =
-  "course_name, course_description, course_language, course_type, teacher_id, institution_id, institution, curriculum_data, schedule_settings, generation_settings, classification_data, course_layout, students_overview, template_settings, visibility_settings, pricing_settings, marketplace_settings, integration_settings, communication_settings"
 
 export function useCurriculumLoader(courseId: string | null, setters: CurriculumLoaderSetters) {
   const { loading, refreshing, hasData } = useCourseRowLoader<Record<string, unknown>>({

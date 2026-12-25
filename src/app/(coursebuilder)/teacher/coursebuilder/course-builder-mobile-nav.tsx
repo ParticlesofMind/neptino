@@ -1,56 +1,46 @@
-import { Check } from "lucide-react"
-import { type SectionId, getSections, getSetupSectionIds } from "./page-section-registry"
+"use client"
 
-interface CourseBuilderMobileNavProps {
-  activeSection: SectionId
-  setActiveSection: (id: SectionId) => void
-  completedSetupSections: Record<string, boolean>
-  setupSectionsLocked: boolean
-}
+import { useState } from "react"
+import { ChevronRight, List } from "lucide-react"
+import { Sheet } from "@/components/ui/sheet"
+import { SectionList, type SectionListProps } from "./section-list"
+import { ALL_SECTION_IDS, getSectionLabel } from "./page-section-registry"
 
-export function CourseBuilderMobileNav({
-  activeSection,
-  setActiveSection,
-  completedSetupSections,
-  setupSectionsLocked,
-}: CourseBuilderMobileNavProps) {
-  const sections = getSections()
-  const setupSectionIds = getSetupSectionIds()
+const BAR_BUTTON_CLASS =
+  "flex h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 font-sans text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-primary"
+
+/** Phone navigation for setup: the full list in a sheet, plus a shortcut to the next section. */
+export function CourseBuilderMobileNav(props: SectionListProps) {
+  const [open, setOpen] = useState(false)
+  const followingId = ALL_SECTION_IDS[ALL_SECTION_IDS.indexOf(props.activeSection) + 1]
+  // Deleting the course is never the suggested next step.
+  const nextId = followingId === "advanced" ? undefined : followingId
 
   return (
-    <div className="no-scrollbar flex h-14 shrink-0 items-center gap-1 overflow-x-auto border-t border-border bg-background px-2 py-1.5 md:hidden">
-      {sections.flatMap((group) => group.items).map(({ id, label, icon: Icon }) => {
-        const isSetupItem = setupSectionIds.includes(id)
-        const isCompleted = Boolean(completedSetupSections[id])
-        const isActive = activeSection === id
-        const isLocked = setupSectionsLocked && id !== "essentials"
-        return (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setActiveSection(id)}
-            disabled={isLocked}
-            aria-disabled={isLocked}
-            title={label}
-            className={`relative flex h-10 min-w-10 shrink-0 flex-col items-center justify-center gap-0.5 rounded-md px-2.5 font-sans text-[10px] font-medium whitespace-nowrap transition-colors duration-150 ${
-              isLocked
-                ? "cursor-not-allowed text-muted-foreground/60"
-                :
-              isActive
-                ? "bg-muted text-foreground"
-                : "hover:bg-muted/50"
-            }`}
-          >
-            <Icon className={`h-3.5 w-3.5 transition-colors ${
-              isActive && !isLocked ? "text-foreground" : "text-muted-foreground"
-            }`} />
-            <span className="hidden sm:block">{label}</span>
-            {isSetupItem && isCompleted && (
-              <Check className="absolute right-1 top-1 h-3 w-3 text-muted-foreground" />
-            )}
-          </button>
-        )
-      })}
+    <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-2 md:hidden">
+      <button type="button" onClick={() => setOpen(true)} className={`${BAR_BUTTON_CLASS} shrink-0 text-foreground`}>
+        <List aria-hidden className="h-5 w-5" />
+        All sections
+      </button>
+
+      {nextId && !props.setupSectionsLocked && (
+        <button type="button" onClick={() => props.setActiveSection(nextId)} className={`${BAR_BUTTON_CLASS} text-primary`}>
+          <span className="truncate">Next: {getSectionLabel(nextId)}</span>
+          <ChevronRight aria-hidden className="h-4 w-4 shrink-0" />
+        </button>
+      )}
+
+      <Sheet open={open} onOpenChange={setOpen} title="Course setup">
+        <div className="px-3 pb-2">
+          <SectionList
+            {...props}
+            setActiveSection={(id) => {
+              props.setActiveSection(id)
+              setOpen(false)
+            }}
+          />
+        </div>
+      </Sheet>
     </div>
   )
 }

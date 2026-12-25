@@ -84,3 +84,18 @@ export function getLegacyDashboardPath(role: LegacyUserRole): string {
   if (role === "teacher") return "/teacher"
   return "/student"
 }
+
+export type InstitutionOption = { id: string | null; name: string }
+
+/** The institutions a user belongs to, and the one they are currently working in. */
+export async function loadActiveInstitutionOptions(
+  supabase: Parameters<typeof loadMembershipContexts>[0],
+  userId: string,
+): Promise<{ options: InstitutionOption[]; active: InstitutionOption | null }> {
+  const contexts = await loadMembershipContexts(supabase, userId)
+  const current = resolveActiveInstitutionContext(contexts, readCookie("active_institution_id")) ?? contexts[0]
+  return {
+    options: contexts.map((context) => ({ id: context.institutionId, name: context.institutionName })),
+    active: current ? { id: current.institutionId, name: current.institutionName } : null,
+  }
+}

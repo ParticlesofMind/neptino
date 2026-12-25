@@ -12,6 +12,7 @@ import {
   TOGGLE_SWITCH_TRACK_ON_CLASS,
   TOGGLE_SWITCH_TRACK_OFF_CLASS,
 } from "@/components/coursebuilder"
+import { Field } from "@/components/ui/field"
 
 // ─── Print Options Type ───────────────────────────────────────────────────────
 
@@ -97,8 +98,7 @@ export function PageSetupPrintOptions({ value, onChange }: Props) {
 
       {/* Bleed & Crop marks */}
       <div className="mb-5 grid grid-cols-2 gap-3">
-        <div>
-          <FieldLabel>Bleed (mm)</FieldLabel>
+        <Field label="Bleed (mm)">
           <TextInput
             type="number"
             step={0.5}
@@ -107,7 +107,7 @@ export function PageSetupPrintOptions({ value, onChange }: Props) {
             value={bleed}
             onChange={(e) => onChange("bleed", parseFloat(e.target.value) || 0)}
           />
-        </div>
+        </Field>
         <div>
           <FieldLabel>Crop Marks</FieldLabel>
           <label className="flex cursor-pointer items-center justify-between rounded-md border border-border px-3 py-2">

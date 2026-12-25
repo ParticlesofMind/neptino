@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, useCallback, useEffect, useRef } from "react"
+import { useMemo, useState, useCallback, useEffect, useLayoutEffect, useRef } from "react"
 import {
   SetupSection,
   SetupPanels,
@@ -174,6 +174,7 @@ export function TemplatesSection({ courseId }: { courseId: string | null }) {
   const courseIdRef = useRef<string | null>(courseId)
   const fieldStateInteractedRef = useRef(false)
   const fieldStateSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const fieldStatePendingSaveRef = useRef<(() => Promise<void>) | null>(null)
 
   // Keep refs in sync with latest values
   useEffect(() => { activeTemplateIdRef.current = activeTemplateId }, [activeTemplateId])
@@ -359,7 +360,8 @@ export function TemplatesSection({ courseId }: { courseId: string | null }) {
 
     if (fieldStateSaveTimerRef.current) clearTimeout(fieldStateSaveTimerRef.current)
 
-    fieldStateSaveTimerRef.current = setTimeout(async () => {
+    const saveFieldState = async () => {
+      fieldStatePendingSaveRef.current = null
       const currentSettings = templateSettingsRef.current
       let updatedActiveTemplate: SavedTemplateDefinition | null = null
       if (isBuiltInTemplateId(aid)) return
@@ -397,13 +399,20 @@ export function TemplatesSection({ courseId }: { courseId: string | null }) {
           curriculumRef.current = nextCurriculum
         }
       }
+    }
 
-    }, 800)
+    fieldStatePendingSaveRef.current = saveFieldState
+    fieldStateSaveTimerRef.current = setTimeout(() => void saveFieldState(), 800)
 
     return () => {
       if (fieldStateSaveTimerRef.current) clearTimeout(fieldStateSaveTimerRef.current)
     }
   }, [fieldState])
+
+  // Leaving the section saves a waiting change instead of dropping it.
+  useLayoutEffect(() => () => {
+    void fieldStatePendingSaveRef.current?.()
+  }, [])
 
   const handleCreateTemplate = useCallback(async () => {
     if (!createName.trim()) {
