@@ -135,6 +135,10 @@ export const blankParts = (content: Record<string, unknown>) => readString(conte
 const blankAnswers = (content: Record<string, unknown>) =>
   [...readString(content.fillText).matchAll(BLANK)].map((match) => match[1] ?? "")
 
+/** Tasks marked against a key. Text answers and recordings are for the teacher to judge. */
+const KEYED_KINDS = new Set<TaskKind | null>(["choice", "true-false", "order", "match", "blanks"])
+export const hasKey = (card: Card) => KEYED_KINDS.has(taskKind(card))
+
 export const emptyResponse: StudentResponse = {}
 
 export function isComplete(card: Card, response: StudentResponse): boolean {

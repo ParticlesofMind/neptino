@@ -5,6 +5,8 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  // Open models run by Cloudflare. On the free plan they stop at the daily allowance and never bill.
+  "ai": { "binding": "AI" },
   "workers_dev": true,
   // Variables set in the Cloudflare dashboard survive a deploy.
   "keep_vars": true,

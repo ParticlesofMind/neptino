@@ -12,7 +12,7 @@ import {
 import type { GeneratedSession, GeneratedModule } from "./generation-route-utils"
 import { AI_UNAVAILABLE_ERROR } from "@/lib/ai/chat"
 import { refuseWhenOverDailyLimit } from "@/lib/ai/daily-limit"
-import { askHostedAi, getAiHosts } from "@/lib/ai/hosts"
+import { askHostedAi, hasHostedAi } from "@/lib/ai/hosts"
 import { refuseUnlessTeacher } from "@/lib/auth/api-access"
 import { DEFAULT_MODEL, normalizeOllamaModelName, resolveOllamaModel } from "@/lib/ollama/models"
 
@@ -226,7 +226,7 @@ export async function POST(request: NextRequest) {
         )
       }
       rawContent = ollamaData.message?.content ?? ""
-    } else if (getAiHosts().length > 0) {
+    } else if (hasHostedAi()) {
       console.log("[generate-curriculum] Ollama unavailable. Using the hosted AI.")
       rawContent = await askHostedAi(
         [
