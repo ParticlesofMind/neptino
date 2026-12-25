@@ -42,9 +42,9 @@ const BAND = 24
 /** The A4 sheet a lesson is laid out on for a computer, as lesson-pages draws it. */
 export const SHEET = { width: PAGE.widthPx, height: PAGE.heightPx, inner: PAGE.widthPx - PAGE.margins.left - PAGE.margins.right }
 
-const STEP: LessonStep = { id: "book", title: "The way to the play", topic: "", objective: "Read a city from its pictures", block: "", areas: [] }
+const STEP: LessonStep = { id: "book", title: "", topic: "", objective: "", block: "", areas: [] }
 
-/** A card on a page of the Shakespeare course, at the size it really has on a computer. The sheet grows if the card needs more. */
+/** A card on a page of the Shakespeare course, at the size it really has on a computer. The sheet grows if the card needs more. The card stands alone: the part name that the first card of a part carries in a lesson is left off. */
 export function OnPage({ card, sideways = false }: { card: DroppedCard; sideways?: boolean }) {
   const width = sideways ? SHEET.height : SHEET.width
   const height = sideways ? SHEET.width : SHEET.height
@@ -57,7 +57,7 @@ export function OnPage({ card, sideways = false }: { card: DroppedCard; sideways
           <span className="shrink-0 text-muted-foreground">Nora Whitfield</span>
         </div>
         <div className="mx-auto w-full flex-1 py-6" style={{ width: inner }}>
-          <Framed card={card} part={0} step={STEP} topic="" />
+          <Framed card={card} part={null} step={STEP} topic="" />
         </div>
         <div className="flex shrink-0 items-center justify-between gap-6 border-t border-border px-5 font-sans text-sm text-muted-foreground" style={{ height: PAGE.margins.bottom - BAND }}>
           <span className="truncate">Across the river · Where he stood</span>
