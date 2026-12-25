@@ -13,6 +13,7 @@ test("uploading a csv roster persists students_overview", async ({ page }) => {
     await goToSection(page, "Students")
     await expect(page.getByText("alice.testington@example.com")).toBeVisible({ timeout: 10_000 })
 
+    await page.getByRole("button", { name: "Import", exact: true }).click()
     await page.getByTestId("roster-file-input").setInputFiles({
       name: "roster.csv",
       mimeType: "text/csv",
@@ -44,7 +45,7 @@ test("uploading a csv roster persists students_overview", async ({ page }) => {
     await page.reload()
     await goToSection(page, "Students")
     await expect(page.getByText("ada.roster@example.com")).toBeVisible({ timeout: 10_000 })
-    await expect(page.getByText("Remove or fix")).toHaveCount(0)
+    await expect(page.getByText("Check the email address")).toHaveCount(0)
   } finally {
     await deleteCourse(courseId)
   }

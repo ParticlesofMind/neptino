@@ -40,7 +40,7 @@ describe("parseRosterTable", () => {
 
   it("rejects the file when an email is invalid", () => {
     expect(parseRosterTable("Ada,Lovelace,not-an-email")).toEqual({
-      error: "Remove or fix 1 invalid email(s).",
+      error: "Check the email address on 1 line.",
     })
   })
 

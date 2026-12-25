@@ -1,5 +1,4 @@
 import { Suspense, lazy, type ComponentType } from "react"
-import type { CanvasPageConfig } from "@/lib/page-config"
 import type { CourseCreatedData } from "@/components/coursebuilder/builder-types"
 import { EssentialsSection } from "@/components/coursebuilder/sections/essentials-section"
 import { type SectionId, Placeholder } from "./page-section-registry"
@@ -14,16 +13,11 @@ const load = {
   context: () => import("@/components/coursebuilder/sections/context-section").then((m) => ({ default: m.ContextSection })),
   students: () => import("@/components/coursebuilder/sections/students-section").then((m) => ({ default: m.StudentsSection })),
   pedagogy: () => import("@/components/coursebuilder/sections/pedagogy-section").then((m) => ({ default: m.PedagogySection })),
-  interface: () => import("@/components/coursebuilder/sections/interface-section").then((m) => ({ default: m.InterfaceSection })),
   templates: () => import("@/components/coursebuilder/sections/templates-section").then((m) => ({ default: m.TemplatesSection })),
   schedule: () => import("@/components/coursebuilder/sections/schedule-section").then((m) => ({ default: m.ScheduleSection })),
   resources: () => import("@/components/coursebuilder/sections/resources-section").then((m) => ({ default: m.ResourcesSection })),
   curriculum: () => import("@/components/coursebuilder/sections/curriculum-section").then((m) => ({ default: m.CurriculumSection })),
   llm: () => import("@/components/coursebuilder/sections/llm-section").then((m) => ({ default: m.LLMSection })),
-  visibility: () => import("@/components/coursebuilder/sections/visibility-section").then((m) => ({ default: m.VisibilitySection })),
-  integrations: () => import("@/components/coursebuilder/sections/integrations-section").then((m) => ({ default: m.IntegrationsSection })),
-  communication: () => import("@/components/coursebuilder/sections/communication-section").then((m) => ({ default: m.CommunicationSection })),
-  "data-management": () => import("@/components/coursebuilder/sections/data-management-section").then((m) => ({ default: m.DataManagementSection })),
   advanced: () => import("@/components/coursebuilder/sections/advanced-section").then((m) => ({ default: m.AdvancedSection })),
 }
 const loadClassification = () => import("@/components/coursebuilder/sections/classification-section").then((m) => ({ default: m.ClassificationSection }))
@@ -70,8 +64,6 @@ export interface SectionContentProps {
   courseCreatedData: CourseCreatedData | null
   initialEssentials: CourseCreatedData | null
   courseId: string | null
-  pageConfig?: CanvasPageConfig | null
-  onPageConfigChange?: (cfg: CanvasPageConfig) => void
 }
 
 function ActiveSection({
@@ -80,8 +72,6 @@ function ActiveSection({
   courseCreatedData,
   initialEssentials,
   courseId,
-  pageConfig,
-  onPageConfigChange,
 }: SectionContentProps) {
   if (id === "essentials") {
     return <EssentialsSection onCourseCreated={onCourseCreated} initialData={initialEssentials} courseId={courseId} />
@@ -90,7 +80,7 @@ function ActiveSection({
     return <ClassificationSection courseCreatedData={courseCreatedData} courseId={courseId} />
   }
   if (id === "page-setup") {
-    return <PageSetupSection key={`${courseId ?? "new"}-${pageConfig?.pageCount ?? 1}`} courseId={courseId} initialConfig={pageConfig} onSaved={onPageConfigChange} />
+    return <PageSetupSection courseId={courseId} />
   }
   const Section = SECTIONS[id]
   return Section ? <Section courseId={courseId} /> : <Placeholder />

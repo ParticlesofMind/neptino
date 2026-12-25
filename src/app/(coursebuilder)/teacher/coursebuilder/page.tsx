@@ -32,17 +32,12 @@ const SECTION_SELECTS: Record<string, string[]> = {
   classification: ["classification_data"],
   pedagogy: ["course_layout"],
   templates: ["template_settings,curriculum_data"],
-  visibility: ["visibility_settings"],
-  integrations: ["integration_settings"],
-  communication: ["communication_settings"],
   "page-setup": ["generation_settings"],
-  interface: ["course_layout"],
   llm: ["generation_settings"],
   context: [
-    "id, updated_at, course_name, course_description, course_language, course_type, institution_id, institution, teacher_id, generation_settings, classification_data, students_overview, schedule_settings, curriculum_data, course_layout, template_settings, visibility_settings, integration_settings, communication_settings",
+    "id, updated_at, course_name, course_description, course_language, course_type, institution_id, institution, teacher_id, generation_settings, classification_data, students_overview, schedule_settings, curriculum_data, course_layout, template_settings",
   ],
   resources: ["generation_settings"],
-  "data-management": ["generation_settings,curriculum_data,template_settings"],
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -64,7 +59,6 @@ function CourseBuilderPageInner() {
     courseId,
     courseCreatedData,
     initialEssentials,
-    pageConfig, setPageConfig,
     loadingCourse,
     accessError,
     flashSectionId,
@@ -163,8 +157,6 @@ function CourseBuilderPageInner() {
                     courseCreatedData={courseCreatedData}
                     initialEssentials={initialEssentials}
                     courseId={courseId}
-                    pageConfig={pageConfig}
-                    onPageConfigChange={setPageConfig}
                   />
                 )}
               </main>

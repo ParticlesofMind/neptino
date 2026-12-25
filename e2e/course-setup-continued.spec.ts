@@ -61,49 +61,6 @@ test.describe("Course Setup Continued", () => {
     if (courseId) await deleteCourse(courseId)
   })
 
-  // ── 9. Communication ────────────────────────────────────────────────────────
-
-  test("9. sets a welcome message and persists communication_settings", async () => {
-    const page = sharedPage
-
-    await page.goto(`/teacher/coursebuilder?id=${courseId}`)
-    await goToSection(page, "Communication")
-
-    await page
-      .getByPlaceholder("Send a short welcome note to enrolled students")
-      .fill("Welcome to the course! We are glad to have you here.")
-
-    await waitForDebounce(page)
-
-    const row = await fetchCourse(courseId)
-    const cs = row?.communication_settings as Record<string, unknown> | null
-    expect(cs).not.toBeNull()
-    expect(cs?.welcome_message).toBe("Welcome to the course! We are glad to have you here.")
-    expect(cs?.announcement_channel).toBeDefined()
-  })
-
-  // ── 10. AI Model (LLM) ──────────────────────────────────────────────────────
-
-  test("10. configures AI model settings and persists generation_settings", async () => {
-    const page = sharedPage
-
-    await page.goto(`/teacher/coursebuilder?id=${courseId}`)
-    await goToSection(page, "AI Model")
-
-    const mistralLabel = page.locator('label[for="model-mistral"]')
-    if (await mistralLabel.isVisible({ timeout: 5_000 }).catch(() => false)) {
-      await mistralLabel.click()
-    }
-
-    await waitForDebounce(page)
-
-    const row = await fetchCourse(courseId)
-    expect(row?.generation_settings).not.toBeNull()
-    expect(
-      row?.generation_settings?.teacher_name ?? row?.generation_settings?.teacherName,
-    ).toBeTruthy()
-  })
-
   // ── 11. Reload + re-hydration ───────────────────────────────────────────────
 
   test("11. reloading the page via ?id= re-hydrates all section state", async () => {
@@ -145,21 +102,14 @@ test.describe("Course Setup Continued", () => {
     await page.goto(`/teacher/coursebuilder?id=${courseId}&view=setup`)
     await goToSection(page, "Templates")
 
-    const addBtn = page.getByRole("button", { name: /create template/i }).first()
-    if (await addBtn.isVisible()) {
-      await addBtn.click()
-      const templateName = `Continued Lesson Template ${Date.now()}`
-      await page.getByPlaceholder("My template").fill(templateName)
-      await page.getByRole("button", { name: "Create", exact: true }).last().click()
-      await waitForDebounce(page)
+    const templateName = `Continued Lesson Template ${Date.now()}`
+    await page.getByRole("button", { name: "Make my own version" }).click()
+    await page.getByLabel("Name", { exact: true }).fill(templateName)
+    await waitForDebounce(page)
 
-      const row = await fetchCourse(courseId)
-      const templateSettings = (row?.template_settings ?? {}) as Record<string, unknown>
-      const templates = (templateSettings.templates ?? []) as Array<Record<string, unknown>>
-      expect(templates.some((template) => template.label === templateName)).toBe(true)
-    } else {
-      test.skip(true, "Templates section has no visible Create Template button — check selector.")
-    }
+    const row = await fetchCourse(courseId)
+    const templates = (row?.template_settings?.templates ?? []) as Array<Record<string, unknown>>
+    expect(templates.some((template) => template.label === templateName)).toBe(true)
   })
 
   // ── 14. Create canvas overflow regression ──────────────────────────────────

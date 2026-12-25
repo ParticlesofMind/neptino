@@ -43,9 +43,3 @@ The column was introduced in `20260202000000_add_course_subtitle_column.sql`. An
 ## [GAP-6] `course_type` CHECK constraint not validated client-side
 
 The DB enforces `CHECK (course_type IN ('In-person','Online','Hybrid'))`. The UI only offers those three values today but there is no client-side guard against future additions landing before a DB migration.
-
----
-
-## [GAP-7] `visibility_settings.public_discovery` key name mismatch
-
-`VisibilitySection` reads the DB key as `public_discovery` but writes state into `publicDiscovery`. The load uses `visibility.public_discovery` (correct) and the save uses `public_discovery` (correct). These are consistent, but the React state name differs from the DB key — minor confusion risk.
