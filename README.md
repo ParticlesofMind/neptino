@@ -58,6 +58,8 @@ The app will be available at [http://localhost:3000](http://localhost:3000).
 |---|---|
 | `npm run dev` | Start Next.js dev server |
 | `npm run build` | Production build |
+| `npm run cf:build` | Build for Cloudflare Workers, where the site is hosted |
+| `npm run cf:preview` | Run the Cloudflare build locally |
 | `npm run test` | Run Vitest unit tests |
 | `npm run test:watch` | Vitest in watch mode |
 | `npm run test:coverage` | Tests with coverage report |
