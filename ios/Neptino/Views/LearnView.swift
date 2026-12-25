@@ -60,10 +60,11 @@ struct AddressLine: View {
     let title: String
     var isHere = false
     var symbol: String?
+    @ScaledMetric private var column = 48.0
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(address.text).monospacedDigit().foregroundStyle(isHere ? Color.here : .quiet).frame(minWidth: 48, alignment: .leading)
+            Text(address.text).monospacedDigit().foregroundStyle(isHere ? Color.here : .quiet).frame(minWidth: min(column, 78), alignment: .leading)
             Text(title).foregroundStyle(Color.ink).frame(maxWidth: .infinity, alignment: .leading)
             if let symbol { Image(systemName: symbol).foregroundStyle(Color.ink) }
         }

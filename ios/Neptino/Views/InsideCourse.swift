@@ -128,6 +128,8 @@ private struct Contents: View {
     let go: (Address) -> Void
     @State private var open: Int?
 
+    @ScaledMetric private var column = 48.0
+
     var body: some View {
         ScrollViewReader { reader in
             ScrollView {
@@ -153,7 +155,7 @@ private struct Contents: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack(spacing: 0) {
                 IconButton("Leave the course", systemImage: "xmark", action: leave)
-                Text(outline?.name ?? "").font(.headline).lineLimit(1).padding(.leading, 16).frame(maxWidth: .infinity, alignment: .leading)
+                Text(outline?.name ?? "").font(.headline).lineLimit(2).minimumScaleFactor(0.6).padding(.leading, 16).frame(maxWidth: .infinity, alignment: .leading)
                 if let outline, !outline.isPreview { KeepButton(outline: outline) }
             }
             .padding(.horizontal, 4).background(Color.paper)
@@ -167,7 +169,7 @@ private struct Contents: View {
         let isOpen = open == lesson.order
         Button { withAnimation(.smooth(duration: 0.25)) { open = isOpen ? nil : lesson.order } } label: {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text("\(lesson.order)").monospacedDigit().foregroundStyle(here?.order == lesson.order ? Color.here : .quiet).frame(minWidth: 48, alignment: .leading)
+                Text("\(lesson.order)").monospacedDigit().foregroundStyle(here?.order == lesson.order ? Color.here : .quiet).frame(minWidth: min(column, 78), alignment: .leading)
                 Text(lesson.title).fontWeight(isOpen ? .semibold : .regular).frame(maxWidth: .infinity, alignment: .leading)
                 if !isOpen { HStack(spacing: 4) { ForEach(lesson.parts.indices, id: \.self) { PartDot(part: lesson.parts[$0], size: 7) } }.padding(.leading, 12) }
             }

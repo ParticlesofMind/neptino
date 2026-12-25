@@ -227,11 +227,11 @@ function Panel({ talk, thinking, problem, input, isTask, onInput, onAsk, onClose
       style={place}
       className="fixed inset-x-0 bottom-0 z-40 flex max-h-[60dvh] flex-col border-t border-foreground bg-background pb-[env(safe-area-inset-bottom,0px)] text-foreground outline-none animate-fade-in sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-96 sm:border sm:pb-0"
     >
-      <div className="flex items-start gap-3 pl-5 pr-2 pt-2">
-        <p className={`min-w-0 flex-1 pt-2.5 leading-snug [overflow-wrap:anywhere] ${words ? "font-voice text-xl" : "font-sans text-[15px] font-semibold"}`}>{words ? (words.length > 90 ? `${words.slice(0, 90).trimEnd()}…` : words) : "Atlas"}</p>
+      <div className="flex items-start gap-3 pl-5 pr-2 pt-2 paper:pl-4">
+        <p className={`min-w-0 flex-1 pt-2.5 leading-snug [overflow-wrap:anywhere] ${words ? "font-voice text-xl paper:font-sans paper:font-semibold" : "font-sans text-[15px] font-semibold"}`}>{words ? (words.length > 90 ? `${words.slice(0, 90).trimEnd()}…` : words) : "Atlas"}</p>
         <button type="button" aria-label="Close Atlas" onClick={onClose} className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"><X aria-hidden className="h-5 w-5" /></button>
       </div>
-      <div role="log" aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 pb-1 pt-1 text-[17px] leading-relaxed">
+      <div role="log" aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-5 pb-1 paper:px-4 pt-1 text-[17px] leading-relaxed">
         {turns.map((turn, index) => (
           <p key={index} className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${turn.role === "user" ? "text-muted-foreground" : ""}`}>
             <span className="sr-only">{turn.role === "user" ? "You: " : "Atlas: "}</span>
@@ -245,14 +245,14 @@ function Panel({ talk, thinking, problem, input, isTask, onInput, onAsk, onClose
         )}
         <div ref={end} />
       </div>
-      <form className="flex items-end gap-1 px-3 pt-2" onSubmit={(event) => { event.preventDefault(); send() }}>
+      <form className="flex items-end gap-1 px-3 pt-2 paper:px-4" onSubmit={(event) => { event.preventDefault(); send() }}>
         <Textarea
           aria-label="Ask Atlas"
           rows={1}
           value={input}
           maxLength={2000}
           placeholder="Ask"
-          className="max-h-32 min-h-11 rounded-none border-0 border-b border-input bg-transparent px-2 text-base shadow-none [field-sizing:content] focus-visible:border-foreground focus-visible:ring-0"
+          className="max-h-32 min-h-11 rounded-none border-0 border-b border-input bg-transparent px-2 text-base paper:px-0 shadow-none [field-sizing:content] focus-visible:border-foreground focus-visible:ring-0"
           onChange={(event) => onInput(event.target.value)}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return
@@ -263,7 +263,7 @@ function Panel({ talk, thinking, problem, input, isTask, onInput, onAsk, onClose
         {inApp() && !input && <Button variant="ghost" className="h-11 shrink-0" disabled={thinking} onClick={() => void listenInApp().then((heard) => { if (heard) onAsk(heard) })}>Speak</Button>}
         {input.trim() && <Button type="submit" variant="ghost" className="h-11 shrink-0" disabled={thinking}>Ask</Button>}
       </form>
-      <p className="px-5 pb-3 pt-1.5 font-sans text-[13px] text-muted-foreground">Atlas is a program and can be wrong. Nothing here is saved.</p>
+      <p className="px-5 pb-3 pt-1.5 paper:px-4 font-sans text-[13px] text-muted-foreground">Atlas is a program and can be wrong. Nothing here is saved.</p>
     </div>
   )
 }
