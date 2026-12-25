@@ -36,7 +36,11 @@ const EDGE_TO_EDGE = new Set<string>(["scene"])
 
 /** Folio: a card's name is a small running label, never a heading. The instruction, in italic, is what leads. */
 export const LABEL_CLASS = "font-sans text-[0.72em] font-normal uppercase leading-snug tracking-[0.08em] text-muted-foreground [overflow-wrap:anywhere]"
-export const LEAD_CLASS = "max-w-[34em] whitespace-pre-wrap text-[1.2em] font-normal italic leading-[1.35] [text-wrap:pretty] [overflow-wrap:anywhere] pages:text-[1.1em]!"
+export const LEAD_CLASS = "max-w-[34em] whitespace-pre-wrap text-[1.2em] font-normal italic leading-[1.35] [text-wrap:pretty] [overflow-wrap:anywhere] pages:text-[0.95em]! pages:leading-[1.4]!"
+/** On a page the label and the instruction sit in a margin column beside the material, like notes in a book. On a phone they stack. */
+const MARGIN_GRID = "pages:grid-cols-[8.5rem_minmax(0,1fr)] pages:gap-x-6 pages:gap-y-2.5"
+const MARGIN_CLASS = "grid gap-2 pages:pt-1"
+const MAIN_CLASS = "grid min-w-0 gap-3 pages:col-start-2 pages:gap-2.5"
 /** A scene runs to the edges of a phone. */
 const EDGE_CLASS = "-mx-4 overflow-hidden sm:mx-0"
 
@@ -61,9 +65,9 @@ export function LessonCard({ card }: { card: DroppedCard }) {
   if (taskKind(card)) return <TaskCard card={card} />
   const title = showsTitle(card) && <h3 className={LABEL_CLASS}>{materialTitle(card)}</h3>
   return (
-    <Arriving card={card} label={materialTitle(card)} className="take @container grid gap-3 pages:gap-2.5">
-      {title}
-      {card.cardType === "text" ? <div className="max-w-[62ch]"><Material card={card} /></div> : <Material card={card} />}
+    <Arriving card={card} label={materialTitle(card)} className={`take @container grid gap-3 ${MARGIN_GRID}`}>
+      {title && <div className={MARGIN_CLASS}>{title}</div>}
+      <div className={MAIN_CLASS}>{card.cardType === "text" ? <div className="max-w-[62ch]"><Material card={card} /></div> : <Material card={card} />}</div>
     </Arriving>
   )
 }
@@ -119,10 +123,13 @@ function TaskCard({ card }: { card: DroppedCard }) {
   }
 
   return (
-    <Arriving card={card} label={materialTitle(card)} className={`put @container grid gap-3 pages:gap-2.5 ${EDGE_TO_EDGE.has(card.cardType) ? `edge ${EDGE_CLASS}` : ""}`}>
-      <h3 className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : LABEL_CLASS}>{materialTitle(card)}</h3>
-      {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`${LEAD_CLASS} ${prompt.length > 220 ? "text-[1.05em]! not-italic" : ""}`}>{prompt}</p>}
-      <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-2 pages:mt-1"}>
+    <Arriving card={card} label={materialTitle(card)} className={`put @container grid gap-3 ${EDGE_TO_EDGE.has(card.cardType) ? `edge ${EDGE_CLASS}` : MARGIN_GRID}`}>
+      <div className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : MARGIN_CLASS}>
+        <h3 className={LABEL_CLASS}>{materialTitle(card)}</h3>
+        {prompt && <p className={`${LEAD_CLASS} ${prompt.length > 220 ? "text-[1.05em]! not-italic pages:text-[0.9em]!" : ""}`}>{prompt}</p>}
+      </div>
+      <div className={EDGE_TO_EDGE.has(card.cardType) ? "grid gap-3" : MAIN_CLASS}>
+      <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-2 pages:mt-0"}>
         <Activity
           courseId={lesson.courseId}
           card={card}
@@ -169,6 +176,8 @@ function TaskCard({ card }: { card: DroppedCard }) {
           )}
         </div>
       )}
+
+      </div>
 
       <Dialog
         open={confirming}

@@ -144,7 +144,7 @@ export function Picture({ content }: ViewerProps) {
           </div>
         </div>
         {spots.length > 0 && (
-          <div className="flex min-h-44 flex-col gap-5 pt-4 @4xl:justify-between @4xl:pl-6 @4xl:pt-0">
+          <div className="flex flex-col gap-5 pt-4 @4xl:min-h-44 @4xl:justify-between @4xl:pl-6 @4xl:pt-0">
             <div aria-live="polite" key={spot} className="animate-fade-up">
               {current ? (
                 <>
