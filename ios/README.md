@@ -42,3 +42,29 @@ Mac whose Xcode is signed in to the developer account, from this folder:
       -archivePath build/Neptino.xcarchive DEVELOPMENT_TEAM=3FLD9UYVVR -allowProvisioningUpdates
     xcodebuild -exportArchive -archivePath build/Neptino.xcarchive \
       -exportOptionsPlist ExportOptions.plist -exportPath build/export -allowProvisioningUpdates
+
+## Five things to try first on a real iPhone
+
+The simulator can't show these properly: it has no voice, no real finger and no real AI answers.
+The lessons are those of "Shakespeare in Love". Allow the microphone and speech recognition when
+iOS asks.
+
+1. **"Hey Atlas", by voice.** Switch it on under You. Say "Hey Atlas" there, then ask something.
+   - Good: Atlas opens, listens, answers aloud, and listens again.
+   - Then open a lesson, leave it, and say the name again. It should still hear you.
+   - The orange dot at the top of the screen should go out when you leave the app.
+2. **Holding a word.** In lesson 5, hold a word of the poem, then choose Atlas in the menu.
+   - Good: a short answer about that word in that line, with no praise and no greeting.
+3. **A film.** In lesson 3, open "Listen" and play the film.
+   - Good: the film turns sideways by itself and fills the screen. Closing it brings you back to
+     the same card, upright.
+4. **Drawing.** In lesson 5, open "The recipe" and go on to "Draw her".
+   - Good: the pen is ready, a line follows your finger, and the page stays still.
+   - Hand it in, leave, and come back. The drawing should still be there.
+5. **Atlas on a comment.** This takes two accounts: a teacher who has commented on a piece of
+   work, and the student who handed it in. As the student, hold the comment under Feedback and
+   choose "Ask Atlas about this comment".
+   - Good: Atlas says in plain words what the teacher asks for, and where to look first.
+   - From build 8 on, Atlas also sees the task itself.
+
+When something goes wrong, note the build number (the TestFlight app shows it), the lesson, and what you did just before.
