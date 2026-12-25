@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { BookOpen, Building2, GraduationCap, type LucideIcon } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
+import { useBotCheck } from '@/components/auth/bot-check'
 import { PublicShell } from '@/components/layout/public-shell'
 import { AuthErrorBanner, AuthInput, AuthSelect, AuthSubmitButton } from '@/components/ui/auth-primitives'
 import { buttonVariants } from '@/components/ui/button'
@@ -15,6 +16,7 @@ import {
   type SignupIntent,
 } from '@/lib/institutions/core'
 import { resolvePostAuthDestination } from '@/lib/institutions/client'
+import { meetsMinimumAge, MINIMUM_AGE, TERMS_VERSION } from '@/lib/legal/config'
 
 type PublicSignupIntent = Exclude<SignupIntent, 'join_course'>
 
@@ -110,6 +112,8 @@ export default function SignupPage() {
   const [inviteToken, setInviteToken] = useState<string | null>(null)
   const [hasJoinContext, setHasJoinContext] = useState(false)
   const [password, setPassword] = useState('')
+  const [birthDate, setBirthDate] = useState('')
+  const botCheck = useBotCheck()
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -126,7 +130,7 @@ export default function SignupPage() {
       const next = params.get('next')
       const requestedIntent = params.get('intent')
       const token = params.get('invite_token') ?? params.get('token')
-      const safeNext = next?.startsWith('/') ? next : null
+      const safeNext = next?.startsWith('/') && !next.startsWith('//') ? next : null
       const joinContext = requestedIntent === 'join_course' || safeNext?.startsWith('/join/') === true || Boolean(token?.trim())
 
       setNextPath(safeNext)
@@ -157,6 +161,16 @@ export default function SignupPage() {
       return
     }
 
+    const oldEnough = meetsMinimumAge(birthDate)
+    if (oldEnough === null) {
+      setError('Enter your date of birth.')
+      return
+    }
+    if (!oldEnough) {
+      setError(`You need to be at least ${MINIMUM_AGE} to create an account. Ask your teacher how you can take part.`)
+      return
+    }
+
     if (!intent) {
       setError('Choose Student, Teacher, or Admin to continue.')
       return
@@ -183,6 +197,7 @@ export default function SignupPage() {
         email,
         password,
         options: {
+          captchaToken: botCheck.captchaToken,
           emailRedirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath ?? '/')}`,
           data: {
             first_name: firstName,
@@ -192,10 +207,12 @@ export default function SignupPage() {
             institution_name: provisioning.institutionName,
             institution_type: provisioning.institutionType,
             invite_token: inviteToken,
+            terms_version: TERMS_VERSION,
           },
         },
       })
 
+      botCheck.reset()
       if (error) {
         setError(error.message)
         setLoading(false)
@@ -411,7 +428,25 @@ export default function SignupPage() {
                 </div>
               </div>
 
-              <AuthSubmitButton loading={loading} loadingLabel="Creating account…" disabled={!intent}>
+              <div>
+                <label htmlFor="birth-date" className="mb-1.5 block text-xs font-medium text-muted-foreground">Date of birth</label>
+                <AuthInput
+                  id="birth-date"
+                  type="date"
+                  paddingLeft="pl-4"
+                  value={birthDate}
+                  onChange={(e) => setBirthDate(e.target.value)}
+                  required
+                  disabled={loading}
+                  autoComplete="bday"
+                  aria-describedby="birth-date-note"
+                />
+                <p id="birth-date-note" className="mt-1.5 text-xs text-muted-foreground">Used once to check your age. It is not stored.</p>
+              </div>
+
+              {botCheck.widget}
+
+              <AuthSubmitButton loading={loading} loadingLabel="Creating account…" disabled={!intent || !botCheck.ready}>
                 {hasJoinContext
                   ? 'Create Account'
                   : intent === 'setup_institution'
@@ -424,7 +459,7 @@ export default function SignupPage() {
               </AuthSubmitButton>
 
               <p className="text-xs text-muted-foreground/60 leading-relaxed text-center">
-                By clicking Create Account, you are creating a Neptino account and you agree to Neptino&apos;s{' '}
+                By creating an account, you agree to Neptino&apos;s{' '}
                 <a href="/terms" className="text-primary hover:text-primary/80 transition-colors duration-150 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary/60">Terms of Use</a>
                 {' '}and{' '}
                 <a href="/privacy" className="text-primary hover:text-primary/80 transition-colors duration-150 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary/60">Privacy Policy</a>.
