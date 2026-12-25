@@ -20,30 +20,35 @@ export function Choice({ card, response, onChange, readOnly, marks }: ActivityPr
   const picked = options.find((option) => option.text === chosen)
 
   return (
-    <div className="space-y-2.5" role="radiogroup" aria-label="Answers">
-      {options.map((option, index) => {
-        const isChosen = option.text === chosen
-        return (
-          <label
-            key={`${option.text}-${index}`}
-            className={`flex min-h-12 items-center gap-3 rounded-xl border px-4 py-3 text-base leading-snug transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${
-              isChosen ? "border-primary bg-accent" : "border-border bg-background"
-            } ${readOnly ? "" : "cursor-pointer hover:border-foreground/25"}`}
-          >
-            <input
-              type="radio"
-              name={name}
-              checked={isChosen}
-              disabled={readOnly}
-              onChange={() => onChange(isTrueFalse ? { isTrue: option.text === "True" } : { choice: option.text })}
-              className="h-5 w-5 shrink-0 accent-primary"
-            />
-            <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{option.text}</span>
-            {marks && (isChosen || option.correct) && <Mark correct={Boolean(option.correct)} />}
-          </label>
-        )
-      })}
-      {marks && picked?.feedback && <p className="rounded-xl bg-muted px-4 py-3 text-[15px] leading-relaxed">{picked.feedback}</p>}
+    <div>
+      <div className={isTrueFalse ? "grid grid-cols-2 gap-2.5" : `grid gap-2.5 ${options.length % 2 === 0 && options.every(({ text }) => text.length < 60) ? "@3xl:grid-cols-2" : ""}`} role="radiogroup" aria-label="Answers">
+        {options.map((option, index) => {
+          const isChosen = option.text === chosen
+          const look = marks
+            ? option.correct ? "border-[#2e6b4a] bg-[#e4f2e9] text-[#173d29]" : isChosen ? "border-[#8a3030] bg-[#faeaea] text-[#5c1f1f]" : "border-transparent text-muted-foreground"
+            : isChosen ? "border-foreground bg-foreground text-background" : "border-border bg-background"
+          return (
+            <label
+              key={`${option.text}-${index}`}
+              className={`flex items-center gap-4 rounded-xl border-2 px-4 leading-snug transition-[background-color,border-color,color,transform] duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary @2xl:px-6 ${
+                isTrueFalse ? "min-h-28 justify-center text-2xl font-semibold" : "min-h-16 py-4 text-lg @2xl:text-xl"
+              } ${look} ${readOnly ? "" : `cursor-pointer active:scale-[0.99] ${isChosen ? "" : "hover:border-foreground/40"}`}`}
+            >
+              <input
+                type="radio"
+                name={name}
+                checked={isChosen}
+                disabled={readOnly}
+                onChange={() => onChange(isTrueFalse ? { isTrue: option.text === "True" } : { choice: option.text })}
+                className="sr-only"
+              />
+              <span className={`min-w-0 [overflow-wrap:anywhere] ${isTrueFalse ? "" : "flex-1"}`}>{option.text}</span>
+              {marks && (isChosen || option.correct) && <Mark correct={Boolean(option.correct)} />}
+            </label>
+          )
+        })}
+      </div>
+      {marks && picked?.feedback && <p className="mt-5 max-w-[60ch] animate-fade-up text-lg leading-relaxed">{picked.feedback}</p>}
     </div>
   )
 }
