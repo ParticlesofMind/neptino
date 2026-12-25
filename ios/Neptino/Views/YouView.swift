@@ -13,7 +13,7 @@ struct YouView: View {
         var id: Self { self }
         var title: String {
             switch self {
-            case .account: "Your data and account"; case .schools: "Your schools"; case .admin: "Administration"; case .privacy: "Privacy"; case .terms: "Terms"
+            case .account: "Your data and account"; case .schools: "Your schools"; case .admin: "People"; case .privacy: "Privacy"; case .terms: "Terms"
             }
         }
     }

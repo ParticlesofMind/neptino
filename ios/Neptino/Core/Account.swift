@@ -17,7 +17,8 @@ final class Account {
     private(set) var hasSeveralSchools = false
     /// The schools the person belongs to. Programs are theirs.
     private(set) var schools: [String] = []
-    var isAdmin: Bool { ["admin", "owner"].contains(person?.role ?? "") }
+    /// Runs a school, and so manages its people.
+    private(set) var isAdmin = false
     /// Set when the first load has no connection and nothing is saved yet.
     private(set) var problem: Problem?
 
@@ -45,6 +46,8 @@ final class Account {
             self.person = latest
             self.schools = Array(Set(schools.compactMap(\.institutionId))).sorted()
             hasSeveralSchools = self.schools.count > 1
+            let managers: Set = ["admin", "owner"]
+            isAdmin = schools.contains { managers.contains($0.role) }
             let staff: Set = ["teacher", "admin", "owner"]
             let teaches = staff.contains(latest?.role ?? "") || schools.contains { staff.contains($0.role) }
             if self.teaches != teaches { self.teaches = teaches }

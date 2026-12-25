@@ -71,7 +71,6 @@ function isCompatibleWithTemplate(spec: { cardType: CardType; group: CardGroup }
   const hasLearnerWork = hasScoring || blocks.includes("assignment")
   const hasContentSurface = blocks.some((block) => block === "content" || block === "resources" || block === "assignment" || block === "scoring")
 
-  if (spec.cardType === "interactive") return hasScoring
   if (spec.group === "compositions") return hasLearnerWork || hasContentSurface
   return true
 }
@@ -414,10 +413,7 @@ export function MakePanel() {
   const visibleSpecs = useMemo<MakePanelSidebarItem[]>(() => {
     if (activeGroup !== "compositions") return templateFilteredSpecs
 
-    // The other composition cards are reached through a preset that contains them.
-    const customCompositionSpecs = templateFilteredSpecs.filter((spec) => (
-      spec.group === "compositions" && (spec.subgroup === "layout-templates" || spec.subgroup === "simulation")
-    ))
+    const customCompositionSpecs = templateFilteredSpecs.filter((spec) => spec.group === "compositions")
     const compatiblePresetSpecs = compositionPresetSpecs.filter((spec) => isCompatibleWithTemplate(spec, templateContext))
     return [...compatiblePresetSpecs, ...customCompositionSpecs]
   }, [activeGroup, compositionPresetSpecs, templateContext, templateFilteredSpecs])

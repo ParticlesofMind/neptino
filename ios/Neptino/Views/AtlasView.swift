@@ -511,7 +511,6 @@ private struct EntryView: View {
     }
 }
 
-/// Bringing in material from outside sources is still the site's own page.
 /// The site's source review: what was brought in, waiting to be checked and let into the Atlas.
 private struct SourceReviewView: View {
     var body: some View {
@@ -523,6 +522,7 @@ private struct SourceReviewView: View {
     }
 }
 
+/// Bringing in material from outside sources is still the site's own page.
 private struct SourcesView: View {
     var body: some View {
         PageHost(url: Site.page("/teacher/atlas?bring=1")) { page in
