@@ -2,13 +2,10 @@
 
 import { useRef, useState, type ReactNode } from "react"
 
-import {
-  MAKE_BLUE_ACTIVE,
-  MAKE_BLUE_ACTIVE_SOFT,
-  MAKE_BLUE_BUTTON,
-  MAKE_BLUE_INPUT_FOCUS,
-  MAKE_BLUE_TEXT,
-} from "../make-theme"
+import { buttonVariants } from "@/components/ui/button"
+import { CONTROL_CLASS, CONTROL_HEIGHT_CLASS } from "@/components/ui/control-styles"
+import { cn } from "@/lib/utils"
+import { MAKE_BLUE_ACTIVE, MAKE_BLUE_ACTIVE_SOFT, MAKE_BLUE_TEXT } from "../make-theme"
 import { SectionLabel } from "./studio-input-primitives"
 
 export interface SegmentOption<T extends string = string> {
@@ -22,9 +19,9 @@ type SegmentVariant = "dark" | "blue" | "teal" | "amber" | "violet"
 const SEGMENT_ACTIVE: Record<SegmentVariant, string> = {
   dark: MAKE_BLUE_ACTIVE_SOFT,
   blue: MAKE_BLUE_ACTIVE_SOFT,
-  teal: "bg-[#00ccb3] text-white",
-  amber: "bg-[#a89450] text-white",
-  violet: "bg-[#6b8fc4] text-white",
+  teal: MAKE_BLUE_ACTIVE_SOFT,
+  amber: MAKE_BLUE_ACTIVE_SOFT,
+  violet: MAKE_BLUE_ACTIVE_SOFT,
 }
 
 interface StudioSegmentProps<T extends string = string> {
@@ -44,8 +41,7 @@ export function StudioSegment<T extends string = string>({
   variant = "dark",
   size = "sm",
 }: StudioSegmentProps<T>) {
-  const pad = size === "xs" ? "px-2 py-1.5" : size === "sm" ? "px-2.5 py-1.5" : "px-3 py-2"
-  const text = size === "xs" ? "text-[10px]" : size === "sm" ? "text-[10px]" : "text-[11px]"
+  const pad = size === "xs" ? "px-2" : "px-3"
   const activeClass = SEGMENT_ACTIVE[variant]
   const useGrid = options.length >= 4
 
@@ -53,7 +49,7 @@ export function StudioSegment<T extends string = string>({
     <div className="space-y-1.5">
       {label && <SectionLabel>{label}</SectionLabel>}
       <div className={[
-        "overflow-hidden rounded-md border border-neutral-200 bg-neutral-50",
+        "overflow-hidden rounded-lg border border-input bg-border",
         useGrid ? "grid grid-cols-2 gap-px p-px sm:grid-cols-3" : "flex",
       ].join(" ")}>
         {options.map((opt, i) => {
@@ -62,11 +58,12 @@ export function StudioSegment<T extends string = string>({
             <button
               key={opt.value}
               type="button"
+              aria-pressed={active}
               onClick={() => onChange(opt.value)}
               className={[
-                `flex flex-1 items-center justify-center gap-1.5 font-bold uppercase tracking-wider transition-all ${pad} ${text}`,
-                active ? activeClass : "bg-white text-neutral-500 hover:bg-neutral-50 hover:text-neutral-700",
-                !useGrid && i > 0 ? "border-l border-neutral-200" : "",
+                `flex min-h-10 flex-1 cursor-pointer items-center justify-center gap-1.5 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary pointer-coarse:min-h-11 ${pad}`,
+                active ? activeClass : "bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
+                !useGrid && i > 0 ? "border-l border-input" : "",
               ].join(" ")}
             >
               {opt.icon}
@@ -110,13 +107,13 @@ export function StudioDropZone({ onDrop, accept, label, hint, icon, compact = fa
         "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed transition-all",
         compact ? "py-2.5" : "gap-2 py-5",
         dragging
-          ? "border-[#9eb9da] bg-[#dbe8f6]/50"
+          ? "border-primary bg-accent"
           : "border-neutral-200 bg-neutral-50 hover:border-neutral-300 hover:bg-white",
       ].join(" ")}
     >
       {icon && <span className={dragging ? MAKE_BLUE_TEXT : "text-neutral-300"}>{icon}</span>}
-      {label && <p className="text-[12px] font-medium text-neutral-600">{label}</p>}
-      {hint && <p className="text-[10px] text-neutral-400">{hint}</p>}
+      {label && <p className="font-sans text-sm font-medium text-foreground">{label}</p>}
+      {hint && <p className="font-sans text-[13px] text-muted-foreground">{hint}</p>}
       <input
         ref={inputRef}
         type="file"
@@ -159,11 +156,11 @@ export function StudioUrlInput({
     <div className="space-y-1.5">
       {label && (
         <div className="flex items-center gap-1.5">
-          {icon && <span className="flex items-center text-neutral-400">{icon}</span>}
+          {icon && <span className="flex items-center text-muted-foreground">{icon}</span>}
           <SectionLabel>{label}</SectionLabel>
         </div>
       )}
-      <div className="flex items-stretch gap-0 overflow-hidden rounded-md border border-neutral-200">
+      <div className="flex items-stretch gap-2">
         <input
           ref={inputRef}
           type="text"
@@ -175,17 +172,17 @@ export function StudioUrlInput({
           }}
           onBlur={(e) => onCommit(e.currentTarget.value)}
           onKeyDown={(e) => e.key === "Enter" && onCommit(e.currentTarget.value)}
-          className={`min-h-9 min-w-0 flex-1 bg-neutral-50/80 px-2.5 py-2 text-[12px] text-neutral-800 placeholder:text-neutral-400 outline-none transition-all ${MAKE_BLUE_INPUT_FOCUS}`}
+          className={cn(CONTROL_CLASS, CONTROL_HEIGHT_CLASS, "min-w-0 flex-1 px-3")}
         />
         <button
           type="button"
           onClick={() => onCommit(inputRef.current?.value ?? value)}
-          className="h-9 shrink-0 border-l border-neutral-200 bg-white px-3 py-2 text-[10px] font-semibold text-neutral-700 transition-colors hover:bg-neutral-50"
+          className={buttonVariants({ variant: "outline" })}
         >
           {buttonLabel}
         </button>
       </div>
-      {hint && <p className="text-[10px] text-neutral-400">{hint}</p>}
+      {hint && <p className="font-sans text-[13px] text-muted-foreground">{hint}</p>}
     </div>
   )
 }
@@ -211,7 +208,7 @@ export function StudioPillGroup<T extends string = string>({
   return (
     <div className="space-y-1.5">
       {label && <SectionLabel>{label}</SectionLabel>}
-      <div className="flex max-h-28 flex-wrap gap-1 overflow-y-auto pr-1">
+      <div className="flex flex-wrap gap-2">
         {options.map((opt) => {
           const active = opt.value === value
           return (
@@ -220,8 +217,8 @@ export function StudioPillGroup<T extends string = string>({
               type="button"
               onClick={() => onChange(opt.value)}
               className={[
-                "rounded-md border px-2 py-1 text-[10px] font-semibold transition-all",
-                active ? MAKE_BLUE_ACTIVE : "border-neutral-200 bg-neutral-50 text-neutral-500 hover:bg-white hover:text-neutral-700",
+                "min-h-9 cursor-pointer rounded-lg border px-3 font-sans text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11",
+                active ? MAKE_BLUE_ACTIVE : "border-border text-foreground hover:bg-muted",
               ].join(" ")}
             >
               {opt.label}
@@ -247,15 +244,16 @@ export function StudioIconButton({ onClick, active, title, children, danger, sma
     <button
       type="button"
       title={title}
+      aria-label={title}
       onClick={onClick}
       className={[
         "flex items-center justify-center rounded-md transition-colors",
-        small ? "h-6 w-6" : "h-7 w-7",
+        small ? "h-8 w-8 pointer-coarse:h-11 pointer-coarse:w-11" : "h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11",
         active
           ? MAKE_BLUE_ACTIVE_SOFT
           : danger
-            ? "text-neutral-400 hover:bg-destructive/10 hover:text-destructive"
-            : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700",
+            ? "text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            : "text-muted-foreground hover:bg-neutral-100 hover:text-neutral-700",
       ].join(" ")}
     >
       {children}
@@ -280,17 +278,14 @@ export function StudioActionButton({
   variant = "outline",
   size = "sm",
 }: StudioActionButtonProps) {
-  const base = `flex items-center gap-1.5 rounded-md font-semibold transition-all disabled:cursor-not-allowed disabled:opacity-40 ${size === "sm" ? "px-2.5 py-1 text-[10px]" : "px-3.5 py-1.5 text-[11px]"}`
-
-  const variantClass = {
-    ghost: "text-neutral-600 hover:bg-neutral-100",
-    outline: "border border-neutral-200 text-neutral-600 hover:bg-neutral-50 hover:border-neutral-300",
-    primary: `border ${MAKE_BLUE_BUTTON}`,
-    danger: "border border-destructive/30 text-destructive hover:bg-destructive/5",
-  }[variant]
-
+  const look = { ghost: "ghost", outline: "outline", primary: "primary", danger: "outline" } as const
   return (
-    <button type="button" onClick={onClick} disabled={disabled} className={`${base} ${variantClass}`}>
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={buttonVariants({ variant: look[variant], size, className: variant === "danger" ? "text-destructive" : undefined })}
+    >
       {icon}
       {label}
     </button>

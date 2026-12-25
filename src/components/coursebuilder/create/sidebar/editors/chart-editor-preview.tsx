@@ -20,7 +20,7 @@ export function ChartEditorPreview(props: ChartEditorPreviewProps) {
   const { chartType, chartData } = props
 
   if (chartData.length === 0) {
-    return <p className="py-8 text-center text-[11px] text-neutral-400">Add data rows to see chart</p>
+    return <p className="py-8 text-center text-[13px] text-muted-foreground">Add data rows to see chart</p>
   }
 
   const commonProps = {

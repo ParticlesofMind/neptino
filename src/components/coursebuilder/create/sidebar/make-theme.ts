@@ -1,22 +1,22 @@
-export const MAKE_BLUE_BORDER_HEX = "#9eb9da"
-export const MAKE_BLUE_SURFACE_HEX = "#dbe8f6"
-export const MAKE_BLUE_SURFACE_HOVER_HEX = "#cedef0"
-export const MAKE_BLUE_TEXT_HEX = "#3a6ea0"
+export const MAKE_BLUE_BORDER_HEX = "#2467d4"
+export const MAKE_BLUE_SURFACE_HEX = "#2467d4"
+export const MAKE_BLUE_SURFACE_HOVER_HEX = "#dbe7fb"
+export const MAKE_BLUE_TEXT_HEX = "#1c4f9f"
 export const MAKE_BLUE_AXIS_HEX = "#8ea9c8"
 
-export const MAKE_BLUE_INPUT_FOCUS = "focus:border-[#9eb9da] focus:bg-white focus:shadow-[0_0_0_3px_rgba(219,232,246,0.9)]"
-export const MAKE_BLUE_ACTIVE = "border-[#9eb9da] bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
-export const MAKE_BLUE_ACTIVE_SOFT = "bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
-export const MAKE_BLUE_BUTTON = "border-[#9eb9da] bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] hover:bg-[#cedef0]"
-export const MAKE_BLUE_SUBTLE_SURFACE = "border-[#9eb9da]/40 bg-[#dbe8f6]/45"
-export const MAKE_BLUE_SUBTLE_SURFACE_HOVER = "hover:border-[#9eb9da] hover:bg-[#dbe8f6]/55"
-export const MAKE_BLUE_TEXT = "text-[#3a6ea0]"
-export const MAKE_BLUE_TEXT_MUTED = "text-[#8ea9c8]"
-export const MAKE_BLUE_BADGE = "bg-[#dbe8f6] text-[#3a6ea0]"
+export const MAKE_BLUE_INPUT_FOCUS = "focus:border-primary focus:outline-none focus:ring-[3px] focus:ring-primary/20"
+export const MAKE_BLUE_ACTIVE = "border-primary bg-accent text-accent-foreground"
+export const MAKE_BLUE_ACTIVE_SOFT = "bg-accent text-accent-foreground"
+export const MAKE_BLUE_BUTTON = "border-primary bg-primary text-primary-foreground hover:bg-primary/90"
+export const MAKE_BLUE_SUBTLE_SURFACE = "border-primary/30 bg-accent/60"
+export const MAKE_BLUE_SUBTLE_SURFACE_HOVER = "hover:border-primary hover:bg-accent"
+export const MAKE_BLUE_TEXT = "text-accent-foreground"
+export const MAKE_BLUE_TEXT_MUTED = "text-muted-foreground"
+export const MAKE_BLUE_BADGE = "bg-accent text-accent-foreground"
 export const MAKE_RESOURCE_ACCENT = {
-  icon: "text-[#3a6ea0]",
-  pill: "text-[#3a6ea0]",
+  icon: "text-accent-foreground",
+  pill: "text-accent-foreground",
   pillActive: MAKE_BLUE_ACTIVE_SOFT,
-  border: "border-[#9eb9da] bg-[#dbe8f6]",
-  dot: "bg-[#8ea9c8]",
+  border: "border-primary/30 bg-accent",
+  dot: "bg-primary/60",
 }

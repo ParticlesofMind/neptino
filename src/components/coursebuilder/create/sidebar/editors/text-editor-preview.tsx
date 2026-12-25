@@ -50,8 +50,8 @@ function ToolbarButton({
       className={[
         "flex h-7 w-7 items-center justify-center transition-colors pointer-coarse:h-10 pointer-coarse:w-10 pointer-coarse:[&>svg]:size-[18px]",
         active
-          ? "bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
-          : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900",
+          ? "bg-accent text-accent-foreground"
+          : "text-muted-foreground hover:bg-neutral-100 hover:text-neutral-900",
       ].join(" ")}
     >
       {children}
@@ -133,16 +133,16 @@ export function TextEditorPreview({
         <div className="shrink-0 border-b border-neutral-200 bg-neutral-50 px-4 py-3">
           <div className="mb-2 flex items-center justify-between">
             <div className="flex items-center gap-1.5">
-              <Tag size={11} className="text-neutral-500" />
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">
+              <Tag size={11} className="text-muted-foreground" />
+              <span className="text-[13px] font-medium text-muted-foreground">
                 Annotate entity reference
               </span>
             </div>
-            <button type="button" onClick={onCloseEntityPicker} className="text-neutral-400 hover:text-neutral-700">
+            <button type="button" onClick={onCloseEntityPicker} className="text-muted-foreground hover:text-neutral-700">
               <X size={13} />
             </button>
           </div>
-          <p className="mb-2 text-[10px] text-neutral-400">
+          <p className="mb-2 text-[13px] text-muted-foreground">
             Select text first, then pick an entity — or pick an entity to insert it.
           </p>
           <AtlasEntitySearch onSelect={onEntitySelect} autoFocus />

@@ -20,7 +20,7 @@ type MakeEditorShellProps = EditorShellProps & {
 export function EditorShell({ cardType, content, onChange, expandSidebar = false, surface = "full", phonePane = "content" }: MakeEditorShellProps) {
   const editor = renderEditor({ cardType, content, onChange }) ?? (
     <div className="flex h-full items-center justify-center">
-      <p className="text-[12px] text-neutral-400">No editor available for this card type.</p>
+      <p className="text-sm text-muted-foreground">No editor available for this card type.</p>
     </div>
   )
 

@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic"
 import type { ComponentType } from "react"
+import { ModelView, SceneView, SimulationView } from "@/components/lesson-cards"
 import { CardTypePreview } from "@/components/coursebuilder/create/cards/CardTypePreview"
 import { CARD_TYPE_META } from "@/components/coursebuilder/create/cards/card-type-registry"
 import type { CardType, DroppedCard } from "@/components/coursebuilder/create/types"
@@ -12,7 +13,7 @@ import { Chart } from "./chart"
 import { Flashcards, Slides } from "./decks"
 import { Diagram } from "./diagram"
 import { Embed, Film } from "./film"
-import { NOTE_CLASS, type ViewerProps } from "./parts"
+import type { ViewerProps } from "./parts"
 import { Picture } from "./picture"
 import { Quote } from "./quote"
 import { DocumentText, Snippet, Sources, Table } from "./reference"
@@ -20,7 +21,6 @@ import { Sound } from "./sound"
 import { Timeline } from "./timeline"
 
 const Waiting = () => <div className="h-96 animate-pulse bg-muted motion-reduce:animate-none" />
-const NotReady = () => <p className={NOTE_CLASS}>This activity isn&apos;t ready yet. You can go on without it.</p>
 
 /**
  * How each card looks to a reader. A viewer takes only the card's content and
@@ -45,8 +45,9 @@ const VIEWERS: Partial<Record<CardType, ComponentType<ViewerProps>>> = {
   map: dynamic(() => import("./place-map"), { ssr: false, loading: Waiting }),
   embed: Embed,
   "code-snippet": Snippet,
-  "rich-sim": NotReady,
-  "village-3d": NotReady,
+  "rich-sim": SimulationView,
+  "village-3d": SceneView,
+  "model-3d": ModelView,
 }
 
 /** Viewers that bring their own panel, and run to the edges of a phone. The rest sit in the text. */

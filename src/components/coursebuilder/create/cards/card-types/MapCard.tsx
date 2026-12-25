@@ -31,7 +31,7 @@ export function MapCard({ card, onRemove, fillAvailable }: CardRenderProps) {
         className={fillAvailable ? "h-full min-h-[inherit]" : undefined}
         style={fillAvailable ? { width: "100%" } : { width: "100%", height: bodyHeight, minHeight: 200 }}
       >
-        <MapCardInner card={card} />
+        <MapCardInner content={card.content} />
       </div>
     </ResourceCardFrame>
   )

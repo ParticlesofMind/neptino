@@ -1,15 +1,13 @@
 "use client"
 
 import { useMemo } from "react"
-import type { CardRenderProps } from "../CardRegistry"
 import {
   TILE_LAYERS,
-  generateDemoPoints,
-  generateDemoChoropleth,
-  type DemoCell,
-  type DemoPoint,
+  normalizeOverlayLayers,
+  readPlaces,
+  scoreToColor,
+  type MapCell,
   type MapStyleName,
-  type OverlayLayer,
   type TerritoryLayer,
 } from "../../sidebar/editors/map-editor-config"
 import { LeafletMapView } from "./leaflet-map-view"
@@ -17,23 +15,16 @@ import { useSimulationTime } from "./simulation-time-context"
 
 // ─── MapCardInner ──────────────────────────────────────────────────────────────
 
-export default function MapCardInner({ card }: CardRenderProps) {
+export default function MapCardInner({ content }: { content: Record<string, unknown> }) {
   const simulation = useSimulationTime()
-  const { content } = card
   const lat = typeof content.lat === "number" ? content.lat : 20
   const lng = typeof content.lng === "number" ? content.lng : 10
   const zoom = typeof content.zoom === "number" ? content.zoom : 2
   const mapLayer =
     (typeof content.mapLayer === "string" ? content.mapLayer : "Standard") as MapStyleName
-  const layers: OverlayLayer[] = Array.isArray(content.layers)
-    ? (content.layers as OverlayLayer[])
-    : []
-  const atlasPoints: DemoPoint[] = Array.isArray(content.points)
-    ? (content.points as DemoPoint[])
-    : []
-  const atlasCells: DemoCell[] = Array.isArray(content.cells)
-    ? (content.cells as DemoCell[])
-    : []
+  const layers = useMemo(() => normalizeOverlayLayers(content.layers), [content.layers])
+  const places = useMemo(() => readPlaces(content.points), [content.points])
+  const cells = useMemo(() => (Array.isArray(content.cells) ? (content.cells as MapCell[]) : []), [content.cells])
   const territoryLayers = useMemo<TerritoryLayer[]>(() => (
     Array.isArray(content.territories)
       ? (content.territories as TerritoryLayer[])
@@ -43,8 +34,6 @@ export default function MapCardInner({ card }: CardRenderProps) {
   ), [content.geojsonLayers, content.territories])
 
   const tile = TILE_LAYERS[mapLayer] ?? TILE_LAYERS.Standard
-  const demoPoints = atlasPoints.length > 0 ? atlasPoints : generateDemoPoints(lat, lng)
-  const demoCells = atlasCells.length > 0 ? atlasCells : generateDemoChoropleth(lat, lng)
   const visibleTerritories = useMemo(() => {
     if (!simulation) return territoryLayers
     const timedTerritories = territoryLayers.filter((territory) => (
@@ -69,8 +58,10 @@ export default function MapCardInner({ card }: CardRenderProps) {
       tileUrl={tile.url}
       tileAttribution={tile.attribution}
       layers={layers}
-      points={demoPoints}
-      cells={demoCells}
+      points={places}
+      route={content.route === true}
+      cells={cells}
+      choroplethColor={scoreToColor}
       territories={visibleTerritories}
       fitToTerritories={visibleTerritories.length > 0}
       style={{ height: "100%", width: "100%", minHeight: 200 }}

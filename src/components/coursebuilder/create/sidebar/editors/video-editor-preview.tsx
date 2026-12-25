@@ -51,7 +51,7 @@ export function VideoEditorPreview({
   const showStreamLoading = useSteadyLoading(streamStatus === "idle")
 
   return (
-    <div className="min-h-0 min-w-0 md:w-[min(44rem,40vw)] md:max-w-[44rem] md:flex-none bg-[#f5f7fb]">
+    <div className="min-h-0 min-w-0 md:w-[min(44rem,40vw)] md:max-w-[44rem] md:flex-none bg-surface">
       <div className="flex min-h-full flex-col justify-center px-2 py-2 md:px-3 md:py-3">
         {!url ? (
           <EditorPreviewFrame
@@ -64,7 +64,7 @@ export function VideoEditorPreview({
             <div className="flex flex-col items-center gap-3 px-8 py-8">
               <Film size={30} className="text-neutral-300" />
               <p className="text-[13px] font-medium text-neutral-700">No video loaded</p>
-              <p className="text-[11px] text-neutral-400">YouTube, Vimeo, MP4, and HLS sources are supported.</p>
+              <p className="text-[13px] text-muted-foreground">YouTube, Vimeo, MP4, and HLS sources are supported.</p>
             </div>
           </EditorPreviewFrame>
         ) : (
@@ -111,7 +111,7 @@ export function VideoEditorPreview({
                   {captionsUrl && <track kind="captions" src={captionsUrl} default />}
                 </video>
                 {isHlsStream && (
-                  <p className={`px-5 py-3 text-[10px] ${streamStatus === "error" ? "text-destructive" : "text-neutral-500"}`}>
+                  <p className={`px-5 py-3 text-[13px] ${streamStatus === "error" ? "text-destructive" : "text-muted-foreground"}`}>
                     {streamStatus === "hls" && "Adaptive streaming via hls.js"}
                     {streamStatus === "native" && "Adaptive streaming — native"}
                     {streamStatus === "error" && "HLS stream failed to load"}

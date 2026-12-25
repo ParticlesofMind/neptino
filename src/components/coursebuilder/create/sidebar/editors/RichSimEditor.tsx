@@ -1,137 +1,193 @@
 "use client"
 
-import { Sparkles } from "lucide-react"
-import {
-  StudioSection,
-  StudioUrlInput,
-  StudioInput,
-  StudioTextarea,
-  StudioSelect,
-  StudioNumberInput,
-  StudioToggle,
-} from "./studio-primitives"
+import { useState } from "react"
+import { compileModel, readModel, readRecords } from "@/components/lesson-cards/model"
+import { SimulationView } from "@/components/lesson-cards"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Segmented } from "@/components/ui/segmented"
+import { readNumber, readString } from "@/lib/student-work/card-content"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { EditorPreviewFrame } from "./editor-preview-frame"
+import { ItemList } from "./item-list"
+import { LivePreview } from "./live-preview"
+import { StudioFieldGrid, StudioOptionsPanel, StudioSection, StudioSelect, StudioTextarea, StudioUrlInput } from "./studio-primitives"
+import type { EditorProps } from "./types"
 
-interface RichSimEditorProps {
-  content: Record<string, unknown>
-  onChange: (key: string, value: unknown) => void
-  variant?: "rich-sim" | "village-3d" | "interactive"
+type Fields = Record<string, unknown>
+
+/** "Price in the yard" becomes price_in_the_yard, which formulas can use. */
+export function formulaName(label: string, taken: string[]): string {
+  const plain = label.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "")
+  const base = /^[a-z]/.test(plain) ? plain : `value${plain && `_${plain}`}`
+  let name = base
+  for (let next = 2; taken.includes(name); next += 1) name = `${base}_${next}`
+  return name
 }
 
-export function RichSimEditor({ content, onChange, variant = "rich-sim" }: RichSimEditorProps) {
-  const url = typeof content.url === "string" ? content.url : ""
-  const title = typeof content.title === "string" ? content.title : ""
-  const description = typeof content.description === "string" ? content.description : ""
-  const prompt = typeof content.prompt === "string" ? content.prompt : ""
-  const interactionType = typeof content.interactionType === "string" ? content.interactionType : "sandbox"
-  const checkpoints = typeof content.checkpoints === "number" ? content.checkpoints : 0
-  const hintsEnabled = typeof content.hintsEnabled === "boolean" ? content.hintsEnabled : true
+const renameIn = (formula: unknown, from: string, to: string) => (from ? readString(formula).replace(new RegExp(`\\b${from}\\b`, "g"), to) : readString(formula))
 
-  const labels = {
-    "rich-sim": { name: "Simulation", desc: "Interactive simulation or widget" },
-    "village-3d": { name: "3D Scene", desc: "Immersive 3D exploration experience" },
-    "interactive": { name: "Interactive", desc: "Custom interactive experience" },
+function NumberField({ label, value, onChange }: { label: string; value: unknown; onChange: (value: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <Field label={label}>
+      <Input
+        inputMode="decimal"
+        value={draft ?? String(readNumber(value, 0))}
+        onChange={(event) => {
+          setDraft(event.target.value)
+          const number = Number(event.target.value)
+          if (event.target.value.trim() && Number.isFinite(number)) onChange(number)
+        }}
+        onBlur={() => setDraft(null)}
+      />
+    </Field>
+  )
+}
+
+function FormulaField({ value, error, names, onChange }: { value: string; error: string | null; names: string[]; onChange: (value: string) => void }) {
+  return (
+    <div>
+      <Field label="Formula" error={value.trim() ? error : null}>
+        <Input value={value} onChange={(event) => onChange(event.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} className="font-mono" />
+      </Field>
+      {names.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Add a name to the formula">
+          {names.map((name) => (
+            <button
+              key={name}
+              type="button"
+              onClick={() => onChange(`${value}${value && !value.endsWith(" ") ? " " : ""}${name}`)}
+              className="min-h-8 cursor-pointer rounded-md bg-muted px-2.5 font-mono text-[13px] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11"
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function ModelFields({ content, onChange }: EditorProps) {
+  const variables = readRecords(content.variables)
+  const results = readRecords(content.results)
+  const challenges = readRecords(content.challenges)
+  const graph = readRecords([content.graph])[0] ?? {}
+  const compiled = compileModel(readModel(content))
+  const variableNames = variables.map((entry) => readString(entry.id))
+  const resultNames = results.map((entry) => readString(entry.id))
+
+  /** Renaming something keeps every formula that uses it working. */
+  function rename(kind: "variables" | "results", list: Fields[], index: number, label: string) {
+    const from = readString(list[index].id)
+    const to = formulaName(label, [...variableNames, ...resultNames].filter((name) => name !== from))
+    const renamed = list.map((entry, at) => (at === index ? { ...entry, label, id: to } : entry))
+    const fix = (entries: Fields[]) => entries.map((entry) => ({ ...entry, formula: renameIn(entry.formula, from, to) }))
+    onChange("variables", kind === "variables" ? renamed : variables)
+    onChange("results", fix(kind === "results" ? renamed : results))
+    onChange("challenges", fix(challenges))
+    onChange("graph", { ...graph, ...(graph.x === from && { x: to }), ...(graph.y === from && { y: to }) })
   }
 
-  const meta = labels[variant]
+  return (
+    <>
+      <StudioSection label="What students can change">
+        <ItemList
+          noun="slider"
+          items={variables}
+          onChange={(items) => onChange("variables", items)}
+          create={() => ({ id: formulaName("value", [...variableNames, ...resultNames]), label: "", unit: "", min: 0, max: 100, step: 1, value: 50 })}
+        >
+          {(item, update, index) => (
+            <>
+              <Field label="Name"><Input value={readString(item.label)} placeholder="Ticket price" onChange={(event) => rename("variables", variables, index, event.target.value)} /></Field>
+              <StudioFieldGrid className="grid-cols-2">
+                <NumberField label="Lowest" value={item.min} onChange={(min) => update({ min })} />
+                <NumberField label="Highest" value={item.max} onChange={(max) => update({ max })} />
+                <NumberField label="Starts at" value={item.value} onChange={(value) => update({ value })} />
+                <NumberField label="Moves by" value={item.step} onChange={(step) => update({ step })} />
+              </StudioFieldGrid>
+              <Field label="Unit" optional><Input value={readString(item.unit)} placeholder="£, %, people" onChange={(event) => update({ unit: event.target.value })} /></Field>
+            </>
+          )}
+        </ItemList>
+      </StudioSection>
 
+      <StudioSection label="What it works out" description="Use + − * / ^ ( ) and min, max, round, sqrt. A result can use the ones above it.">
+        <ItemList
+          noun="result"
+          items={results}
+          onChange={(items) => onChange("results", items)}
+          create={() => ({ id: formulaName("result", [...variableNames, ...resultNames]), label: "", unit: "", decimals: 0, formula: "" })}
+        >
+          {(item, update, index) => (
+            <>
+              <Field label="Name"><Input value={readString(item.label)} placeholder="Takings" onChange={(event) => rename("results", results, index, event.target.value)} /></Field>
+              <FormulaField value={readString(item.formula)} error={compiled.resultErrors[index]} names={[...variableNames, ...resultNames.slice(0, index)]} onChange={(formula) => update({ formula })} />
+              <StudioFieldGrid className="grid-cols-2">
+                <Field label="Unit" optional><Input value={readString(item.unit)} onChange={(event) => update({ unit: event.target.value })} /></Field>
+                <NumberField label="Decimals" value={item.decimals} onChange={(decimals) => update({ decimals })} />
+              </StudioFieldGrid>
+            </>
+          )}
+        </ItemList>
+      </StudioSection>
+
+      <StudioSection label="Graph" description="Shows how one result changes as a slider moves.">
+        <StudioFieldGrid className="grid-cols-2">
+          <StudioSelect label="Result" value={readString(graph.y)} onChange={(event) => onChange("graph", { x: readString(graph.x) || variableNames[0] || "", y: event.target.value })}>
+            <option value="">No graph</option>
+            {results.map((entry) => <option key={readString(entry.id)} value={readString(entry.id)}>{readString(entry.label) || "Unnamed result"}</option>)}
+          </StudioSelect>
+          <StudioSelect label="Slider" value={readString(graph.x) || variableNames[0] || ""} onChange={(event) => onChange("graph", { ...graph, x: event.target.value })}>
+            {variables.map((entry) => <option key={readString(entry.id)} value={readString(entry.id)}>{readString(entry.label) || "Unnamed slider"}</option>)}
+          </StudioSelect>
+        </StudioFieldGrid>
+      </StudioSection>
+
+      <StudioSection label="Challenges" description="Ticked off as soon as the formula is true, such as takings > 3000." noBorder>
+        <ItemList noun="challenge" items={challenges} onChange={(items) => onChange("challenges", items)} create={() => ({ text: "", formula: "" })}>
+          {(item, update, index) => (
+            <>
+              <StudioTextarea label="What to do" value={readString(item.text)} onChange={(event) => update({ text: event.target.value })} />
+              <FormulaField value={readString(item.formula)} error={compiled.challengeErrors[index]} names={[...variableNames, ...resultNames]} onChange={(formula) => update({ formula })} />
+            </>
+          )}
+        </ItemList>
+      </StudioSection>
+    </>
+  )
+}
+
+export function RichSimEditor({ content, onChange }: EditorProps) {
+  const url = readString(content.url)
+  const [source, setSource] = useState<"model" | "web">(url ? "web" : "model")
   return (
     <EditorSplitLayout
       sidebar={(
-        <>
-          <StudioSection label="Embed source" className="pt-4">
-            <StudioUrlInput
-              value={url}
-              placeholder="https://embed.example.com/simulation"
-              onCommit={(u) => onChange("url", u)}
-              hint="Paste an embeddable URL — the experience renders in a sandboxed frame."
+        <StudioOptionsPanel>
+          <StudioSection>
+            <Segmented
+              label="Kind of simulation"
+              value={source}
+              options={[{ value: "model", label: "Make your own" }, { value: "web", label: "From the web" }]}
+              onChange={(next) => {
+                setSource(next)
+                if (next === "model") onChange("url", "")
+              }}
             />
-          </StudioSection>
-
-          <StudioSection label="Content">
-            <StudioInput
-              label="Title"
-              value={title}
-              onChange={(e) => onChange("title", e.target.value)}
-            />
-            <StudioTextarea
-              label="Description"
-              value={description}
-              rows={2}
-              onChange={(e) => onChange("description", e.target.value)}
-            />
-            <StudioTextarea
-              label="Starter instruction / prompt"
-              value={prompt}
-              rows={3}
-              placeholder="What should students do or explore?"
-              onChange={(e) => onChange("prompt", e.target.value)}
-            />
-            {variant !== "village-3d" && (
-              <StudioSelect
-                label="Interaction type"
-                value={interactionType}
-                onChange={(e) => onChange("interactionType", e.target.value)}
-              >
-                <option value="sandbox">Sandbox</option>
-                <option value="scenario">Scenario</option>
-                <option value="guided">Guided</option>
-                <option value="challenge">Challenge</option>
-              </StudioSelect>
+            {source === "web" && (
+              <StudioUrlInput label="Web address" value={url} placeholder="https://" onCommit={(next) => onChange("url", next)} hint="Paste the embed address of a simulation, for example from PhET." />
             )}
+            <StudioTextarea label="What should students do?" value={readString(content.prompt)} onChange={(event) => onChange("prompt", event.target.value)} />
           </StudioSection>
-
-          <StudioSection label="Scaffolding" noBorder>
-            <div className="grid grid-cols-2 gap-3">
-              <StudioNumberInput
-                label="Checkpoints"
-                value={checkpoints}
-                min={0}
-                max={20}
-                onChange={(v) => onChange("checkpoints", v)}
-              />
-              <StudioToggle
-                label="Hint scaffolding"
-                checked={hintsEnabled}
-                onChange={(v) => onChange("hintsEnabled", v)}
-              />
-            </div>
-          </StudioSection>
-        </>
+          {source === "model" && <ModelFields content={content} onChange={onChange} />}
+        </StudioOptionsPanel>
       )}
       preview={(
-        <div className="flex h-full min-h-0 items-center justify-center px-6 py-6 md:px-8">
-          {!url ? (
-            <EditorPreviewFrame
-              cardType={variant === "village-3d" ? "village-3d" : "rich-sim"}
-              title={title}
-              onTitleChange={(next) => onChange("title", next)}
-              className="w-full max-w-5xl"
-              bodyClassName="flex aspect-video flex-col items-center justify-center gap-3 bg-white/75 px-8 text-center"
-            >
-              <Sparkles size={28} className="text-neutral-300" />
-              <p className="text-[13px] font-medium text-neutral-700">No experience loaded</p>
-              <p className="text-[11px] text-neutral-400">Paste an embed URL in the settings panel to preview it here.</p>
-            </EditorPreviewFrame>
-          ) : (
-            <EditorPreviewFrame
-              cardType={variant === "village-3d" ? "village-3d" : "rich-sim"}
-              title={title}
-              onTitleChange={(next) => onChange("title", next)}
-              className="w-full max-w-5xl"
-              bodyClassName="relative aspect-video overflow-hidden bg-white"
-            >
-              <iframe
-                src={url}
-                className="absolute inset-0 h-full w-full border-0"
-                title={`${meta.name} preview`}
-                sandbox="allow-scripts allow-same-origin allow-forms"
-                allow="accelerometer; camera; fullscreen; gyroscope; microphone"
-              />
-            </EditorPreviewFrame>
-          )}
-        </div>
+        <LivePreview title={readString(content.title)} placeholder="Name this simulation" onTitleChange={(title) => onChange("title", title)}>
+          <SimulationView key={JSON.stringify([content.variables, content.challenges])} content={content} />
+        </LivePreview>
       )}
     />
   )
