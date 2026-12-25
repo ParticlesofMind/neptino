@@ -83,6 +83,7 @@ private struct WorkCard: View {
 
 private struct WorkView: View {
     @Environment(Account.self) private var account
+    @Environment(Route.self) private var route
     @Environment(\.dismiss) private var dismiss
     let item: Classroom.Item
     @State private var comment = ""
@@ -101,6 +102,10 @@ private struct WorkView: View {
                 }
                 if !item.work.prompt.isEmpty { Text(item.work.prompt).font(.callout).padding(16).frame(maxWidth: .infinity, alignment: .leading).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect) }
                 answer
+                if account.atlasAnswers {
+                    Button("Ask Atlas about this work") { route.summonAtlas(over: item) }
+                        .buttonStyle(Pressable()).foregroundStyle(Color.here).frame(minHeight: 44)
+                }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Your comment").font(.headline)
                     TextField("What did they do well, and what next?", text: $comment, axis: .vertical).lineLimit(4...12).focused($isWriting)
@@ -123,7 +128,8 @@ private struct WorkView: View {
         .scrollDismissesKeyboard(.interactively)
         .slimBar(item.work.student)
         .toolbar(.hidden, for: .tabBar)
-        .onAppear { if comment.isEmpty { comment = item.work.comment } }
+        .onAppear { if comment.isEmpty { comment = item.work.comment }; route.reviewing = item }
+        .onDisappear { if route.reviewing == item { route.reviewing = nil } }
         .sensoryFeedback(.success, trigger: done)
     }
 
@@ -167,16 +173,19 @@ private struct RecordingPlayer: View {
             guard note.object as? AVPlayerItem === player?.currentItem else { return }
             isPlaying = false
             player?.seek(to: .zero)
+            Ears.shared.resumeWatching()
         }
-        .onDisappear { player?.pause() }
+        .onDisappear { if isPlaying { player?.pause(); isPlaying = false; Ears.shared.resumeWatching() } }
     }
 
     private func toggle() async throws {
-        if isPlaying { player?.pause(); isPlaying = false; return }
+        if isPlaying { player?.pause(); isPlaying = false; Ears.shared.resumeWatching(); return }
         if player == nil {
-            try? AVAudioSession.sharedInstance().setCategory(.playback)
             player = AVPlayer(url: try await account.api.recording(path))
         }
+        // The microphone doesn't wait for "Hey Atlas" while a student is speaking.
+        Ears.shared.pauseWatching()
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
         player?.play()
         isPlaying = true
     }

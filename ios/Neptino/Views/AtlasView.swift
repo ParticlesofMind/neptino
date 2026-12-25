@@ -43,7 +43,7 @@ struct AtlasView: View {
             .navigationDestination(isPresented: $showsSources) { SourcesView() }
             .navigationDestination(isPresented: $showsReview) { SourceReviewView() }
         }
-        .sheet(item: $reading) { entry in EntryView(entry: entry) { other in reading = nil; choose(other) } }
+        .sheet(item: $reading) { entry in EntryView(entry: entry) { other in reading = nil; choose(other) }.atlasComesHere() }
         .task { await atlas.refresh() }
         .onChange(of: atlas.entries, initial: true) { _, entries in chart = AtlasChart(entries: entries); goToAsked() }
         .sensoryFeedback(.selection, trigger: chosen)

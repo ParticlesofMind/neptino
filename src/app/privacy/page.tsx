@@ -39,6 +39,7 @@ export default function PrivacyPage() {
         <p>
           When you write to the AI in a lesson, your message, the conversation and the lesson’s content are sent to an AI provider so it can answer: <Fact name="aiHosts" label="AI providers and their countries" />. Neptino does not add your name or email address. In a course you joined, the conversation is saved with your work so that you and your teacher can read it.
         </p>
+        <p>When a teacher asks Atlas about work you handed in, the task, your written answer and its result are sent to the same AI provider. Neptino does not add your name, and it does not save that conversation.</p>
         <p>When a teacher asks for a recording to be transcribed, the recording is sent to Hugging Face.</p>
       </LegalSection>
 

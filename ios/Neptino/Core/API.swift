@@ -97,6 +97,12 @@ struct API {
             body["selection"] = ["text": comment.comment, "isComment": true]
             body["card"] = ["title": comment.task, "answer": comment.answer, "isTask": true, "handedIn": !comment.givenBack] as [String: Any]
         }
+        // The student is not named: Atlas needs the work, not whose it is.
+        if let item = summons.work {
+            var card: [String: Any] = ["title": item.work.task, "text": item.work.prompt, "answer": item.work.answer, "isTask": true, "handedIn": true]
+            if let correct = item.work.correct, let total = item.work.total { card["result"] = "\(correct) of \(total) correct" }
+            (body["card"], body["courseId"], body["isReview"]) = (card, item.course.id, true)
+        }
         var request = URLRequest(url: Site.page("/api/atlas/ask"))
         request.httpMethod = "POST"
         request.httpBody = try JSONSerialization.data(withJSONObject: body)

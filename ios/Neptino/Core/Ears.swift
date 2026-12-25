@@ -33,13 +33,37 @@ final class Ears {
     @ObservationIgnored private var watchRequest: SFSpeechAudioBufferRecognitionRequest?
     @ObservationIgnored private var watchRestart: Task<Void, Never>?
     @ObservationIgnored private var onName: (() -> Void)?
+    /// Who waits for the name now. A screen that closes late can't stop the one that took over from it.
+    @ObservationIgnored private var watcher: String?
+
+    private init() {
+        // A call, or headphones going in or out, stops the engine without a word. Listening starts afresh after it.
+        let center = NotificationCenter.default
+        center.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.soundChanged() }
+        }
+        center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
+            let hasEnded = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt == AVAudioSession.InterruptionType.ended.rawValue
+            MainActor.assumeIsolated { if hasEnded { self?.resumeWatching() } else { self?.soundChanged(restarts: false) } }
+        }
+    }
+
+    private func soundChanged(restarts: Bool = true) {
+        // Starting to listen changes the sound too. Only a stopped engine needs help.
+        guard !restarts || !engine.isRunning else { return }
+        if isListening { finish() }
+        else if isWatching { if restarts { restartWatching() } else { pauseWatching() } }
+    }
 
     /// False when this iPhone can't listen by itself, or isn't allowed to. A question can then still be typed.
     func listen(_ done: @escaping (String) -> Void) async -> Bool {
         hush()
         pauseWatching()
         guard !isListening, let recognizer = SFSpeechRecognizer(), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition,
-              await Self.mayRecognise(), await AVAudioApplication.requestRecordPermission() else { return false }
+              await Self.mayRecognise(), await AVAudioApplication.requestRecordPermission() else { resumeWatching(); return false }
+        // The questions above take time, and only one listener can hold the microphone.
+        guard !isListening else { return false }
+        pauseWatching()
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = true
@@ -52,6 +76,7 @@ final class Ears {
             try engine.start()
         } catch {
             engine.inputNode.removeTap(onBus: 0)
+            resumeWatching()
             return false
         }
         (self.request, self.done, words, isListening) = (request, done, "", true)
@@ -103,16 +128,17 @@ final class Ears {
 
     /// Waits for "Hey Atlas" (or just "Atlas") while a lesson is open, and only if the person switched it on.
     /// The words go through the iPhone's own on-device recogniser and are thrown away as they come; only the name counts.
-    /// Apple ends an on-device task after about a minute, so it is started again until stopWatching().
-    func watchForName(then onName: @escaping () -> Void) {
+    /// Apple ends an on-device task after about a minute, so it is started again until stopWatching(on:).
+    func watchForName(on screen: String, then onName: @escaping () -> Void) {
         guard Self.heyAtlas else { return }
-        self.onName = onName
+        (self.onName, watcher) = (onName, screen)
         guard !isWatching, !isListening else { return }
         Task { await startWatching() }
     }
 
-    func stopWatching() {
-        onName = nil
+    func stopWatching(on screen: String) {
+        guard watcher == screen else { return }
+        (onName, watcher) = (nil, nil)
         pauseWatching()
     }
 
@@ -133,7 +159,10 @@ final class Ears {
     private func startWatching() async {
         guard onName != nil, !isWatching, !isListening, let recognizer = SFSpeechRecognizer(), recognizer.isAvailable,
               recognizer.supportsOnDeviceRecognition, await Self.mayRecognise(), await AVAudioApplication.requestRecordPermission() else { return }
+        // The screen may have closed, or another listener begun, while permission was looked up.
+        guard onName != nil, !isWatching, !isListening, !isSpeaking else { return }
         let request = SFSpeechAudioBufferRecognitionRequest()
+        request.contextualStrings = ["Hey Atlas", "Atlas"]
         request.requiresOnDeviceRecognition = true
         request.shouldReportPartialResults = true
         request.taskHint = .search
@@ -168,11 +197,10 @@ final class Ears {
         }
     }
 
-    /// "Hey Atlas", "Atlas?", "hey, atlas": the name at the end of what was heard so far.
+    /// "Hey Atlas", "hey, atlas, what", or "Atlas?" alone. Words can arrive several at a time, so the name need not come last.
     nonisolated static func names(_ words: String) -> Bool {
         let heard = words.lowercased().filter { $0.isLetter || $0.isWhitespace }.split(separator: " ")
-        guard let last = heard.last else { return false }
-        return last == "atlas" && (heard.count == 1 || heard[heard.count - 2] == "hey")
+        return heard == ["atlas"] || zip(heard, heard.dropFirst()).contains { $0 == "hey" && $1 == "atlas" }
     }
 
     /// Once a question has been heard and answered, the name is listened for again.
@@ -196,9 +224,12 @@ final class Ears {
     }
 
     func hush() {
+        let wasSpeaking = isSpeaking
         spoken.done = nil
         isSpeaking = false
         voice.stopSpeaking(at: .immediate)
+        // Cut short, the voice doesn't reach the end that would bring the name back.
+        if wasSpeaking { resumeWatching() }
     }
 
     /// The clearest voice installed for a language: premium, then enhanced, then whatever there is.

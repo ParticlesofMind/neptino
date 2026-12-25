@@ -132,6 +132,26 @@ describe("POST /api/atlas/ask", () => {
     expect(sent(asMaker)[0]?.content).not.toContain("GUIDANCE RULES")
   })
 
+  it("reads a student's work with the teacher of that course, and with nobody else", async () => {
+    const asked = { courseId: "course-1", isReview: true, card: { title: "Who is insulted?", text: "Say who.", isTask: true, handedIn: true, answer: "The poet." } }
+    const asStranger = stubModel()
+    await post(asked)
+    expect(sent(asStranger)[0]?.content).toContain("GUIDANCE RULES")
+    session.ownsCourse = true
+    const asTeacher = stubModel()
+    await post(asked)
+    const [rules, opening] = sent(asTeacher)
+    expect(rules?.content).toContain("reading what one of their students handed in")
+    expect(rules?.content).not.toContain("GUIDANCE RULES")
+    expect(opening?.content).toContain("The poet.")
+    expect(opening?.content).toContain("What do you notice in this work?")
+    const asRecording = stubModel()
+    await post({ ...asked, card: { ...asked.card, answer: "" }, messages: [{ role: "user", content: "Draft a comment." }] })
+    expect(sent(asRecording)[1]?.content).toContain("not text")
+    expect(sent(asRecording)[1]?.content).toContain("Draft a comment.")
+    expect(sent(asRecording)[1]?.content).not.toContain("What do you notice")
+  })
+
   it("refuses an empty summons and a reply that ends with the assistant", async () => {
     const bodies = stubModel()
     expect((await post({})).status).toBe(400)

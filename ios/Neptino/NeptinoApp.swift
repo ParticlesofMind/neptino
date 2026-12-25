@@ -59,20 +59,27 @@ final class Route {
         var about: String?
         /// A teacher's comment that was pointed at, with the work it is about.
         var comment: Library.Comment?
+        /// Work a student handed in, which the teacher has open.
+        var work: Classroom.Item?
         /// The summons was spoken, so the answer is spoken too.
         var spoken = false
     }
 
     /// What is open on the screen, such as an entry of the chart, so that "Hey Atlas" knows what "this" is.
     var looking: String?
+    /// The student's work that is open, for the same reason.
+    var reviewing: Classroom.Item?
+    /// The screens and sheets that can show Atlas, the front one last. A sheet can only open over the front one.
+    fileprivate(set) var fronts: [UUID] = []
     /// An entry the chart should go to, by its title.
     var entry: String?
 
     func summonAtlas(about: String? = nil, spoken: Bool = false) {
-        atlas = Summons(about: about ?? (spoken ? looking : nil), spoken: spoken)
+        atlas = Summons(about: about ?? (spoken ? looking : nil), work: spoken && about == nil ? reviewing : nil, spoken: spoken)
     }
 
     func summonAtlas(over comment: Library.Comment) { atlas = Summons(comment: comment) }
+    func summonAtlas(over work: Classroom.Item) { atlas = Summons(work: work) }
 
     struct Joining: Identifiable { let id: String }
 
@@ -85,6 +92,24 @@ final class Route {
     func open(_ url: URL) {
         if let course = Site.courseToJoin(in: url.absoluteString) { joining = Joining(id: course) }
     }
+}
+
+/// Lets Atlas come over this screen or sheet while it is the front one.
+private struct AtlasFront: ViewModifier {
+    @Environment(Route.self) private var route
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(item: Binding { route.fronts.last == id ? route.atlas : nil } set: { if route.fronts.last == id { route.atlas = $0 } }) { AtlasSheet(summons: $0) }
+            .onAppear { if !route.fronts.contains(id) { route.fronts.append(id) } }
+            .onDisappear { route.fronts.removeAll { $0 == id } }
+    }
+}
+
+extension View {
+    /// For the app itself and for each sheet it opens.
+    func atlasComesHere() -> some View { modifier(AtlasFront()) }
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
