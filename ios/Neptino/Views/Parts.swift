@@ -23,6 +23,8 @@ struct Picture: View {
                 if let image { Image(uiImage: image).resizable().scaledToFill().transition(.opacity) }
             }
             .clipped()
+            // Clipping hides the overflow but still lets it take taps meant for the card beside it.
+            .allowsHitTesting(false)
             .task(id: address) {
                 guard let address else { image = nil; return }
                 let loaded = await Self.load(address)
