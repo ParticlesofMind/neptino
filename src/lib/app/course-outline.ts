@@ -5,10 +5,11 @@ import { lessonSteps, stepCards, stepTasks, type LessonStep } from "@/components
 import { materialTitle } from "@/components/student/material/title"
 import { stageColour } from "@/components/student/stage-colour"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
+import { buildCardFocus, type CardFocus } from "@/lib/lesson-chat/card-focus"
 import { describeCard } from "@/lib/lesson-chat/card-material"
 import type { StudentCourse } from "@/lib/student-work/course-data"
 import type { WorkRow } from "@/lib/student-work/api"
-import { describeResponse } from "@/lib/student-work/response"
+import { checkResponse, describeResponse } from "@/lib/student-work/response"
 
 type Work = Pick<WorkRow, "card_id" | "response" | "status" | "feedback" | "feedback_at">
 
@@ -33,7 +34,8 @@ export interface CourseOutline {
     /** `words` is what the search looks through. Answer keys are left out of it. */
     parts: Array<{ title: string; block: string; tasks: number; handedIn: number; words: string }>
   }>
-  comments: Array<{ id: string; lesson: number; part: number; task: string; answer: string; comment: string; at: string | null; givenBack: boolean }>
+  /** `card` is what Atlas may see when the student asks about the comment, by the same rules as in the lesson. */
+  comments: Array<{ id: string; lesson: number; part: number; task: string; answer: string; comment: string; at: string | null; givenBack: boolean; card: CardFocus }>
   /** Pictures to keep when the course is saved for use without a connection. */
   pictures: string[]
   /** Entries of the Atlas library that the lessons name: further reading, kept apart from the lessons. */
@@ -96,6 +98,15 @@ function picturesIn(value: unknown, key = ""): string[] {
 
 const MOST_WORDS = 1500
 
+/** What Atlas reads of one card anyway. */
+const MOST_CARD_WORDS = 2000
+
+function focusOf(card: DroppedCard, row: Work): CardFocus {
+  const handedIn = row.status === "handed_in"
+  const focus = buildCardFocus(card, row.response, handedIn, handedIn ? checkResponse(card, row.response) : null)
+  return { ...focus, title: materialTitle(card), text: focus.text.slice(0, MOST_CARD_WORDS) }
+}
+
 const wordsOf = (step: LessonStep) => [step.topic, step.objective, ...stepCards(step).flatMap((card) => [materialTitle(card), describeCard(card.cardType, card.content).text])]
   .filter(Boolean).join(" ").replace(/\s+/g, " ").slice(0, MOST_WORDS)
 
@@ -133,6 +144,7 @@ export function outlineCourse(course: StudentCourse, rows: Work[]): CourseOutlin
     return [{
       id: row.card_id, lesson: place.lesson, part: place.part, task: materialTitle(place.card),
       answer: describeResponse(place.card, row.response).slice(0, 600), comment: row.feedback, at: row.feedback_at, givenBack: row.status === "draft",
+      card: focusOf(place.card, row),
     }]
   }).sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""))
 

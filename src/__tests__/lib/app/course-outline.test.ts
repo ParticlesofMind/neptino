@@ -38,6 +38,16 @@ describe("outlineCourse", () => {
     expect(outline.comments).toMatchObject([{ lesson: 1, part, comment: "Good.", givenBack: false }])
   })
 
+  it("gives Atlas the task with a comment, by the rules of the lesson", () => {
+    const [handedIn] = outlineCourse(course, [work({ feedback: "Good." })]).comments
+    expect(handedIn!.card).toMatchObject({ isTask: true, handedIn: true, title: handedIn!.task })
+    expect(handedIn!.card.text.length).toBeGreaterThan(0)
+    const kept = structuredClone(course)
+    stepTasks(lessonSteps(kept.sessions[0]!)[part]!)[0]!.content.aiGuide = false
+    const [givenBack] = outlineCourse(kept, [work({ feedback: "Again.", status: "draft" })]).comments
+    expect(givenBack!.card).toMatchObject({ isClosed: true, handedIn: false, answer: "" })
+  })
+
   it("leaves out comments on cards the teacher has removed", () => {
     expect(outlineCourse(course, [work({ card_id: "gone", feedback: "Good." })]).comments).toEqual([])
   })
