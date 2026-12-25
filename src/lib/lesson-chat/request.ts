@@ -151,5 +151,6 @@ export function parseAtlasRequest(body: unknown): AtlasRequest {
     selection: text ? { text, sentence: asText(selection.sentence, SELECTION_LIMIT), isMine: selection.isMine === true, isComment } : null,
     messages: parseMessages(raw.messages),
     courseId: asText(raw.courseId),
+    isReview: raw.isReview === true,
   }
 }

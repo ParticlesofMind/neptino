@@ -26,7 +26,7 @@ struct TeachView: View {
             .sheet(item: $program, onDismiss: { Task { await classroom.refresh(schools: account.schools) } }) { SiteSheet(title: $0.title, url: Site.page($0.path)) { address in
                 // The page goes back to the courses list once a program is saved or removed.
                 Site.owns(address) && address.path == "/teacher/courses"
-            } }
+            }.atlasComesHere() }
             .startsAtTop()
             .navigationDestination(for: TaughtCourse.self) { TaughtCourseView(id: $0.id) }
             .navigationDestination(for: Stage.Place.self) { BuilderView(place: $0) }
@@ -145,7 +145,7 @@ struct TaughtCourseView: View {
         }
         .refreshable { await account.classroom.refresh() }
         .task { try? await account.classroom.loadClass(id) }
-        .sheet(isPresented: $showsCode) { ClassCode(name: course?.name ?? "", link: Site.joinLink(id)) }
+        .sheet(isPresented: $showsCode) { ClassCode(name: course?.name ?? "", link: Site.joinLink(id)).atlasComesHere() }
     }
 
     /// The way into the course, exactly as a student has it.

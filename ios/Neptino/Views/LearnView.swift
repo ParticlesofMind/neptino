@@ -35,7 +35,7 @@ struct LearnView: View {
         .overlay { if library.courses.isEmpty { empty } }
         .refreshable { await library.refresh() }
         .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color.paper, ignoresSafeAreaEdges: .top) }
-        .sheet(isPresented: $isJoining) { JoinView(course: nil) }
+        .sheet(isPresented: $isJoining) { JoinView(course: nil).atlasComesHere() }
     }
 
     @ViewBuilder private var empty: some View {

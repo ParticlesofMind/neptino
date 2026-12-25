@@ -47,10 +47,10 @@ private struct MainTabs: View {
                     .transition(.move(edge: .trailing)).zIndex(1)
             }
         }
-        .sheet(item: $route.joining) { JoinView(course: $0.id) }
-        .sheet(item: $route.atlas) { AtlasSheet(summons: $0) }
+        .sheet(item: $route.joining) { JoinView(course: $0.id).atlasComesHere() }
+        .atlasComesHere()
         .onChange(of: listensForName, initial: true) { _, listens in
-            if listens { Ears.shared.watchForName { route.summonAtlas(spoken: true) } } else { Ears.shared.stopWatching() }
+            if listens { Ears.shared.watchForName(on: "app") { route.summonAtlas(spoken: true) } } else { Ears.shared.stopWatching(on: "app") }
         }
         .task { await account.load(); lastRefresh = .now; await account.alerts.check() }
         .onChange(of: phase) {

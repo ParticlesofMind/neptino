@@ -24,7 +24,7 @@ final class AtlasTalk {
     private(set) var isThinking = false
     private(set) var problem: String?
     @ObservationIgnored private let summons: Route.Summons
-    private var points: Bool { summons.about != nil || summons.comment != nil }
+    private var points: Bool { summons.about != nil || summons.comment != nil || summons.work != nil }
 
     @ObservationIgnored private let api: API
 

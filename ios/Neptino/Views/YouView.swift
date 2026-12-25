@@ -58,8 +58,8 @@ struct YouView: View {
             } message: {
                 Text("Courses saved on this iPhone are removed. Work you handed in stays in your account.")
             }
-            .sheet(item: $page) { SiteSheet(title: $0.title, url: Site.page($0.rawValue)) }
-            .sheet(isPresented: $isRenaming) { NameSheet(person: account.person) }
+            .sheet(item: $page) { SiteSheet(title: $0.title, url: Site.page($0.rawValue)).atlasComesHere() }
+            .sheet(isPresented: $isRenaming) { NameSheet(person: account.person).atlasComesHere() }
             .task { await account.alerts.check() }
         }
     }

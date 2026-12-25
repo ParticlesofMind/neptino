@@ -19,7 +19,7 @@ struct AtlasSheet: View {
                 asking
             }
             .background(Color.paper)
-            .navigationTitle(summons.about ?? (summons.comment == nil ? "Atlas" : "Your teacher\u{2019}s comment")).navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.paper, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { leave() } } }
         }
@@ -29,11 +29,17 @@ struct AtlasSheet: View {
         .onDisappear { ears.hush(); if ears.isListening { ears.stop() } }
     }
 
+    private var title: String {
+        if let about = summons.about { return about }
+        if let work = summons.work?.work { return "\(work.student), \(work.task)" }
+        return summons.comment == nil ? "Atlas" : "Your teacher\u{2019}s comment"
+    }
+
     private func turns(_ talk: AtlasTalk) -> some View {
         ScrollViewReader { reader in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
-                    if talk.turns.isEmpty, !talk.isThinking, talk.problem == nil, summons.about == nil, summons.comment == nil {
+                    if talk.turns.isEmpty, !talk.isThinking, talk.problem == nil, summons.about == nil, summons.comment == nil, summons.work == nil {
                         Text(ears.isListening ? "Listening." : "Ask Atlas about anything in Neptino: a word, an idea, a lesson, a person.")
                             .foregroundStyle(Color.quiet)
                     }
@@ -101,7 +107,7 @@ struct AtlasSheet: View {
         let talk = AtlasTalk(api: account.api, over: summons)
         self.talk = talk
         if summons.spoken { await listen() }
-        else if summons.about != nil || summons.comment != nil { await talk.ask("") }
+        else if summons.about != nil || summons.comment != nil || summons.work != nil { await talk.ask("") }
         else { isTyping = true }
     }
 

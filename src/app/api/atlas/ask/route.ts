@@ -27,11 +27,12 @@ async function whoAsks(request: Request): Promise<AppCaller | NextResponse> {
  * Whom Atlas speaks to. A teacher may be given answers, so what the browser says is never enough:
  * the course has to be theirs, or, where no lesson is open, their account has to be a teacher's.
  */
-async function whoListens({ supabase, userId }: AppCaller, { courseId, lesson, card }: AtlasRequest): Promise<AtlasListener> {
+async function whoListens({ supabase, userId }: AppCaller, { courseId, lesson, card, isReview }: AtlasRequest): Promise<AtlasListener> {
   if (!courseId && (lesson || card)) return "student"
   if (courseId) {
     const { data } = await supabase.from("courses").select("id").eq("id", courseId).eq("teacher_id", userId).limit(1)
-    return data?.length ? "maker" : "student"
+    if (!data?.length) return "student"
+    return isReview && card ? "reviewer" : "maker"
   }
   const [person, schools] = await Promise.all([
     supabase.from("users").select("role").eq("id", userId).limit(1),
@@ -45,7 +46,7 @@ async function whoListens({ supabase, userId }: AppCaller, { courseId, lesson, c
  * POST /api/atlas/ask
  * Atlas for the lesson pages and the iPhone app. Send what the student points at, the card, the
  * lesson, and the talk so far. Each of them may be missing, but not all. Someone making a course also
- * sends its `courseId`. The answer comes with the library entries it could draw on.
+ * sends its `courseId`, and with `isReview` the card is a student's work that they are reading. The answer comes with the library entries it could draw on.
  */
 export async function POST(request: Request) {
   const caller = await whoAsks(request)

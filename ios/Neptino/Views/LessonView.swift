@@ -67,9 +67,9 @@ private struct Reader: View {
         }
         .onAppear { account.library.opened(course) }
         .onChange(of: page.isAtlasOpen) { if !page.isAtlasOpen { ears.hush() } }
-        .onChange(of: waitsForName, initial: true) { if waitsForName { ears.watchForName { summon() } } else { ears.stopWatching() } }
+        .onChange(of: waitsForName, initial: true) { if waitsForName { ears.watchForName(on: "lesson") { summon() } } else { ears.stopWatching(on: "lesson") } }
         .onDisappear {
-            ears.stopWatching()
+            ears.stopWatching(on: "lesson")
             ears.stop()
             ears.hush()
             page.setWide(false)
