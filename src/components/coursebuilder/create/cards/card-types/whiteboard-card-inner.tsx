@@ -34,6 +34,10 @@ export interface WhiteboardCardInnerProps {
   onSceneChange?: (scene: WhiteboardScene) => void
 }
 
+const PEN_IN_HAND: ExcalidrawInitialDataState = {
+  appState: { activeTool: { type: "freedraw", customType: null, locked: false, lastActiveTool: null } },
+}
+
 function parseScene(saved: string | null): ExcalidrawInitialDataState | null {
   if (!saved) return null
   try {
@@ -65,6 +69,8 @@ function Board({ persistenceKey, readOnly = false, initialScene, onSceneChange }
     () => (callerStores ? { data: initialScene ? fromWhiteboardScene(initialScene) : null } : null),
   )
   const [saveFailed, setSaveFailed] = useState(false)
+  // A finger on an empty board means to draw. A mouse starts with the pointer, as in any drawing program.
+  const [withFinger] = useState(() => !readOnly && callerStores && window.matchMedia("(pointer: coarse)").matches)
   const pendingRef = useRef<(() => void) | null>(null)
   const timerRef = useRef<number | undefined>(undefined)
 
@@ -133,7 +139,7 @@ function Board({ persistenceKey, readOnly = false, initialScene, onSceneChange }
   return (
     <div className="relative h-full w-full">
       <Excalidraw
-        initialData={scene.data && readOnly ? { ...scene.data, scrollToContent: true } : scene.data}
+        initialData={scene.data && readOnly ? { ...scene.data, scrollToContent: true } : scene.data ?? (withFinger ? PEN_IN_HAND : null)}
         onChange={handleChange}
         viewModeEnabled={readOnly}
         zenModeEnabled={readOnly}
