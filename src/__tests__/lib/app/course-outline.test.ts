@@ -27,6 +27,11 @@ describe("outlineCourse", () => {
     expect(outline.pictures.every((url) => url.startsWith("https://"))).toBe(true)
   })
 
+  it("gives the search the words on the cards", () => {
+    const found = outlineCourse(course, []).lessons.filter((lesson) => lesson.parts.some(({ words }) => /forest/i.test(words)))
+    expect(found.map(({ order }) => order)).toContain(7)
+  })
+
   it("counts handed-in work and brings a comment to its part of the lesson", () => {
     const outline = outlineCourse(course, [work({ feedback: "Good.", feedback_at: "2026-12-25T09:00:00Z" })])
     expect(outline.lessons[0]).toMatchObject({ handedIn: 1, started: true, isDone: false })

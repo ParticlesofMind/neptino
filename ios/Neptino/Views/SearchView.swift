@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Finds a lesson or a part of one in every course.
+/// Finds words in the titles and cards of every lesson.
 struct SearchView: View {
     @Environment(Account.self) private var account
     @Namespace private var zoom
@@ -21,7 +21,9 @@ struct SearchView: View {
                 let whole = Hit(course: course, lesson: lesson, part: nil)
                 if wanted.isEmpty { return [whole] }
                 let isWhole = lesson.title.localizedStandardContains(wanted) || lesson.module.localizedStandardContains(wanted)
-                let parts = lesson.parts.indices.filter { lesson.parts[$0].title.localizedStandardContains(wanted) }
+                let parts = lesson.parts.indices.filter {
+                    lesson.parts[$0].title.localizedStandardContains(wanted) || lesson.parts[$0].words?.localizedStandardContains(wanted) == true
+                }
                 return (isWhole ? [whole] : []) + parts.map { Hit(course: course, lesson: lesson, part: $0) }
             }
         }
@@ -55,7 +57,7 @@ struct SearchView: View {
             }
             .overlay { if hits.isEmpty, !text.isEmpty { ContentUnavailableView.search(text: text) } }
             .navigationTitle("Search")
-            .searchable(text: $text, prompt: "Lessons and parts")
+            .searchable(text: $text, prompt: "Anything in your lessons")
             .learningDestinations(zoom: zoom)
         }
     }

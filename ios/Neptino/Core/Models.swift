@@ -86,6 +86,8 @@ struct LessonPart: Codable, Hashable {
     let block: String
     let tasks: Int
     let handedIn: Int
+    /// The text of its cards, for the search. Missing in what an open page says about itself.
+    var words: String?
 
     var isDone: Bool { tasks > 0 && handedIn >= tasks }
 }

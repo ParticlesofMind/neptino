@@ -70,7 +70,6 @@ private struct MainTabs: View {
             Tab("You", systemImage: "person.crop.circle.fill", value: Route.Place.you) { YouView() }
             Tab(value: Route.Place.search, role: .search) { SearchView() }
         }
-        .minimizesOnScroll()
     }
 
     private var teacher: some View {
@@ -84,13 +83,5 @@ private struct MainTabs: View {
             }
             Tab("You", systemImage: "person.crop.circle.fill", value: Route.Place.you) { YouView() }
         }
-        .minimizesOnScroll()
-    }
-}
-
-private extension View {
-    /// The tab bar steps back while someone reads, on iPhones that can.
-    @ViewBuilder func minimizesOnScroll() -> some View {
-        if #available(iOS 26, *) { tabBarMinimizeBehavior(.onScrollDown) } else { self }
     }
 }

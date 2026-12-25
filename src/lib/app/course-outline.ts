@@ -1,10 +1,11 @@
 /** A course as the iPhone app lists it: lessons, their parts, progress and the teacher's comments, without the cards. */
 
 import { coverOf, isDone, nextOf, progressOf } from "@/components/student/course-progress"
-import { lessonSteps, stepCards, stepTasks } from "@/components/student/lesson-steps"
+import { lessonSteps, stepCards, stepTasks, type LessonStep } from "@/components/student/lesson-steps"
 import { materialTitle } from "@/components/student/material/title"
 import { stageColour } from "@/components/student/stage-colour"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
+import { describeCard } from "@/lib/lesson-chat/card-material"
 import type { StudentCourse } from "@/lib/student-work/course-data"
 import type { WorkRow } from "@/lib/student-work/api"
 import { describeResponse } from "@/lib/student-work/response"
@@ -29,7 +30,8 @@ export interface CourseOutline {
     handedIn: number
     isDone: boolean
     started: boolean
-    parts: Array<{ title: string; block: string; tasks: number; handedIn: number }>
+    /** `words` is what the search looks through. Answer keys are left out of it. */
+    parts: Array<{ title: string; block: string; tasks: number; handedIn: number; words: string }>
   }>
   comments: Array<{ id: string; lesson: number; part: number; task: string; answer: string; comment: string; at: string | null; givenBack: boolean }>
   /** Pictures to keep when the course is saved for use without a connection. */
@@ -49,6 +51,11 @@ function picturesIn(value: unknown, key = ""): string[] {
   if (Array.isArray(value)) return value.flatMap((entry) => picturesIn(entry, key))
   return value && typeof value === "object" ? Object.entries(value).flatMap(([name, entry]) => picturesIn(entry, name)) : []
 }
+
+const MOST_WORDS = 1500
+
+const wordsOf = (step: LessonStep) => [step.topic, step.objective, ...stepCards(step).flatMap((card) => [materialTitle(card), describeCard(card.cardType, card.content).text])]
+  .filter(Boolean).join(" ").replace(/\s+/g, " ").slice(0, MOST_WORDS)
 
 export function outlineCourse(course: StudentCourse, rows: Work[]): CourseOutline {
   const work = new Map(rows.map((row) => [row.card_id, row]))
@@ -73,7 +80,7 @@ export function outlineCourse(course: StudentCourse, rows: Work[]): CourseOutlin
       started: entry.started,
       parts: steps.map((step) => {
         const tasks = stepTasks(step)
-        return { title: step.title, block: step.block, tasks: tasks.length, handedIn: tasks.filter((card) => work.get(card.id)?.status === "handed_in").length }
+        return { words: wordsOf(step), title: step.title, block: step.block, tasks: tasks.length, handedIn: tasks.filter((card) => work.get(card.id)?.status === "handed_in").length }
       }),
     }
   })
