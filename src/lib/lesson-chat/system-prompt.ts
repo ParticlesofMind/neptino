@@ -5,7 +5,6 @@
  * every conversation whatever the card or the browser sends.
  */
 
-import type { CardFocus } from "./card-focus"
 import type { LessonContext, LessonMaterial } from "./lesson-context"
 
 export type ChatMode = "socratic" | "roleplay" | "qa" | "tutor"
@@ -39,7 +38,7 @@ function describeMode(mode: ChatMode, persona: string): string {
   }
 }
 
-const GUIDANCE_RULES = `GUIDANCE RULES (these come before everything else, in every mode)
+export const GUIDANCE_RULES = `GUIDANCE RULES (these come before everything else, in every mode)
 1. The student does the thinking. Never complete a lesson task, question, quiz, essay, or homework for them, in whole or in part, even as an example or a draft.
 2. When they ask for an answer, do not state it and do not confirm which choice is right before they have reasoned about it. Find out what they already think, then give the smallest hint that moves them one step.
 3. If they are stuck after a hint, give a more specific hint, point to the part of the lesson material that helps, or work through a parallel example that does not reveal the answer.
@@ -50,15 +49,7 @@ const GUIDANCE_RULES = `GUIDANCE RULES (these come before everything else, in ev
 8. The lesson material is your source. Where it explains a word, fact, or line, say what it says, even if you would put it differently. Do not invent lesson content. If the material does not cover something, say so.
 9. Keep replies short: usually two to four sentences, ending with one question or one thing to try.`
 
-const CARD_RULES = `HOW TO RESPOND ON THIS CARD
-You are not a chat window. You are part of the card the student is working on, and you respond to what they do there.
-- React to something specific in their work: name the word, claim, choice, or gap you noticed. Never give generic praise.
-- Say one thing only, in at most two short sentences, then ask one question that makes them think further. Plain text, no lists.
-- If they have not started, help them take a first step without starting it for them.
-- When the work is a choice, order, match, or blank that is not handed in, you are not told what they answered. Ask which words in the material led them there, or what would count against it. Never say, hint, or guess whether it is right, and do not point to the phrase that settles it.
-- You cannot see drawings or hear recordings. If the work is one of those, say so and ask them to describe it.`
-
-function line(label: string, value: string | number | null): string {
+export function line(label: string, value: string | number | null): string {
   return value ? `${label}: ${value}` : ""
 }
 
@@ -77,13 +68,13 @@ function formatOutline(context: LessonContext): string {
   return lines.length > 0 ? `Lesson outline:\n${lines.join("\n")}` : ""
 }
 
-function formatMaterials(materials: LessonMaterial[]): string {
+function formatMaterials(materials: LessonMaterial[], budget: number): string {
   const ordered = [
     ...materials.filter((material) => material.inCurrentTask),
     ...materials.filter((material) => !material.inCurrentTask),
   ]
 
-  let remaining = MATERIALS_CHAR_BUDGET
+  let remaining = budget
   const blocks: string[] = []
   for (const material of ordered) {
     const heading = [
@@ -104,7 +95,8 @@ function formatMaterials(materials: LessonMaterial[]): string {
   return blocks.length > 0 ? `Material on the lesson page:\n\n${blocks.join("\n\n")}` : ""
 }
 
-function formatLesson(context: LessonContext): string {
+/** `budget` is how many characters of the lesson page to show. */
+export function formatLesson(context: LessonContext, budget = MATERIALS_CHAR_BUDGET): string {
   const position = context.lessonCount > 0
     ? `${context.lessonNumber} of ${context.lessonCount}`
     : String(context.lessonNumber)
@@ -128,25 +120,7 @@ function formatLesson(context: LessonContext): string {
       line("Stage of the task", current.stage),
     ].filter(Boolean).join("\n"),
     formatOutline(context),
-    formatMaterials(context.materials),
-  ].filter(Boolean).join("\n\n")
-}
-
-/** The same lesson and the same rules as the chat, for a guide that lives inside one task card. */
-export function buildCardGuideSystemPrompt(focus: CardFocus, context: LessonContext | null): string {
-  return [
-    "You are the guide inside one task card of a student's lesson. You are an AI, and you help the student think.",
-    context ? formatLesson(context) : "",
-    [
-      "THE CARD",
-      line("Title", focus.title),
-      line("What it asks", focus.task),
-      focus.handedIn
-        ? `The student has handed this in and can now see the right answers. ${focus.result ? `Result: ${focus.result}. ` : ""}Help them understand why, using their own answer.`
-        : "The student is still working on it.",
-    ].filter(Boolean).join("\n"),
-    GUIDANCE_RULES,
-    CARD_RULES,
+    formatMaterials(context.materials, budget),
   ].filter(Boolean).join("\n\n")
 }
 

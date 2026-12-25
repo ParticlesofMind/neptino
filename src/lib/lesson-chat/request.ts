@@ -1,6 +1,7 @@
 /** Validation for the lesson chat request, which arrives from the browser. */
 
 import type { LessonContext, LessonMaterial, LessonTopicOutline } from "./lesson-context"
+import type { AtlasRequest } from "./atlas"
 import type { CardFocus } from "./card-focus"
 import type { ChatMode, LessonChatSettings } from "./system-prompt"
 
@@ -13,8 +14,6 @@ export interface LessonChatRequest {
   model: string
   settings: LessonChatSettings
   context: LessonContext | null
-  /** Set when a task card is asking, instead of a chat. */
-  focus: CardFocus | null
   messages: LessonChatMessage[]
 }
 
@@ -24,7 +23,8 @@ const DIFFICULTIES = ["beginner", "intermediate", "advanced"]
 const LABEL_LIMIT = 300
 const CARD_TEXT_LIMIT = 2_000
 const MATERIAL_TEXT_LIMIT = 20_000
-const FOCUS_ANSWER_LIMIT = 4_000
+const ANSWER_LIMIT = 4_000
+const SELECTION_LIMIT = 600
 const LIST_LIMIT = 100
 /** Bounds what one request can cost. */
 const MESSAGE_LIMIT = 20
@@ -105,13 +105,15 @@ function parseContext(value: unknown): LessonContext | null {
   }
 }
 
-function parseFocus(value: unknown): CardFocus | null {
+function parseCard(value: unknown): CardFocus | null {
   if (typeof value !== "object" || value === null) return null
   const raw = asRecord(value)
   return {
     title: asText(raw.title),
-    task: asText(raw.task, CARD_TEXT_LIMIT),
-    answer: asText(raw.answer, FOCUS_ANSWER_LIMIT),
+    text: asText(raw.text, CARD_TEXT_LIMIT),
+    isTask: raw.isTask === true,
+    isClosed: raw.isClosed === true,
+    answer: asText(raw.answer, ANSWER_LIMIT),
     answerWithheld: raw.answerWithheld === true,
     handedIn: raw.handedIn === true,
     result: asText(raw.result),
@@ -134,7 +136,18 @@ export function parseLessonChatRequest(body: unknown): LessonChatRequest {
     model: asText(raw.model),
     settings: parseSettings(raw.settings),
     context: parseContext(raw.context),
-    focus: parseFocus(raw.focus),
+    messages: parseMessages(raw.messages),
+  }
+}
+
+export function parseAtlasRequest(body: unknown): AtlasRequest {
+  const raw = asRecord(body)
+  const selection = asRecord(raw.selection)
+  const text = asText(selection.text, SELECTION_LIMIT)
+  return {
+    lesson: parseContext(raw.lesson),
+    card: parseCard(raw.card),
+    selection: text ? { text, sentence: asText(selection.sentence, SELECTION_LIMIT), isMine: selection.isMine === true } : null,
     messages: parseMessages(raw.messages),
   }
 }

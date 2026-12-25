@@ -10,7 +10,6 @@ import { listWork } from "@/lib/student-work/api"
 import { canHandIn, checkParts, checkResponse, finalResponse, hasKey, isComplete, isKeyHidden, taskKind, type Result, type StudentResponse } from "@/lib/student-work/response"
 import { newCardWork, type WorkStore } from "@/lib/student-work/work-store"
 import { Activity, taskPrompt } from "./activities"
-import { CardGuide } from "./card-guide"
 import { innerCards } from "./lesson-steps"
 import { isPanel, Material, materialTitle, showsTitle } from "./material"
 import { useInView } from "./material/use-in-view"
@@ -39,10 +38,10 @@ const EDGE_CLASS = "-mx-4 overflow-hidden sm:mx-0 sm:rounded-2xl pages:rounded-l
 const TITLE_CLASS = "text-xl font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] [overflow-wrap:anywhere] sm:text-3xl pages:text-xl!"
 
 /** Cards rise into place the first time the student reaches them. */
-function Arriving({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
+function Arriving({ card, label, className = "", children }: { card: DroppedCard; label: string; className?: string; children: ReactNode }) {
   const { ref, seen } = useInView<HTMLElement>("0px 0px -6% 0px")
   return (
-    <section ref={ref} aria-label={label} className={`${seen ? "animate-[card-arrive_0.8s_cubic-bezier(0.22,1,0.36,1)_both]" : "opacity-0"} ${className}`}>
+    <section ref={ref} data-card={card.id} aria-label={label} className={`${seen ? "animate-[card-arrive_0.8s_cubic-bezier(0.22,1,0.36,1)_both]" : "opacity-0"} ${className}`}>
       {children}
     </section>
   )
@@ -60,7 +59,7 @@ export function LessonCard({ card }: { card: DroppedCard }) {
   const title = showsTitle(card) && <h3 className={TITLE_CLASS}>{materialTitle(card)}</h3>
   if (card.cardType === "text") {
     return (
-      <Arriving label={materialTitle(card)} className="take @container">
+      <Arriving card={card} label={materialTitle(card)} className="take @container">
         <div className="grid gap-4 pages:gap-2 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @4xl:gap-10">
           <div>{title}</div>
           <div className="max-w-[62ch]"><Material card={card} /></div>
@@ -69,7 +68,7 @@ export function LessonCard({ card }: { card: DroppedCard }) {
     )
   }
   return (
-    <Arriving label={materialTitle(card)} className="take">
+    <Arriving card={card} label={materialTitle(card)} className="take">
       {title && <div className="mb-5 pages:mb-3">{title}</div>}
       {isPanel(card.cardType) ? <div className={EDGE_CLASS}><Material card={card} /></div> : <Material card={card} />}
     </Arriving>
@@ -127,7 +126,7 @@ function TaskCard({ card }: { card: DroppedCard }) {
   }
 
   return (
-    <Arriving label={materialTitle(card)} className={`put @container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "edge" : "bg-surface px-4 py-5 sm:px-10 sm:py-12 pages:bg-transparent pages:p-0!"}`}>
+    <Arriving card={card} label={materialTitle(card)} className={`put @container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "edge" : "bg-surface px-4 py-5 sm:px-10 sm:py-12 pages:bg-transparent pages:p-0!"}`}>
       <h3 className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : prompt ? "text-base leading-snug text-muted-foreground sm:text-lg pages:text-base!" : TITLE_CLASS}>{materialTitle(card)}</h3>
       {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`mt-2 whitespace-pre-wrap [text-wrap:pretty] [overflow-wrap:anywhere] ${prompt.length > 170 ? "max-w-[56ch] text-lg leading-normal sm:text-xl pages:max-w-none! pages:text-[1.0625rem]!" : "max-w-[34ch] text-xl font-bold leading-[1.2] tracking-[-0.015em] sm:text-[2rem] pages:max-w-[52ch] pages:text-lg!"}`}>{prompt}</p>}
       <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-4 sm:mt-7 pages:mt-4"}>
@@ -159,10 +158,6 @@ function TaskCard({ card }: { card: DroppedCard }) {
           <p className="mt-1 whitespace-pre-wrap text-base leading-relaxed [overflow-wrap:anywhere]">{work.feedback}</p>
         </div>
       )}
-
-      <div className={EDGE_TO_EDGE.has(card.cardType) ? "px-4" : ""}>
-        <CardGuide card={card} response={response} status={work.status} studentId={lesson.studentId} getContext={() => lesson.getContext(card.id)} />
-      </div>
 
       {canHandIn(card) && !lesson.isPreview && (
         <div className={`mt-5 sm:mt-8 pages:mt-3 ${EDGE_TO_EDGE.has(card.cardType) ? "px-4 pb-6" : ""}`}>

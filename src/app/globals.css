@@ -462,3 +462,9 @@ body {
 .atlas-sans {
   font-family: var(--font-open-sans, 'Open Sans', sans-serif);
 }
+
+/* The words a student has asked Atlas about, while it is open. */
+::highlight(atlas) {
+  background-color: var(--foreground);
+  color: var(--background);
+}
