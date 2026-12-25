@@ -7,6 +7,7 @@
  */
 
 import type { AiMessage } from "@/lib/ai/hosts"
+import type { Look } from "@/lib/student-work/scene"
 import { isQuotedFrom, readSpeeches, type Speech } from "./passage"
 
 export type DraftKind = "scene" | "debate"
@@ -41,8 +42,9 @@ option: "He touches it, and waits", evidence "My lips, two blushing pilgrims, re
 "distance" is how close the two stand afterwards: 0 is touching, 100 is as far apart as possible. "hold" is seconds of silence before the next line, 0 to 4. "pace" is "slow", "even" or "quick".
 
 JSON shape:
-{"title": "...", "place": "where and when, in a few words", "stage": "candle" for night or indoors, or "daylight", "distance": 80, "opening": "two or three sentences: who they are and what has just happened", "closing": "one or two sentences: a question to think about next",
+{"title": "...", "place": "where and when, in a few words", "stage": "candle" for night or indoors, or "daylight", "distance": 80, "looks": {"first name": "man", "second name": "queen"}, "arms": "down", "opening": "two or three sentences: who they are and what has just happened", "closing": "one or two sentences: a question to think about next",
 "decisions": [{"after": 1, "question": "...", "options": [{"label": "up to ten words", "distance": 40, "hold": 1, "pace": "slow", "evidence": "...", "backs": "...", "trouble": "...", "answer": "..."}]}]}
+"looks" gives each of the two one figure: "gallant" (a young man with a cape and a feathered cap), "man", "king", "woman" or "queen". "arms" is "raised" only when they hold their palms up to each other, and otherwise "down".
 "after" is the number of the speech after which the scene stops.`
 
 const DEBATE_TASK = `You help a teacher make a debate card. A student takes a position. Then the passage itself challenges that position with its strongest evidence against it, and the student has to answer in writing.
@@ -53,6 +55,8 @@ JSON shape:
 {"title": "...", "prompt": "the question, in one sentence", "task": "one sentence: what to write back", "positions": [{"label": "up to twelve words", "quote": "...", "challenge": "..."}]}`
 
 const numbered = (speeches: Speech[]) => speeches.map(({ name, text }, index) => `[${index + 1}] ${name}: ${text}`).join("\n")
+
+const LOOKS = new Set<string>(["gallant", "man", "king", "woman", "queen"] satisfies Look[])
 
 /** Why a passage can't become this card, in words for the teacher. Empty when it can. */
 export function draftProblem(kind: DraftKind, passage: string): string {
@@ -100,17 +104,24 @@ function sceneContent(raw: Raw, passage: string): CardDraft | null {
   const speeches = readSpeeches(passage)
   const names = [...new Set(speeches.map(({ name }) => name))]
   const idOf = (name: string) => `person-${names.indexOf(name) + 1}`
-  const decisions = asRecords(raw.decisions)
+  const heardBy = (stop: number) => speeches.slice(0, stop).map(({ text }) => text).join("\n")
+  // The AI sometimes counts one speech short and quotes the next one. The stop belongs after the words it is about.
+  const decisions = asRecords(raw.decisions).map((entry) => {
+    const after = Number(entry.after)
+    const quotes = asRecords(entry.options).map((option) => asText(option.evidence))
+    const oneLate = quotes.some((quote) => !isQuotedFrom(heardBy(after), quote) && isQuotedFrom(heardBy(after + 1), quote))
+    return { ...entry, after: oneLate ? after + 1 : after } as Raw
+  })
   let leftOut = 0
+  const looks = new Map(Object.entries(asRecord(raw.looks)).map(([name, look]) => [name.toLowerCase(), asText(look)]))
 
   const script = speeches.flatMap(({ name, text }, index) => {
     const line = { say: idOf(name), text }
-    const decision = decisions.find((entry) => Number(entry.after) === index + 1)
+    const decision = decisions.find((entry) => entry.after === index + 1)
     if (!decision || !asText(decision.question)) return [line]
     const written = asRecords(decision.options).filter((option) => asText(option.label) && asText(option.answer))
     // A quotation from later in the scene would give away lines the student has not heard.
-    const heard = speeches.slice(0, index + 1).map((speech) => speech.text).join("\n")
-    const options = written.filter((option) => isQuotedFrom(heard, asText(option.evidence)))
+    const options = written.filter((option) => isQuotedFrom(heardBy(index + 1), asText(option.evidence)))
     leftOut += written.length - options.length
     if (options.length < 2) return [line]
     return [line, {
@@ -136,7 +147,11 @@ function sceneContent(raw: Raw, passage: string): CardDraft | null {
       stage: raw.stage === "daylight" ? "daylight" : "candle",
       place: asText(raw.place),
       distance: asNumber(raw.distance, 0, 100, 80),
-      cast: names.map((name) => ({ id: idOf(name), name })),
+      cast: names.map((name) => {
+        const look = looks.get(name.toLowerCase()) ?? ""
+        return { id: idOf(name), name, ...(LOOKS.has(look) ? { look } : {}) }
+      }),
+      arms: raw.arms === "raised" ? "raised" : "down",
       opening: asText(raw.opening),
       closing: asText(raw.closing),
       script,
