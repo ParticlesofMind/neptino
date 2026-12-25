@@ -28,7 +28,7 @@ export interface LessonWork {
 const LessonWorkContext = createContext<LessonWork | null>(null)
 export const LessonWorkProvider = LessonWorkContext.Provider
 
-/** Layouts that put cards beside each other when there is room. On a phone everything stacks. */
+/** Layouts that put cards beside each other when the lesson's column has room. On a phone everything stacks. */
 const SIDE_BY_SIDE = new Set(["layout-split", "layout-comparison", "layout-dialogue", "layout-quad", "layout-gallery"])
 
 /** Tasks that need the whole screen of a phone, like the panels in ./material. */
@@ -50,7 +50,7 @@ function Arriving({ card, label, className = "", children }: { card: DroppedCard
 export function LessonCard({ card }: { card: DroppedCard }) {
   if (card.cardType.startsWith("layout-")) {
     return (
-      <div className={SIDE_BY_SIDE.has(card.cardType) ? "grid items-start gap-12 paper:block xl:grid-cols-2 xl:gap-8 [&>*]:min-w-0" : "space-y-16 paper:space-y-0"}>
+      <div className={SIDE_BY_SIDE.has(card.cardType) ? "grid items-start gap-12 paper:block @4xl/lesson:grid-cols-2 @4xl/lesson:gap-8 [&>*]:min-w-0" : "space-y-16 paper:space-y-0"}>
         {innerCards(card).map((inner) => <LessonCard key={inner.id} card={inner} />)}
       </div>
     )

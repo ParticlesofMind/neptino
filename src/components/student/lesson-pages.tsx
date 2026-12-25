@@ -122,7 +122,7 @@ export function LessonPages({ course, session, steps, heading, closing, startAt,
   }, [isMeasured])
 
   return (
-    <div ref={root} data-format="pages" className="relative [--picture-height:21rem]" style={{ height: layout.height }} onPointerDownCapture={settle} onKeyDownCapture={settle}>
+    <div ref={root} data-format="pages" className="relative [--picture-height:40rem]" style={{ height: layout.height }} onPointerDownCapture={settle} onKeyDownCapture={settle}>
       {layout.pages.map((page, index) => (
         <div key={page.firstKey} className="absolute inset-x-0 mx-auto flex flex-col justify-between bg-white shadow-md ring-1 ring-neutral-200" style={{ top: page.top, height: page.height, width: widthOf(page.wide) }}>
           <div className="flex shrink-0 items-center justify-between gap-6 border-b border-border px-5 font-sans text-sm" style={{ height: size.margins.top - HEADER_GAP }}>
@@ -135,9 +135,8 @@ export function LessonPages({ course, session, steps, heading, closing, startAt,
           </div>
         </div>
       ))}
-      {/* The first picture is lower, so that it fits under the program on the opening page. */}
       {blocks.map((block, index) => (
-        <div key={block.key} data-block={block.key} className={`absolute inset-x-0 mx-auto ${index === 1 ? "[--picture-height:13rem]" : ""}`} style={{ top: layout.tops[index], width: isMeasured ? inner(block.wide) : undefined }}>
+        <div key={block.key} data-block={block.key} className="absolute inset-x-0 mx-auto" style={{ top: layout.tops[index], width: isMeasured ? inner(block.wide) : undefined }}>
           {block.content}
         </div>
       ))}
@@ -182,7 +181,7 @@ function Opening({ session, steps, heading, onPick }: Pick<LessonPagesProps, "se
   )
 }
 
-function Framed({ card, part, step, topic }: { card: DroppedCard; part: number | null; step: LessonStep; topic: string }) {
+export function Framed({ card, part, step, topic }: { card: DroppedCard; part: number | null; step: LessonStep; topic: string }) {
   return (
     <>
       {topic && <p className="mb-4 text-2xl font-bold tracking-[-0.02em]">{topic}</p>}

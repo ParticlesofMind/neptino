@@ -1,9 +1,9 @@
 "use client"
 
-import { useRef, useState, type PointerEvent } from "react"
+import { useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { ZoomIn, ZoomOut } from "lucide-react"
 import { readNumber, readString } from "@/lib/student-work/card-content"
-import { Caption, records, RoundButton, Stepper, type ViewerProps } from "./parts"
+import { Caption, records, Stepper, type ViewerProps } from "./parts"
 
 interface Look { zoom: number; x: number; y: number }
 
@@ -11,15 +11,23 @@ const WHOLE: Look = { zoom: 1, x: 0, y: 0 }
 const MAX_ZOOM = 5
 const CLOSE_UP = 2.6
 
-/** Offsets are fractions of the frame, so they hold at any size. The picture always covers its frame. */
+/** Offsets are fractions of the frame, so they hold at any size. The whole picture stays inside its frame. */
 const within = ({ zoom, x, y }: Look): Look => {
   const scale = Math.min(MAX_ZOOM, Math.max(1, zoom))
   const keep = (offset: number) => Math.min(0, Math.max(1 - scale, offset))
   return { zoom: scale, x: keep(x), y: keep(y) }
 }
+/** A small glass button in the corner of the picture, out of the way of what it shows. Finger-sized on a phone. */
+function Control({ label, ...props }: { label: string; disabled?: boolean; onClick: () => void; children: ReactNode }) {
+  return <button type="button" aria-label={label} className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-[background-color,opacity] duration-150 hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-35 pointer-coarse:h-11 pointer-coarse:w-11" {...props} />
+}
+
 const centredOn = (px: number, py: number, zoom: number) => within({ zoom, x: 0.5 - px * zoom, y: 0.5 - py * zoom })
 
-/** A picture to look into: pinch, drag or use the buttons, or tap a numbered spot to go there. */
+/**
+ * A picture to look into: pinch, drag or use the buttons, or tap a numbered spot to go there.
+ * It fills the width it is given. Its height follows, up to --picture-height (a page sets one); past that the picture is shown whole, smaller.
+ */
 export function Picture({ content }: ViewerProps) {
   const url = readString(content.url)
   const spots = records(content.hotspots).map((spot) => ({
@@ -38,10 +46,20 @@ export function Picture({ content }: ViewerProps) {
   if (!url) return null
   const zoomed = look.zoom > 1
 
+  /** A spot's place in the frame, which is wider than a tall picture shown whole. */
+  const inFrame = (px: number, py: number) => {
+    const box = frame.current?.getBoundingClientRect()
+    if (!box || !box.width || !box.height) return { x: px, y: py }
+    const width = Math.min(box.width, box.height * ratio) / box.width
+    const height = Math.min(box.height, box.width / ratio) / box.height
+    return { x: (1 - width) / 2 + px * width, y: (1 - height) / 2 + py * height }
+  }
   const show = (index: number) => {
     setSpot(index)
     const target = spots[index]
-    setLook(target ? centredOn(target.x, target.y, CLOSE_UP) : WHOLE)
+    if (!target) return setLook(WHOLE)
+    const at = inFrame(target.x, target.y)
+    setLook(centredOn(at.x, at.y, CLOSE_UP))
   }
   const zoomBy = (factor: number, cx = 0.5, cy = 0.5) =>
     setLook((now) => {
@@ -77,8 +95,8 @@ export function Picture({ content }: ViewerProps) {
         <div className="relative flex justify-center overflow-hidden">
           <div
             ref={frame}
-            className={`relative overflow-hidden ${zoomed ? "touch-none cursor-grab active:cursor-grabbing" : "touch-pan-y"}`}
-            style={{ aspectRatio: ratio, width: `min(100%, calc(var(--picture-height, 82dvh) * ${ratio}))` }}
+            className={`relative w-full overflow-hidden ${zoomed ? "touch-none cursor-grab active:cursor-grabbing" : "touch-pan-y"}`}
+            style={{ height: `min(calc(100cqw / ${ratio}), var(--picture-height, 82dvh))` }}
             onPointerDown={(event) => {
               if ((event.target as Element).closest("button")) return
               pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -90,9 +108,11 @@ export function Picture({ content }: ViewerProps) {
             onPointerCancel={release}
           >
             <div
-              className={`absolute inset-0 origin-top-left will-change-transform ${held ? "" : "transition-transform duration-900 ease-[cubic-bezier(0.22,1,0.36,1)]"}`}
+              className={`absolute inset-0 flex origin-top-left items-center justify-center will-change-transform ${held ? "" : "transition-transform duration-900 ease-[cubic-bezier(0.22,1,0.36,1)]"}`}
               style={{ transform: `translate(${look.x * 100}%, ${look.y * 100}%) scale(${look.zoom})` }}
             >
+            {/* The picture itself, whole. A tall one leaves the stage dark at its sides rather than lose its top. */}
+            <div className="relative max-h-full w-full max-w-full" style={{ aspectRatio: ratio }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={url}
@@ -116,10 +136,11 @@ export function Picture({ content }: ViewerProps) {
                 </button>
               ))}
             </div>
+            </div>
           </div>
-          <div className="absolute bottom-3 right-3 flex gap-2">
-            {zoomed && <RoundButton label="Show the whole picture" onClick={() => show(-1)}><ZoomOut aria-hidden className="h-5 w-5" /></RoundButton>}
-            <RoundButton label="Look closer" disabled={look.zoom >= MAX_ZOOM} onClick={() => zoomBy(1.7)}><ZoomIn aria-hidden className="h-5 w-5" /></RoundButton>
+          <div className="absolute bottom-2.5 right-2.5 flex gap-1.5">
+            {zoomed && <Control label="Show the whole picture" onClick={() => show(-1)}><ZoomOut aria-hidden className="h-4 w-4" /></Control>}
+            <Control label="Look closer" disabled={look.zoom >= MAX_ZOOM} onClick={() => zoomBy(1.7)}><ZoomIn aria-hidden className="h-4 w-4" /></Control>
           </div>
         </div>
         {spots.length > 0 && (
