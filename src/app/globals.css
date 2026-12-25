@@ -107,6 +107,9 @@
 /* A card set on a page of the lesson, where it is as compact as print. */
 @custom-variant pages (&:where([data-format="pages"] *));
 
+/* Inside the iPhone app, which marks the page before it loads and draws its own title, menus and tabs. */
+@custom-variant in-app (:root[data-app] &);
+
 @utility font-voice {
   font-family: var(--font-newsreader), Georgia, serif;
 }

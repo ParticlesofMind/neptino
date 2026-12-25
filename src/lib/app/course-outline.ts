@@ -1,0 +1,97 @@
+/** A course as the iPhone app lists it: lessons, their parts, progress and the teacher's comments, without the cards. */
+
+import { coverOf, isDone, nextOf, progressOf } from "@/components/student/course-progress"
+import { lessonSteps, stepCards, stepTasks } from "@/components/student/lesson-steps"
+import { materialTitle } from "@/components/student/material/title"
+import { stageColour } from "@/components/student/stage-colour"
+import type { DroppedCard } from "@/components/coursebuilder/create/types"
+import type { StudentCourse } from "@/lib/student-work/course-data"
+import type { WorkRow } from "@/lib/student-work/api"
+import { describeResponse } from "@/lib/student-work/response"
+
+type Work = Pick<WorkRow, "card_id" | "response" | "status" | "feedback" | "feedback_at">
+
+export interface CourseOutline {
+  id: string
+  name: string
+  description: string
+  teacherName: string
+  isPreview: boolean
+  /** The order of the lesson to go on with. */
+  next: number | null
+  lessons: Array<{
+    order: number
+    title: string
+    module: string
+    colour: string
+    cover: string | null
+    tasks: number
+    handedIn: number
+    isDone: boolean
+    started: boolean
+    parts: Array<{ title: string; block: string; tasks: number; handedIn: number }>
+  }>
+  comments: Array<{ id: string; lesson: number; part: number; task: string; answer: string; comment: string; at: string | null; givenBack: boolean }>
+  /** Pictures to keep when the course is saved for use without a connection. */
+  pictures: string[]
+}
+
+/** Pictures a teacher added from their device are stored in the lesson itself. Larger ones would slow down the list. */
+const LONGEST_INLINE_PICTURE = 400_000
+
+const usable = (url: string) => (/^https?:/.test(url) || (url.startsWith("data:image/") && url.length <= LONGEST_INLINE_PICTURE) ? url : null)
+
+const PICTURE_KEYS = new Set(["url", "image", "src", "poster", "imageUrl"])
+
+/** Addresses of pictures anywhere in a card, however deep. Sound and film are left out for their size. */
+function picturesIn(value: unknown, key = ""): string[] {
+  if (typeof value === "string") return PICTURE_KEYS.has(key) && /^https?:.*\.(avif|gif|jpe?g|png|svg|webp)(\W|$)/i.test(value) ? [value] : []
+  if (Array.isArray(value)) return value.flatMap((entry) => picturesIn(entry, key))
+  return value && typeof value === "object" ? Object.entries(value).flatMap(([name, entry]) => picturesIn(entry, name)) : []
+}
+
+export function outlineCourse(course: StudentCourse, rows: Work[]): CourseOutline {
+  const work = new Map(rows.map((row) => [row.card_id, row]))
+  const progress = course.sessions.map((session) => progressOf(session, work))
+  const places = new Map<string, { card: DroppedCard; lesson: number; part: number }>()
+
+  const lessons = progress.map((entry) => {
+    const { session } = entry
+    const steps = lessonSteps(session)
+    steps.forEach((step, part) => stepCards(step).forEach((card) => {
+      if (!places.has(card.id)) places.set(card.id, { card, lesson: session.order, part })
+    }))
+    return {
+      order: session.order,
+      title: session.title,
+      module: session.moduleName ?? "",
+      colour: stageColour(course.sessions, session),
+      cover: usable(coverOf(session)),
+      tasks: entry.tasks,
+      handedIn: entry.handedIn,
+      isDone: isDone(entry),
+      started: entry.started,
+      parts: steps.map((step) => {
+        const tasks = stepTasks(step)
+        return { title: step.title, block: step.block, tasks: tasks.length, handedIn: tasks.filter((card) => work.get(card.id)?.status === "handed_in").length }
+      }),
+    }
+  })
+
+  const comments = rows.flatMap((row) => {
+    const place = places.get(row.card_id)
+    if (!row.feedback || !place) return []
+    return [{
+      id: row.card_id, lesson: place.lesson, part: place.part, task: materialTitle(place.card),
+      answer: describeResponse(place.card, row.response).slice(0, 600), comment: row.feedback, at: row.feedback_at, givenBack: row.status === "draft",
+    }]
+  }).sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""))
+
+  return {
+    id: course.id, name: course.name, description: course.description, teacherName: course.teacherName, isPreview: course.isPreview,
+    next: nextOf(progress)?.session.order ?? null,
+    lessons,
+    comments,
+    pictures: [...new Set([...places.values()].flatMap(({ card }) => picturesIn(card.content)))],
+  }
+}

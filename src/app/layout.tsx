@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Newsreader, Open_Sans } from "next/font/google";
+import { AppRuntime } from "@/components/app/app-runtime";
 import { StyleInspectorOverlay } from "@/components/dev/StyleInspectorOverlay";
 import { QueryProvider } from "@/components/providers/QueryProvider";
 import { ThemeTokensProvider } from "@/components/providers/ThemeTokensProvider";
@@ -60,6 +61,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${openSans.variable} ${newsreader.variable} antialiased`}
       >
         <ThemeTokensProvider />
+        <AppRuntime />
         <QueryProvider>
           {children}
         </QueryProvider>

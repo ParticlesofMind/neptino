@@ -1,19 +1,42 @@
 # Neptino for iPhone and iPad
 
-A small native app around the Neptino site. Pages, sign-in and lessons come from the site, so a
-change published there reaches the app without a new version. It has no third-party packages.
+A SwiftUI app without third-party packages. The app itself draws sign-in, the tabs, courses,
+lesson lists, comments, reviewing, search, joining and settings. The cards of a lesson and the
+course builder are the site's own pages, so a new kind of card works in both at once.
 
-- `Neptino/WebViewController.swift`: the page, outside links, dialogs, microphone, downloads.
-- `Neptino/CoverView.swift`: the opening and offline screens.
-- `NEPTINO_URL` in the build settings: the address the app opens. Change it when the site moves,
-  then release a new version, because apps already installed keep the old address.
+## How the app and the site work together
 
-A new version is needed only for a change in this folder. Raise `CURRENT_PROJECT_VERSION` for
-every upload. TestFlight builds stop opening 90 days after upload.
+- `src/app/api/app/` answers the app with a course's outline and a class's work, computed with
+  the same code as the site's pages. The rest comes straight from Supabase.
+- A page in the app is marked with `data-app` before it loads. The `in-app:` variant in
+  `globals.css` hides the site's own headers and menus. `src/lib/app/host.ts` lists what a page
+  tells the app and what the app may ask of it.
+- App and pages share one session, in the cookie that the site itself uses (`Core/Session.swift`).
+- `public/app-sw.js` and `src/lib/app/keep-course.ts` keep lessons for use without a connection.
+  Only the app registers that service worker.
+- Links to `/join/…` open in the app because of `/.well-known/apple-app-site-association`.
+
+Publish a change to the site before an app that needs it. Apps already installed keep using the
+endpoints and `host.ts`, so only add to those. `NEPTINO_URL` and `NEPTINO_HOST` in the build
+settings hold the site's address.
+
+## Try it signed in, on a local site
+
+With Docker running, from the root of the repository:
+
+    npx supabase start
+    # .env.local: NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321 and the two keys it printed
+    set -a; source .env.local; set +a
+    node scripts/seed-app-test.mjs
+    npm run build && npx next start
+
+    xcodebuild -project ios/Neptino.xcodeproj -scheme Neptino -destination 'platform=iOS Simulator,name=…' \
+      NEPTINO_URL=http://localhost:3000 NEPTINO_HOST=localhost build
 
 ## Send a build to TestFlight
 
-On a Mac whose Xcode is signed in to the developer account, from this folder:
+Raise `CURRENT_PROJECT_VERSION` first. TestFlight builds stop opening 90 days after upload. On a
+Mac whose Xcode is signed in to the developer account, from this folder:
 
     xcodebuild archive -scheme Neptino -destination generic/platform=iOS \
       -archivePath build/Neptino.xcarchive DEVELOPMENT_TEAM=3FLD9UYVVR -allowProvisioningUpdates

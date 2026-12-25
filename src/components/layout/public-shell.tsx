@@ -34,7 +34,7 @@ export function PublicShell({ navActions, hideNavActions = false, children }: Pu
   return (
     <div className="flex min-h-screen flex-col bg-background">
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
+      <header className="in-app:hidden sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex h-[3.75rem] w-full max-w-7xl items-center justify-between px-5 lg:px-8">
           {/* Brand */}
           <Link href="/" className="flex items-center shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">
@@ -101,7 +101,7 @@ export function PublicShell({ navActions, hideNavActions = false, children }: Pu
       <main className="flex-1">{children}</main>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-background/95 backdrop-blur-md">
+      <footer className="in-app:hidden border-t border-border bg-background/95 backdrop-blur-md">
         <div className="mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 w-full max-w-7xl px-5 py-8 lg:px-8">
           <Link href="/" className="flex items-center shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">
             <Image

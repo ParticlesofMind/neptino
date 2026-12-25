@@ -19,6 +19,7 @@ import { stageStyle } from "./stage-colour"
 import { lessonSteps, stepTasks, type LessonStep } from "./lesson-steps"
 import { PracticeAgain, useMissed } from "./practice-again"
 import { CourseClosed, LoadFailed, PageMessage, PageSkeleton } from "./page-states"
+import { saveStatus, useAppLesson } from "./use-app-lesson"
 import { useStudentCourse } from "./use-student-course"
 
 export function LessonReader({ courseId, lessonNumber }: { courseId: string; lessonNumber: number }) {
@@ -41,14 +42,11 @@ export function LessonReader({ courseId, lessonNumber }: { courseId: string; les
   return <Reader key={session.id} course={course} session={session} store={store} studentId={work.studentId} refresh={refresh} />
 }
 
+const SAVE_LABELS = { "": "", saving: "Saving", saved: "Saved", failed: "Not saved" }
+
 function SaveState({ store, isPreview }: { store: StoreApi<WorkStore>; isPreview: boolean }) {
-  const state = useStore(store, ({ cards }) => {
-    const all = Object.values(cards)
-    if (all.some((card) => card.conflict || card.problem)) return "Not saved"
-    if (all.some((card) => card.dirty)) return "Saving"
-    return all.length > 0 ? "Saved" : ""
-  })
-  return <p role="status" className={`shrink-0 font-sans text-sm ${state === "Not saved" ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{isPreview ? "Preview" : state}</p>
+  const state = useStore(store, saveStatus)
+  return <p role="status" className={`shrink-0 font-sans text-sm ${state === "failed" ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{isPreview ? "Preview" : SAVE_LABELS[state]}</p>
 }
 
 const MENU_KEY = "neptino:lesson-menu"
@@ -123,6 +121,8 @@ function Reader({ course, session, store, studentId, refresh }: {
     heading.current?.focus({ preventScroll: true })
   }, [asPages, router, store])
 
+  useAppLesson({ steps, current: asPages ? reached : current, store, isPreview: course.isPreview, nextLesson, onPick: go })
+
   const value = useMemo<LessonWork>(() => ({
     courseId: course.id,
     studentId,
@@ -145,12 +145,12 @@ function Reader({ course, session, store, studentId, refresh }: {
     <LessonWorkProvider value={value}>
       <div className="flex min-h-dvh" style={stageStyle(course.sessions, session)}>
       {menuShown && (
-        <aside id="lesson-menu" className="sticky top-0 hidden h-dvh w-72 shrink-0 animate-fade-in overflow-y-auto overscroll-contain border-r border-border bg-background p-2 lg:block">
+        <aside id="lesson-menu" className="in-app:hidden sticky top-0 hidden h-dvh w-72 shrink-0 animate-fade-in overflow-y-auto overscroll-contain border-r border-border bg-background p-2 lg:block">
           {menu}
         </aside>
       )}
       <div className="@container/lesson flex min-w-0 flex-1 flex-col">
-      <header className="sticky top-0 z-30 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+      <header className="in-app:hidden sticky top-0 z-30 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
         <div className="flex h-14 items-center gap-1 px-2 sm:px-3">
           <button type="button" aria-label="Open the menu" onClick={() => setSheetOpen(true)} className={`${MENU_BUTTON} flex lg:hidden`}><Menu aria-hidden className="h-5 w-5" /></button>
           <button type="button" aria-label={menuShown ? "Hide the menu" : "Show the menu"} aria-expanded={menuShown} aria-controls="lesson-menu" onClick={toggleMenu} className={`${MENU_BUTTON} hidden lg:flex`}>
@@ -165,7 +165,7 @@ function Reader({ course, session, store, studentId, refresh }: {
       {asPages ? (
         <main className="w-full flex-1 bg-neutral-200/70 px-4 py-8">
           <LessonPages course={course} session={session} steps={steps} heading={heading} startAt={current} onReach={reach} onPick={go} closing={closing} />
-          <nav aria-label="Through the lesson" className="mx-auto mt-8 flex max-w-[794px]">
+          <nav aria-label="Through the lesson" className="in-app:hidden mx-auto mt-8 flex max-w-[794px]">
             <Link href={nextHref} aria-label={nextLesson ? `Next lesson: ${nextLesson.title}` : "Finish"} className={FORWARD_CLASS} style={nextLesson && stageStyle(course.sessions, nextLesson)}>
               <ForwardLabel hint={nextLesson ? "Next lesson" : "That was the last lesson"} title={nextLesson ? nextLesson.title : "Finish"} />
             </Link>
@@ -189,7 +189,7 @@ function Reader({ course, session, store, studentId, refresh }: {
             </div>
           </div>
 
-          <nav aria-label="Through the lesson" className="mt-16 flex flex-col gap-3 sm:mt-24 sm:flex-row-reverse">
+          <nav aria-label="Through the lesson" className="in-app:hidden mt-16 flex flex-col gap-3 sm:mt-24 sm:flex-row-reverse">
             {steps[current + 1] ? (
               <button type="button" aria-label={`Next: ${steps[current + 1]!.title}`} onClick={() => go(current + 1)} className={FORWARD_CLASS}>
                 <ForwardLabel hint="Next" title={steps[current + 1]!.title} />

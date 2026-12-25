@@ -5,7 +5,8 @@ import { useQuery } from "@tanstack/react-query"
 import { Mic, Square } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { recordingUrl, uploadRecording } from "@/lib/student-work/api"
-import { readNumber } from "@/lib/student-work/card-content"
+import { inApp, recordInApp } from "@/lib/app/host"
+import { readNumber, readString } from "@/lib/student-work/card-content"
 import type { ActivityProps } from "./activity-props"
 
 const FORMATS = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"]
@@ -64,6 +65,12 @@ export function Voice({ courseId, card, response, onChange, readOnly }: Activity
 
   async function start() {
     setProblem(null)
+    if (inApp()) {
+      const made = await recordInApp(readString(card.content.title), limit).catch(() => undefined)
+      if (made === undefined) setProblem("Nothing was recorded. Allow Neptino to use the microphone in your iPhone's Settings, then try again.")
+      if (made) void send(made.blob, made.seconds)
+      return
+    }
     if (typeof MediaRecorder === "undefined" || !navigator.mediaDevices) {
       setProblem("This browser cannot record sound. Try another browser.")
       return

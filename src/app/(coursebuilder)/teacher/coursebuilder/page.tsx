@@ -122,7 +122,7 @@ function CourseBuilderPageInner() {
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-muted/20">
-      <CourseBuilderTopBar view={view} setView={setView} courseTitle={courseCreatedData?.title} />
+      <CourseBuilderTopBar view={view} setView={setView} courseTitle={courseCreatedData?.title} courseId={courseId} />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
         {accessError ? (
