@@ -1,7 +1,7 @@
 "use client"
 
 import { readString } from "@/lib/student-work/card-content"
-import { Caption, records, SafeLink, TEXT_CLASS, type ViewerProps } from "./parts"
+import { Caption, NAME_CLASS, records, SafeLink, TEXT_CLASS, type ViewerProps } from "./parts"
 
 export function DocumentText({ content }: ViewerProps) {
   return (
@@ -72,7 +72,7 @@ export function Table({ content }: ViewerProps) {
       {!isGrid && <ul className="divide-y divide-border border-y border-border @2xl:hidden">
         {rows.map((row, index) => (
           <li key={index} className="py-5">
-            <p className="text-xl font-semibold leading-snug">{row[0]}</p>
+            <p className={NAME_CLASS}>{row[0]}</p>
             <dl className="mt-3 space-y-3">
               {columns.slice(1).map((column, cell) => (
                 <div key={cell}><dt className="font-sans text-sm text-muted-foreground">{column}</dt><dd className="text-[17px] leading-snug">{row[cell + 1] ?? ""}</dd></div>

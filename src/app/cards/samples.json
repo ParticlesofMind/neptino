@@ -663,8 +663,8 @@
  {
   "id": "6808d274-1706-55e6-b9de-9ccb2e7932e4",
   "content": {
-   "title": "Now walk in",
-   "prompt": "A playhouse like the Globe, rebuilt from drawings, contracts and digs. Turn it, stand in the yard, climb to the galleries. Find the place you would hide, and the place you would want to be seen.",
+   "title": "The playhouse",
+   "prompt": "A playhouse like the Globe, rebuilt from drawings, contracts and digs. Find the place you would hide, and the place you would want to be seen.",
    "scene": "playhouse",
    "stops": [
     {

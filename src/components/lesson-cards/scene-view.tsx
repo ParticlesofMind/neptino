@@ -4,6 +4,7 @@ import { Component, useRef, useState, useSyncExternalStore, type ReactNode } fro
 import dynamic from "next/dynamic"
 import { ArrowLeft, ArrowRight, Minus, Plus } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { NAME_CLASS } from "@/components/student/material/parts"
 import { readString } from "@/lib/student-work/card-content"
 import { readStops, type SceneStop } from "./scene"
 import type { SceneHandle } from "./playhouse-scene"
@@ -55,6 +56,7 @@ export function SceneView({ content }: { content: Record<string, unknown> }) {
   const handle = useRef<SceneHandle>(null)
   const drawable = use3D()
   const title = readString(content.title).trim() || "An Elizabethan playhouse"
+  // Shown once above the card by the lesson. Under the model only what the student chose changes.
   const prompt = readString(content.prompt).trim()
   const stop = active === null ? null : stops[active]
   const list = <StopList stops={stops} />
@@ -75,15 +77,18 @@ export function SceneView({ content }: { content: Record<string, unknown> }) {
               </div>
             </div>
             <div className="border-t border-border px-4 py-4 sm:px-6">
-              <div className="min-h-32" aria-live="polite">
-                <p className="text-xl font-semibold leading-snug">{stop ? stop.label : title}</p>
-                <p className="mt-1.5 text-[17px] leading-relaxed">
-                  {stop ? stop.description : "Choose a number to go there, or start the tour. Swipe sideways to look around."}
-                </p>
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
+              {stop && (
+                <div key={active} className="min-h-24 animate-fade-up pages:min-h-0!" aria-live="polite">
+                  <p className={NAME_CLASS}>{stop.label}</p>
+                  <p className="mt-1.5 text-[17px] leading-relaxed pages:text-base!">{stop.description}</p>
+                </div>
+              )}
+              <div className={`flex flex-wrap items-center gap-2 ${stop ? "mt-3" : ""}`}>
                 {active === null || !stop ? (
-                  <Button type="button" onClick={() => setActive(0)}>Start the tour</Button>
+                  <>
+                    <Button type="button" onClick={() => setActive(0)}>Start the tour</Button>
+                    <span className="px-1 font-sans text-sm text-muted-foreground">{stops.length} stops</span>
+                  </>
                 ) : (
                   <>
                     <Button type="button" variant="outline" disabled={active === 0} onClick={() => setActive(active - 1)}>Back</Button>

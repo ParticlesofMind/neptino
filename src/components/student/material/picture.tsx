@@ -3,7 +3,7 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { ZoomIn, ZoomOut } from "lucide-react"
 import { readNumber, readString } from "@/lib/student-work/card-content"
-import { Caption, records, Stepper, type ViewerProps } from "./parts"
+import { Caption, NAME_CLASS, records, Stepper, type ViewerProps } from "./parts"
 
 interface Look { zoom: number; x: number; y: number }
 
@@ -146,12 +146,14 @@ export function Picture({ content }: ViewerProps) {
         {spots.length > 0 && (
           <div className="flex min-h-44 flex-col gap-5 border-border px-4 py-5 @2xl:px-6 @4xl:justify-between @4xl:border-l">
             <div aria-live="polite" key={spot} className="animate-fade-up">
-              <p className="text-xl font-semibold leading-snug">{current ? current.label : "Look closely"}</p>
-              <p className="mt-2 text-base leading-relaxed text-muted-foreground">
-                {current ? current.description : `Tap a number, or step through the ${spots.length === 1 ? "one detail" : `${spots.length} details`}.`}
-              </p>
+              {current ? (
+                <>
+                  <p className={NAME_CLASS}>{current.label}</p>
+                  <p className="mt-2 text-base leading-relaxed text-muted-foreground">{current.description}</p>
+                </>
+              ) : <p className="font-sans text-[15px] text-muted-foreground">{spots.length === 1 ? "One detail" : `${spots.length} details`}</p>}
             </div>
-            {spots.length > 1 ? <Stepper index={spot} count={spots.length} onChange={show} noun="detail" /> : null}
+            <Stepper index={spot} count={spots.length} onChange={show} noun="detail" />
           </div>
         )}
       </div>

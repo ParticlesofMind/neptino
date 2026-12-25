@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { readString } from "@/lib/student-work/card-content"
-import { records, Stepper, type ViewerProps } from "./parts"
+import { NAME_CLASS, records, Stepper, type ViewerProps } from "./parts"
 
 /** The first year in a date as someone would write it, such as "26 April 1564" or "300 BC". */
 export function yearOf(date: string): number | null {
@@ -69,7 +69,7 @@ export function Timeline({ content }: ViewerProps) {
             <p className={`mt-1 font-bold tracking-[-0.045em] tabular-nums ${isWords ? "text-[clamp(2.5rem,8cqi,5rem)] leading-[0.95] [overflow-wrap:anywhere]" : "text-[clamp(3.75rem,19cqi,12rem)] leading-[0.85]"}`}>{year === null ? event.date : year < 0 ? `${-year} BC` : year}</p>
             </div>
             <div>
-            <p className="mt-4 max-w-[24ch] text-2xl font-semibold leading-tight [overflow-wrap:anywhere] @2xl:text-[1.75rem]">{event.label}</p>
+            <p className={`mt-4 max-w-[24ch] ${NAME_CLASS}`}>{event.label}</p>
             {year !== null && event.date.trim() !== String(year) && <p className="mt-1.5 font-sans text-[15px] text-primary">{event.date}</p>}
             {event.description && <p className="mt-3 max-w-[52ch] text-[17px] leading-relaxed text-muted-foreground">{event.description}</p>}
             </div>
