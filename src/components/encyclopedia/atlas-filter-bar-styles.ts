@@ -92,4 +92,11 @@ export const ATLAS_FILTER_BAR_STYLES = `
     transition: opacity 0.1s;
   }
   .afb-chip-x:hover { opacity: 1; }
+
+  @media (pointer: coarse) {
+    .afb-pill, .afb-era-pill, .afb-mini-panel-item { min-height: 44px; font-size: 13px; }
+    .afb-sort-top-item, .afb-sort-sub-item { min-height: 44px; }
+    .afb-sort-top-item [role="button"] { min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 14px !important; }
+    .afb-mini-panel input { font-size: 16px !important; min-height: 44px; }
+  }
 `

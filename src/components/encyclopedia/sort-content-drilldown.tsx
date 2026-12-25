@@ -336,7 +336,7 @@ export function SortContentDrilldown() {
                     color: "var(--atlas-text-dim)", opacity: 0.5,
                     fontStyle: "italic", fontFamily: "Georgia, serif",
                   }}>
-                    hover a type to see subtypes
+                    Choose a type to see subtypes
                   </div>
                 ) : (
                   subItems.map((sub) => {

@@ -1,5 +1,6 @@
 import { SignOutButton } from "@/components/auth/sign-out-button"
 import { DashboardShell } from "@/components/layout/dashboard-shell"
+import { staffNavItems } from "@/components/layout/staff-nav"
 import { requireDashboardArea } from "@/lib/institutions/server"
 
 export default async function TeacherLayout({
@@ -11,13 +12,8 @@ export default async function TeacherLayout({
 
   return (
     <DashboardShell
-      brandHref="/teacher"
-      headerItems={[
-        { href: "/teacher/courses", label: "Programs & Courses" },
-        { href: "/teacher/marketplace", label: "Marketplace" },
-        { href: "/teacher/tutorials", label: "Tutorials" },
-        { href: "/teacher/atlas", label: "Atlas" },
-      ]}
+      brandHref="/teacher/courses"
+      headerItems={staffNavItems(institutionContext.current)}
       institutionContext={institutionContext}
       actions={<SignOutButton />}
     >

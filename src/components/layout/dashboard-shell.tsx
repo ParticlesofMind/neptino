@@ -8,14 +8,16 @@ import { NavLink } from "@/components/layout/nav-link"
 import { InstitutionSwitcher } from "@/components/layout/institution-switcher"
 import type { InstitutionContext } from "@/lib/institutions/core"
 
-type HeaderItem = {
+export type DashboardNavItem = {
   href: string
   label: string
+  /** When every item has one, phones get a tab bar along the bottom instead of a menu button. */
+  icon?: ReactNode
 }
 
 type DashboardShellProps = {
   brandHref: string
-  headerItems: HeaderItem[]
+  headerItems: DashboardNavItem[]
   institutionContext?: {
     current: InstitutionContext | null
     all: InstitutionContext[]
@@ -32,12 +34,13 @@ export function DashboardShell({
   children,
 }: DashboardShellProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const hasTabBar = headerItems.length > 0 && headerItems.every((item) => item.icon)
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background">
-        <div className="grid h-12 w-full grid-cols-[auto_1fr_auto] items-center px-4 lg:px-6">
+      <header className="sticky top-0 z-40 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
+        <div className="grid h-14 w-full grid-cols-[auto_1fr_auto] items-center px-4 lg:px-6">
           <Link href={brandHref} className="flex items-center justify-self-start shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">
             <Image
               src="/octopus-logo.png"
@@ -48,7 +51,7 @@ export function DashboardShell({
             />
           </Link>
 
-          <nav className="hidden items-center justify-center gap-2 md:flex lg:gap-3">
+          <nav aria-label="Main" className="hidden items-center justify-center gap-2 md:flex lg:gap-3">
             {headerItems.map((item) => (
               <NavLink key={item.href} href={item.href} label={item.label} variant="header" />
             ))}
@@ -58,15 +61,15 @@ export function DashboardShell({
             {institutionContext && (
               <InstitutionSwitcher current={institutionContext.current} contexts={institutionContext.all} />
             )}
-            {actions}
-            {/* Mobile hamburger — only shown when there are nav items */}
-            {headerItems.length > 0 && (
+            <div className={hasTabBar ? "hidden md:block" : undefined}>{actions}</div>
+            {/* Menu button, for areas without a tab bar */}
+            {headerItems.length > 0 && !hasTabBar && (
               <button
                 type="button"
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-foreground hover:bg-muted/50 transition-colors duration-150 md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-foreground hover:bg-muted/50 transition-colors duration-150 md:hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60"
               >
                 {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
               </button>
@@ -93,9 +96,20 @@ export function DashboardShell({
         )}
       </header>
 
-      <main className="flex-1 overflow-y-auto bg-muted/30">
+      <main className="flex-1 bg-surface">
         <div className="mx-auto w-full max-w-[1400px] px-4 py-6 lg:px-8">{children}</div>
       </main>
+
+      {hasTabBar && (
+        <nav
+          aria-label="Main"
+          className="sticky bottom-0 z-40 flex border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)] md:hidden"
+        >
+          {headerItems.map((item) => (
+            <NavLink key={item.href} href={item.href} label={item.label} icon={item.icon} variant="tab" />
+          ))}
+        </nav>
+      )}
     </div>
   )
 }

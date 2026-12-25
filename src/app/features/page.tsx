@@ -1,109 +1,115 @@
+import type { Metadata } from "next"
+import Image from "next/image"
 import Link from "next/link"
 import { PublicShell } from "@/components/layout/public-shell"
-import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 
-const featureCards = [
+export const metadata: Metadata = {
+  title: "What Neptino does today",
+  description: "Plan a course, build its lessons on a phone or a computer, and share it with a link. And what is not ready yet.",
+}
+
+const MORE = [
   {
-    title: "Course Building",
-    description: "Create structured learning paths with reusable templates, curriculum modules, and flexible page layouts.",
-    points: ["Template-driven course setup", "Multi-page canvas authoring", "Curriculum and module support"],
+    title: "Cards for every kind of material",
+    body: "Text, images, audio, video, slides, tables, charts, maps, timelines, whiteboards, code and quizzes. Arrange them in ready-made layouts.",
   },
   {
-    title: "Live Learning",
-    description: "Deliver engaging sessions with interactive canvas tools, messaging, and real-time classroom collaboration.",
-    points: ["Interactive teaching canvas", "Integrated class messaging", "Live collaboration workflows"],
+    title: "A draft to argue with",
+    body: "Connect an AI model and it drafts topics, objectives and tasks from your setup. Nothing is final until you say so.",
   },
   {
-    title: "Progress Tracking",
-    description: "Track learner participation and outcomes with clear summaries and insight-driven reporting.",
-    points: ["Learner participation visibility", "Performance summaries", "Actionable progress insights"],
+    title: "Preview and print",
+    body: "See each lesson as its real A4 pages before your class does.",
   },
+  {
+    title: "Share by link or QR code",
+    body: "Students open the link, sign in and are on your list. You see who has joined.",
+  },
+  {
+    title: "Programs",
+    body: "Put several courses in order, such as a school year or a certificate.",
+  },
+  {
+    title: "Teach as a school",
+    body: "Invite other teachers to your school and decide who can manage it.",
+  },
+]
+
+const NOT_YET = [
+  "Students can join a course, but can't work through its lessons yet.",
+  "The tutor that guides students inside a lesson is still being built and tested.",
+  "There is no grading, progress report or messaging.",
 ]
 
 export default function FeaturesPage() {
   return (
     <PublicShell>
-      <section className="relative border-b border-border overflow-hidden bg-gradient-to-b from-muted to-background">
-        <div className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top_right,_rgba(74,148,255,0.16),_transparent_55%)]" />
-        <div className="relative mx-auto max-w-7xl px-5 lg:px-8 pt-16 pb-14 lg:pt-24 lg:pb-20">
-          <div className="max-w-3xl">
-            <Badge variant="primary">Platform capabilities</Badge>
-            <h1 className="mt-4 text-4xl md:text-5xl font-bold tracking-tight text-foreground leading-tight">
-              Built for high-impact learning experiences
-            </h1>
-            <p className="mt-5 max-w-2xl text-muted-foreground leading-relaxed text-base md:text-lg">
-              Neptino combines planning, delivery, communication, and tracking in one streamlined platform so teachers can focus on outcomes, not tool-switching.
+      <section className="mx-auto max-w-7xl px-5 pt-14 sm:pt-20 lg:px-8 lg:pt-24">
+        <h1 className="max-w-[18ch] text-balance text-[2.5rem] font-semibold leading-[1.08] tracking-[-0.02em] sm:text-5xl">
+          What Neptino does today
+        </h1>
+        <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-muted-foreground">
+          Neptino is where a teacher plans a course and builds its lessons. The pictures show the product itself, with a sample course.
+        </p>
+      </section>
+
+      <section className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-14 lg:grid-cols-[1fr_1.7fr] lg:gap-14 lg:px-8 lg:py-20">
+        <div>
+          <h2 className="text-2xl font-semibold sm:text-3xl">Plan the course</h2>
+          <p className="mt-3 max-w-[48ch] text-lg leading-relaxed text-muted-foreground">
+            Start with a name. Then add the subject, schedule, curriculum and teaching approach, one step at a time and in any order. Changes save as you go.
+          </p>
+        </div>
+        <Image
+          src="/product/setup-desktop.webp"
+          alt="The course setup on a computer: a list of steps, a form with the course title and description, and a preview of the course card."
+          width={1600}
+          height={1000}
+          priority
+          sizes="(min-width: 1024px) 60vw, 100vw"
+          className="h-auto w-full rounded-xl border border-border shadow-lg"
+        />
+      </section>
+
+      <section className="bg-surface">
+        <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 lg:grid-cols-[1.7fr_1fr] lg:gap-14 lg:px-8 lg:py-20">
+          <Image
+            src="/product/lesson-phone.webp"
+            alt="A lesson on a phone: each task is listed with its cards, and a button to add another card."
+            width={780}
+            height={1688}
+            sizes="300px"
+            className="order-last mx-auto h-auto w-[min(300px,80%)] rounded-[2rem] border border-border shadow-lg lg:order-first"
+          />
+          <div>
+            <h2 className="text-2xl font-semibold sm:text-3xl">Build the lesson, also on your phone</h2>
+            <p className="mt-3 max-w-[48ch] text-lg leading-relaxed text-muted-foreground">
+              Add, write, move and remove cards by tapping. On a computer you see the full pages and drag cards into place. It is the same lesson either way.
             </p>
           </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-3">
-            {[
-              { metric: "3x", label: "Faster course setup" },
-              { metric: "Real-time", label: "Collaboration and delivery" },
-              { metric: "Single", label: "Unified teaching workspace" },
-            ].map((item) => (
-              <div key={item.label} className="rounded-xl border border-primary/20 bg-background/85 backdrop-blur px-5 py-5">
-                <div className="text-xl font-bold text-accent-foreground">{item.metric}</div>
-                <div className="mt-1 text-sm text-muted-foreground">{item.label}</div>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 
-      <section className="bg-background">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8 py-20 grid gap-6 md:grid-cols-3">
-          {featureCards.map((feature) => (
-            <article key={feature.title} className="rounded-2xl border border-border bg-background p-7 shadow-[0_8px_28px_rgba(15,23,42,0.05)]">
-              <h2 className="text-xl font-semibold text-foreground">{feature.title}</h2>
-              <p className="mt-3 text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
-              <ul className="mt-5 space-y-2">
-                {feature.points.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5 text-sm text-foreground/80">
-                    <span className="mt-[5px] h-1.5 w-1.5 rounded-full bg-primary" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </article>
+      <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-20">
+        <h2 className="text-2xl font-semibold sm:text-3xl">Also in Neptino</h2>
+        <ul className="mt-8 grid gap-x-12 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {MORE.map((item) => (
+            <li key={item.title}>
+              <h3 className="text-lg font-semibold">{item.title}</h3>
+              <p className="mt-1.5 max-w-[46ch] leading-relaxed text-muted-foreground">{item.body}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
 
-      <section className="bg-muted border-y border-border">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8 py-16">
-          <div className="max-w-3xl">
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">How it works</h2>
-            <p className="mt-3 text-muted-foreground">A clear workflow from planning to teaching to improvement.</p>
-          </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {[
-              { step: "01", title: "Design", body: "Build course structure, sessions, and templates in a guided flow." },
-              { step: "02", title: "Deliver", body: "Teach with real-time tools, messaging, and interactive canvas experiences." },
-              { step: "03", title: "Improve", body: "Use progress feedback and summaries to continuously optimize outcomes." },
-            ].map((item) => (
-              <div key={item.step} className="rounded-xl border border-border bg-background px-5 py-6">
-                <div className="font-sans text-xs font-bold tracking-wider text-primary">STEP {item.step}</div>
-                <h3 className="mt-2 text-lg font-semibold text-foreground">{item.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{item.body}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-background">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8 py-20 text-center">
-          <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">Ready to try it?</h2>
-          <p className="mt-3 text-muted-foreground">Create an account and start building your first learning flow.</p>
-          <div className="mt-7 flex items-center justify-center gap-3">
-            <Link href="/signup" className={buttonVariants({ variant: "primary", size: "lg" })}>
-              Get started
-            </Link>
-            <Link href="/about" className={buttonVariants({ variant: "outline", size: "lg" })}>
-              Learn about Neptino
-            </Link>
-          </div>
+      <section className="bg-surface">
+        <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8 lg:py-16">
+          <h2 className="text-2xl font-semibold sm:text-3xl">What is not ready yet</h2>
+          <ul className="mt-5 max-w-[60ch] list-disc space-y-2 pl-5 text-lg leading-relaxed">
+            {NOT_YET.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+          <Link href="/signup" className={buttonVariants({ size: "lg", className: "mt-8" })}>Create an account</Link>
         </div>
       </section>
     </PublicShell>
