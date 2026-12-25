@@ -61,6 +61,10 @@ export function taskKind({ cardType, content }: Card): TaskKind | null {
   }
 }
 
+const SELF_MARKING = new Set<TaskKind>(["choice", "true-false", "order", "match", "blanks"])
+/** Tasks that show the result straight away. */
+export const marksItself = (card: Card) => SELF_MARKING.has(taskKind(card) ?? "chat")
+
 /** A chat is a conversation, not something to finish, so it is saved but never handed in. */
 export const canHandIn = (card: Card) => {
   const kind = taskKind(card)
@@ -73,19 +77,27 @@ export function orderItems({ cardType, content }: Card): string[] {
   return items.length > 0 ? items : parsePairs(content.pairs).map((pair) => pair.term)
 }
 
-/** The student's order, keeping up with items the teacher has since added or removed. */
-export function currentOrder(card: Card, response: StudentResponse): string[] {
-  const left = [...orderItems(card)]
-  const kept = (response.order ?? []).filter((item) => {
-    const index = left.indexOf(item)
+/** Splits the items into those the student has put in place, in order, and those still waiting. */
+function splitOrder(card: Card, response: StudentResponse): { placed: string[]; waiting: string[] } {
+  const waiting = [...orderItems(card)]
+  const placed = (response.order ?? []).filter((item) => {
+    const index = waiting.indexOf(item)
     if (index === -1) return false
-    left.splice(index, 1)
+    waiting.splice(index, 1)
     return true
   })
-  return [...kept, ...left]
+  return { placed, waiting }
 }
 
-/** What gets handed in. Leaving the items as shown is an answer too, so it is written down. */
+export const placedOrder = (card: Card, response: StudentResponse) => splitOrder(card, response).placed
+
+/** The student's order, keeping up with items the teacher has since added or removed. */
+export function currentOrder(card: Card, response: StudentResponse): string[] {
+  const { placed, waiting } = splitOrder(card, response)
+  return [...placed, ...waiting]
+}
+
+/** What gets handed in. An order is written out in full, so it still reads the same if the items change. */
 export const finalResponse = (card: Card, response: StudentResponse): StudentResponse =>
   taskKind(card) === "order" ? { ...response, order: currentOrder(card, response) } : response
 
@@ -115,7 +127,7 @@ export function isComplete(card: Card, response: StudentResponse): boolean {
     case "short-answer": return Boolean(response.text?.trim())
     case "code": return (response.text ?? readString(content.code)).trim() !== readString(content.code).trim()
     case "writing": return htmlToPlainText(response.html ?? "") !== ""
-    case "order": return true
+    case "order": return splitOrder(card, response).waiting.length === 0
     case "match": return matchTerms(content).every((term) => response.matches?.[term])
     case "blanks": return blankParts(content).slice(1).every((_, index) => response.blanks?.[index]?.trim())
     case "form": return parseFields(content.fields).every((field) => !field.required || response.fields?.[field.id]?.trim())

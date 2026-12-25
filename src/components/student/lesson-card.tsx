@@ -1,17 +1,18 @@
 "use client"
 
-import { createContext, useContext, useEffect, useState } from "react"
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react"
 import { useStore, type StoreApi } from "zustand"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import type { LessonContext } from "@/lib/lesson-chat/lesson-context"
 import { listWork } from "@/lib/student-work/api"
-import { canHandIn, checkParts, checkResponse, finalResponse, isComplete, isKeyHidden, taskKind, type StudentResponse } from "@/lib/student-work/response"
+import { canHandIn, checkParts, checkResponse, finalResponse, isComplete, isKeyHidden, marksItself, taskKind, type Result, type StudentResponse } from "@/lib/student-work/response"
 import { newCardWork, type WorkStore } from "@/lib/student-work/work-store"
 import { Activity, taskPrompt } from "./activities"
 import { innerCards } from "./lesson-steps"
-import { Material, materialTitle, showsTitle } from "./material"
+import { isPanel, Material, materialTitle, showsTitle } from "./material"
+import { useInView } from "./material/use-in-view"
 
 export interface LessonWork {
   courseId: string
@@ -30,20 +31,60 @@ export const LessonWorkProvider = LessonWorkContext.Provider
 /** Layouts that put cards beside each other when there is room. On a phone everything stacks. */
 const SIDE_BY_SIDE = new Set(["layout-split", "layout-comparison", "layout-dialogue", "layout-quad", "layout-gallery"])
 
+/** Tasks that need the whole screen of a phone, like the panels in ./material. */
+const EDGE_TO_EDGE = new Set<string>(["scene"])
+
+const EDGE_CLASS = "-mx-4 overflow-hidden sm:mx-0 sm:rounded-2xl"
+const TITLE_CLASS = "text-[1.625rem] font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] [overflow-wrap:anywhere] sm:text-3xl"
+
+/** Cards rise into place the first time the student reaches them. */
+function Arriving({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
+  const { ref, seen } = useInView<HTMLElement>("0px 0px -6% 0px")
+  return (
+    <section ref={ref} aria-label={label} className={`${seen ? "animate-[card-arrive_0.8s_cubic-bezier(0.22,1,0.36,1)_both]" : "opacity-0"} ${className}`}>
+      {children}
+    </section>
+  )
+}
+
 export function LessonCard({ card }: { card: DroppedCard }) {
   if (card.cardType.startsWith("layout-")) {
     return (
-      <div className={SIDE_BY_SIDE.has(card.cardType) ? "grid items-start gap-8 xl:grid-cols-2 [&>*]:min-w-0" : "space-y-8"}>
+      <div className={SIDE_BY_SIDE.has(card.cardType) ? "grid items-start gap-12 xl:grid-cols-2 xl:gap-8 [&>*]:min-w-0" : "space-y-16"}>
         {innerCards(card).map((inner) => <LessonCard key={inner.id} card={inner} />)}
       </div>
     )
   }
   if (taskKind(card)) return <TaskCard card={card} />
+  const title = showsTitle(card) && <h3 className={TITLE_CLASS}>{materialTitle(card)}</h3>
+  if (card.cardType === "text") {
+    return (
+      <Arriving label={materialTitle(card)} className="@container">
+        <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @4xl:gap-10">
+          <div>{title}</div>
+          <div className="max-w-[62ch]"><Material card={card} /></div>
+        </div>
+      </Arriving>
+    )
+  }
   return (
-    <section aria-label={materialTitle(card)}>
-      {showsTitle(card) && <h3 className="mb-3 text-lg leading-snug">{materialTitle(card)}</h3>}
-      <Material card={card} />
-    </section>
+    <Arriving label={materialTitle(card)}>
+      {title && <div className="mb-5">{title}</div>}
+      {isPanel(card.cardType) ? <div className={EDGE_CLASS}><Material card={card} /></div> : <Material card={card} />}
+    </Arriving>
+  )
+}
+
+/** What the student sees the moment a task is handed in. */
+function Outcome({ card, result, waiting }: { card: DroppedCard; result: Result | null; waiting: boolean }) {
+  const all = result?.correct === result?.total
+  const headline = !result ? "Handed in" : result.total === 1 ? (all ? "Correct" : "Not correct") : `${result.correct} of ${result.total} correct`
+  return (
+    <div role="status" className="animate-fade-up">
+      <p className={`text-3xl font-bold tracking-[-0.02em] ${result ? (all ? "text-[#2e6b4a]" : "text-foreground") : ""}`}>{headline}</p>
+      {!waiting && !result && <p className="mt-1 text-base text-muted-foreground">Your teacher will read it.</p>}
+      {result && !all && marksItself(card) && <p className="mt-1 text-base text-muted-foreground">You can try this one again at the end of the lesson.</p>}
+    </div>
   )
 }
 
@@ -85,10 +126,10 @@ function TaskCard({ card }: { card: DroppedCard }) {
   }
 
   return (
-    <section aria-label={materialTitle(card)} className="rounded-2xl bg-surface p-4 sm:p-6">
-      <h3 className="text-lg leading-snug">{materialTitle(card)}</h3>
-      {prompt && <p className="mt-2 whitespace-pre-wrap text-[17px] leading-relaxed">{prompt}</p>}
-      <div className="mt-4">
+    <Arriving label={materialTitle(card)} className={`@container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "" : "bg-surface px-4 py-8 sm:px-10 sm:py-12"}`}>
+      <h3 className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : prompt ? "text-lg leading-snug text-muted-foreground" : TITLE_CLASS}>{materialTitle(card)}</h3>
+      {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`mt-2 whitespace-pre-wrap [text-wrap:pretty] [overflow-wrap:anywhere] ${prompt.length > 170 ? "max-w-[56ch] text-xl leading-normal" : "max-w-[34ch] text-[1.625rem] font-bold leading-[1.2] tracking-[-0.015em] sm:text-[2rem]"}`}>{prompt}</p>}
+      <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-7"}>
         <Activity
           courseId={lesson.courseId}
           card={card}
@@ -118,21 +159,19 @@ function TaskCard({ card }: { card: DroppedCard }) {
       )}
 
       {canHandIn(card) && !lesson.isPreview && (
-        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {handedIn ? (
-            <p className="font-sans text-base font-medium" role="status">
-              Handed in{awaitsKey ? "." : result ? `. ${result.total === 1 ? (result.correct ? "Correct" : "Not correct") : `${result.correct} of ${result.total} correct`}.` : ". Your teacher will look at it."}
-            </p>
-          ) : (
-            <>
-              <Button size="lg" disabled={!complete || work.conflict} onClick={() => setConfirming(true)}>Hand in</Button>
+        <div className={`mt-8 ${EDGE_TO_EDGE.has(card.cardType) ? "px-4 pb-6" : ""}`}>
+          {handedIn ? <Outcome card={card} result={result} waiting={awaitsKey} /> : (
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <Button size="lg" loading={sending} disabled={!complete || work.conflict} onClick={() => (marksItself(card) ? void confirmHandIn() : setConfirming(true))} className="h-14 px-8 text-lg">
+                {marksItself(card) ? "Check my answer" : "Hand in"}
+              </Button>
               {hint && (
                 <details className="min-w-0 flex-1 basis-40">
                   <summary className="flex min-h-11 cursor-pointer items-center font-sans text-base font-medium text-primary">Hint</summary>
-                  <p className="pb-2 text-base leading-relaxed">{hint}</p>
+                  <p className="pb-2 text-lg leading-relaxed">{hint}</p>
                 </details>
               )}
-            </>
+            </div>
           )}
         </div>
       )}
@@ -150,6 +189,6 @@ function TaskCard({ card }: { card: DroppedCard }) {
       >
         <p className="text-base leading-relaxed">Your teacher will see this answer. You can&apos;t change it afterwards unless your teacher gives it back.</p>
       </Dialog>
-    </section>
+    </Arriving>
   )
 }
