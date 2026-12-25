@@ -41,7 +41,7 @@ export function DraftWithAi({ kind, onDraft }: { kind: DraftKind; onDraft: (cont
       if (!reply.ok || !data.content) throw new Error(data.error)
       onDraft(data.content)
       const leftOut = data.leftOut
-        ? ` ${data.leftOut === 1 ? "One part was" : `${data.leftOut} parts were`} left out, because ${data.leftOut === 1 ? "its quotation is" : "their quotations are"} not in your passage.`
+        ? ` ${data.leftOut === 1 ? "One part was" : `${data.leftOut} parts were`} left out, because the AI didn't quote your passage properly.`
         : ""
       setNotice({ text: `Your draft is ready. Read it through and change what you like.${leftOut}`, failed: false })
     } catch (error) {
