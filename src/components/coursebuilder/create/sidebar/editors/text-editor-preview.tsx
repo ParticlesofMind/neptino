@@ -48,7 +48,7 @@ function ToolbarButton({
       title={title}
       onClick={onClick}
       className={[
-        "flex h-7 w-7 items-center justify-center transition-colors",
+        "flex h-7 w-7 items-center justify-center transition-colors pointer-coarse:h-10 pointer-coarse:w-10 pointer-coarse:[&>svg]:size-[18px]",
         active
           ? "bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
           : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900",

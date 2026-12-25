@@ -18,7 +18,8 @@ interface PageNavStripProps {
   onScrollTo?: (canvasId: string) => void
 }
 
-export function PageNavStrip({ sessions, onScrollTo }: PageNavStripProps) {
+/** Which page is on screen, and how to jump to another. */
+export function usePageNavigation(sessions: CourseSession[], onScrollTo?: (canvasId: string) => void) {
   const activeCanvasId    = useCanvasStore((s) => s.activeCanvasId)
   const viewportCanvasId  = useCanvasStore((s) => s.viewportCanvasId)
   const setActiveCanvas   = useCanvasStore((s) => s.setActiveCanvas)
@@ -41,7 +42,6 @@ export function PageNavStrip({ sessions, onScrollTo }: PageNavStripProps) {
     const activeIndex = pages.findIndex(({ page }) => page.id === activeCanvasId)
     return Math.max(0, activeIndex)
   }, [pages, currentCanvasId, activeCanvasId])
-  const currentPage = currentIndex + 1
 
   const goTo = (index: number) => {
     const entry = pages[Math.max(0, Math.min(total - 1, index))]
@@ -54,6 +54,12 @@ export function PageNavStrip({ sessions, onScrollTo }: PageNavStripProps) {
     }
   }
 
+  return { currentIndex, total, goTo }
+}
+
+export function PageNavStrip({ sessions, onScrollTo }: PageNavStripProps) {
+  const { currentIndex, total, goTo } = usePageNavigation(sessions, onScrollTo)
+
   return (
     <div data-testid="canvas-page-nav-strip" className="flex w-12 shrink-0 flex-col items-center justify-center gap-1 rounded-lg bg-white py-2">
       <NavBtn title="Previous page" onClick={() => goTo(currentIndex - 1)}>
@@ -62,7 +68,7 @@ export function PageNavStrip({ sessions, onScrollTo }: PageNavStripProps) {
 
       {/* Page indicator */}
       <div className="flex flex-col items-center py-1">
-        <span className="text-[12px] font-semibold text-neutral-800 leading-tight">{currentPage}</span>
+        <span className="text-[12px] font-semibold text-neutral-800 leading-tight">{currentIndex + 1}</span>
         <span data-testid="canvas-page-total" className="text-[9px] text-neutral-400">/ {total}</span>
       </div>
 

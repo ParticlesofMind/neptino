@@ -11,9 +11,10 @@
  */
 
 import { DndContext } from "@dnd-kit/core"
-import { useCallback, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react"
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react"
 import { Plus, Check, Search, ChevronLeft, Loader2 } from "lucide-react"
 import { ALL_TEMPLATE_TYPES, getDefaultBlocksForType, type TemplateType } from "@/lib/curriculum/template-blocks"
+import { cn } from "@/lib/utils"
 import type { CardId, CardType, DroppedCard, DroppedCardId, TaskId } from "../types"
 import { CARD_TYPE_META } from "../cards/CardTypePreview"
 import { CardRenderer } from "../cards/CardRenderer"
@@ -21,6 +22,7 @@ import { cardAspectRatio } from "../cards/cardSizing"
 import { getBlockReadiness } from "./make-panel-readiness"
 import { buildStudioCardContent, getStudioDefaults } from "./make-studio-tools"
 import { EditorShell } from "./editors/EditorShell"
+import { EditorPaneSwitch, hasEditorPanes, type EditorPane } from "./editors/editor-pane-switch"
 import { CARD_SPECS, GROUPS, SUBGROUPS, type CardGroup } from "./make-panel-data"
 import { getDefaultCardDimensions } from "../utils/cardDefaults"
 import { useMakeLibraryStore } from "../store/makeLibraryStore"
@@ -55,6 +57,9 @@ const GROUP_LABEL: Record<CardGroup, string> = {
   materials: "Material",
   compositions: "Composition",
 }
+
+/** Cards whose content is typed on the card itself. All others take theirs from the Details half. */
+const WRITTEN_ON_CARD = new Set<CardType>(["text", "table", "map"])
 
 function isTemplateType(value: unknown): value is TemplateType {
   return typeof value === "string" && (ALL_TEMPLATE_TYPES as string[]).includes(value)
@@ -136,37 +141,6 @@ function PrebuiltCompositionPreview({
         >
           <DndContext>
             <CardRenderer card={card} mode="preview" draggable={false} className="h-full min-h-0" fillAvailable />
-          </DndContext>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function SelectedCardPreview({ cardType, content }: { cardType: CardType; content: Record<string, unknown> }) {
-  const normalizedContent = useMemo(
-    () => buildStudioCardContent(cardType, content),
-    [cardType, content],
-  )
-  const card = useMemo(() => makePreviewCard(cardType, normalizedContent), [cardType, normalizedContent])
-  const previewStyle = useMemo(
-    () => ({
-      aspectRatio: cardAspectRatio(card.dimensions),
-      maxWidth: `${Math.round(card.dimensions.width)}px`,
-      maxHeight: `${Math.round(card.dimensions.height)}px`,
-    }),
-    [card.dimensions],
-  )
-
-  return (
-    <div className="flex h-full min-h-0 bg-[#eef2f7] p-4 sm:p-6">
-      <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center">
-        <div
-          className="max-h-full w-full min-w-0 overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.10)]"
-          style={previewStyle}
-        >
-          <DndContext>
-            <CardRenderer card={card} mode="preview" draggable={false} />
           </DndContext>
         </div>
       </div>
@@ -265,45 +239,10 @@ function CompositionInjectionOptions({
   )
 }
 
-function SelectionOptionsPanel({
-  title,
-  subtitle,
-  accent,
-  Icon,
-  children,
-  onBack,
-}: {
-  title: string
-  subtitle: string
-  accent: { icon: string; border: string }
-  Icon: ComponentType<{ size?: number; className?: string }>
-  children: ReactNode
-  onBack: () => void
-}) {
+function SelectionOptionsPanel({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <aside className="flex w-full shrink flex-col overflow-hidden border-r border-border bg-background md:w-[27rem] md:min-w-[22rem] md:max-w-[29rem]">
-      <div className="shrink-0 border-b border-border/50 px-3 py-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-2 flex h-7 items-center gap-1.5 rounded-md px-1.5 text-[11px] font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus:outline-none focus:ring-[3px] focus:ring-primary/15"
-        >
-          <ChevronLeft size={14} />
-          Cards
-        </button>
-        <div className="flex min-w-0 items-center gap-2">
-          <div className={["flex h-7 w-7 shrink-0 items-center justify-center rounded-md", accent.border].join(" ")}>
-            <Icon size={14} className={accent.icon} />
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-[13px] font-bold text-foreground">{title}</p>
-            <p className="text-[10px] uppercase tracking-wide text-muted-foreground/70">{subtitle}</p>
-          </div>
-        </div>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {children}
-      </div>
+    <aside className={cn("w-full shrink-0 overflow-y-auto border-r border-border bg-background lg:w-[27rem]", className)}>
+      {children}
     </aside>
   )
 }
@@ -321,6 +260,7 @@ export function MakePanel() {
   const [isInjectionSearchLoading, setIsInjectionSearchLoading] = useState(false)
   const [injectionSearchError, setInjectionSearchError] = useState<string | null>(null)
   const [showSelectionOptions, setShowSelectionOptions] = useState(false)
+  const [phonePane, setPhonePane] = useState<EditorPane>("content")
   const [showLibrary, setShowLibrary] = useState(true)
   const [addedFeedback, setAddedFeedback] = useState(false)
   const [selectedLibraryCardId, setSelectedLibraryCardId] = useState<string | null>(null)
@@ -329,6 +269,8 @@ export function MakePanel() {
   const addCard = useMakeLibraryStore((s) => s.addCard)
   const studioCards = useMakeLibraryStore((s) => s.cards)
   const setMode = useCreateModeStore((s) => s.setMode)
+  const pendingPlacement = useCreateModeStore((s) => s.pendingPlacement)
+  const setPendingPlacement = useCreateModeStore((s) => s.setPendingPlacement)
   const sessions = useCourseStore((s) => s.sessions)
   const activeSessionId = useCourseStore((s) => s.activeSessionId)
   const activeSession = sessions.find((session) => session.id === activeSessionId) ?? sessions[0]
@@ -345,6 +287,9 @@ export function MakePanel() {
   const selectedContent = contentByKey[selectedKey] ?? getStudioDefaults(selected)
   const readiness = getBlockReadiness(selected, selectedContent)
   const canAddToCanvas = readiness.canAddToCanvas
+  const missingHint = readiness.hasTitle
+    ? "Add some content to finish this card."
+    : readiness.hasContent ? "Name the card to finish it." : "Name the card and add some content to finish it."
   const selectedCompositionPreset = selectedCompositionPresetId
     ? getCompositionPreset(selectedCompositionPresetId)
     : undefined
@@ -497,12 +442,15 @@ export function MakePanel() {
   const libraryGroups = groupStudioCardsByProject(studioCards, search, currentProjectId)
 
   const handleAddToCanvas = () => {
-    if (!canAddToCanvas) return
+    if (!canAddToCanvas || addedFeedback) return
     addCard(
       selected,
       buildStudioCardContent(selected, selectedContent),
       currentProjectId ? { id: currentProjectId, title: currentProjectTitle } : undefined,
     )
+    if (pendingPlacement) {
+      setPendingPlacement({ ...pendingPlacement, libraryCardId: useMakeLibraryStore.getState().cards[0]?.id })
+    }
     setAddedFeedback(true)
     setTimeout(() => {
       setAddedFeedback(false)
@@ -510,13 +458,18 @@ export function MakePanel() {
     }, 800)
   }
 
+  const openEditor = useCallback(() => {
+    setShowSelectionOptions(true)
+    setPhonePane("content")
+  }, [])
+
   const handleSelectCardType = useCallback((cardType: CardType) => {
     setSelected(cardType)
     setSelectedCompositionPresetId(null)
     setSelectedLibraryCardId(null)
     setInjectionQuery("")
-    setShowSelectionOptions(true)
-  }, [])
+    openEditor()
+  }, [openEditor])
 
   const handleFilterChange = useCallback((filter: MakePanelFilter) => {
     setActiveGroup(filter)
@@ -532,26 +485,26 @@ export function MakePanel() {
     setSelectedCompositionPresetId(preset.id)
     setSelectedLibraryCardId(null)
     setInjectionQuery("")
-    setShowSelectionOptions(true)
+    openEditor()
     setContentByKey((prev) => ({
       ...prev,
       [`preset:${preset.id}`]: buildCompositionPresetContent(preset, layout.cardType),
     }))
-  }, [])
+  }, [openEditor])
 
   const handleSelectLibraryCard = useCallback((card: (typeof studioCards)[number]) => {
     setSelected(card.cardType)
     setSelectedCompositionPresetId(null)
     setSelectedLibraryCardId(card.id)
     setInjectionQuery("")
-    setShowSelectionOptions(true)
+    openEditor()
     setContentByKey((prev) => ({
       ...prev,
       [`library:${card.id}`]: typeof structuredClone === "function"
         ? structuredClone(card.content)
         : JSON.parse(JSON.stringify(card.content)) as Record<string, unknown>,
     }))
-  }, [])
+  }, [openEditor])
 
   const handleSelectInjection = useCallback((option: AtlasInjectionOption) => {
     setContentByKey((prev) => {
@@ -573,34 +526,7 @@ export function MakePanel() {
 
   return (
     <div className="flex h-full w-full overflow-hidden bg-[linear-gradient(180deg,#f8fafc_0%,#f5f7fb_100%)]">
-      {showSelectionOptions ? (
-        <SelectionOptionsPanel
-          title={selectedTitle}
-          subtitle={selectedKindLabel}
-          accent={accent}
-          Icon={meta.icon}
-          onBack={() => setShowSelectionOptions(false)}
-        >
-          {selectedCompositionPreset ? (
-            <CompositionInjectionOptions
-              content={selectedContent}
-              injectionOptions={injectionOptions}
-              injectionQuery={injectionQuery}
-              injectionSearchError={injectionSearchError}
-              isInjectionSearchLoading={isInjectionSearchLoading}
-              onInjectionQueryChange={setInjectionQuery}
-              onSelectInjection={handleSelectInjection}
-            />
-          ) : (
-            <EditorShell
-              cardType={selected}
-              content={selectedContent}
-              onChange={handleChange}
-              surface="controls"
-            />
-          )}
-        </SelectionOptionsPanel>
-      ) : (
+      {!showSelectionOptions && (
         <MakePanelSidebar
           activeFilter={activeGroup}
           search={search}
@@ -623,12 +549,21 @@ export function MakePanel() {
       )}
 
       {/* ── Main area ─────────────────────────────────────────────────────────── */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-
+      <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden", !showSelectionOptions && "max-lg:hidden")}>
         {/* Editor header */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 py-2">
           <div className="flex min-w-0 items-center gap-2 pr-1">
-            <div className={["flex h-6 w-6 shrink-0 items-center justify-center rounded-md", accent.border].join(" ")}>
+            {showSelectionOptions && (
+              <button
+                type="button"
+                onClick={() => setShowSelectionOptions(false)}
+                className="-ml-2 flex h-9 shrink-0 items-center gap-1 rounded-md px-1.5 text-[13px] font-semibold text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:h-11"
+              >
+                <ChevronLeft size={16} aria-hidden />
+                Cards
+              </button>
+            )}
+            <div className={["max-sm:hidden flex h-6 w-6 shrink-0 items-center justify-center rounded-md", accent.border].join(" ")}>
               <meta.icon size={14} className={accent.icon} />
             </div>
             <div className="min-w-0">
@@ -639,9 +574,7 @@ export function MakePanel() {
 
           <div className="flex shrink-0 items-center gap-3">
             {!canAddToCanvas && (
-              <p className="hidden text-xs text-neutral-400 lg:block">
-                Add a card title and content to enable this card.
-              </p>
+              <p className="hidden text-xs text-neutral-500 lg:block">{missingHint}</p>
             )}
             <button
               type="button"
@@ -650,7 +583,7 @@ export function MakePanel() {
               title={canAddToCanvas ? `Add ${itemLabel} to canvas` : `Complete this ${itemLabel} before adding it to the canvas`}
               disabled={!canAddToCanvas}
               className={[
-                "group flex h-9 shrink-0 items-center gap-2 rounded-lg border px-3 text-[12px] font-semibold transition-all focus:outline-none focus:ring-[3px] focus:ring-primary/15 active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none",
+                "group flex h-9 pointer-coarse:h-11 shrink-0 items-center gap-2 rounded-lg border px-3 text-[12px] font-semibold transition-all focus:outline-none focus:ring-[3px] focus:ring-primary/15 active:translate-y-0 active:scale-[0.99] disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none",
                 addedFeedback
                   ? "border-[#5c9970] bg-[#5c9970] text-white shadow-[0_10px_24px_rgba(92,153,112,0.18)] hover:bg-[#5c9970]"
                   : canAddToCanvas
@@ -672,21 +605,43 @@ export function MakePanel() {
         </div>
 
         {/* Editor body */}
+        {showSelectionOptions && !canAddToCanvas && (
+          <p className="shrink-0 px-4 pt-2 text-[13px] text-neutral-500 lg:hidden">
+            {!readiness.hasContent && !WRITTEN_ON_CARD.has(selected) && phonePane === "content"
+              ? `${readiness.hasTitle ? "Add" : "Name the card, then add"} its content under Details.`
+              : missingHint}
+          </p>
+        )}
+        {showSelectionOptions && (selectedCompositionPreset || hasEditorPanes(selected)) && (
+          <EditorPaneSwitch pane={phonePane} onChange={setPhonePane} />
+        )}
         <div className="flex min-h-0 flex-1 overflow-hidden">
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {showSelectionOptions && selectedCompositionPreset && (
+            <SelectionOptionsPanel className={phonePane === "settings" ? undefined : "max-lg:hidden"}>
+              <CompositionInjectionOptions
+                content={selectedContent}
+                injectionOptions={injectionOptions}
+                injectionQuery={injectionQuery}
+                injectionSearchError={injectionSearchError}
+                isInjectionSearchLoading={isInjectionSearchLoading}
+                onInjectionQueryChange={setInjectionQuery}
+                onSelectInjection={handleSelectInjection}
+              />
+            </SelectionOptionsPanel>
+          )}
+          <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden", selectedCompositionPreset && phonePane === "settings" && "max-lg:hidden")}>
             {selectedCompositionPreset ? (
               <PrebuiltCompositionPreview
                 cardType={selected}
                 content={selectedContent}
               />
-            ) : showSelectionOptions ? (
-              <SelectedCardPreview cardType={selected} content={selectedContent} />
             ) : (
               <EditorShell
                 cardType={selected}
                 content={selectedContent}
                 onChange={handleChange}
-                expandSidebar={!showLibrary}
+                expandSidebar={!showSelectionOptions && !showLibrary}
+                phonePane={phonePane}
               />
             )}
           </div>

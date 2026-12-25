@@ -135,8 +135,8 @@ export function MakePanelSidebar({
   const creationFilters = ["materials", "compositions", "library"] as const
 
   return (
-    <div className="flex w-full shrink flex-col overflow-hidden border-r border-border bg-background md:w-[27rem] md:min-w-[22rem] md:max-w-[29rem]">
-      <div className="shrink-0 border-b border-border/50 px-3 py-2">
+    <div className="flex w-full shrink flex-col overflow-hidden border-r border-border bg-background lg:w-[27rem] lg:min-w-[22rem] lg:max-w-[29rem]">
+      <div className="shrink-0 border-b border-border/50 px-3 py-2 max-lg:hidden">
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-bold tracking-tight text-foreground">Add Card</p>
           <button
@@ -162,7 +162,7 @@ export function MakePanelSidebar({
                 data-testid={`make-filter-${filter}`}
                 onClick={() => onFilterChange(filter)}
                 className={[
-                  "flex h-7 min-w-0 items-center justify-center rounded-md px-1 text-[9px] font-bold uppercase leading-none transition-all focus:outline-none focus:ring-[3px] focus:ring-primary/15",
+                  "flex h-7 min-w-0 items-center justify-center rounded-md px-1 text-[9px] font-bold uppercase leading-none max-lg:h-10 max-lg:text-[13px] max-lg:font-semibold max-lg:normal-case transition-all focus:outline-none focus:ring-[3px] focus:ring-primary/15",
                   isActive
                     ? groupAccent
                       ? groupAccent.pillActive
@@ -187,7 +187,7 @@ export function MakePanelSidebar({
               aria-label="Template"
               value={templateContext}
               onChange={(event) => onTemplateContextChange(event.target.value as TemplateType)}
-              className={`min-h-9 w-full rounded-lg border border-border bg-background px-3 py-2 text-[12px] font-semibold text-foreground outline-none transition-colors ${MAKE_BLUE_INPUT_FOCUS}`}
+              className={`min-h-9 w-full rounded-lg border border-border bg-background px-3 py-2 text-[12px] font-semibold text-foreground outline-none pointer-coarse:min-h-11 pointer-coarse:text-base transition-colors ${MAKE_BLUE_INPUT_FOCUS}`}
             >
               {ALL_TEMPLATE_TYPES.map((templateType) => (
                 <option key={templateType} value={templateType}>
@@ -202,7 +202,7 @@ export function MakePanelSidebar({
           placeholder={isLibraryView ? "Search saved cards..." : "Search card types..."}
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
-          className={`mt-2 min-h-9 w-full rounded-lg border border-border bg-background px-3 py-2 text-[12px] text-foreground outline-none transition-colors placeholder:text-muted-foreground/60 ${MAKE_BLUE_INPUT_FOCUS}`}
+          className={`mt-2 min-h-9 w-full rounded-lg border border-border bg-background px-3 py-2 text-[12px] text-foreground outline-none pointer-coarse:min-h-11 pointer-coarse:text-base transition-colors placeholder:text-muted-foreground/60 ${MAKE_BLUE_INPUT_FOCUS}`}
         />
       </div>
 
@@ -348,16 +348,16 @@ export function MakePanelSidebar({
                           className={["mx-auto flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-all focus:outline-none focus:ring-[3px] focus:ring-primary/15", isActive ? "" : "hover:bg-muted/30"].join(" ")}
                         >
                           <div className={[
-                            "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-all",
+                            "mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-all max-lg:h-9 max-lg:w-9 max-lg:[&>svg]:size-4",
                             isActive ? [accent.border, "shadow-sm"].join(" ") : "bg-muted/40",
                           ].join(" ")}>
                             <spec.Icon size={12} className={isActive ? accent.pill : "text-muted-foreground/70"} />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className={["text-[12px] font-semibold leading-tight", isActive ? "text-foreground" : "text-foreground/70"].join(" ")}>
+                            <p className={["text-[12px] font-semibold leading-tight max-lg:text-[15px]", isActive ? "text-foreground" : "text-foreground/70"].join(" ")}>
                               {spec.label}
                             </p>
-                            <p className="mt-0.5 line-clamp-1 text-[10px] leading-snug text-muted-foreground/70">
+                            <p className="mt-0.5 line-clamp-1 text-[10px] leading-snug text-muted-foreground/70 max-lg:line-clamp-2 max-lg:text-[13px] max-lg:text-muted-foreground">
                               {spec.description}
                             </p>
                             {spec.layoutLabel && (

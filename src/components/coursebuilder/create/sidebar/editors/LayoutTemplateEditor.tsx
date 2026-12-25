@@ -107,12 +107,17 @@ function SlotDropzone({
   slot,
   slotKey,
   items,
+  options,
+  onAdd,
   onRemove,
 }: {
   layoutCardType: CardType
   slot: SlotSpec
   slotKey: string
   items: LayoutEditorSlotDraftEntry[]
+  /** Card types this slot takes, for adding by tap. */
+  options: CardType[]
+  onAdd: (slotKey: string, type: CardType) => void
   onRemove: (slotKey: string, index: number) => void
 }) {
   const { isOver, setNodeRef } = useDroppable({
@@ -141,7 +146,7 @@ function SlotDropzone({
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-md border border-dashed border-neutral-200 bg-neutral-50 px-2 py-2">
+        <div className="rounded-md border border-dashed border-neutral-200 bg-neutral-50 px-2 py-2 max-lg:hidden">
           <p className="text-[10px] text-neutral-400">Drop component</p>
         </div>
       ) : (
@@ -165,7 +170,7 @@ function SlotDropzone({
                   </div>
                   <button
                     type="button"
-                    className="rounded p-0.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600"
+                    className="flex items-center justify-center rounded p-0.5 text-neutral-400 pointer-coarse:h-10 pointer-coarse:w-10 hover:bg-neutral-100 hover:text-neutral-600"
                     onClick={() => onRemove(slotKey, index)}
                     aria-label="Remove slot item"
                   >
@@ -179,6 +184,17 @@ function SlotDropzone({
             )
           })}
         </div>
+      )}
+      {(slot.maxCards == null || items.length < slot.maxCards) && (
+        <select
+          value=""
+          aria-label={`Add a component to ${slot.label}`}
+          onChange={(event) => onAdd(slotKey, event.target.value as CardType)}
+          className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-primary outline-none focus-visible:border-primary lg:hidden"
+        >
+          <option value="" disabled>Add a component</option>
+          {options.map((type) => <option key={type} value={type}>{CARD_TYPE_META[type].label}</option>)}
+        </select>
       )}
     </div>
   )
@@ -205,6 +221,25 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
     onChange("slotDraft", nextDraft)
   }, [onChange, slotDraft])
 
+  const addToSlot = useCallback((slotKey: string, type: CardType) => {
+    const slot = def.slots[Number(slotKey)]
+    if (!slot) return
+
+    if (!isDropAllowed(slot, type)) {
+      setMessage(slot.incompatibleHint ?? "This slot does not accept the selected component.")
+      return
+    }
+
+    const existing = slotDraft[slotKey] ?? []
+    if (slot.maxCards != null && existing.length >= slot.maxCards) {
+      setMessage("This slot is full.")
+      return
+    }
+
+    onChange("slotDraft", { ...slotDraft, [slotKey]: [...existing, type] })
+    setMessage("")
+  }, [def, onChange, slotDraft])
+
   useDndMonitor({
     onDragEnd: (event) => {
       const activeData = event.active.data.current as LayoutEditorDragData | undefined
@@ -212,34 +247,14 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
 
       const overId = String(event.over?.id ?? "")
       const prefix = `layout-editor-slot:${cardType}:`
-      if (!overId.startsWith(prefix)) return
-
-      const slotKey = overId.slice(prefix.length)
-      const slotIndex = Number(slotKey)
-      const slot = def.slots[slotIndex]
-      if (!slot) return
-
-      if (!isDropAllowed(slot, activeData.cardType)) {
-        setMessage(slot.incompatibleHint ?? "This slot does not accept the selected component.")
-        return
-      }
-
-      const existing = slotDraft[slotKey] ?? []
-      if (slot.maxCards != null && existing.length >= slot.maxCards) {
-        setMessage("This slot is full.")
-        return
-      }
-
-      const nextDraft = { ...slotDraft, [slotKey]: [...existing, activeData.cardType] }
-      onChange("slotDraft", nextDraft)
-      setMessage("")
+      if (overId.startsWith(prefix)) addToSlot(overId.slice(prefix.length), activeData.cardType)
     },
   })
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-white">
-      <div className="grid min-h-0 flex-1 grid-cols-[11rem_1fr] gap-0">
-        <aside className="border-r border-neutral-200 bg-white p-2">
+      <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[11rem_1fr]">
+        <aside className="border-r border-neutral-200 bg-white p-2 max-lg:hidden">
           <p className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Components</p>
           <div className="grid max-h-full grid-cols-1 gap-1 overflow-auto pr-1">
             {paletteTypes.map((type) => (
@@ -253,7 +268,7 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-[12px] font-semibold text-neutral-800">{def.label} layout</p>
-                <p className="text-[10px] text-neutral-500">Drag components into slots to preview the composition.</p>
+                <p className="text-[10px] text-neutral-500 max-lg:hidden">Drag components into slots to preview the composition.</p>
               </div>
               <div className="min-w-0 flex-1 max-w-[18rem]">
                 <input
@@ -261,7 +276,8 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
                   value={typeof content.title === "string" ? content.title : ""}
                   onChange={(event) => onChange("title", event.target.value)}
                   placeholder="Composition name"
-                  className="h-8 w-full rounded-md border border-neutral-200 bg-white px-2 text-[11px] text-neutral-700 outline-none focus:border-[#9eb9da]"
+                  aria-label="Composition name"
+                  className="h-8 w-full rounded-md border border-neutral-200 bg-white px-2 text-[11px] text-neutral-700 outline-none max-lg:h-11 max-lg:text-base focus:border-[#9eb9da]"
                 />
               </div>
             </div>
@@ -270,7 +286,7 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
 
           <div
             style={def.gridStyle}
-            className="rounded-md border border-neutral-200 bg-white p-2"
+            className="rounded-md border border-neutral-200 bg-white p-2 max-lg:!flex max-lg:flex-col max-lg:!gap-3"
           >
             {def.slots.map((slot, idx) => {
               const slotKey = String(idx)
@@ -282,6 +298,8 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
                   slot={slot}
                   slotKey={slotKey}
                   items={items}
+                  options={paletteTypes.filter((type) => isDropAllowed(slot, type))}
+                  onAdd={addToSlot}
                   onRemove={removeFromSlot}
                 />
               )

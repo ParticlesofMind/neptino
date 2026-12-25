@@ -11,6 +11,7 @@
 
 import { useEffect, useState } from "react"
 import { selectCourseById, selectLessonsByCourseId } from "@/components/coursebuilder/course-queries"
+import { lessonWritesSettled } from "@/components/coursebuilder/course-mutations"
 import { createClient } from "@/lib/supabase/client"
 import { useCourseStore } from "../store/courseStore"
 import {
@@ -50,6 +51,7 @@ export function useCourseSessionLoader(
     scheduleState({ loading: true, error: null })
 
     void (async () => {
+      await lessonWritesSettled()
       const [courseResult, lessonsResult] = await Promise.all([
         selectCourseById<Record<string, unknown>>(
           courseId,
