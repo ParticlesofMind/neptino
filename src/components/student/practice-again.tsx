@@ -5,7 +5,7 @@ import { useStore, type StoreApi } from "zustand"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { Button } from "@/components/ui/button"
 import { parsePairs } from "@/lib/student-work/card-content"
-import { checkParts, checkResponse, isComplete, marksItself, orderItems, taskKind, type StudentResponse } from "@/lib/student-work/response"
+import { checkParts, checkResponse, hasKey, isComplete, orderItems, taskKind, type StudentResponse } from "@/lib/student-work/response"
 import type { WorkStore } from "@/lib/student-work/work-store"
 import { Activity, taskPrompt } from "./activities"
 import { materialTitle } from "./material"
@@ -29,7 +29,7 @@ export function PracticeAgain({ courseId, cards, store }: { courseId: string; ca
   const work = useStore(store, (state) => state.cards)
   const [solved, setSolved] = useState<string[]>([])
   const [skipped, setSkipped] = useState<string[]>([])
-  const missed = useMemo(() => cards.filter((card) => marksItself(card) && work[card.id]?.status === "handed_in" && wasMissed(card, work[card.id]!.response)), [cards, work])
+  const missed = useMemo(() => cards.filter((card) => hasKey(card) && work[card.id]?.status === "handed_in" && wasMissed(card, work[card.id]!.response)), [cards, work])
   const left = missed.filter(({ id }) => !solved.includes(id)).sort((a, b) => skipped.lastIndexOf(a.id) - skipped.lastIndexOf(b.id))
   const card = left[0]
 

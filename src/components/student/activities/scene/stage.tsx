@@ -7,7 +7,7 @@ const COLOURS = { candle: ["#f0b56b", "#eaa29a"], daylight: ["#8a4f1d", "#8a3a3a
 export const speakerColour = (script: SceneScript, id: string) =>
   COLOURS[script.stage][script.cast?.[1].id === id ? 1 : 0]
 
-/** Two people on a stage. At distance 0 their raised palms meet in the middle. */
+/** Two people on a stage. At distance 0 raised palms meet in the middle. */
 export function Stage({ script, distance, speaker, isSilent }: {
   script: SceneScript
   distance: number
@@ -31,7 +31,7 @@ export function Stage({ script, distance, speaker, isSilent }: {
               transform: `translateX(calc(${who === "left" ? -1 : 1} * ${distance / 100} * clamp(3.5rem, 22vw, 13rem)))`,
             }}
           >
-            <Figure who={who} light={isNight ? COLOURS.candle[index]! : "#f7e8c6"} fill={isNight ? "#130b07" : index ? "#5b2f30" : "#33302f"} isLit={isLit} />
+            <Figure who={who} look={script.cast?.[index].look ?? (index ? "woman" : "gallant")} arms={script.arms} light={isNight ? COLOURS.candle[index]! : "#f7e8c6"} fill={isNight ? "#130b07" : index ? "#5b2f30" : "#33302f"} isLit={isLit} />
           </div>
         )
       })}

@@ -28,6 +28,11 @@ describe("scene", () => {
     expect(isDirected(scene, { move: "near" })).toBe(true)
   })
 
+  it("gives each person a look, whether or not the card names one", () => {
+    expect(scene.cast?.map(({ look }) => look)).toEqual(["gallant", "woman"])
+    expect(readScene({ cast: [{ id: "a", look: "king" }, { id: "b", look: "dragon" }] }).cast?.map(({ look }) => look)).toEqual(["king", "woman"])
+  })
+
   it("survives a card with nothing in it", () => {
     expect(readScene({}).steps).toEqual([])
   })

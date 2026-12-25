@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import type { LessonContext } from "@/lib/lesson-chat/lesson-context"
 import { listWork } from "@/lib/student-work/api"
-import { canHandIn, checkParts, checkResponse, finalResponse, isComplete, isKeyHidden, marksItself, taskKind, type Result, type StudentResponse } from "@/lib/student-work/response"
+import { canHandIn, checkParts, checkResponse, finalResponse, hasKey, isComplete, isKeyHidden, taskKind, type Result, type StudentResponse } from "@/lib/student-work/response"
 import { newCardWork, type WorkStore } from "@/lib/student-work/work-store"
 import { Activity, taskPrompt } from "./activities"
+import { CardGuide } from "./card-guide"
 import { innerCards } from "./lesson-steps"
 import { isPanel, Material, materialTitle, showsTitle } from "./material"
 import { useInView } from "./material/use-in-view"
@@ -83,7 +84,7 @@ function Outcome({ card, result, waiting }: { card: DroppedCard; result: Result 
     <div role="status" className="animate-fade-up">
       <p className={`text-3xl font-bold tracking-[-0.02em] ${result ? (all ? "text-[#2e6b4a]" : "text-foreground") : ""}`}>{headline}</p>
       {!waiting && !result && <p className="mt-1 text-base text-muted-foreground">Your teacher will read it.</p>}
-      {result && !all && marksItself(card) && <p className="mt-1 text-base text-muted-foreground">You can try this one again at the end of the lesson.</p>}
+      {result && !all && hasKey(card) && <p className="mt-1 text-base text-muted-foreground">You can try this one again at the end of the lesson.</p>}
     </div>
   )
 }
@@ -159,12 +160,16 @@ function TaskCard({ card }: { card: DroppedCard }) {
         </div>
       )}
 
+      <div className={EDGE_TO_EDGE.has(card.cardType) ? "px-4" : ""}>
+        <CardGuide card={card} response={response} status={work.status} studentId={lesson.studentId} getContext={() => lesson.getContext(card.id)} />
+      </div>
+
       {canHandIn(card) && !lesson.isPreview && (
         <div className={`mt-8 ${EDGE_TO_EDGE.has(card.cardType) ? "px-4 pb-6" : ""}`}>
           {handedIn ? <Outcome card={card} result={result} waiting={awaitsKey} /> : (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Button size="lg" loading={sending} disabled={!complete || work.conflict} onClick={() => (marksItself(card) ? void confirmHandIn() : setConfirming(true))} className="h-14 px-8 text-lg">
-                {marksItself(card) ? "Check my answer" : "Hand in"}
+              <Button size="lg" loading={sending} disabled={!complete || work.conflict} onClick={() => (hasKey(card) ? void confirmHandIn() : setConfirming(true))} className="h-14 px-8 text-lg">
+                {hasKey(card) ? "Check my answer" : "Hand in"}
               </Button>
               {hint && (
                 <details className="min-w-0 flex-1 basis-40">
