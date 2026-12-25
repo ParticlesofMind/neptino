@@ -136,12 +136,12 @@ export default function JoinCoursePage({ params }: { params: Promise<{ courseId:
                 <div>
                   <p className="text-sm font-semibold text-[#447856]">You are in.</p>
                   <p className="mt-1 text-xs leading-relaxed text-[#447856]/80">
-                    Your teacher can now see you in the launch roster.
+                    Your teacher can see that you joined.
                   </p>
                 </div>
               </div>
-              <Link href="/student/courses" className={buttonVariants({ variant: "primary", size: "md", className: "w-full" })}>
-                Go to my courses
+              <Link href={`/student/courses/${courseId}`} className={buttonVariants({ variant: "primary", size: "md", className: "w-full" })}>
+                Open the course
               </Link>
             </div>
           ) : status === "teacher" ? (
@@ -171,7 +171,7 @@ export default function JoinCoursePage({ params }: { params: Promise<{ courseId:
             </div>
           ) : status === "unavailable" ? (
             <p className="rounded-lg border border-border bg-muted/20 px-4 py-4 text-sm leading-relaxed text-foreground">
-              This course is not open for enrollment yet. Ask your teacher to launch it again.
+              This course is not taking new students right now. Ask your teacher to open it in Launch.
             </p>
           ) : (
             <p className="rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-4 text-sm text-destructive">

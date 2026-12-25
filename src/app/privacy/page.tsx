@@ -26,6 +26,7 @@ export default function PrivacyPage() {
           <li><strong>Your memberships:</strong> which institutions and courses you belong to and your role there. It decides what you can see.</li>
           <li><strong>Course content:</strong> what teachers create, including uploaded files.</li>
           <li><strong>Student lists:</strong> the names and email addresses teachers enter, and any learning needs or support arrangements they choose to add. Teachers should only enter what the course needs.</li>
+          <li><strong>Student work:</strong> your answers, drawings, voice recordings and conversations with the AI in a lesson, and your teacher’s comments on them. It is needed to keep your work and let your teacher respond. A copy of an answer that is not saved yet stays in your browser until it is.</li>
           <li><strong>AI use:</strong> how many requests you make per day, to keep within the daily limit. These counts are deleted after about a month.</li>
           <li><strong>Technical records:</strong> sign-in times, IP addresses and error logs, kept to protect the service.</li>
         </ul>
@@ -36,7 +37,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="The AI helper">
         <p>
-          When you write to the AI in a lesson, your message, the conversation and the lesson’s content are sent to an AI provider so it can answer: <Fact name="aiHosts" label="AI providers and their countries" />. Neptino does not add your name or email address. The conversation is not saved in Neptino’s database.
+          When you write to the AI in a lesson, your message, the conversation and the lesson’s content are sent to an AI provider so it can answer: <Fact name="aiHosts" label="AI providers and their countries" />. Neptino does not add your name or email address. In a course you joined, the conversation is saved with your work so that you and your teacher can read it.
         </p>
         <p>When a teacher asks for a recording to be transcribed, the recording is sent to Hugging Face.</p>
       </LegalSection>
@@ -54,7 +55,7 @@ export default function PrivacyPage() {
 
       <LegalSection title="Who can see your data in Neptino">
         <p>
-          Teachers see the students in their own courses. An institution’s admins see its members and courses, and its teachers can view each other’s courses, including the student lists in them. Students do not see the student list.
+          Teachers see the students in their own courses. An institution’s admins see its members and courses, and its teachers can view each other’s courses, including the student lists in them. Students do not see the student list or each other’s work. A student’s work can be read by the student, the teacher of that course and the institution’s admins, not by its other teachers.
         </p>
       </LegalSection>
 
