@@ -13,8 +13,7 @@ struct ReviewView: View {
         let requests = classroom.courses.filter { !(classroom.classes[$0.id]?.pending ?? []).isEmpty }
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 14) {
-                    Picker("Show", selection: $showsAnswered) { Text("Waiting").tag(false); Text("Answered").tag(true) }.pickerStyle(.segmented)
+                LazyVStack(spacing: 10) {
                     if !showsAnswered {
                         AlertsCard(text: "Hear about it when students hand in work.")
                         ForEach(requests) { course in
@@ -23,9 +22,13 @@ struct ReviewView: View {
                     }
                     ForEach(work) { item in NavigationLink(value: item) { WorkCard(item: item) }.buttonStyle(Pressable()) }
                 }
-                .padding(20)
+                .padding(.horizontal, 16).padding(.bottom, 8)
             }
-            .background(Color(.systemGroupedBackground))
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Picker("Show", selection: $showsAnswered) { Text("Waiting").tag(false); Text("Answered").tag(true) }.pickerStyle(.segmented)
+                    .padding(.horizontal, 16).padding(.vertical, 8).background(Color.paper)
+            }
+            .background(Color.paper)
             .overlay {
                 if work.isEmpty, showsAnswered || requests.isEmpty {
                     if !classroom.hasLoaded { ProgressView().controlSize(.large) }
@@ -36,7 +39,7 @@ struct ReviewView: View {
                 }
             }
             .refreshable { await classroom.refresh() }
-            .navigationTitle("To review")
+            .startsAtTop(background: Color.paper)
             .navigationDestination(for: Classroom.Item.self) { WorkView(item: $0) }
             .navigationDestination(for: TaughtCourse.self) { TaughtCourseView(id: $0.id) }
             .navigationDestination(for: Stage.Place.self) { BuilderView(place: $0) }
@@ -50,7 +53,7 @@ struct ReviewView: View {
             Spacer()
             Text(course.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
         }
-        .padding(18).background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 24))
+        .padding(14).background(Color.panel, in: .rect(cornerRadius: 10))
     }
 }
 
@@ -58,10 +61,9 @@ private struct WorkCard: View {
     let item: Classroom.Item
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text(item.work.student).font(.headline)
-                Spacer()
+        VStack(alignment: .leading, spacing: 6) {
+            Row {
+                Text(item.work.student).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
                 if let ago = When.ago(item.work.handedInAt) { Text(ago).font(.footnote).foregroundStyle(.secondary) }
             }
             Text(item.work.task).font(.subheadline.weight(.medium))
@@ -74,7 +76,7 @@ private struct WorkCard: View {
             }
         }
         .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18).background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+        .padding(14).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 }
@@ -92,17 +94,17 @@ private struct WorkView: View {
 
     var body: some View {
         ScrollViewReader { reader in ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(item.work.student).font(.largeTitle.bold())
-                    Text("\(item.work.task), \(item.work.lesson)").foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.work.student).font(.headline)
+                    Text("\(item.work.task), \(item.work.lesson)").font(.subheadline).foregroundStyle(.secondary)
                 }
-                if !item.work.prompt.isEmpty { Text(item.work.prompt).font(.callout).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20)) }
+                if !item.work.prompt.isEmpty { Text(item.work.prompt).font(.callout).padding(16).frame(maxWidth: .infinity, alignment: .leading).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect) }
                 answer
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Your comment").font(.headline)
                     TextField("What did they do well, and what next?", text: $comment, axis: .vertical).lineLimit(4...12).focused($isWriting)
-                        .padding(16).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20))
+                        .padding(16).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
                     if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
                     ActionButton(action: { try await send(giveBack: false) }, problem: $problem) { Text("Send comment").font(.headline).frame(maxWidth: .infinity, minHeight: 38) }
                         .mainButton().disabled(isUnchanged)
@@ -112,14 +114,14 @@ private struct WorkView: View {
                 }
                 .id("comment")
             }
-            .padding(20)
+            .padding(.horizontal, 16).padding(.bottom, 16)
         }
         // Lifts the comment and its buttons above the keyboard once it is up.
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
             if isWriting { withAnimation { reader.scrollTo("comment", anchor: .bottom) } }
         } }
         .scrollDismissesKeyboard(.interactively)
-        .navigationBarTitleDisplayMode(.inline)
+        .slimBar(item.work.student)
         .toolbar(.hidden, for: .tabBar)
         .onAppear { if comment.isEmpty { comment = item.work.comment } }
         .sensoryFeedback(.success, trigger: done)
@@ -158,7 +160,7 @@ private struct RecordingPlayer: View {
             ActionButton(action: { try await toggle() }, problem: $problem) {
                 Label(isPlaying ? "Pause" : "Listen to the answer", systemImage: isPlaying ? "pause.fill" : "play.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
             }
-            .buttonStyle(.bordered)
+            .sideButton()
             if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVPlayerItem.didPlayToEndTimeNotification)) { note in

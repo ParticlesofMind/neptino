@@ -152,7 +152,9 @@ function Reader({ course, session, store, studentId, refresh }: {
 
   if (!step) return <PageMessage title={session.title}>Your teacher hasn&apos;t added anything to this lesson yet.</PageMessage>
 
-  const opening = current === 0 ? openingPicture(steps) : null
+  // In the app a lesson starts with its content, and its first picture is one of the things to look at.
+  const onPaper = document.documentElement.dataset.look === "paper"
+  const opening = current === 0 && !onPaper ? openingPicture(steps) : null
   const nextHref = nextLesson ? `${courseHref}/lessons/${nextLesson.order}` : courseHref
 
   const menu = <LessonMenu course={course} session={session} steps={steps} current={asPages ? reached : current} store={store} onPick={go} />
@@ -190,24 +192,25 @@ function Reader({ course, session, store, studentId, refresh }: {
           </nav>
         </main>
       ) : (
-      <main className="w-full flex-1 overflow-x-clip in-app:pb-24">
-        {current === 0
+      <main className="w-full flex-1 overflow-x-clip in-app:pb-24 paper:pb-0!">
+        {current === 0 && !onPaper
           ? <Opening session={session} picture={opening} heading={heading} title={session.title} />
           : null}
-        <div className="mx-auto w-full max-w-[72rem] px-4 pb-16 pt-10 sm:px-8 sm:pb-24 sm:pt-16">
+        <div className="mx-auto w-full max-w-[72rem] px-4 pb-10 pt-5 paper:max-w-none! paper:p-0! sm:px-8 sm:pb-24 sm:pt-16">
           <div key={step.id}>
-            <div className="mb-10 animate-fade-up sm:mb-16">
-              {step.block && <p className="mb-2 font-sans text-base text-muted-foreground">{step.block}</p>}
-              <StepTitle ref={current === 0 ? undefined : heading} level={current === 0 ? "h2" : "h1"}>{step.title}</StepTitle>
-              {step.objective && <p className="mt-4 max-w-[46ch] text-xl leading-snug text-muted-foreground sm:text-2xl">{step.objective}</p>}
+            <div className="mb-6 animate-fade-up paper:mb-0! paper:animate-none! paper:snap-start paper:pb-6 paper:pl-[max(1rem,env(safe-area-inset-left,0px))] paper:pr-[max(1rem,env(safe-area-inset-right,0px))] paper:pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:mb-16">
+              {onPaper && <p className="mb-1 text-base text-muted-foreground"><span className="mr-3 tabular-nums text-foreground">{session.order}.{current + 1}</span>{session.title}</p>}
+              {step.block && !onPaper && <p className="mb-1 font-sans text-sm sm:mb-2 sm:text-base text-muted-foreground">{step.block}</p>}
+              <StepTitle ref={current === 0 && !onPaper ? undefined : heading} level={current === 0 && !onPaper ? "h2" : "h1"}>{step.title}</StepTitle>
+              {step.objective && <p className="mt-2 max-w-[46ch] text-base leading-snug sm:mt-4 text-muted-foreground sm:text-2xl">{step.objective}</p>}
             </div>
-            <div className="space-y-16 sm:space-y-24">
+            <div className="boxes space-y-8 paper:space-y-0! sm:space-y-24">
               {step.areas.flatMap((area) => area.cards).filter((card) => card !== opening).map((card) => <LessonCard key={card.id} card={card} />)}
               {current === steps.length - 1 && !course.isPreview && <PracticeAgain courseId={course.id} cards={tasks} store={store} />}
             </div>
           </div>
 
-          <nav aria-label="Through the lesson" className="in-app:hidden mt-16 flex flex-col gap-3 sm:mt-24 sm:flex-row-reverse">
+          <nav aria-label="Through the lesson" className="in-app:hidden mt-10 flex flex-col gap-3 sm:mt-24 sm:flex-row-reverse">
             {steps[current + 1] ? (
               <button type="button" aria-label={`Next: ${steps[current + 1]!.title}`} onClick={() => go(current + 1)} className={FORWARD_CLASS}>
                 <ForwardLabel hint="Next" title={steps[current + 1]!.title} />
@@ -234,7 +237,7 @@ function Reader({ course, session, store, studentId, refresh }: {
 }
 
 const MENU_BUTTON = "h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
-const FORWARD_CLASS = "ink stage group flex min-h-32 flex-1 cursor-pointer items-end justify-between gap-6 rounded-2xl px-5 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#2467d4] sm:min-h-44 sm:px-9 sm:py-8"
+const FORWARD_CLASS = "ink stage group flex min-h-20 flex-1 cursor-pointer items-end justify-between gap-6 rounded-2xl px-5 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#2467d4] sm:min-h-44 sm:px-9 sm:py-8"
 
 function ForwardLabel({ hint, title }: { hint: string; title: string }) {
   return (
@@ -249,7 +252,7 @@ function ForwardLabel({ hint, title }: { hint: string; title: string }) {
 }
 
 function StepTitle({ ref, level: Level, children }: { ref?: RefObject<HTMLHeadingElement | null>; level: "h1" | "h2"; children: string }) {
-  return <Level ref={ref} tabIndex={-1} className="max-w-[18ch] text-[clamp(2.25rem,6.2cqi,4.75rem)] font-bold leading-[1] tracking-[-0.04em] outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
+  return <Level ref={ref} tabIndex={-1} className="max-w-[24ch] text-2xl font-bold leading-[1.1] tracking-[-0.02em] sm:max-w-[18ch] sm:text-[clamp(2.25rem,6.2cqi,4.75rem)] sm:leading-[1] sm:tracking-[-0.04em] paper:text-[1.75rem]! paper:font-semibold! paper:leading-[1.15]! paper:tracking-[-0.02em]! outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
 }
 
 /** One segment for each part of the lesson, filled as its tasks are handed in. */
@@ -279,9 +282,9 @@ function openingPicture(steps: LessonStep[]) {
 function Opening({ session, picture, heading, title }: { session: CourseSession; picture: DroppedCard | null; heading: RefObject<HTMLHeadingElement | null>; title: string }) {
   const text = (key: string) => (typeof picture?.content[key] === "string" ? picture.content[key] : "")
   const words = title.split(/\s+/)
-  const size = title.length > 34 ? "text-[clamp(2.75rem,9cqi,8rem)]" : "text-[clamp(3.5rem,13cqi,12rem)]"
+  const size = title.length > 34 ? "text-3xl sm:text-[clamp(2.75rem,9cqi,8rem)]" : "text-3xl sm:text-[clamp(3.5rem,13cqi,12rem)]"
   return (
-    <div className={`ink ${picture ? "" : "stage"} relative flex flex-col justify-end overflow-hidden ${picture ? "min-h-[88dvh]" : "min-h-[62dvh]"}`}>
+    <div className={`ink ${picture ? "" : "stage"} relative flex flex-col justify-end overflow-hidden ${picture ? "min-h-[36dvh] sm:min-h-[88dvh]" : "sm:min-h-[62dvh]"}`}>
       {picture && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -289,16 +292,16 @@ function Opening({ session, picture, heading, title }: { session: CourseSession;
           <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(14_17_22/0.94),rgb(14_17_22/0.68)_45%,rgb(14_17_22/0.15))]" />
         </>
       )}
-      <div className="relative mx-auto w-full max-w-[72rem] px-4 pb-8 pt-24 sm:px-8 sm:pb-14">
-        <p className="animate-fade-in font-sans text-base sm:text-lg">Lesson {session.order}{session.moduleName ? `, ${session.moduleName}` : ""}</p>
-        <h1 ref={heading} tabIndex={-1} aria-label={title} className={`mt-3 font-bold leading-[0.92] tracking-[-0.05em] outline-none sm:-ml-1 ${size}`}>
+      <div className="relative mx-auto w-full max-w-[72rem] px-4 pb-4 pt-4 sm:px-8 sm:pb-14 sm:pt-24">
+        <p className="animate-fade-in font-sans text-sm sm:text-lg">Lesson {session.order}{session.moduleName ? `, ${session.moduleName}` : ""}</p>
+        <h1 ref={heading} tabIndex={-1} aria-label={title} className={`mt-1 font-bold leading-[1.05] tracking-[-0.03em] outline-none sm:mt-3 sm:leading-[0.92] sm:tracking-[-0.05em] sm:-ml-1 ${size}`}>
           {words.map((word, index) => (
             <span key={index} aria-hidden className="mr-[0.22em] inline-block overflow-hidden -mb-[0.25em]">
               <span className="inline-block pb-[0.25em] animate-[rise-in_0.9s_cubic-bezier(0.16,1,0.3,1)_both]" style={{ animationDelay: `${index * 80}ms` }}>{word}</span>
             </span>
           ))}
         </h1>
-        {(text("caption") || text("attribution")) && <p className="mt-6 max-w-[60ch] text-[15px] leading-relaxed text-muted-foreground">{[text("caption"), text("attribution")].filter(Boolean).join(" ")}</p>}
+        {(text("caption") || text("attribution")) && <p className="mt-2 max-w-[60ch] text-[13px] leading-snug text-muted-foreground sm:mt-6 sm:text-[15px] sm:leading-relaxed">{[text("caption"), text("attribution")].filter(Boolean).join(" ")}</p>}
       </div>
     </div>
   )

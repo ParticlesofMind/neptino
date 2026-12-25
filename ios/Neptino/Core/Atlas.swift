@@ -36,6 +36,14 @@ final class Atlas {
 
     func entry(titled title: String) -> AtlasEntry? { entries.first { $0.key == title.lowercased() } }
 
+    /// Every entry a line leads to: those this one names, in its words, and then those that name it.
+    func neighbours(of entry: AtlasEntry) -> [(relationship: String?, entry: AtlasEntry)] {
+        var known: Set = [entry.id]
+        let named = entry.connections.compactMap { link in self.entry(titled: link.title).map { (relationship: link.relationship, entry: $0) } }
+        let naming = entries.filter { other in other.connections.contains { $0.title.lowercased() == entry.key } }.map { (relationship: String?.none, entry: $0) }
+        return (named + naming).filter { known.insert($0.entry.id).inserted }
+    }
+
     private func findPictures() async {
         let missing = entries.filter { pictures[$0.id] == nil }
         guard !missing.isEmpty, let found = try? await Wikipedia.pictures(for: missing), !found.isEmpty else { return }
@@ -73,7 +81,12 @@ struct AtlasEntry: Decodable, Identifiable, Hashable {
     let connections: [Connection]
     var media: [AtlasMedia]
 
-    struct Connection: Decodable, Hashable { let title: String }
+    /// When it was, with BCE below zero. Nil when the entry only names an age.
+    let year: Int?
+    /// Entries that were brought in together for one subject.
+    let pack: String?
+
+    struct Connection: Decodable, Hashable { let title: String; let relationship: String? }
 
     var key: String { title.lowercased() }
     var kind: Kind { Kind(rawValue: knowledgeType) ?? .instance }
@@ -118,7 +131,31 @@ struct AtlasEntry: Decodable, Identifiable, Hashable {
     private enum Key: String, CodingKey {
         case id, title, knowledgeType, domain, eraLabel, summary, tags, metadata, encyclopediaMedia
     }
-    private struct Details: Decodable { let wikipediaTitle: String? }
+    private struct Details: Decodable {
+        let wikipediaTitle: String?, atlasPack: String?
+        let startYear: Year?, birthYear: Year?, foundedYear: Year?, publicationYear: Year?, inventionYear: Year?, originYear: Year?, yearPublished: Year?, year: Year?, founded: Year?
+        var first: Int? { [startYear, birthYear, foundedYear, publicationYear, inventionYear, originYear, yearPublished, year, founded].lazy.compactMap { $0?.value }.first }
+    }
+    /// Years are written as a number in some entries and in words in others.
+    private struct Year: Decodable {
+        let value: Int?
+        init(from decoder: Decoder) throws {
+            let box = try decoder.singleValueContainer()
+            if let number = try? box.decode(Int.self) { value = number } else { value = (try? box.decode(String.self)).flatMap(AtlasEntry.year) }
+        }
+    }
+
+    /// The first year in "1564-1616", "c. 283 BCE", "15th century" or "Early modern".
+    static func year(in words: String) -> Int? {
+        let text = words.lowercased()
+        if let match = text.firstMatch(of: /(\d{1,2})(?:st|nd|rd|th)(?:[^0-9]*?(\d{1,2})(?:st|nd|rd|th))?[^0-9]*?century(\s*bce?)?/), let century = Int(match.1) {
+            return match.3 == nil ? century * 100 - 50 : 50 - century * 100
+        }
+        if let match = text.firstMatch(of: /(\d{3,4})/), let year = Int(match.1) {
+            return text[match.range.upperBound...].contains("bc") && !text.contains("present") ? -year : year
+        }
+        return text.hasPrefix("early modern") ? 1600 : text.hasPrefix("modern") ? 1930 : nil
+    }
     private struct Links: Decodable { let connections: [Connection]? }
 
     init(from decoder: Decoder) throws {
@@ -131,7 +168,10 @@ struct AtlasEntry: Decodable, Identifiable, Hashable {
         summary = try row.decodeIfPresent(String.self, forKey: .summary)
         tags = try row.decodeIfPresent([String].self, forKey: .tags) ?? []
         // The details are free-form, so an entry still shows when its own have another shape.
-        article = (try? row.decode(Details.self, forKey: .metadata))?.wikipediaTitle ?? title
+        let details = try? row.decode(Details.self, forKey: .metadata)
+        article = details?.wikipediaTitle ?? title
+        year = details?.first ?? eraLabel.flatMap(Self.year)
+        pack = details?.atlasPack
         connections = (try? row.decode(Links.self, forKey: .metadata))?.connections ?? []
         media = try row.decodeIfPresent([AtlasMedia].self, forKey: .encyclopediaMedia) ?? []
     }

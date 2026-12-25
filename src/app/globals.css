@@ -109,6 +109,8 @@
 
 /* Inside the iPhone app, which marks the page before it loads and draws its own title, menus and tabs. */
 @custom-variant in-app (:root[data-app] &);
+/* A lesson that has the whole iPhone to itself: see "Paper" below. */
+@custom-variant paper (:root[data-look="paper"] &);
 
 @utility font-voice {
   font-family: var(--font-newsreader), Georgia, serif;
@@ -144,6 +146,78 @@
   --color-input: rgb(255 255 255 / 0.32);
   --color-primary: #ffffff;
   --color-primary-foreground: var(--stage, #0e1116);
+}
+
+/*
+ * Paper: a lesson inside the iPhone app. A blank sheet and one box at a time, as tall as the phone.
+ * What a student takes in is black on white. What a student puts out is white on black.
+ * The frame has no colour of its own. Scenes, films, maps and pictures keep theirs and run to the edges.
+ */
+:root[data-look="paper"] body {
+  --font-open-sans: -apple-system, system-ui, sans-serif;
+  --font-geist-sans: -apple-system, system-ui, sans-serif;
+}
+:root[data-look="paper"] {
+  /* The iPhone's text size setting reaches the page: every rem follows it. */
+  font: -apple-system-body;
+  scroll-snap-type: y mandatory;
+}
+/* The page must not move under someone who is writing. */
+:root[data-look="paper"]:has(:is(textarea, input, [contenteditable="true"]):focus) {
+  scroll-snap-type: none;
+}
+:root[data-look="paper"],
+:root[data-look="paper"] :is(.ink, .stage) {
+  color-scheme: light;
+  --color-background: #fff;
+  --color-foreground: #111;
+  --color-surface: transparent;
+  --color-muted: #f0f0f0;
+  --color-muted-foreground: #6b6b6b;
+  --color-accent: #f0f0f0;
+  --color-accent-foreground: #111;
+  --color-primary: #111;
+  --color-primary-foreground: #fff;
+  --color-border: #dcdcdc;
+  --color-input: #b5b5b5;
+}
+:root[data-look="paper"] .put,
+:root[data-look="paper"] .put :is(.ink, .stage) {
+  color-scheme: dark;
+  --color-background: #111;
+  --color-foreground: #fff;
+  --color-muted: #2a2a2a;
+  --color-muted-foreground: #a3a3a3;
+  --color-accent: #2a2a2a;
+  --color-accent-foreground: #fff;
+  --color-primary: #fff;
+  --color-primary-foreground: #111;
+  --color-border: #3d3d3d;
+  --color-input: #6b6b6b;
+  --color-destructive: #f0a0a0;
+}
+:root[data-look="paper"] :is(.take, .put) {
+  min-height: 100dvh;
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) max(1rem, env(safe-area-inset-right, 0px)) 7rem max(1rem, env(safe-area-inset-left, 0px));
+  background: var(--color-background);
+  color: var(--color-foreground);
+  border-radius: 0;
+  opacity: 1;
+  animation: none;
+  scroll-snap-align: start;
+}
+/* The first box shares the screen with the name of its part. */
+:root[data-look="paper"] .boxes > .take:first-child {
+  min-height: 0;
+  padding-top: 0;
+}
+:root[data-look="paper"] .boxes > .put:first-child:not(.edge) {
+  padding-top: 1.25rem;
+  scroll-margin-top: env(safe-area-inset-top, 0px);
+}
+:root[data-look="paper"] .put.edge {
+  padding: 0;
 }
 
 html {

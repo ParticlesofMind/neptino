@@ -35,7 +35,7 @@ const SIDE_BY_SIDE = new Set(["layout-split", "layout-comparison", "layout-dialo
 const EDGE_TO_EDGE = new Set<string>(["scene"])
 
 const EDGE_CLASS = "-mx-4 overflow-hidden sm:mx-0 sm:rounded-2xl pages:rounded-lg!"
-const TITLE_CLASS = "text-[1.625rem] font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] [overflow-wrap:anywhere] sm:text-3xl pages:text-xl!"
+const TITLE_CLASS = "text-xl font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] [overflow-wrap:anywhere] sm:text-3xl pages:text-xl!"
 
 /** Cards rise into place the first time the student reaches them. */
 function Arriving({ card, label, className = "", children }: { card: DroppedCard; label: string; className?: string; children: ReactNode }) {
@@ -50,7 +50,7 @@ function Arriving({ card, label, className = "", children }: { card: DroppedCard
 export function LessonCard({ card }: { card: DroppedCard }) {
   if (card.cardType.startsWith("layout-")) {
     return (
-      <div className={SIDE_BY_SIDE.has(card.cardType) ? "grid items-start gap-12 xl:grid-cols-2 xl:gap-8 [&>*]:min-w-0" : "space-y-16"}>
+      <div className={SIDE_BY_SIDE.has(card.cardType) ? "grid items-start gap-12 paper:block xl:grid-cols-2 xl:gap-8 [&>*]:min-w-0" : "space-y-16 paper:space-y-0"}>
         {innerCards(card).map((inner) => <LessonCard key={inner.id} card={inner} />)}
       </div>
     )
@@ -59,7 +59,7 @@ export function LessonCard({ card }: { card: DroppedCard }) {
   const title = showsTitle(card) && <h3 className={TITLE_CLASS}>{materialTitle(card)}</h3>
   if (card.cardType === "text") {
     return (
-      <Arriving card={card} label={materialTitle(card)} className="@container">
+      <Arriving card={card} label={materialTitle(card)} className="take @container">
         <div className="grid gap-4 pages:gap-2 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @4xl:gap-10">
           <div>{title}</div>
           <div className="max-w-[62ch]"><Material card={card} /></div>
@@ -68,7 +68,7 @@ export function LessonCard({ card }: { card: DroppedCard }) {
     )
   }
   return (
-    <Arriving card={card} label={materialTitle(card)}>
+    <Arriving card={card} label={materialTitle(card)} className="take">
       {title && <div className="mb-5 pages:mb-3">{title}</div>}
       {isPanel(card.cardType) ? <div className={EDGE_CLASS}><Material card={card} /></div> : <Material card={card} />}
     </Arriving>
@@ -81,7 +81,7 @@ function Outcome({ card, result, waiting }: { card: DroppedCard; result: Result 
   const headline = !result ? "Handed in" : result.total === 1 ? (all ? "Correct" : "Not correct") : `${result.correct} of ${result.total} correct`
   return (
     <div role="status" className="animate-fade-up">
-      <p className={`text-3xl font-bold tracking-[-0.02em] pages:text-xl! ${result ? (all ? "text-[#2e6b4a]" : "text-foreground") : ""}`}>{headline}</p>
+      <p className={`text-3xl font-bold tracking-[-0.02em] paper:text-xl pages:text-xl! ${result ? (all ? "text-[#2e6b4a] paper:text-foreground" : "text-foreground") : ""}`}>{headline}</p>
       {!waiting && !result && <p className="mt-1 text-base text-muted-foreground">Your teacher will read it.</p>}
       {result && !all && hasKey(card) && <p className="mt-1 text-base text-muted-foreground">You can try this one again at the end of the lesson.</p>}
     </div>
@@ -126,10 +126,10 @@ function TaskCard({ card }: { card: DroppedCard }) {
   }
 
   return (
-    <Arriving card={card} label={materialTitle(card)} className={`@container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "" : "bg-surface px-4 py-8 sm:px-10 sm:py-12 pages:bg-transparent pages:p-0!"}`}>
-      <h3 className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : prompt ? "text-lg leading-snug text-muted-foreground pages:text-base!" : TITLE_CLASS}>{materialTitle(card)}</h3>
-      {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`mt-2 whitespace-pre-wrap [text-wrap:pretty] [overflow-wrap:anywhere] ${prompt.length > 170 ? "max-w-[56ch] text-xl leading-normal pages:max-w-none! pages:text-[1.0625rem]!" : "max-w-[34ch] text-[1.625rem] font-bold leading-[1.2] tracking-[-0.015em] sm:text-[2rem] pages:max-w-[52ch] pages:text-lg!"}`}>{prompt}</p>}
-      <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-7 pages:mt-4"}>
+    <Arriving card={card} label={materialTitle(card)} className={`put @container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "edge" : "bg-surface px-4 py-5 sm:px-10 sm:py-12 pages:bg-transparent pages:p-0!"}`}>
+      <h3 className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : prompt ? "text-base leading-snug text-muted-foreground sm:text-lg pages:text-base!" : TITLE_CLASS}>{materialTitle(card)}</h3>
+      {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`mt-2 whitespace-pre-wrap [text-wrap:pretty] [overflow-wrap:anywhere] ${prompt.length > 170 ? "max-w-[56ch] text-lg leading-normal sm:text-xl pages:max-w-none! pages:text-[1.0625rem]!" : "max-w-[34ch] text-xl font-bold leading-[1.2] tracking-[-0.015em] sm:text-[2rem] pages:max-w-[52ch] pages:text-lg!"}`}>{prompt}</p>}
+      <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-4 sm:mt-7 pages:mt-4"}>
         <Activity
           courseId={lesson.courseId}
           card={card}
@@ -153,17 +153,17 @@ function TaskCard({ card }: { card: DroppedCard }) {
       )}
       {work.problem && <p role="alert" className="mt-4 text-[15px] leading-relaxed text-destructive">{work.problem}</p>}
       {work.feedback && (
-        <div className="mt-4 rounded-xl border border-border bg-background p-4">
-          <p className="font-sans text-sm font-semibold">From your teacher</p>
+        <div className="mt-4 rounded-xl border border-border bg-background p-4 paper:mt-6 paper:rounded-none paper:border-0 paper:p-0">
+          <p className="font-sans text-sm font-semibold paper:font-normal paper:text-muted-foreground">From your teacher</p>
           <p className="mt-1 whitespace-pre-wrap text-base leading-relaxed [overflow-wrap:anywhere]">{work.feedback}</p>
         </div>
       )}
 
       {canHandIn(card) && !lesson.isPreview && (
-        <div className={`mt-8 pages:mt-3 ${EDGE_TO_EDGE.has(card.cardType) ? "px-4 pb-6" : ""}`}>
-          {handedIn ? <Outcome card={card} result={result} waiting={awaitsKey} /> : (
+        <div className={`mt-5 sm:mt-8 pages:mt-3 ${EDGE_TO_EDGE.has(card.cardType) ? "px-4 pb-6" : ""}`}>
+          {handedIn ? <Outcome card={card} result={result} waiting={awaitsKey || Boolean(work.feedback)} /> : (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Button size="lg" loading={sending} disabled={!complete || work.conflict} onClick={() => (hasKey(card) ? void confirmHandIn() : setConfirming(true))} className="h-14 px-8 text-lg pages:h-11! pages:px-5! pages:text-base!">
+              <Button size="lg" loading={sending} disabled={!complete || work.conflict} onClick={() => (hasKey(card) ? void confirmHandIn() : setConfirming(true))} className="h-12 px-6 text-base sm:h-14 sm:px-8 sm:text-lg pages:h-11! pages:px-5! pages:text-base!">
                 {hasKey(card) ? "Check my answer" : "Hand in"}
               </Button>
               {hint && (

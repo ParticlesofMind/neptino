@@ -18,33 +18,34 @@ struct YouView: View {
             List {
                 Section {
                     Button { isRenaming = true } label: {
-                        Row(spacing: 16) {
-                            Text(initials).font(.title2.bold()).foregroundStyle(.white).frame(width: 64, height: 64).background(Color.brand, in: .circle).dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityHidden(true)
+                        Row(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(name).font(.title3.bold()).foregroundStyle(Color.primary)
+                                Text(name).font(.headline).foregroundStyle(Color.primary)
                                 Text(account.person?.email ?? "").font(.subheadline).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text("Edit").foregroundStyle(Color.brand)
+                            Text("Edit").foregroundStyle(Color.ink)
                         }
-                        .padding(.vertical, 6)
                     }
+                    .listRowSeparator(.hidden, edges: .top)
                 }
                 alerts
                 if !account.keeper.courses.isEmpty { kept }
                 Section {
-                    if account.hasSeveralSchools { link(.schools, "building.columns") }
-                    link(.account, "person.text.rectangle")
-                    link(.privacy, "hand.raised")
-                    link(.terms, "doc.text")
+                    if account.hasSeveralSchools { link(.schools) }
+                    link(.account)
+                    link(.privacy)
+                    link(.terms)
                 }
                 Section {
                     Button("Sign out", role: .destructive) { isLeaving = true }
                 } footer: {
-                    Text("Neptino \(Site.version)").frame(maxWidth: .infinity).padding(.top, 12)
+                    note("Neptino \(Site.version)")
                 }
             }
-            .navigationTitle("You")
+            .listStyle(.plain).contentMargins(.top, 8, for: .scrollContent)
+            .scrollContentBackground(.hidden).background(Color.paper)
+            .startsAtTop(background: Color.paper)
             .confirmationDialog("Sign out of Neptino?", isPresented: $isLeaving, titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) { Task { await session.signOut() } }
             } message: {
@@ -57,9 +58,6 @@ struct YouView: View {
     }
 
     private var name: String { account.person.map { $0.name.isEmpty ? "Add your name" : $0.name } ?? "" }
-    private var initials: String {
-        [account.person?.firstName, account.person?.lastName].compactMap { $0?.first.map(String.init) }.joined().uppercased()
-    }
 
     private var alerts: some View {
         Section {
@@ -71,7 +69,7 @@ struct YouView: View {
                 Toggle("Alerts", isOn: Binding { account.alerts.isOn } set: { on in Task { await account.alerts.turn(on: on) } })
             }
         } footer: {
-            Text(account.teaches == true
+            note(account.teaches == true
                 ? "When students hand in work or ask to join. Your iPhone checks from time to time, so an alert can come a while later."
                 : "When your teacher comments on your work. Your iPhone checks from time to time, so an alert can come a while later.")
         }
@@ -86,8 +84,12 @@ struct YouView: View {
         }
     }
 
-    private func link(_ target: SitePage, _ symbol: String) -> some View {
-        Button { page = target } label: { Label(target.title, systemImage: symbol).foregroundStyle(Color.primary) }
+    private func note(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(Color.quiet).listRowSeparator(.hidden)
+    }
+
+    private func link(_ target: SitePage) -> some View {
+        Button { page = target } label: { Text(target.title).foregroundStyle(Color.ink) }
     }
 }
 

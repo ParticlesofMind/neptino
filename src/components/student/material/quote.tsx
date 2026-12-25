@@ -13,7 +13,7 @@ export function Quote({ content }: ViewerProps) {
   const creator = readString(content.creator)
   const context = readString(content.context)
   return (
-    <figure ref={ref} className="@container ink stage px-5 py-10 @2xl:px-12 @2xl:py-16 pages:px-7! pages:py-6!">
+    <figure ref={ref} className="@container ink stage px-5 py-6 @2xl:px-12 @2xl:py-16 pages:px-7! pages:py-6!">
       {readString(content.excerpt) && (
         <blockquote className={`font-voice font-normal tracking-[-0.012em] [font-optical-sizing:auto] [text-wrap:pretty] ${isLong ? "text-[clamp(1.375rem,3.4cqi,2rem)] leading-[1.42] pages:text-lg!" : "text-[clamp(1.75rem,5.4cqi,3.5rem)] leading-[1.18] pages:text-2xl! pages:leading-snug!"}`}>
           {lines.map((line, index) => (

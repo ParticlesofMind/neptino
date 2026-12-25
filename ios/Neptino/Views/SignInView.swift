@@ -13,12 +13,12 @@ struct SignInView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                Image("Octopus").resizable().scaledToFit().frame(width: 88, height: 88).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Neptino").font(.system(size: 52, weight: .bold)).tracking(-2)
+            VStack(alignment: .leading, spacing: 20) {
+                Image("Octopus").resizable().scaledToFit().frame(width: 56, height: 56).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Neptino").font(.title.weight(.semibold))
                     Text(route.joining == nil ? "Sign in to go on with your courses." : "Sign in to join the class.")
-                        .font(.title3).foregroundStyle(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 if session.config?.botCheck == true {
                     Button { page = .signIn } label: { wide("Sign in") }.mainButton()
@@ -32,13 +32,12 @@ struct SignInView: View {
                 .font(.body.weight(.medium))
             }
             .frame(maxWidth: 440, alignment: .leading)
-            .padding(24)
-            .padding(.top, 40)
+            .padding(16)
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
         .scrollBounceBehavior(.basedOnSize)
-        .background { LinearGradient(colors: [Color.brand.opacity(0.14), .clear], startPoint: .top, endPoint: .center).ignoresSafeArea() }
+        .background { Color.paper.ignoresSafeArea() }
         .sheet(item: $page) { page in
             SiteSheet(title: page.title, url: page.url(joining: route.joining?.id)) { address in
                 // The site moves on by itself once someone is signed in.
@@ -73,8 +72,7 @@ struct SignInView: View {
 
     private func field(@ViewBuilder _ content: () -> some View) -> some View {
         content().font(.body).padding(.horizontal, 16).frame(minHeight: 54)
-            .background(Color(.systemBackground), in: .rect(cornerRadius: 16))
-            .overlay { RoundedRectangle(cornerRadius: 16).stroke(Color(.separator)) }
+            .background(Color.panel, in: .rect(cornerRadius: 10))
     }
 
     private func wide(_ text: String) -> some View {
@@ -130,7 +128,7 @@ struct PageHost<Content: View>: View {
 
     var body: some View {
         ZStack {
-            Color(.systemBackground)
+            Color.paper
             if let page { content(page) }
         }
         .onAppear { if page == nil { page = WebPage(url) } }
@@ -144,10 +142,10 @@ struct PageCover: View {
     var body: some View {
         switch page.phase {
         case .ready: EmptyView()
-        case .loading: Color(.systemBackground).overlay { ProgressView().controlSize(.large) }.ignoresSafeArea(edges: .bottom)
+        case .loading: Color.paper.overlay { ProgressView().controlSize(.large).tint(.white) }.ignoresSafeArea(edges: .bottom)
         case .failed(let offline):
             ProblemView(problem: offline ? .offline : .message("Something went wrong on the way. Try again in a moment.")) { page.retry() }
-                .background(Color(.systemBackground))
+                .background(Color.paper)
         }
     }
 }

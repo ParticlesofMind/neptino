@@ -21,8 +21,8 @@ export function LaunchView({ courseId }: { courseId: string | null }) {
 
   const count = classWork.data?.students.length ?? 0
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-6 sm:px-6 sm:py-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-6 in-app:max-sm:space-y-6 in-app:max-sm:py-3 sm:px-6 sm:py-8">
+      <div className="flex flex-wrap items-center justify-between gap-3 in-app:hidden">
         <h2 className="text-2xl">Launch</h2>
         <Link href={`/student/courses/${courseId}`} className={buttonVariants({ variant: "outline" })}>See it as a student</Link>
       </div>

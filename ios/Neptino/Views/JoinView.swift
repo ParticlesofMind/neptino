@@ -45,7 +45,7 @@ struct JoinView: View {
                 Text(DataScannerViewController.isSupported ? "Or use the link they sent you" : "Use the link your teacher sent you").font(.headline)
                 TextField("Paste the class link", text: $link)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                    .padding(.horizontal, 16).frame(minHeight: 54).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16))
+                    .padding(.horizontal, 16).frame(minHeight: 54).background(Color.panel, in: .rect(cornerRadius: 16))
                 if !link.isEmpty, Site.courseToJoin(in: link) == nil { Text("That isn't a Neptino class link.").font(.callout).foregroundStyle(.secondary) }
             }
             if !DataScannerViewController.isSupported { Spacer() }
@@ -57,7 +57,7 @@ struct JoinView: View {
     private func confirm(_ found: JoinCourse) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer()
-            Text(found.courseName).font(.system(size: 40, weight: .bold)).tracking(-1.4)
+            Text(found.courseName).font(.title.bold())
             if let text = found.courseDescription, !text.isEmpty { Text(text).font(.title3).foregroundStyle(.secondary) }
             Spacer()
             if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
@@ -86,7 +86,7 @@ struct JoinView: View {
                 if outcome == .joined { Route.shared.tab = .learn }
                 dismiss()
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(SolidButton())
         }
     }
 

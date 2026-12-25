@@ -31,6 +31,13 @@ final class WebPage: NSObject {
     /// Where the page has gone by itself, for the screens that need to close when it leaves.
     private(set) var address: URL?
     private(set) var canGoBack = false
+    /// The app's buttons step aside while someone reads on, and return at the top, at the end and on the way back up.
+    private(set) var showsControls = true
+    /// Atlas can be summoned here, and whether it is on the screen now. The page itself draws it: see host.ts.
+    private(set) var hasAtlas = false
+    private(set) var isAtlasOpen = false
+    /// A film has the whole screen.
+    private(set) var isWide = false
 
     @ObservationIgnored let view: WKWebView
     @ObservationIgnored private var start: URL
@@ -40,6 +47,7 @@ final class WebPage: NSObject {
     @ObservationIgnored var downloads: [ObjectIdentifier: URL] = [:]
     /// Lessons say when they have something to show. Other pages are ready once they have loaded.
     @ObservationIgnored private let speaks: Bool
+    @ObservationIgnored private var turningPoint: CGFloat = 0
 
     /// iOS zooms in on a field with small text and stays there, which pushes buttons off the screen.
     /// The page keeps its size while someone types, and can still be pinched the rest of the time.
@@ -65,29 +73,36 @@ final class WebPage: NSObject {
         configuration.allowsInlineMediaPlayback = true
         configuration.preferences.isElementFullscreenEnabled = true
         configuration.applicationNameForUserAgent = "NeptinoApp/\(Site.version)"
+        // A film starts on the tap that asked for it, not on a second one.
+        configuration.mediaTypesRequiringUserActionForPlayback = []
         // Lets lessons save themselves for use without a connection.
         configuration.limitsNavigationsToAppBoundDomains = true
         configuration.userContentController.addUserScript(WKUserScript(
-            source: "document.documentElement.dataset.app = 'ios'", injectionTime: .atDocumentStart, forMainFrameOnly: true
+            source: "document.documentElement.dataset.app = 'ios'" + (speaks ? "; document.documentElement.dataset.look = 'paper'" : ""), injectionTime: .atDocumentStart, forMainFrameOnly: true
         ))
         configuration.userContentController.addUserScript(WKUserScript(
             source: Self.steadyWhileTyping, injectionTime: .atDocumentStart, forMainFrameOnly: true
         ))
-        view = WKWebView(frame: .zero, configuration: configuration)
+        let view = SheetView(frame: .zero, configuration: configuration)
+        self.view = view
         super.init()
+        view.askAtlas = { [weak self] in Task { await self?.askAtlas() } }
 
         configuration.userContentController.addScriptMessageHandler(Listener(page: self), contentWorld: .page, name: "neptino")
         view.navigationDelegate = self
         view.uiDelegate = self
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.isOpaque = false
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = .white
         #if DEBUG
         view.isInspectable = true
         #endif
         observers = [
             view.observe(\.url) { [weak self] view, _ in MainActor.assumeIsolated { self?.address = view.url } },
             view.observe(\.canGoBack) { [weak self] view, _ in MainActor.assumeIsolated { self?.canGoBack = view.canGoBack } },
+            view.scrollView.observe(\.contentOffset) { [weak self] scroll, _ in MainActor.assumeIsolated { self?.scrolled(scroll) } },
+            // A longer or shorter page has its end somewhere else.
+            view.scrollView.observe(\.contentSize) { [weak self] scroll, _ in MainActor.assumeIsolated { self?.scrolled(scroll) } },
         ]
         network.pathUpdateHandler = { [weak self] path in
             MainActor.assumeIsolated {
@@ -106,12 +121,61 @@ final class WebPage: NSObject {
         start = url
         lesson = nil
         phase = .loading
+        (showsControls, isAtlasOpen) = (true, false)
         view.load(URLRequest(url: url))
     }
 
     func retry() { open(address.flatMap { Site.owns($0) ? $0 : nil } ?? start) }
 
+    private func scrolled(_ scroll: UIScrollView) {
+        let y = scroll.contentOffset.y, end = scroll.contentSize.height - scroll.bounds.height
+        let shows: Bool
+        if y < 40 || y > end - 60 { (shows, turningPoint) = (true, y) }
+        else if showsControls {
+            turningPoint = min(turningPoint, y)
+            shows = y < turningPoint + 24
+            if !shows { turningPoint = y }
+        } else {
+            turningPoint = max(turningPoint, y)
+            shows = y < turningPoint - 60
+            if shows { turningPoint = y }
+        }
+        if shows != showsControls { showsControls = shows }
+    }
+
+    /// The buttons are there again when someone is done writing.
+    func showControls() { (showsControls, turningPoint) = (true, view.scrollView.contentOffset.y) }
+
+    /// Back to upright, also when the screen closes before the film does.
+    func setWide(_ isOn: Bool) {
+        guard isOn != isWide else { return }
+        isWide = isOn
+        Turning.onItsSide(isOn)
+    }
+
     func goToPart(_ index: Int) { call("window.neptino?.goToPart?.(index)", ["index": index]) }
+    /// Brings Atlas up for what is selected, or for the card in view. With a question, the answer comes back too.
+    @discardableResult
+    func askAtlas(_ question: String? = nil) async -> String? {
+        let script = "return (await window.neptino?.summonAtlas?.(words ? { words } : {}))?.message ?? null"
+        return try? await view.callAsyncJavaScript(script, arguments: ["words": question ?? ""], contentWorld: .page) as? String
+    }
+
+    func closeAtlas() { call("window.neptino?.dismissAtlas?.()", [:]) }
+
+    /// The page offers Atlas a moment after it opens, and only while there is an AI to answer.
+    private func lookForAtlas() async {
+        let script = """
+            for (let tries = 0; tries < 40; tries++) {
+              if (window.neptino?.summonAtlas) return true
+              await new Promise((next) => setTimeout(next, 250))
+            }
+            return false
+            """
+        hasAtlas = (try? await view.callAsyncJavaScript(script, arguments: [:], contentWorld: .page) as? Bool) ?? false
+        (view as? SheetView)?.offersAtlas = hasAtlas
+    }
+
     func setStage(_ stage: String) { call("window.neptino?.setStage?.(stage)", ["stage": stage]) }
 
     private func call(_ script: String, _ arguments: [String: Any]) {
@@ -152,10 +216,16 @@ final class WebPage: NSObject {
         case "lesson":
             let state: LessonState = try decode(message)
             if state != lesson { lesson = state }
+            if phase != .ready { Task { await lookForAtlas() } }
             phase = .ready
         case "builder":
             let state: BuilderState = try decode(message)
             if state != builder { builder = state }
+        case "atlas": isAtlasOpen = message["open"] as? Bool ?? false
+        case "listen":
+            guard let words = await Ears.shared.hear() else { return nil }
+            return ["words": words]
+        case "wide": setWide(message["on"] as? Bool ?? false)
         case "closed":
             phase = .ready
         case "record":
@@ -187,6 +257,19 @@ final class WebPage: NSObject {
                 catch { replyHandler(nil, error.localizedDescription) }
             }
         }
+    }
+}
+
+/// A page whose menu over selected words also offers Atlas.
+private final class SheetView: WKWebView {
+    var offersAtlas = false
+    var askAtlas: () -> Void = {}
+
+    override func buildMenu(with builder: any UIMenuBuilder) {
+        super.buildMenu(with: builder)
+        guard offersAtlas else { return }
+        let ask = UIAction(title: "Atlas") { [weak self] _ in self?.askAtlas() }
+        builder.insertSibling(UIMenu(options: .displayInline, children: [ask]), beforeMenu: .standardEdit)
     }
 }
 

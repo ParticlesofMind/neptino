@@ -10,17 +10,18 @@ struct TeachView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 16) {
-                    ForEach(classroom.courses.enumerated().map { ($0, $1) }, id: \.1.id) { index, course in
-                        NavigationLink(value: course) { TaughtCard(course: course, review: classroom.classes[course.id], index: index) }.buttonStyle(Pressable())
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(classroom.courses) { course in
+                        NavigationLink(value: course) { TaughtBox(course: course, review: classroom.classes[course.id]) }.buttonStyle(Pressable())
                     }
+                    if !classroom.courses.isEmpty { QuietButton("New course", systemImage: "plus") { isCreating = true } }
                 }
-                .padding(20)
+                .padding(.horizontal, 16).padding(.vertical, 8)
             }
+            .background(Color.paper)
             .overlay { if classroom.courses.isEmpty { empty } }
             .refreshable { await classroom.refresh() }
-            .navigationTitle("Courses")
-            .toolbar { Button("New course", systemImage: "plus") { isCreating = true } }
+            .startsAtTop()
             .navigationDestination(for: TaughtCourse.self) { TaughtCourseView(id: $0.id) }
             .navigationDestination(for: Stage.Place.self) { BuilderView(place: $0) }
             .navigationDestination(isPresented: $isCreating) { BuilderView(place: .init(course: nil, stage: .setup)) }
@@ -33,51 +34,38 @@ struct TeachView: View {
             ContentUnavailableView {
                 Label("Make your first course", systemImage: "books.vertical")
             } description: { Text("Set it up, fill its lessons with cards, then open it to your class.") } actions: {
-                Button("New course") { isCreating = true }.buttonStyle(.borderedProminent)
+                Button("New course") { isCreating = true }.buttonStyle(SolidButton())
             }
         } else { ProgressView().controlSize(.large) }
     }
 }
 
-private struct TaughtCard: View {
+private struct TaughtBox: View {
+    @Environment(Account.self) private var account
     let course: TaughtCourse
     let review: ClassReview?
-    let index: Int
-
-    private static let colours = ["#1b3560", "#6a2730", "#1d4a3c", "#57401a", "#44305f", "#234a5a"]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Label(course.isOpen ? "Open" : "Not open yet", systemImage: course.isOpen ? "circle.fill" : "circle.dashed")
-                    .font(.caption.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 6).background(.black.opacity(0.25), in: .capsule)
-                Spacer()
-                if let waiting = review?.waiting, waiting > 0 {
-                    Text("\(waiting) to review").font(.caption.bold()).foregroundStyle(.black).padding(.horizontal, 10).padding(.vertical, 6).background(.white, in: .capsule)
-                }
-            }
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            Spacer(minLength: 40)
-            Text(course.name).font(.system(.title, weight: .bold)).tracking(-0.8).multilineTextAlignment(.leading)
-            if let count = review?.students.count { Text(count == 1 ? "1 student" : "\(count) students").font(.subheadline).opacity(0.85) }
-        }
-        .foregroundStyle(.white).padding(20)
-        .frame(maxWidth: .infinity, minHeight: 200, alignment: .leading)
-        .background {
-            ZStack {
-                Color(hex: Self.colours[index % Self.colours.count])
-                Picture(address: course.courseImage)
-                LinearGradient(colors: [.white.opacity(0.12), .black.opacity(course.courseImage == nil ? 0.15 : 0.7)], startPoint: .top, endPoint: .bottom)
+        CourseBox(name: course.name, lessons: account.library.outlines[course.id]?.lessons ?? []) {
+            Row(spacing: 4) {
+                Text(facts).foregroundStyle(Color.quiet).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                if let waiting = review?.waiting, waiting > 0 { Text("\(waiting) to review").foregroundStyle(Color.here) }
             }
         }
-        .clipShape(.rect(cornerRadius: 28))
-        .accessibilityElement(children: .combine)
+        .task { if account.library.outlines[course.id] == nil { try? await account.library.loadOutline(course.id) } }
+    }
+
+    private var facts: String {
+        let state = course.isOpen ? "Open" : "Not open yet"
+        guard let count = review?.students.count else { return state }
+        return state + (count == 1 ? ", 1 student" : ", \(count) students")
     }
 }
 
 /// One course as its teacher runs it: building it, inviting the class, and the students in it.
 struct TaughtCourseView: View {
     @Environment(Account.self) private var account
+    @Environment(Route.self) private var route
     let id: String
     @State private var problem: String?
     @State private var showsCode = false
@@ -87,28 +75,13 @@ struct TaughtCourseView: View {
 
     var body: some View {
         List {
-            Section {
-                ForEach(Stage.allCases) { stage in
-                    NavigationLink(value: Stage.Place(course: id, stage: stage)) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) { Text(stage.title).font(.headline); Text(stage.purpose).font(.subheadline).foregroundStyle(.secondary) }
-                        } icon: { Image(systemName: stage.symbol).foregroundStyle(Color.brand) }
-                        .padding(.vertical, 4)
-                    }
-                }
-            }
-            if course?.takesStudents == true {
-                Section {
-                    Button("Show the class code", systemImage: "qrcode") { showsCode = true }
-                    ShareLink(item: Site.joinLink(id)) { Label("Send the class link", systemImage: "square.and.arrow.up") }
-                } header: { Text("Invite") } footer: { Text("Students scan the code with their camera or in the Neptino app.") }
-            }
+            Section { stages; visit }
             if let pending = review?.pending, !pending.isEmpty {
                 Section("Want to join") { ForEach(pending) { PendingRow(course: id, student: $0, problem: $problem) } }
             }
             Section {
                 if let review {
-                    if review.students.isEmpty { Text("Nobody has joined yet.").foregroundStyle(.secondary) }
+                    if review.students.isEmpty { nobody }
                     ForEach(review.students) { student in
                         HStack {
                             VStack(alignment: .leading, spacing: 6) {
@@ -118,17 +91,58 @@ struct TaughtCourseView: View {
                                     Text("\(student.handedIn) of \(review.tasks) tasks").font(.subheadline).foregroundStyle(.secondary)
                                 }
                             }
-                            if student.waiting > 0 { Text("\(student.waiting) new").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4).background(Color.brand, in: .capsule) }
+                            if student.waiting > 0 { Text("\(student.waiting) to review").font(.subheadline).foregroundStyle(Color.here) }
                         }
                         .padding(.vertical, 4)
                     }
                 } else { ProgressView() }
             } header: { Text("Students") } footer: { if let problem { Text(problem).foregroundStyle(.red) } }
         }
-        .navigationTitle(course?.name ?? "Course")
+        .listStyle(.plain).listSectionSpacing(.compact)
+        .contentMargins(.top, 0, for: .scrollContent)
+        .scrollContentBackground(.hidden).background(Color.paper)
+        .slimBar(course?.name ?? "Course")
+        .toolbar {
+            if course?.takesStudents == true {
+                ShareLink(item: Site.joinLink(id)) { Label("Send the class link", systemImage: "square.and.arrow.up") }
+                Button("Show the class code", systemImage: "qrcode") { showsCode = true }
+            }
+        }
         .refreshable { await account.classroom.refresh() }
         .task { try? await account.classroom.loadClass(id) }
         .sheet(isPresented: $showsCode) { ClassCode(name: course?.name ?? "", link: Site.joinLink(id)) }
+    }
+
+    /// The way into the course, exactly as a student has it.
+    private var visit: some View {
+        Button { route.enter(id) } label: {
+            HStack {
+                Text("Go inside as a student").foregroundStyle(Color.ink)
+                Spacer()
+                Image(systemName: "arrow.right").foregroundStyle(Color.ink)
+            }
+        }
+        .disabled(account.library.outlines[id]?.openLessons.isEmpty ?? true)
+    }
+
+    private var stages: some View {
+        ForEach(Stage.allCases) { stage in
+            NavigationLink(value: Stage.Place(course: id, stage: stage)) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(stage.title).foregroundStyle(Color.ink)
+                    Text(stage.purpose).font(.subheadline).foregroundStyle(Color.quiet)
+                }
+            }
+            .listRowSeparator(stage == Stage.allCases.first ? .hidden : .automatic, edges: .top)
+        }
+    }
+
+    @ViewBuilder private var nobody: some View {
+        if course?.takesStudents == true {
+            Text("Nobody has joined yet. Show your class the code, or send them the link.").foregroundStyle(.secondary)
+            Button("Show the class code", systemImage: "qrcode") { showsCode = true }
+            ShareLink(item: Site.joinLink(id)) { Label("Send the class link", systemImage: "square.and.arrow.up") }
+        } else { Text("Open the course in Launch to let students join.").foregroundStyle(.secondary) }
     }
 }
 
@@ -143,8 +157,8 @@ private struct PendingRow: View {
             Text(student.name).font(.headline)
             if !student.email.isEmpty, student.email != student.name { Text(student.email).font(.subheadline).foregroundStyle(.secondary) }
             HStack {
-                ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: true) }, problem: $problem) { Text("Let in") }.buttonStyle(.borderedProminent)
-                ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: false) }, problem: $problem) { Text("Decline") }.buttonStyle(.bordered)
+                ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: true) }, problem: $problem) { Text("Let in") }.buttonStyle(SolidButton())
+                ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: false) }, problem: $problem) { Text("Decline") }.sideButton()
             }
         }
         .padding(.vertical, 4)
@@ -160,11 +174,11 @@ private struct ClassCode: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                Text(name).font(.largeTitle.bold()).multilineTextAlignment(.center)
+                Text(name).font(.title2.bold()).multilineTextAlignment(.center)
                 if let code { Image(uiImage: code).interpolation(.none).resizable().scaledToFit().frame(maxWidth: 420).accessibilityLabel("Class code") }
                 Text("Scan to join").font(.title3).foregroundStyle(.secondary)
             }
-            .padding(32).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(32).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.paper)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
     }

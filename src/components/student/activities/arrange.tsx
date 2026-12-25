@@ -85,7 +85,7 @@ export function Match({ card, response, onChange, readOnly, marks }: ActivityPro
             <span className="flex items-start justify-between gap-3 text-lg leading-snug">
               <span className="min-w-0 [overflow-wrap:anywhere]">
                 {given(entry) || "No answer"}
-                {marks?.[index] === false && <span className="mt-1 block text-base text-[#2e6b4a]">Answer: {answers[index]?.match}</span>}
+                {marks?.[index] === false && <span className="mt-1 block text-base text-[#2e6b4a] paper:text-foreground">Answer: {answers[index]?.match}</span>}
               </span>
               {marks && <Mark correct={marks[index] ?? false} />}
             </span>

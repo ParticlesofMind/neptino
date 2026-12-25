@@ -14,7 +14,7 @@ struct NeptinoApp: App {
             RootView()
                 .environment(session)
                 .environment(route)
-                .tint(Color.brand)
+                .tint(Color.ink)
                 .onOpenURL { route.open($0) }
                 .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
                     if let url = activity.webpageURL { route.open(url) }
@@ -48,8 +48,16 @@ final class Route {
     var tab: Place?
     /// A class link that was opened, kept until someone is signed in.
     var joining: Joining?
+    /// The course someone is inside of. It covers everything else.
+    var visit: Visit?
 
     struct Joining: Identifiable { let id: String }
+
+    func enter(_ course: String, at address: Address? = nil) {
+        withAnimation(.smooth(duration: 0.35)) { visit = Visit(course: course, address: address) }
+    }
+
+    func leave() { withAnimation(.smooth(duration: 0.35)) { visit = nil } }
 
     func open(_ url: URL) {
         if let course = Site.courseToJoin(in: url.absoluteString) { joining = Joining(id: course) }
@@ -60,8 +68,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         URLCache.shared = URLCache(memoryCapacity: 32 << 20, diskCapacity: 256 << 20)
+        UIDevice.current.beginGeneratingDeviceOrientationNotifications()
         return true
     }
+
+    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { Turning.allowed }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let tab = response.notification.request.content.userInfo["tab"] as? String

@@ -38,12 +38,12 @@ export function SetupSection({
   className?: string
 }) {
   return (
-    <div className={`no-scrollbar flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain px-4 pb-8 pt-5 sm:px-6 lg:overflow-hidden lg:px-8 lg:pb-0 lg:pt-7 ${className}`}>
+    <div className={`no-scrollbar flex h-full min-h-0 min-w-0 flex-col overflow-y-auto overscroll-contain px-4 pb-8 pt-5 in-app:max-sm:pt-2 sm:px-6 lg:overflow-hidden lg:px-8 lg:pb-0 lg:pt-7 ${className}`}>
       {(title || headerActions) && (
-        <div className="mb-5 flex shrink-0 flex-wrap items-end justify-between gap-3 lg:mb-6">
+        <div className="mb-5 flex shrink-0 flex-wrap items-end justify-between gap-3 in-app:max-sm:mb-3 lg:mb-6">
           <div className="min-w-0">
-            <h2 className="text-2xl font-semibold text-foreground">{title}</h2>
-            {description && <p className="mt-1 max-w-[60ch] text-[15px] text-muted-foreground">{description}</p>}
+            <h2 className="text-2xl font-semibold text-foreground in-app:max-sm:text-lg">{title}</h2>
+            {description && <p className="mt-1 max-w-[60ch] text-[15px] text-muted-foreground in-app:max-sm:hidden">{description}</p>}
           </div>
           {headerActions ? <div className="flex flex-wrap items-center gap-2">{headerActions}</div> : null}
         </div>

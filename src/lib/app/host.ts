@@ -34,6 +34,8 @@ export type AppMessage =
   | { type: "lesson"; current: number; parts: Array<{ title: string; block: string; tasks: number; handedIn: number }>; save: SaveStatus; next: { order: number; title: string } | null }
   | { type: "builder"; stage: string; title: string; courseId: string | null; save: SaveStatus }
   | { type: "closed" }
+  /** A film has the whole screen, on its side. */
+  | { type: "wide"; on: boolean }
   | { type: "atlas"; open: boolean }
   | { type: "listen" }
   | { type: "record"; title: string; limit: number }
