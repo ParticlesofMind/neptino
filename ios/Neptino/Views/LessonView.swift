@@ -26,10 +26,10 @@ private struct Reader: View {
     private var lesson: Lesson? { account.library.outlines[place.course]?.lessons.first { $0.order == place.order } }
     private var parts: [LessonPart] { page.lesson?.parts ?? lesson?.parts ?? [] }
     private var current: Int { page.lesson?.current ?? place.part }
-    private let barHeight: CGFloat = 84
 
     var body: some View {
-        WebPageView(page: page, bottomSpace: isTyping ? 0 : barHeight + 24)
+        // The page leaves room for the bar itself, so its dialogs stay in place at the end of a part.
+        WebPageView(page: page)
             .ignoresSafeArea(edges: .bottom)
             .ignoresSafeArea(.keyboard)
             .overlay { cover }

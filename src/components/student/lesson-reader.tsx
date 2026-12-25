@@ -163,7 +163,7 @@ function Reader({ course, session, store, studentId, refresh }: {
       </header>
 
       {asPages ? (
-        <main className="w-full flex-1 bg-neutral-200/70 px-4 py-8">
+        <main className="w-full flex-1 bg-neutral-200/70 px-4 py-8 in-app:pb-32">
           <LessonPages course={course} session={session} steps={steps} heading={heading} startAt={current} onReach={reach} onPick={go} closing={closing} />
           <nav aria-label="Through the lesson" className="in-app:hidden mx-auto mt-8 flex max-w-[794px]">
             <Link href={nextHref} aria-label={nextLesson ? `Next lesson: ${nextLesson.title}` : "Finish"} className={FORWARD_CLASS} style={nextLesson && stageStyle(course.sessions, nextLesson)}>
@@ -172,7 +172,7 @@ function Reader({ course, session, store, studentId, refresh }: {
           </nav>
         </main>
       ) : (
-      <main className="w-full flex-1 overflow-x-clip">
+      <main className="w-full flex-1 overflow-x-clip in-app:pb-24">
         {current === 0
           ? <Opening session={session} picture={opening} heading={heading} title={session.title} />
           : null}
