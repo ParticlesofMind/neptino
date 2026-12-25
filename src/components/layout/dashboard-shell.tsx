@@ -4,6 +4,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { useState, type ReactNode } from "react"
 import { Menu, X } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { NavLink } from "@/components/layout/nav-link"
 import { InstitutionSwitcher } from "@/components/layout/institution-switcher"
 import type { InstitutionContext } from "@/lib/institutions/core"
@@ -61,7 +62,7 @@ export function DashboardShell({
             {institutionContext && (
               <InstitutionSwitcher current={institutionContext.current} contexts={institutionContext.all} />
             )}
-            <div className={hasTabBar ? "hidden md:block" : undefined}>{actions}</div>
+            <div className={cn("items-center gap-2", hasTabBar ? "hidden md:flex" : "flex")}>{actions}</div>
             {/* Menu button, for areas without a tab bar */}
             {headerItems.length > 0 && !hasTabBar && (
               <button
