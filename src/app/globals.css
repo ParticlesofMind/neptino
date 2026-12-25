@@ -33,7 +33,7 @@
   /* Folio: one serif for everything a student reads, one sans for labels and controls, a mono for code. */
   --font-sans: var(--font-ui), system-ui, sans-serif;
   --font-display: var(--font-ui), system-ui, sans-serif;
-  --font-serif: var(--font-serif), Georgia, serif;
+  --font-serif: var(--font-reading), Georgia, serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   /* Animation tokens */
@@ -120,15 +120,17 @@
 
 /* Words in the voice of a source, and everything a student reads inside a lesson: the serif. */
 @utility font-voice {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-reading), Georgia, serif;
 }
 /* A lesson, the card book and everything else a student reads: set in the serif, with labels and controls in the sans. */
 .folio {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-reading), Georgia, serif;
   font-optical-sizing: auto;
 }
-.folio :is(h1, h2, h3, h4, h5, h6) {
-  font-family: inherit;
+@layer base {
+  .folio :is(h1, h2, h3, h4, h5, h6) {
+    font-family: inherit;
+  }
 }
 
 /* Folio has no dark stage: a picture, a map or a quotation sits on the paper like everything else.
@@ -445,7 +447,7 @@ body {
 }
 
 .atlas-serif {
-  font-family: var(--font-serif), Georgia, serif;
+  font-family: var(--font-reading), Georgia, serif;
   font-weight: 400;
   letter-spacing: 0.02em;
 }

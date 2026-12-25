@@ -21,7 +21,7 @@ const geistMono = Geist_Mono({
 
 // Folio: everything a student reads inside a lesson, and the voice of a source.
 const sourceSerif = Source_Serif_4({
-  variable: "--font-serif",
+  variable: "--font-reading",
   subsets: ["latin"],
   style: ["normal", "italic"],
   weight: "variable",
@@ -51,10 +51,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={`${sourceSans.variable} ${sourceSerif.variable} ${geistMono.variable}`}>
       <body
         suppressHydrationWarning
-        className={`${sourceSans.variable} ${sourceSerif.variable} ${geistMono.variable} antialiased`}
+        className="antialiased"
       >
         <ThemeTokensProvider />
         <AppRuntime />
