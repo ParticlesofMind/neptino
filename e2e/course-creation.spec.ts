@@ -1,5 +1,5 @@
 /**
- * E2E test: Course Creation Flow (tests 1–8)
+ * E2E test: Course Creation Flow (tests 1–6)
  *
  * Covers the full coursebuilder setup pipeline from initial course creation
  * through each setup section, verifying every write reaches Supabase.
@@ -235,7 +235,7 @@ test.describe.skip("Course Creation Flow", () => {
     await dateInputs.last().fill(endDate)
 
     // Select at least one active day
-    // exact:true prevents matching substrings like "Pricing & Monetization" that contain "Mon".
+    // exact:true prevents matching longer names that contain "Mon".
     await page.getByRole("button", { name: "Mon", exact: true }).click()
     await page.getByRole("button", { name: "Wed", exact: true }).click()
 
@@ -272,49 +272,4 @@ test.describe.skip("Course Creation Flow", () => {
     // At least one key should have been written
     expect(Object.keys(vs ?? {}).length).toBeGreaterThan(0)
   })
-
-  // ── 7. Marketplace ─────────────────────────────────────────────────────────
-
-  test("7. fills marketplace settings and persists marketplace_settings", async () => {
-    const page = sharedPage
-
-    await page.goto(`/teacher/coursebuilder?id=${createdCourseId}`)
-    await goToSection(page, "Marketplace")
-
-    // Marketplace section target audience TextInput has placeholder "e.g., Grade 11 Humanities".
-    await page.getByPlaceholder("e.g., Grade 11 Humanities").fill("Grade 10 students")
-
-    await waitForDebounce(page)
-
-    const row = await fetchCourse(createdCourseId!)
-    const ms = row?.marketplace_settings as Record<string, unknown> | null
-    expect(ms).not.toBeNull()
-    expect(ms?.target_audience).toBe("Grade 10 students")
-    expect(ms?.listing_status).toBeDefined()
-  })
-
-  // ── 8. Pricing ─────────────────────────────────────────────────────────────
-
-  test("8. fills pricing settings and persists pricing_settings", async () => {
-    const page = sharedPage
-
-    await page.goto(`/teacher/coursebuilder?id=${createdCourseId}`)
-    await goToSection(page, "Pricing")
-
-    // FieldLabel renders as <div><span> – use XPath. Valid options: free / subscription / one-time / license.
-    const pricingModelSelect = page.getByLabel("Pricing Model")
-    await pricingModelSelect.selectOption("one-time")
-
-    // Base Price TextInput has placeholder "99" (not a descriptive label).
-    const priceInput = page.getByPlaceholder("99")
-    if (await priceInput.isVisible()) await priceInput.fill("49")
-
-    await waitForDebounce(page)
-
-    const row = await fetchCourse(createdCourseId!)
-    const ps = row?.pricing_settings as Record<string, unknown> | null
-    expect(ps).not.toBeNull()
-    expect(ps?.pricing_model).toBe("one-time")
-  })
-
 })

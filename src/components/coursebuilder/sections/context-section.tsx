@@ -91,7 +91,7 @@ export function ContextSection({ courseId }: { courseId: string | null }) {
       const { data } = await supabase
         .from("courses")
         .select(
-          "id, updated_at, course_name, course_description, course_language, course_type, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, schedule_settings, curriculum_data, course_layout, template_settings, visibility_settings, pricing_settings, marketplace_settings, integration_settings, communication_settings",
+          "id, updated_at, course_name, course_description, course_language, course_type, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, schedule_settings, curriculum_data, course_layout, template_settings, visibility_settings, integration_settings, communication_settings",
         )
         .eq("id", courseId)
         .single()

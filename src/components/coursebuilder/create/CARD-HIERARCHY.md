@@ -529,29 +529,6 @@ pedagogical role.
 
 ---
 
-## Marketplace
-
-The **Marketplace** is a separate surface — distinct from Atlas — where teachers can
-browse, acquire, and optionally sell content assets created by other teachers.
-
-- Similar to Atlas in visual design but with transactional affordances (preview,
-  acquire, purchase)
-- Assets include simulations, compound blueprints, full lesson templates, game
-  configurations, and other teacher-created content
-- Free and paid listings; teachers can monetise their own creations
-- Assets are imported into the teacher's own course builder on acquisition;
-  they are not live-linked to the seller's originals
-
-> **Relationship to Atlas:** Atlas is a knowledge graph (Layer 1 entities and their
-> associated media). The Marketplace is a content asset store (Layers 2–4 card
-> configurations). The two are complementary, not overlapping.
-
-**Implementation:** See `src/types/marketplace.ts` for asset types and
-`src/components/coursebuilder/sections/marketplace-section.tsx` for the existing
-setup UI entry point.
-
----
-
 ## Open questions
 
 1. Should **Dataset** move from the Data category to the Media category to align

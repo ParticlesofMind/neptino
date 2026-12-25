@@ -61,23 +61,12 @@ const SECTIONS: TutorialSection[] = [
     ],
   },
   {
-    heading: "Marketplace",
-    sub: "Acquiring, importing, and publishing reusable teaching assets.",
-    Icon: BookOpen,
-    items: [
-      { title: "Browsing and acquiring free assets",      description: "How to find, preview, and add free assets to your library.",                        duration: "4 min", status: "coming-soon" },
-      { title: "Importing an asset into a course",        description: "Drag acquired templates and blueprints directly into the course builder.",          duration: "5 min", status: "coming-soon" },
-      { title: "Publishing your own asset",               description: "Packaging a template or simulation and submitting it to the marketplace.",           duration: "7 min", status: "coming-soon" },
-    ],
-  },
-  {
     heading: "Settings and Administration",
     sub: "Account preferences, institutional settings, and billing.",
     Icon: Settings,
     items: [
       { title: "Profile and notification settings",       description: "Update your display name, avatar, and communication preferences.",                  duration: "3 min", status: "available" },
       { title: "Institutional accounts",                  description: "Setting up a shared workspace for a school or department.",                          duration: "5 min", status: "coming-soon" },
-      { title: "Payout setup for marketplace sellers",    description: "Connecting a payment account to receive revenue from asset sales.",                  duration: "6 min", status: "coming-soon" },
     ],
   },
 ]

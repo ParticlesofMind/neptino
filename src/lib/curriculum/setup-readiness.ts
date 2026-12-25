@@ -16,8 +16,6 @@ export type SetupReadinessSectionId =
   | "interface"
   | "visibility"
   | "communication"
-  | "pricing"
-  | "marketplace"
   | "integrations"
 
 export type SetupCheckSeverity = "required" | "quality"
@@ -87,8 +85,6 @@ export type CourseSetupReadinessInput = {
   course_layout?: unknown
   template_settings?: unknown
   visibility_settings?: unknown
-  pricing_settings?: unknown
-  marketplace_settings?: unknown
   integration_settings?: unknown
   communication_settings?: unknown
 }
@@ -297,8 +293,6 @@ export function evaluateCourseSetupReadiness(row: CourseSetupReadinessInput | nu
   const curriculum = asRecord(source.curriculum_data)
   const layout = asRecord(source.course_layout)
   const visibility = asRecord(source.visibility_settings)
-  const pricing = asRecord(source.pricing_settings)
-  const marketplace = asRecord(source.marketplace_settings)
   const integrations = asRecord(source.integration_settings)
   const communication = asRecord(source.communication_settings)
   const dataManagement = getDataManagement(settings)
@@ -395,14 +389,6 @@ export function evaluateCourseSetupReadiness(row: CourseSetupReadinessInput | nu
     buildSection("communication", "Communication", [
       check("Announcement channel", hasUsefulText(communication.announcement_channel), "required", "communication_settings.announcement_channel"),
       check("Welcome message", hasUsefulText(communication.welcome_message), "quality", "communication_settings.welcome_message"),
-    ]),
-    buildSection("pricing", "Pricing And Monetization", [
-      check("Pricing model", hasUsefulText(pricing.pricing_model), "required", "pricing_settings.pricing_model"),
-      check("Currency", hasUsefulText(pricing.currency), "quality", "pricing_settings.currency"),
-    ]),
-    buildSection("marketplace", "Marketplace", [
-      check("Listing status", hasUsefulText(marketplace.listing_status), "required", "marketplace_settings.listing_status"),
-      check("Target audience", hasUsefulText(marketplace.target_audience), "quality", "marketplace_settings.target_audience"),
     ]),
     buildSection("integrations", "External Integrations", [
       check("Provider or explicit none", hasUsefulText(integrations.lms_provider), "quality", "integration_settings.lms_provider"),
