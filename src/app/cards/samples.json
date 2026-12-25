@@ -1,0 +1,1391 @@
+[
+ {
+  "id": "be024dfe-7bcd-55cf-8a40-5cfb1731cf38",
+  "content": {
+   "title": "Put a hand on your chest",
+   "text": "<p>da-DUM. da-DUM. da-DUM. A soft beat and then a strong one. It is the first rhythm any of us ever heard, from inside.</p><p>Shakespeare wrote most of his lines on it: five heartbeats, ten syllables, then a breath. Ordinary English falls into it by accident all the time. ‘I’d like a cup of tea, if that’s all right.’</p>"
+  },
+  "cardType": "text",
+  "lesson": 3
+ },
+ {
+  "id": "d98ab0a6-af3d-50b7-bf4d-573bf258ec24",
+  "content": {
+   "title": "The way to the play",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/London_Bridge_%281616%29_by_Claes_Van_Visscher.jpg/1280px-London_Bridge_%281616%29_by_Claes_Van_Visscher.jpg",
+   "alt": "An engraving of London: a bridge crowded with tall houses crosses the Thames, with churches, boats and round buildings along the banks.",
+   "caption": "London in 1616, the year he died. The city is on the far bank. The playhouses were on this side, where the city’s rules didn’t reach, next to the bear pits and the prisons. You walked over the bridge between the shops, or paid a boatman a penny to row you.",
+   "attribution": "Claes Visscher, 1616. Public domain, via Wikimedia Commons."
+  },
+  "cardType": "image",
+  "lesson": 2
+ },
+ {
+  "id": "f8c9e8fc-fd28-548d-b226-0f20bad677e9",
+  "content": {
+   "title": "The only drawing",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Swan-theatre-johannes-de-witt-ms-842-f132r-1596.jpg/1920px-Swan-theatre-johannes-de-witt-ms-842-f132r-1596.jpg",
+   "alt": "A pen drawing of a round, open playhouse: a big bare stage on posts, two pillars holding up a roof, a gallery above two doors, and three tiers of seating around a yard.",
+   "caption": "A Dutch visitor sketched the inside of the Swan in about 1596 and a friend copied it into a notebook. It is the only picture of the inside of a playhouse from Shakespeare’s lifetime. Tap the points, and look before you read.",
+   "attribution": "Aernout van Buchel, after Johannes de Witt, about 1596. Public domain, via Wikimedia Commons.",
+   "hotspots": [
+    {
+     "x": 65,
+     "y": 5,
+     "label": "The flag",
+     "description": "A swan on it. A flag told the whole city, across the river, that there was a play today."
+    },
+    {
+     "x": 69,
+     "y": 20,
+     "label": "The trumpeter",
+     "description": "Three blasts. The third means it has started, and you are late."
+    },
+    {
+     "x": 51,
+     "y": 45,
+     "label": "The room above",
+     "description": "Musicians, rich spectators, or Juliet’s window. Whatever the actor says it is, it is."
+    },
+    {
+     "x": 49,
+     "y": 55,
+     "label": "Two doors",
+     "description": "The actors’ rooms are behind this wall. Almost everyone in every story comes in and goes out through these."
+    },
+    {
+     "x": 30,
+     "y": 49,
+     "label": "A painted pillar",
+     "description": "It holds up the roof over the stage. It’s also very good for hiding behind while two thousand people watch you hide."
+    },
+    {
+     "x": 49,
+     "y": 71,
+     "label": "Three actors",
+     "description": "Look at how much stage they have, and how little there is on it. One bench."
+    },
+    {
+     "x": 17,
+     "y": 35,
+     "label": "The galleries",
+     "description": "Two pennies: a seat and a roof. Three rows of them, all the way round."
+    },
+    {
+     "x": 54,
+     "y": 92,
+     "label": "The yard",
+     "description": "One penny. You stand, in the weather, on three sides of the stage, close enough to touch an actor’s boot."
+    }
+   ]
+  },
+  "cardType": "image",
+  "lesson": 2
+ },
+ {
+  "id": "16ea12b8-4217-5b37-b664-6af5dcc01fcc",
+  "content": {
+   "title": "Why he loved it",
+   "url": "https://www.youtube.com/watch?v=I5lsuyUNu_4",
+   "caption": "Five minutes on why the beat matters, and why actors still count it. Watch it once before the next card and once after.",
+   "attribution": "TED-Ed, David T. Freeman and Gregory Taylor",
+   "aspectRatio": "16:9"
+  },
+  "cardType": "video",
+  "lesson": 3
+ },
+ {
+  "id": "40ba6151-3eee-5c50-b920-c498c53c9540",
+  "content": {
+   "title": "Fourteen lines, one voice",
+   "url": "https://www.archive.org/download/sonnet_18_1604.poem_librivox/sonnet18_shakespeare_gg_128kb.mp3",
+   "transcript": "Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate.\nRough winds do shake the darling buds of May,\nAnd summer’s lease hath all too short a date.\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimmed;\nAnd every fair from fair sometime declines,\nBy chance or nature’s changing course untrimmed.\nBut thy eternal summer shall not fade\nNor lose possession of that fair thou ow’st,\nNor shall Death brag thou wand’rest in his shade,\nWhen in eternal lines to time thou grow’st.\nSo long as men can breathe or eyes can see,\nSo long lives this, and this gives life to thee.",
+   "attribution": "LibriVox volunteers. Public domain recording, via the Internet Archive",
+   "caption": "Listen with your eyes shut. Don’t count anything yet. Notice where the voice turns a corner."
+  },
+  "cardType": "audio",
+  "lesson": 4
+ },
+ {
+  "id": "2f2bf93e-90a8-554b-bc32-9985cd7dc8cf",
+  "content": {
+   "title": "Five, then a breath",
+   "url": "/shakespeare/heartbeat.svg",
+   "format": "svg",
+   "alt": "Five pulses in a row, each a small beat followed by a larger one, then a pause before they begin again.",
+   "caption": "Watch it until you can tap along. Soft, strong. Soft, strong. Five of them, and then the pause where a line ends.",
+   "attribution": "",
+   "loop": true
+  },
+  "cardType": "animation",
+  "lesson": 3
+ },
+ {
+  "id": "68652a02-075e-5277-bc94-07f18b47421b",
+  "content": {
+   "title": "Four things everyone knows",
+   "slides": [
+    {
+     "title": "He was born on 23 April 1564",
+     "body": "Nobody knows that. The church register in Stratford says he was baptised on 26 April. The birthday was guessed much later, because 23 April is St George’s Day, and the day he died."
+    },
+    {
+     "title": "He stole a deer and ran away to London",
+     "body": "A story first written down about ninety years after his death, by a man who never met him. No document from his lifetime mentions a deer."
+    },
+    {
+     "title": "He hardly went to school",
+     "body": "Stratford had a free grammar school for the sons of men like his father. Its registers from those years are lost, so there is no proof either way. The plays are full of what that school taught: Latin, Ovid, and how to argue."
+    },
+    {
+     "title": "Somebody else wrote the plays",
+     "body": "Nobody said so for more than two hundred years. The men who knew him, his fellow actors and his rival Ben Jonson, put his name on the plays and his face in the front of the book."
+    }
+   ]
+  },
+  "cardType": "slides",
+  "lesson": 1
+ },
+ {
+  "id": "367427e2-07ab-538c-ac0a-a9a09893b5de",
+  "content": {
+   "title": "Eight small words",
+   "pairs": [
+    {
+     "term": "wherefore",
+     "match": "why. Not where."
+    },
+    {
+     "term": "anon",
+     "match": "soon, in a minute"
+    },
+    {
+     "term": "ere",
+     "match": "before"
+    },
+    {
+     "term": "soft!",
+     "match": "wait, hush, hold on"
+    },
+    {
+     "term": "marry",
+     "match": "a mild swear-word, like ‘well’ or ‘indeed’. It means ‘by the Virgin Mary’."
+    },
+    {
+     "term": "fair",
+     "match": "beautiful, pale, or just. Often all three at once."
+    },
+    {
+     "term": "hence",
+     "match": "away from here"
+    },
+    {
+     "term": "an",
+     "match": "if. ‘An you will’ means ‘if you like’."
+    }
+   ]
+  },
+  "cardType": "flashcards",
+  "lesson": 3
+ },
+ {
+  "id": "00a81b33-6546-50d0-9a72-22aff1fbfe45",
+  "content": {
+   "title": "‘To the great variety of readers’",
+   "excerpt": "Read him, therefore; and again, and again: and if then you do not like him, surely you are in some manifest danger, not to understand him.",
+   "url": "https://archive.org/details/mrvvilliamshakes00shak",
+   "documentType": "web",
+   "sections": [
+    {
+     "heading": "Who made it",
+     "body": "John Heminges and Henry Condell, two actors who had shared a stage with Shakespeare for twenty years, gathered thirty-six plays and had them printed in 1623, seven years after his death. He had left each of them money in his will to buy a mourning ring. This is the opening letter they wrote to buyers. Spelling modernised."
+    },
+    {
+     "heading": "What would be lost without it",
+     "body": "Eighteen of the plays had never been printed anywhere. No Macbeth. No Twelfth Night. No Julius Caesar, no Tempest, no Antony and Cleopatra, no Winter’s Tale, no As You Like It, no Measure for Measure."
+    },
+    {
+     "heading": "What it cost",
+     "body": "About fifteen shillings unbound, a pound bound in leather: something like a month’s wages for a skilled worker. Or two hundred and forty afternoons standing in the yard of the Globe. About 750 copies were printed. 235 survive."
+    }
+   ]
+  },
+  "cardType": "document",
+  "lesson": 1
+ },
+ {
+  "id": "cde476b1-8438-59e4-ac7a-c1b84014271e",
+  "content": {
+   "title": "The rule of the play",
+   "excerpt": "Ay me! For aught that I could ever read,\nCould ever hear by tale or history,\nThe course of true love never did run smooth.",
+   "citationTitle": "A Midsummer Night’s Dream",
+   "locator": "Act 1, scene 1",
+   "creator": "William Shakespeare",
+   "context": "Lysander, to Hermia, whose father has ordered her to marry someone else. It is the first scene, and he has just told you what the whole play will be about.",
+   "sourceUrl": "https://shakespeare.folger.edu/shakespeares-works/a-midsummer-nights-dream/"
+  },
+  "cardType": "source-excerpt",
+  "lesson": 7
+ },
+ {
+  "id": "83026861-7b5f-5dd5-a940-5ad847a8fef0",
+  "content": {
+   "title": "Jonson’s verdict",
+   "creator": "Ben Jonson",
+   "citationTitle": "To the memory of my beloved, the Author, Mr. William Shakespeare",
+   "year": "1623",
+   "excerpt": "He was not of an age, but for all time!",
+   "context": "Jonson was his rival and his friend, and not an easy man to please: in the same poem he says Shakespeare had ‘small Latin and less Greek’. He wrote this for the front of the First Folio. Spelling modernised.",
+   "url": "https://archive.org/details/mrvvilliamshakes00shak"
+  },
+  "cardType": "citation",
+  "lesson": 1
+ },
+ {
+  "id": "433c7c2b-6146-5067-a8d7-3a2f04d403e8",
+  "content": {
+   "title": "Where all of this came from",
+   "entries": [
+    {
+     "title": "The Folger Shakespeare: every play and poem, free, with notes",
+     "creator": "Folger Shakespeare Library",
+     "year": "2015 to 2021",
+     "url": "https://shakespeare.folger.edu/"
+    },
+    {
+     "title": "Mr. William Shakespeares Comedies, Histories, & Tragedies: the First Folio, page by page",
+     "creator": "Boston Public Library, via the Internet Archive",
+     "year": "1623",
+     "url": "https://archive.org/details/mrvvilliamshakes00shak"
+    },
+    {
+     "title": "Shakespeare’s Globe: films of scenes from its own productions",
+     "creator": "Shakespeare’s Globe",
+     "year": "2007 to 2025",
+     "url": "https://www.youtube.com/@ShakespearesGlobe"
+    },
+    {
+     "title": "Sonnets 18, 116 and 130, read aloud by volunteers",
+     "creator": "LibriVox, via the Internet Archive",
+     "year": "2006 onwards",
+     "url": "https://archive.org/details/sonnet_18_1604.poem_librivox"
+    },
+    {
+     "title": "Thomas Platter’s Travels in England, 1599: the prices, the bear pits, and a performance of Julius Caesar",
+     "creator": "Thomas Platter, translated by Clare Williams",
+     "year": "1937"
+    }
+   ]
+  },
+  "cardType": "bibliography",
+  "lesson": 15
+ },
+ {
+  "id": "a17b6b52-4b33-5093-9db3-6fda867c46f1",
+  "content": {
+   "title": "Five pictures",
+   "columns": [
+    "The words",
+    "What they meant in 1609"
+   ],
+   "rows": [
+    [
+     "an ever-fixed mark",
+     "A sea-mark: a tower or beacon on the shore that sailors steer by, whatever the weather"
+    ],
+    [
+     "the star to every wand’ring bark",
+     "The Pole Star, by which a lost ship (a ‘bark’) finds north"
+    ],
+    [
+     "Whose worth’s unknown, although his height be taken",
+     "Sailors measured the star’s height above the horizon with an instrument. Nobody could measure what it was worth"
+    ],
+    [
+     "Time’s bending sickle",
+     "Time as a reaper with a curved blade, cutting down ‘rosy lips and cheeks’ as they come within reach"
+    ],
+    [
+     "the edge of doom",
+     "The end of the world, Judgement Day. Not a bad week"
+    ]
+   ]
+  },
+  "cardType": "table",
+  "lesson": 6
+ },
+ {
+  "id": "91d00433-99a9-5963-8e82-87c156d5185e",
+  "content": {
+   "title": "What the documents say",
+   "events": [
+    {
+     "date": "26 April 1564",
+     "label": "Baptised in Stratford",
+     "description": "One line in a church register, in Latin. Nobody wrote down his birthday, because nobody wrote down anybody’s."
+    },
+    {
+     "date": "November 1582",
+     "label": "A licence to marry",
+     "description": "He is eighteen. Anne Hathaway is about twenty-six and expecting a child. Two farmers put up a bond of forty pounds to hurry the wedding through."
+    },
+    {
+     "date": "February 1585",
+     "label": "Twins",
+     "description": "Hamnet and Judith are baptised. Then, for seven years, no document says where he is or what he is doing."
+    },
+    {
+     "date": "1592",
+     "label": "An ‘upstart Crow’",
+     "description": "A dying writer’s pamphlet sneers at an actor who thinks he can write plays, and twists a line from one of them. So he is in London, and somebody is jealous."
+    },
+    {
+     "date": "August 1596",
+     "label": "Hamnet is buried",
+     "description": "He was eleven. No letter or diary tells us what his father felt. People look for it in the plays, and find it everywhere, which is a warning."
+    },
+    {
+     "date": "1599",
+     "label": "The Globe",
+     "description": "He owns a tenth of a new playhouse on the south bank of the Thames. He is a writer, an actor and a businessman at once."
+    },
+    {
+     "date": "25 March 1616",
+     "label": "He signs his will",
+     "description": "Three shaky signatures. He leaves his wife ‘my second best bed’, and money to three actors to buy rings. He dies a month later."
+    },
+    {
+     "date": "1623",
+     "label": "The First Folio",
+     "description": "Two of those actors print thirty-six of his plays in one big book. Eighteen had never been printed. Without this book, about half of Shakespeare is gone.",
+     "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b2/Shakespeare_first_folio_1623_%28October_2020_Christies_auction%29.jpg/1280px-Shakespeare_first_folio_1623_%28October_2020_Christies_auction%29.jpg",
+     "alt": "The opening of a First Folio: the engraved portrait of Shakespeare on the title page, with the printed verses facing it."
+    }
+   ]
+  },
+  "cardType": "timeline",
+  "lesson": 1
+ },
+ {
+  "id": "47f1b6e8-6753-5a4c-bab7-9ae4f3cf5def",
+  "content": {
+   "title": "What a penny bought",
+   "chartType": "bar",
+   "predict": true,
+   "columns": [
+    "Around 1600",
+    "Pence"
+   ],
+   "rows": [
+    [
+     "Stand in the yard",
+     1
+    ],
+    [
+     "A seat in the galleries",
+     2
+    ],
+    [
+     "A seat with a cushion",
+     3
+    ],
+    [
+     "A printed play, to take home",
+     6
+    ],
+    [
+     "A skilled worker’s pay for a day",
+     12
+    ]
+   ],
+   "caption": "Guess first, then look. A skilled worker could see a play for a twelfth of a day’s pay. That is why the yard was full, and why the plays had to please people who could not read as well as people who could.",
+   "source": "Prices from the diary of Thomas Platter, a Swiss visitor, 1599. The wage and the price of a book are rounded.",
+   "yLabel": ""
+  },
+  "cardType": "chart",
+  "lesson": 2
+ },
+ {
+  "id": "44a2be14-a476-5b8f-82b5-1ba6797e7371",
+  "content": {
+   "title": "Romeo and Juliet, act by act",
+   "chartType": "line",
+   "predict": false,
+   "columns": [
+    "Act",
+    "Love",
+    "Death"
+   ],
+   "rows": [
+    [
+     "Act 1",
+     45,
+     10
+    ],
+    [
+     "Act 2",
+     68,
+     10
+    ],
+    [
+     "Act 3",
+     33,
+     48
+    ],
+    [
+     "Act 4",
+     14,
+     33
+    ],
+    [
+     "Act 5",
+     11,
+     47
+    ]
+   ],
+   "caption": "Two words, five acts. Follow the lines with your finger. The play changes its mind in Act 3, in the hour between the wedding and Tybalt’s death, and never changes it back.",
+   "source": "‘Love’ and its forms; ‘death’, ‘die’, ‘dies’, ‘died’, ‘dead’, ‘dying’. Counted in the Folger text.",
+   "yLabel": "Times said"
+  },
+  "cardType": "chart",
+  "lesson": 15
+ },
+ {
+  "id": "896386b2-4416-5712-93d1-947e6a30ba2a",
+  "content": {
+   "title": "How the argument moves",
+   "caption": "Tap any box to see only what it touches. The whole top row is what the poem says no to.",
+   "nodes": [
+    {
+     "id": "summer",
+     "label": "A summer’s day",
+     "x": 0,
+     "y": 90,
+     "shape": "oval"
+    },
+    {
+     "id": "wind",
+     "label": "Rough winds",
+     "x": 240,
+     "y": 0,
+     "shape": "rect"
+    },
+    {
+     "id": "short",
+     "label": "Too short a lease",
+     "x": 240,
+     "y": 90,
+     "shape": "rect"
+    },
+    {
+     "id": "hot",
+     "label": "Too hot, or clouded",
+     "x": 240,
+     "y": 180,
+     "shape": "rect"
+    },
+    {
+     "id": "fades",
+     "label": "Every fair thing fades",
+     "x": 480,
+     "y": 90,
+     "shape": "diamond"
+    },
+    {
+     "id": "you",
+     "label": "You",
+     "x": 0,
+     "y": 330,
+     "shape": "oval"
+    },
+    {
+     "id": "eternal",
+     "label": "Your eternal summer",
+     "x": 240,
+     "y": 330,
+     "shape": "rect"
+    },
+    {
+     "id": "lines",
+     "label": "These lines",
+     "x": 480,
+     "y": 330,
+     "shape": "rect"
+    },
+    {
+     "id": "read",
+     "label": "As long as anyone reads",
+     "x": 720,
+     "y": 210,
+     "shape": "hex"
+    }
+   ],
+   "edges": [
+    {
+     "from": "summer",
+     "to": "wind",
+     "label": "but"
+    },
+    {
+     "from": "summer",
+     "to": "short",
+     "label": "but"
+    },
+    {
+     "from": "summer",
+     "to": "hot",
+     "label": "but"
+    },
+    {
+     "from": "wind",
+     "to": "fades",
+     "label": ""
+    },
+    {
+     "from": "short",
+     "to": "fades",
+     "label": ""
+    },
+    {
+     "from": "hot",
+     "to": "fades",
+     "label": ""
+    },
+    {
+     "from": "you",
+     "to": "eternal",
+     "label": "shall not fade"
+    },
+    {
+     "from": "eternal",
+     "to": "lines",
+     "label": "lives in"
+    },
+    {
+     "from": "lines",
+     "to": "read",
+     "label": "so long as"
+    },
+    {
+     "from": "fades",
+     "to": "you",
+     "label": "but"
+    }
+   ]
+  },
+  "cardType": "diagram",
+  "lesson": 4
+ },
+ {
+  "id": "f850222c-e386-5563-a1a3-78bb830b7707",
+  "content": {
+   "title": "Where the playhouses stood",
+   "caption": "Tap each one. The first purpose-built playhouse was north of the city. The rest crowded onto the south bank, outside the city’s reach. In the winter of 1598 the actors took the Theatre apart, carried its timbers over the river, and built the Globe out of them.",
+   "zoom": 13,
+   "route": false,
+   "points": [
+    {
+     "label": "The Theatre",
+     "lat": 51.525,
+     "lng": -0.0795,
+     "date": "1576",
+     "description": "Shoreditch, north of the walls. Built by James Burbage, the father of Shakespeare’s leading actor. The first building in England made only for plays."
+    },
+    {
+     "label": "The Rose",
+     "lat": 51.5071,
+     "lng": -0.0946,
+     "date": "1587",
+     "description": "Bankside. The first playhouse south of the river. Its foundations were found under an office block in 1989."
+    },
+    {
+     "label": "The Swan",
+     "lat": 51.5073,
+     "lng": -0.1033,
+     "date": "1595",
+     "description": "Paris Garden, further west. The only playhouse of the time anyone drew the inside of."
+    },
+    {
+     "label": "The Globe",
+     "lat": 51.5067,
+     "lng": -0.0944,
+     "date": "1599",
+     "description": "Built from the Theatre’s timbers, a few steps from the Rose. Shakespeare owned a share. It burned down in 1613 when a stage cannon set the thatch alight."
+    },
+    {
+     "label": "Blackfriars",
+     "lat": 51.5124,
+     "lng": -0.103,
+     "date": "1608",
+     "description": "Indoors, by candlelight, inside the old city. Six times the price. In winter the company moved here."
+    }
+   ]
+  },
+  "cardType": "map",
+  "lesson": 2
+ },
+ {
+  "id": "6b73c94e-2504-5c03-9b01-71c594ac6c7f",
+  "content": {
+   "title": "Turn its pages",
+   "url": "https://archive.org/embed/mrvvilliamshakes00shak",
+   "caption": "The copy kept at the Boston Public Library, scanned page by page. Near the front, find the catalogue, the list of plays. Then find the first page of The Tempest. Every play in this course comes after it.",
+   "attribution": "Boston Public Library, via the Internet Archive"
+  },
+  "cardType": "embed",
+  "lesson": 1
+ },
+ {
+  "id": "c9e705fd-21c6-54b8-ba6f-777609af9e14",
+  "content": {
+   "title": "How it was counted",
+   "code": "import re\nfrom pathlib import Path\n\nLOVE = {\"love\", \"loves\", \"loved\", \"loving\", \"lover\", \"lovers\", \"love's\"}\n\nfor play in sorted(Path(\"folger\").glob(\"*.txt\")):\n    words = re.findall(r\"[a-z']+\", play.read_text().lower())\n    love = sum(word in LOVE for word in words)\n    print(f\"{play.stem:32} {love:4} of {len(words):6} words, {love / len(words) * 1000:5.1f} per thousand\")",
+   "language": "python",
+   "caption": "Eight lines of Python. It opens each Folger text, finds every word, counts the ones in the LOVE set, and prints the rate per thousand. Anyone who can read this can check the chart."
+  },
+  "cardType": "code-snippet",
+  "lesson": 15
+ },
+ {
+  "id": "33acc14b-7e9a-56eb-9c0b-acf5d5492ea3",
+  "content": {
+   "title": "A dagger",
+   "url": "https://static.poly.pizza/a4f869e4-48c8-4e95-bd31-ed0388b0cde4.glb",
+   "format": "glb",
+   "caption": "Turn it. Macbeth sees one like it floating in the air in front of him on the way to Duncan’s room, and reaches for it. The audience sees nothing. The whole speech is a man describing an object to two thousand people who can’t see it, and making them see it anyway.",
+   "attribution": "Dagger by Quaternius, public domain (CC0), via Poly Pizza",
+   "cameraPreset": "iso",
+   "autoRotate": true
+  },
+  "cardType": "model-3d",
+  "lesson": 12
+ },
+ {
+  "id": "6808d274-1706-55e6-b9de-9ccb2e7932e4",
+  "content": {
+   "title": "Now walk in",
+   "prompt": "A playhouse like the Globe, rebuilt from drawings, contracts and digs. Turn it, stand in the yard, climb to the galleries. Find the place you would hide, and the place you would want to be seen.",
+   "scene": "playhouse",
+   "stops": [
+    {
+     "place": "yard",
+     "label": "One penny",
+     "description": "You are a groundling. The stage is at your chin. Three sides of it are yours, and so is the weather."
+    },
+    {
+     "place": "galleries",
+     "label": "Two pennies",
+     "description": "A bench, a roof, and a view of the actors’ hats. Three pennies buys a cushion."
+    },
+    {
+     "place": "stage",
+     "label": "The platform",
+     "description": "Forty feet wide, bare boards, reaching into the crowd. Nothing on it but what the actors carry on."
+    },
+    {
+     "place": "pillars",
+     "label": "Hide here",
+     "description": "Two people can stand either side of this and not see each other. The whole house sees both. Half of Shakespeare’s comedies need this."
+    },
+    {
+     "place": "balcony",
+     "label": "Up here",
+     "description": "Juliet’s window. Also a city wall, a ship’s deck, a tower. It is whatever the words say it is."
+    },
+    {
+     "place": "trapdoor",
+     "label": "Down there",
+     "description": "The way up for ghosts and witches. The way down into a grave, or into hell."
+    },
+    {
+     "place": "heavens",
+     "label": "Look up",
+     "description": "A painted sky. Heaven over your head, hell under your feet, and every play happens in between."
+    },
+    {
+     "place": "tiring-house",
+     "label": "The way in",
+     "description": "Attiring house: the actors dress behind this wall. A king goes out through one door and two minutes later the same man comes in as a gravedigger."
+    }
+   ]
+  },
+  "cardType": "village-3d",
+  "lesson": 2
+ },
+ {
+  "id": "4efe68d3-55b4-553d-8497-41a0ea1e8735",
+  "content": {
+   "title": "Fill the house",
+   "prompt": "You own a share of this playhouse. It holds about three thousand people. The money is in old pennies: twelve to a shilling, two hundred and forty to a pound. Move the numbers and watch the afternoon’s takings.",
+   "variables": [
+    {
+     "id": "yard",
+     "label": "Standing in the yard",
+     "unit": "people",
+     "min": 0,
+     "max": 1000,
+     "step": 20,
+     "value": 400
+    },
+    {
+     "id": "gallery",
+     "label": "Sitting in the galleries",
+     "unit": "people",
+     "min": 0,
+     "max": 1900,
+     "step": 20,
+     "value": 700
+    },
+    {
+     "id": "cushion",
+     "label": "Paying extra for a cushion",
+     "unit": "people",
+     "min": 0,
+     "max": 100,
+     "step": 5,
+     "value": 30
+    }
+   ],
+   "results": [
+    {
+     "id": "crowd",
+     "label": "People in the house",
+     "unit": "people",
+     "decimals": 0,
+     "formula": "yard + gallery + cushion"
+    },
+    {
+     "id": "takings",
+     "label": "Taken at the doors",
+     "unit": "pennies",
+     "decimals": 0,
+     "formula": "yard + 2 * gallery + 3 * cushion"
+    },
+    {
+     "id": "pounds",
+     "label": "The same, in pounds",
+     "unit": "£",
+     "decimals": 2,
+     "formula": "takings / 240"
+    },
+    {
+     "id": "actors",
+     "label": "The actors’ share: the yard, and half the galleries",
+     "unit": "£",
+     "decimals": 2,
+     "formula": "(yard + gallery + 1.5 * cushion) / 240"
+    }
+   ],
+   "graph": {
+    "x": "gallery",
+    "y": "pounds"
+   },
+   "challenges": [
+    {
+     "text": "It is raining and the yard is nearly empty, 150 people at most. Still take £8.",
+     "formula": "(yard <= 150) * (pounds >= 8)"
+    },
+    {
+     "text": "Take £10 with fewer than 1,000 people in the house.",
+     "formula": "(pounds >= 10) * (crowd < 1000)"
+    },
+    {
+     "text": "Fill it: 3,000 people. How many days of a skilled worker’s pay is that afternoon?",
+     "formula": "crowd >= 3000"
+    }
+   ]
+  },
+  "cardType": "rich-sim",
+  "lesson": 2
+ },
+ {
+  "id": "d3067935-eaf3-5a59-95a0-4c6eb537d8ca",
+  "content": {
+   "title": "His birthday",
+   "prompt": "Shakespeare was born on 23 April 1564.",
+   "interactionType": "true-false",
+   "tfCorrect": false,
+   "hint": "The register gives the baptism, 26 April. Babies were usually baptised within a few days, so 23 April is a fair guess. But a guess is what it is."
+  },
+  "cardType": "interactive",
+  "lesson": 1
+ },
+ {
+  "id": "9d9c83b7-71f0-58ff-acc3-4e6801e37eab",
+  "content": {
+   "title": "Which of these would we have lost?",
+   "prompt": "Without the First Folio, which of these plays would probably not exist today?",
+   "hint": "Which of the three was a hit in his lifetime? Hits were printed to sell.",
+   "interactionType": "multiple-choice",
+   "options": [
+    {
+     "text": "Macbeth",
+     "correct": true,
+     "feedback": "Yes. Macbeth was never printed in his lifetime. The Folio text is the only one there is, and it has odd gaps that nobody can fill."
+    },
+    {
+     "text": "Romeo and Juliet",
+     "correct": false,
+     "feedback": "Romeo and Juliet was printed on its own in 1597 and again in 1599, as a cheap little book called a quarto. It was a hit. Hits got printed."
+    },
+    {
+     "text": "Hamlet",
+     "correct": false,
+     "feedback": "Hamlet came out as a quarto in 1603, and a much longer one in 1604. The Folio gives a third version. Editors have been arguing about the three ever since."
+    }
+   ]
+  },
+  "cardType": "interactive",
+  "lesson": 1
+ },
+ {
+  "id": "57ab3ca3-2e12-5fa3-936f-c189a7f7b8c4",
+  "content": {
+   "title": "Who is insulted?",
+   "prompt": "In the last line, ‘As any she belied with false compare’, who is being insulted? Answer in one or two sentences, with a word from the poem in it.",
+   "interactionType": "short-answer",
+   "sampleAnswer": "Not the mistress. ‘Any she belied’ means any woman who has been lied about, and ‘false compare’ is the lie: the suns and coral and snow. The insult lands on the poets who wrote like that, and on the readers who believed them."
+  },
+  "cardType": "interactive",
+  "lesson": 5
+ },
+ {
+  "id": "519f753a-e4d3-5b9e-b16d-b7f4e4c9192b",
+  "content": {
+   "title": "Furthest from Egypt",
+   "prompt": "Put these places in order, nearest to Alexandria first. The map and the chart are above you.",
+   "hint": "A straight line across the sea. Rome is furthest.",
+   "interactionType": "ranking",
+   "options": [
+    {
+     "text": "Athens",
+     "correct": true,
+     "feedback": ""
+    },
+    {
+     "text": "Actium",
+     "correct": true,
+     "feedback": ""
+    },
+    {
+     "text": "Misenum, near Naples",
+     "correct": true,
+     "feedback": ""
+    },
+    {
+     "text": "Rome",
+     "correct": true,
+     "feedback": ""
+    }
+   ]
+  },
+  "cardType": "interactive",
+  "lesson": 13
+ },
+ {
+  "id": "b9438954-b306-5915-8f6e-8a23f9dbcd5c",
+  "content": {
+   "gameType": "fill-blank",
+   "title": "The couplet",
+   "instructions": "Fill the gaps from memory, then check them against the poem above.",
+   "fillText": "So long as men can [breathe] or eyes can [see], / So long lives [this], and this gives [life] to thee."
+  },
+  "cardType": "games",
+  "lesson": 4
+ },
+ {
+  "id": "c4add4af-f79b-59df-a2f4-f11ec0211207",
+  "content": {
+   "gameType": "word-match",
+   "title": "Eight words",
+   "instructions": "Match each word from the poem with what it means.",
+   "pairs": [
+    {
+     "term": "impediments",
+     "match": "obstacles; the word the wedding service uses"
+    },
+    {
+     "term": "alteration",
+     "match": "change"
+    },
+    {
+     "term": "the remover",
+     "match": "the one who leaves"
+    },
+    {
+     "term": "tempests",
+     "match": "storms"
+    },
+    {
+     "term": "bark",
+     "match": "a ship"
+    },
+    {
+     "term": "compass",
+     "match": "reach, the sweep of the blade"
+    },
+    {
+     "term": "doom",
+     "match": "the end of the world"
+    },
+    {
+     "term": "writ",
+     "match": "wrote"
+    }
+   ]
+  },
+  "cardType": "games",
+  "lesson": 6
+ },
+ {
+  "id": "20ef7945-c757-535e-a228-cf4497434d02",
+  "content": {
+   "gameType": "drag-order",
+   "title": "What the flower did",
+   "instructions": "Put the night in order. It starts with a fairy’s mistake.",
+   "items": [
+    "Oberon squeezes the flower on sleeping Titania’s eyes",
+    "Puck squeezes it on Lysander by mistake, thinking he is Demetrius",
+    "Lysander wakes, sees Helena, and loves her",
+    "Oberon sees the mistake and squeezes the flower on Demetrius",
+    "Demetrius wakes, sees Helena, and loves her too: now both men do",
+    "Puck undoes Lysander, so he loves Hermia again, and the right pairs wake in the morning"
+   ]
+  },
+  "cardType": "games",
+  "lesson": 7
+ },
+ {
+  "id": "100b0aca-d828-5f12-b318-844c305f4920",
+  "content": {
+   "mode": "match",
+   "title": "Thou and you",
+   "instructions": "Match each word with how it was used. Getting this right tells you who is above whom in any scene.",
+   "pairs": [
+    {
+     "term": "thou",
+     "match": "you: to a child, a lover, a servant, or God. Close, or looking down."
+    },
+    {
+     "term": "you",
+     "match": "you: to a stranger, a parent, or anyone above you. Polite, or distant."
+    },
+    {
+     "term": "thee",
+     "match": "you, as the one something is done to: ‘I love thee’"
+    },
+    {
+     "term": "thy",
+     "match": "your, before a consonant: ‘thy father’"
+    },
+    {
+     "term": "thine",
+     "match": "your or yours, before a vowel or alone: ‘thine eyes’, ‘it is thine’"
+    }
+   ]
+  },
+  "cardType": "sorter",
+  "lesson": 3
+ },
+ {
+  "id": "cf5d40ec-b501-5297-b5d3-d6e5d6406af1",
+  "content": {
+   "mode": "order",
+   "title": "The argument, in order",
+   "instructions": "Put the four moves of the poem in the order they happen.",
+   "items": [
+    "Love is not a thing that changes when the other person changes",
+    "Love is a fixed mark and a star: it holds still while everything moves",
+    "Love outlasts Time, who cuts down beauty",
+    "If I am wrong, I never wrote and nobody ever loved"
+   ]
+  },
+  "cardType": "sorter",
+  "lesson": 6
+ },
+ {
+  "id": "b143d325-8193-5b7a-b609-6798799c4393",
+  "content": {
+   "title": "Your verdict",
+   "prompt": "Fifteen lessons. Answer honestly; there are no marks for this.",
+   "fields": [
+    {
+     "id": "changed",
+     "label": "Which lesson changed your mind about something?",
+     "type": "select",
+     "required": true,
+     "options": [
+      "The man in the records",
+      "Two pennies to sit down",
+      "Five heartbeats",
+      "A promise kept",
+      "Nothing like the sun",
+      "Love is not love",
+      "The course of true love",
+      "Kill Claudio",
+      "A blank, my lord",
+      "The two hours’ traffic",
+      "Honest Iago",
+      "Screw your courage",
+      "Tell me how much",
+      "She’s warm",
+      "Count the love"
+     ]
+    },
+    {
+     "id": "longest",
+     "label": "Which card did you spend longest on, and why?",
+     "type": "text",
+     "required": true
+    },
+    {
+     "id": "love",
+     "label": "What does Shakespeare say love is? Answer in three or four sentences, with one quotation you remember.",
+     "type": "textarea",
+     "required": true
+    },
+    {
+     "id": "next",
+     "label": "Which play will you read, or see, next?",
+     "type": "select",
+     "required": false,
+     "options": [
+      "Hamlet",
+      "King Lear",
+      "The Tempest",
+      "As You Like It",
+      "The Merchant of Venice",
+      "Henry V",
+      "One from this course, again",
+      "None"
+     ]
+    },
+    {
+     "id": "keep",
+     "label": "One line from the course you want to keep",
+     "type": "text",
+     "required": false
+    }
+   ],
+   "submitLabel": "Hand in"
+  },
+  "cardType": "form",
+  "lesson": 15
+ },
+ {
+  "id": "f6bb9301-04db-5573-9460-156ab3f9e1df",
+  "content": {
+   "title": "One thing you were sure of",
+   "prompt": "In under thirty seconds: name one thing about Shakespeare you were sure of an hour ago and aren’t now, and say what unsettled it.",
+   "transcript": "",
+   "maxDurationSeconds": 30
+  },
+  "cardType": "voice-recorder",
+  "lesson": 1
+ },
+ {
+  "id": "622f715b-8c6b-5505-a6d6-006bbc6bee14",
+  "content": {
+   "title": "The seven lost years",
+   "prompt": "Between 1585 and 1592 no document mentions him. Choose one thing you would want to find from those years: a letter, a bill, a list of names on a playbill. Write what it says, in full. Then write one sentence on what it would prove, and one on what it still wouldn’t.",
+   "document": "",
+   "placeholder": "Received of Mr Shakespeare, for...",
+   "mode": "document"
+  },
+  "cardType": "text-editor",
+  "lesson": 1
+ },
+ {
+  "id": "a92ec963-496d-5c9d-b225-66e5cac51911",
+  "content": {
+   "title": "Change the word",
+   "prompt": "Here is the program again. Change WORD and FORMS to a word of your own, and write in the comment at the bottom which play you expect to come top and why. You don’t need to run it: your teacher reads your prediction and your reasons.",
+   "code": "import re\nfrom pathlib import Path\n\n# Change this. Try \"death\", \"night\", \"blood\", \"honest\", \"nothing\", or a word of your own.\nWORD = \"love\"\n# These are the forms of the word that count. Change them to fit your word.\nFORMS = {\"love\", \"loves\", \"loved\", \"loving\", \"lover\", \"lovers\", \"love's\"}\n\nfor play in sorted(Path(\"folger\").glob(\"*.txt\")):\n    words = re.findall(r\"[a-z']+\", play.read_text().lower())\n    hits = sum(word in FORMS for word in words)\n    print(f\"{play.stem:32} {hits:4}  {hits / len(words) * 1000:5.1f} per thousand\")\n\n# Before you run it: write, in a comment here, which play you expect to come top, and why.\n# I expect:\n",
+   "language": "python"
+  },
+  "cardType": "code-editor",
+  "lesson": 15
+ },
+ {
+  "id": "dfb45964-6ad2-50ef-8a17-51b3e095b204",
+  "content": {
+   "title": "Draw her",
+   "prompt": "Draw this woman exactly as the recipe describes her. Two suns for eyes. Coral for lips. Real roses in her cheeks. Wire for hair. Be literal, and don’t be kind.",
+   "boardKey": ""
+  },
+  "cardType": "whiteboard",
+  "lesson": 5
+ },
+ {
+  "id": "7d8690e7-0c84-54f2-b8b9-3a460759604b",
+  "content": {
+   "title": "The book-keeper",
+   "aiPersona": "The book-keeper of the Globe, 1599",
+   "openingMessage": "I keep the book: the one full copy of the play, the cue sheets, the plot pinned up by the door. I am Neptino’s guide playing a part, and I will tell you when I am guessing. Ask me how we did anything on this stage.",
+   "topic": "How a play was staged at the Globe in 1599: open air, daylight at two in the afternoon, no scenery, no lights, music and sound from the gallery, boys playing women, the trapdoor and the balcony, actors who learned from cue scripts, a new play most weeks.",
+   "learningObjectives": "Explain how a scene was staged without scenery or lights; tell what is documented from what is likely; ask what the student would do with the same stage.",
+   "conversationStarters": [
+    "How did you show night in the middle of the afternoon?",
+    "Who played Juliet?",
+    "What happened when it rained?"
+   ],
+   "maxTurns": 12,
+   "chatMode": "guided",
+   "difficulty": "intermediate"
+  },
+  "cardType": "chat",
+  "lesson": 2
+ },
+ {
+  "id": "bc72b67c-c564-5d5d-9fad-5a4a2fcddafd",
+  "content": {
+   "title": "Transparent Helena",
+   "place": "A wood near Athens, in the middle of the night. Lysander is asleep. Helena, lost and miserable, finds him.",
+   "stage": "forest",
+   "distance": 60,
+   "arms": "down",
+   "guests": false,
+   "cast": [
+    {
+     "id": "helena",
+     "name": "Helena",
+     "look": "woman"
+    },
+    {
+     "id": "lysander",
+     "name": "Lysander",
+     "look": "gallant"
+    }
+   ],
+   "opening": "Puck has put the flower’s juice on the wrong Athenian. Lysander wakes, and the first thing he sees is Helena. You decide how she wakes him, how he comes at her, and how she takes it.",
+   "script": [
+    {
+     "say": "helena",
+     "text": "But who is here? Lysander, on the ground!\nDead or asleep? I see no blood, no wound.--"
+    },
+    {
+     "ask": "wake",
+     "question": "How does Helena wake him?",
+     "options": [
+      {
+       "id": "1",
+       "label": "Kneels and shakes him",
+       "distance": 5,
+       "hold": 0,
+       "pace": "even",
+       "evidence": "I see no blood, no wound",
+       "answer": "She thinks he might be dead. Kneeling to check makes the next moment, his face lighting up at her, land from very close."
+      },
+      {
+       "id": "2",
+       "label": "Calls from where she stands",
+       "distance": 60,
+       "hold": 0,
+       "pace": "even",
+       "evidence": "Lysander, if you live, good sir, awake.",
+       "answer": "‘Good sir’ is formal. She hardly knows him. Calling from a distance keeps that distance for his first line to cross."
+      },
+      {
+       "id": "3",
+       "label": "Prods him with a foot, then steps back",
+       "distance": 35,
+       "hold": 0,
+       "pace": "even",
+       "evidence": "Dead or asleep?",
+       "answer": "Half a joke, half fear. It plays the scene as comedy from the start, which is how most productions do it."
+      }
+     ]
+    },
+    {
+     "say": "helena",
+     "text": "Lysander, if you live, good sir, awake."
+    },
+    {
+     "say": "lysander",
+     "text": "And run through fire I will for thy sweet sake.\nTransparent Helena! Nature shows art,\nThat through thy bosom makes me see thy heart.\nWhere is Demetrius? O, how fit a word\nIs that vile name to perish on my sword!"
+    },
+    {
+     "ask": "rush",
+     "question": "He is on his feet and in love. How does he come at her?",
+     "options": [
+      {
+       "id": "1",
+       "label": "Straight to her, hands out",
+       "distance": 0,
+       "hold": 0,
+       "pace": "quick",
+       "evidence": "run through fire I will for thy sweet sake",
+       "answer": "He means every word, which is the problem. The nearer he is, the less she can read it as anything but mockery."
+      },
+      {
+       "id": "2",
+       "label": "Stays where he woke, dazzled",
+       "distance": 45,
+       "hold": 0,
+       "pace": "slow",
+       "evidence": "Transparent Helena!",
+       "answer": "‘Transparent’: he thinks he can see straight through her to her heart. Keeping him still makes it a vision, not an attack."
+      },
+      {
+       "id": "3",
+       "label": "Turns away from her, to look for Demetrius",
+       "distance": 70,
+       "hold": 0,
+       "pace": "quick",
+       "evidence": "Where is Demetrius?",
+       "answer": "His second thought is violence against the other man. Playing that first makes him frightening, and makes her flight sensible."
+      }
+     ]
+    },
+    {
+     "say": "helena",
+     "text": "Do not say so. Lysander, say not so.\nWhat though he love your Hermia? Lord, what though?\nYet Hermia still loves you. Then be content."
+    },
+    {
+     "say": "lysander",
+     "text": "Content with Hermia? No, I do repent\nThe tedious minutes I with her have spent.\nNot Hermia, but Helena I love.\nWho will not change a raven for a dove?\nThe will of man is by his reason swayed,\nAnd reason says you are the worthier maid."
+    },
+    {
+     "ask": "take",
+     "question": "He has just called the woman he eloped with a raven. What does Helena do before she answers?",
+     "options": [
+      {
+       "id": "1",
+       "label": "A long silence, staring at him",
+       "distance": null,
+       "hold": 4,
+       "pace": "slow",
+       "evidence": "Wherefore was I to this keen mockery born?",
+       "answer": "She uses the silence to decide what this is, and decides it is cruelty. ‘Keen’ means sharp as a knife."
+      },
+      {
+       "id": "2",
+       "label": "Laughs, once, without smiling",
+       "distance": null,
+       "hold": 1,
+       "pace": "even",
+       "evidence": "Is ’t not enough, is ’t not enough, young man,",
+       "answer": "The repeated ‘is ’t not enough’ is somebody who has been laughed at before. She gets her laugh in first."
+      },
+      {
+       "id": "3",
+       "label": "Backs away",
+       "distance": 90,
+       "hold": 0,
+       "pace": "even",
+       "evidence": "But fare you well. Perforce I must confess",
+       "answer": "She is already leaving by the end of the speech. Starting the retreat early makes the whole speech a goodbye."
+      }
+     ]
+    },
+    {
+     "say": "helena",
+     "text": "Wherefore was I to this keen mockery born?\nWhen at your hands did I deserve this scorn?\nIs ’t not enough, is ’t not enough, young man,\nThat I did never, no, nor never can\nDeserve a sweet look from Demetrius’ eye,\nBut you must flout my insufficiency?\nGood troth, you do me wrong, good sooth, you do,\nIn such disdainful manner me to woo.\nBut fare you well. Perforce I must confess\nI thought you lord of more true gentleness.\nO, that a lady of one man refused\nShould of another therefore be abused!"
+    }
+   ],
+   "closing": "She leaves. He follows. Hermia wakes alone in the dark from a nightmare about a snake, and calls for a man who has gone."
+  },
+  "cardType": "scene",
+  "lesson": 7
+ },
+ {
+  "id": "63d78830-7d2d-565a-b9dc-fb207c2433fc",
+  "content": {
+   "title": "Where does the weight fall?",
+   "prompt": "Tap the syllables you would lean on when you say the line. Then play your version on the drum and say the line over it.",
+   "foundTitle": "Five heartbeats",
+   "foundText": "Soft, strong, five times. It is called iambic pentameter, and you have just found it by ear, which is how actors find it.",
+   "parts": [],
+   "lines": [
+    {
+     "text": "If music be the food of love, play on.",
+     "by": "Orsino, Twelfth Night",
+     "rhyme": "",
+     "beat": "if MU-sic BE the FOOD of LOVE play ON",
+     "note": "Five strong beats, and the big words sit on them: music, food, love, on. The first line of the play, and the drum is already going."
+    },
+    {
+     "text": "Shall I compare thee to a summer’s day?",
+     "by": "Sonnet 18",
+     "rhyme": "",
+     "beat": "shall I com-PARE thee TO a SUM-mer’s DAY",
+     "note": "The same five beats. Notice that the first strong beat lands on ‘I’. The poem starts with the poet, not the summer."
+    },
+    {
+     "text": "The course of true love never did run smooth.",
+     "by": "Lysander, A Midsummer Night’s Dream",
+     "rhyme": "",
+     "beat": "the COURSE of TRUE love NEV-er DID run SMOOTH",
+     "note": "‘Love’ falls in a soft place here. Say it and feel how the line hurries past the word everyone is waiting for."
+    },
+    {
+     "text": "My bounty is as boundless as the sea,",
+     "by": "Juliet, Romeo and Juliet",
+     "rhyme": "",
+     "beat": "my BOUN-ty IS as BOUND-less AS the SEA",
+     "note": "Perfectly regular, like waves. Juliet is thirteen and has known Romeo for about an hour."
+    }
+   ]
+  },
+  "cardType": "verse",
+  "lesson": 3
+ },
+ {
+  "id": "6a9ff776-81d2-545a-b5cb-8f7921e4e078",
+  "content": {
+   "title": "Did he write them?",
+   "prompt": "Every few years somebody says the plays were written by a lord, or a spy, or a committee. The people who knew him said otherwise. Here is what they said.",
+   "passage": "He was not of an age, but for all time! Thou art a monument without a tomb, and art alive still while thy book doth live. And though thou hadst small Latin and less Greek, from thence to honour thee I would not seek for names. His mind and hand went together, and what he thought he uttered with that easiness that we have scarce received from him a blot in his papers.",
+   "task": "Take a position. Then answer the evidence against it, quoting the words above where you can.",
+   "positions": [
+    {
+     "id": "1",
+     "label": "A glover’s son from a small town could not have written these",
+     "quote": "His mind and hand went together",
+     "source": "Heminges and Condell, 1623",
+     "challenge": "Two men who shared a stage with him for twenty years say they watched him write. The book made them no money. Why would both of them lie?"
+    },
+    {
+     "id": "2",
+     "label": "He wrote them, and the matter is closed",
+     "quote": "we have scarce received from him a blot in his papers",
+     "source": "Heminges and Condell, 1623",
+     "challenge": "Not one of those papers survives. No manuscript of a play, no letter, no diary. His handwriting is known from six signatures. Can you be certain about a man you know that little?"
+    },
+    {
+     "id": "3",
+     "label": "It makes no difference who wrote them",
+     "quote": "He was not of an age, but for all time",
+     "source": "Ben Jonson, 1623",
+     "challenge": "Jonson thought it mattered enough to put the name in his title and the face in the book. If the author makes no difference, why does every one of these plays carry one?"
+    }
+   ]
+  },
+  "cardType": "debate",
+  "lesson": 1
+ },
+ {
+  "id": "8dedd590-f465-5478-bc37-48882f3d1e21",
+  "cardType": "image",
+  "content": {
+   "title": "Beatrice",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/54/Thomas_Francis_Dicksee_-_Beatrice.jpg/1920px-Thomas_Francis_Dicksee_-_Beatrice.jpg",
+   "alt": "A Victorian painting of a young woman in a dark dress with a white collar, looking out of the frame with a sharp, amused expression.",
+   "caption": "A painter’s idea of her, two and a half centuries after the play: the look of someone who has just thought of the next thing to say. Keep it in mind in the church, where she has nothing to say for a long time.",
+   "attribution": "Thomas Francis Dicksee (1819 to 1895). Public domain, via Wikimedia Commons."
+  },
+  "lesson": 8
+ },
+ {
+  "id": "4dab7ff7-637f-5638-ae94-a718188c2677",
+  "cardType": "image",
+  "content": {
+   "title": "Othello, 1826",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Ira_Aldridge_%281807-1867%29%2C_in_the_character_of_Othello%2C_Attributed_to_James_Northcote_%281746-1831%29.jpg/1920px-Ira_Aldridge_%281807-1867%29%2C_in_the_character_of_Othello%2C_Attributed_to_James_Northcote_%281746-1831%29.jpg",
+   "alt": "A portrait of a Black man in a white shirt and dark cloak, looking out of the frame with a steady expression.",
+   "caption": "Ira Aldridge, born in New York, was the first Black actor known to play Othello, in London in 1825. For two centuries before and a century after, the part was played by white men in make-up. Aldridge spent most of his career touring Europe, where he was celebrated.",
+   "attribution": "Attributed to James Northcote, about 1826. Public domain, via Wikimedia Commons."
+  },
+  "lesson": 11
+ }
+]
