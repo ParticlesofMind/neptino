@@ -1,282 +1,110 @@
 "use client"
 
-import { useState, useCallback, useRef } from "react"
+import { useState } from "react"
+import { SetupColumn, SetupPanelLayout, SetupSection, useCourseSetting } from "@/components/coursebuilder"
+import { Field } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Segmented } from "@/components/ui/segmented"
+import { PAGE_DIMS } from "@/lib/page-config"
 import {
-  FieldLabel,
-  TextInput,
-  updateCourseById,
-  useCourseRowLoader,
-  useDebouncedChangeSave,
-  SEGMENTED_CONTROL_GROUP_CLASS,
-  SEGMENTED_CONTROL_BUTTON_BASE_CLASS,
-  SEGMENTED_CONTROL_BUTTON_ACTIVE_CLASS,
-  SEGMENTED_CONTROL_BUTTON_INACTIVE_CLASS,
-  SetupSection,
-  SetupPanelLayout,
-  SetupColumn,
-} from "@/components/coursebuilder"
-import { computePageConfig } from "@/lib/page-config"
-import { PageSetupPrintOptions, PrintOptions, DEFAULT_PRINT_OPTIONS } from "./page-setup-print-options"
-import type { CanvasPageConfig } from "@/lib/page-config"
+  formatMargin,
+  parseMargin,
+  readPageSettings,
+  writePageSettings,
+  type MarginSide,
+  type PageSettings,
+  type PageUnit,
+} from "./page-settings"
 
-const PAGE_DIMS = {
-  a4:          { w: 21,    h: 29.7  },
-  "us-letter": { w: 21.59, h: 27.94 },
-}
+const SIZES = [{ value: "a4", label: "A4" }, { value: "us-letter", label: "US Letter" }] as const
+const ORIENTATIONS = [{ value: "portrait", label: "Portrait" }, { value: "landscape", label: "Landscape" }] as const
+const UNITS = [{ value: "cm", label: "Centimetres" }, { value: "in", label: "Inches" }] as const
+const SIDES: Array<{ side: MarginSide; label: string }> = [
+  { side: "top", label: "Top" },
+  { side: "bottom", label: "Bottom" },
+  { side: "left", label: "Left" },
+  { side: "right", label: "Right" },
+]
 
-const PAGE_LABELS = {
-  a4:          { cm: "A4 (21.0 × 29.7 cm)",        inches: 'A4 (8.27″ × 11.69″)'        },
-  "us-letter": { cm: "US Letter (21.6 × 27.9 cm)", inches: 'US Letter (8.5″ × 11″)'      },
-}
-
-export function PageSetupSection({
-  courseId,
-  initialConfig,
-  onSaved,
-}: {
-  courseId?:      string | null
-  initialConfig?: CanvasPageConfig | null
-  onSaved?:       (cfg: CanvasPageConfig) => void
-}) {
-  const [units, setUnits]             = useState<"cm" | "inches">("cm")
-  const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait")
-  const [size, setSize]               = useState<"a4" | "us-letter">("a4")
-  const [pageCount]                   = useState(initialConfig?.pageCount ?? 1)
-  const [margins, setMargins]         = useState({ top: 2.54, bottom: 2.54, left: 2.54, right: 2.54 })
-  const existingGenerationSettingsRef = useRef<Record<string, unknown> | null>(null)
-
-  useCourseRowLoader<{ generation_settings: Record<string, unknown> | null }>({
-    courseId: courseId ?? null,
-    select: "generation_settings",
-    onLoaded: (row) => {
-      existingGenerationSettingsRef.current = row.generation_settings
-    },
-  })
-
-  // ── Print options ──
-  const [printOptions, setPrintOptions] = useState<PrintOptions>(DEFAULT_PRINT_OPTIONS)
-
-  const handlePrintChange = useCallback(
-    <K extends keyof PrintOptions>(key: K, val: PrintOptions[K]) =>
-      setPrintOptions((prev) => ({ ...prev, [key]: val })),
-    []
+/** Keeps what is typed, such as "2.", while the saved margin stays a number. */
+function MarginInput({ mm, unit, onChange }: { mm: number; unit: PageUnit; onChange: (mm: number) => void }) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <Input
+      inputMode="decimal"
+      value={draft ?? formatMargin(mm, unit)}
+      onChange={(event) => {
+        setDraft(event.target.value)
+        const next = parseMargin(event.target.value, unit)
+        if (next !== null) onChange(next)
+      }}
+      onBlur={() => setDraft(null)}
+    />
   )
+}
 
-  const updateMargin = (side: keyof typeof margins, val: string) =>
-    setMargins((prev) => ({ ...prev, [side]: parseFloat(val) || 0 }))
+function PagePreview({ page }: { page: PageSettings }) {
+  const { w, h } = PAGE_DIMS[page.size]
+  const [width, height] = page.orientation === "landscape" ? [h, w] : [w, h]
+  const { top, right, bottom, left } = page.margins
+  return (
+    <div className="flex justify-center py-2">
+      <div
+        role="img"
+        aria-label="How the margins look on the page"
+        className={`relative w-full bg-white shadow-md ${page.orientation === "landscape" ? "max-w-md" : "max-w-xs"}`}
+        style={{ aspectRatio: `${width} / ${height}` }}
+      >
+        <div
+          className="absolute space-y-2 overflow-hidden border border-dashed border-primary/50 p-2"
+          style={{ top: `${(top / height) * 100}%`, bottom: `${(bottom / height) * 100}%`, left: `${(left / width) * 100}%`, right: `${(right / width) * 100}%` }}
+        >
+          {[75, 90, 82, 60].map((length) => <div key={length} className="h-1 rounded-full bg-foreground/15" style={{ width: `${length}%` }} />)}
+        </div>
+      </div>
+    </div>
+  )
+}
 
-  const handleSave = useCallback(async () => {
-    if (!courseId) return
-
-    const factor = units === "cm" ? 10 : 25.4
-    const marginsMm = {
-      top:    margins.top    * factor,
-      right:  margins.right  * factor,
-      bottom: margins.bottom * factor,
-      left:   margins.left   * factor,
-    }
-    const cfg = computePageConfig(size, orientation, pageCount, marginsMm)
-    const headerFooter = { pageNumbers: true, courseTitle: false, date: false, studentName: false }
-
-    const pageSettings = {
-      page_size:        size,
-      page_orientation: orientation,
-      page_count:       pageCount,
-      margins_mm:       marginsMm,
-      print_options: {
-        color_mode:     printOptions.colorMode,
-        header_footer:  headerFooter,
-        ink_saver:      printOptions.inkSaver,
-        bleed_mm:       printOptions.bleed,
-        crop_marks:     printOptions.cropMarks,
-        page_scaling:   printOptions.pageScaling,
-        custom_scale:   printOptions.pageScaling === "custom" ? printOptions.customScale : null,
-        duplex:         printOptions.duplex,
-        export_quality: printOptions.exportQuality,
-      },
-    }
-
-    const { error } = await updateCourseById(courseId, {
-      generation_settings: { ...(existingGenerationSettingsRef.current ?? {}), ...pageSettings },
-      updated_at: new Date().toISOString(),
-    })
-
-    if (!error) {
-      onSaved?.(cfg)
-    }
-  }, [courseId, units, margins, size, orientation, pageCount, onSaved, printOptions])
-
-  useDebouncedChangeSave(handleSave, 800, Boolean(courseId))
-
-  const isLandscape = orientation === "landscape"
-  const { w, h } = PAGE_DIMS[size]
-  const physW = isLandscape ? h : w
-  const physH = isLandscape ? w : h
-  const previewW = 480
-  const previewH = Math.round(previewW * (physH / physW))
+export function PageSetupSection({ courseId }: { courseId: string | null }) {
+  const [pickedUnit, setPickedUnit] = useState<PageUnit | null>(null)
+  const { value: page, change } = useCourseSetting({
+    courseId,
+    column: "generation_settings",
+    read: readPageSettings,
+    write: writePageSettings,
+  })
+  const unit = pickedUnit ?? (page?.size === "us-letter" ? "in" : "cm")
 
   return (
-    <SetupSection title="Page Setup" description="Configure the canvas dimensions and margins for lesson pages.">
+    <SetupSection title="Page setup" description="The paper your lessons are laid out and printed on.">
       <SetupPanelLayout>
-        {/* Config */}
         <SetupColumn className="space-y-6">
-          {/* Units toggle */}
-          <div>
-            <FieldLabel>Units</FieldLabel>
-            <div className={SEGMENTED_CONTROL_GROUP_CLASS}>
-              {(["cm", "inches"] as const).map((u) => (
-                <button
-                  key={u}
-                  type="button"
-                  onClick={() => setUnits(u)}
-                  className={`${SEGMENTED_CONTROL_BUTTON_BASE_CLASS} ${
-                    units === u
-                      ? SEGMENTED_CONTROL_BUTTON_ACTIVE_CLASS
-                      : SEGMENTED_CONTROL_BUTTON_INACTIVE_CLASS
-                  }`}
-                >
-                  {u === "cm" ? "Metric (cm)" : "Imperial (in)"}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Page size toggle */}
-          <div>
-            <FieldLabel>Page Size</FieldLabel>
-            <div className={SEGMENTED_CONTROL_GROUP_CLASS}>
-              {(["a4", "us-letter"] as const).map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSize(s)}
-                  className={`${SEGMENTED_CONTROL_BUTTON_BASE_CLASS} ${
-                    size === s
-                      ? SEGMENTED_CONTROL_BUTTON_ACTIVE_CLASS
-                      : SEGMENTED_CONTROL_BUTTON_INACTIVE_CLASS
-                  }`}
-                >
-                  {s === "a4" ? "A4" : "US Letter"}
-                </button>
-              ))}
-            </div>
-            <p className="mt-1 text-[11px] text-muted-foreground">{PAGE_LABELS[size][units]}</p>
-          </div>
-
-          {/* Orientation toggle */}
-          <div>
-            <FieldLabel>Orientation</FieldLabel>
-            <div className={SEGMENTED_CONTROL_GROUP_CLASS}>
-              {(["portrait", "landscape"] as const).map((o) => (
-                <button
-                  key={o}
-                  type="button"
-                  onClick={() => setOrientation(o)}
-                  className={`${SEGMENTED_CONTROL_BUTTON_BASE_CLASS} capitalize ${
-                    orientation === o
-                      ? SEGMENTED_CONTROL_BUTTON_ACTIVE_CLASS
-                      : SEGMENTED_CONTROL_BUTTON_INACTIVE_CLASS
-                  }`}
-                >
-                  {o}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Margins */}
-          <div>
-            <FieldLabel>Margins ({units})</FieldLabel>
-            <div className="grid gap-3 grid-cols-2">
-              {(["top", "bottom", "left", "right"] as const).map((side) => (
-                <div key={side}>
-                  <span className="mb-1 block text-xs text-muted-foreground">{side.charAt(0).toUpperCase() + side.slice(1)}</span>
-                  <TextInput
-                    type="number"
-                    step={0.01}
-                    min={0}
-                    max={10}
-                    value={margins[side]}
-                    onChange={(e) => updateMargin(side, e.target.value)}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <PageSetupPrintOptions value={printOptions} onChange={handlePrintChange} />
-        </SetupColumn>
-
-        {/* Visual preview */}
-        <SetupColumn>
-          <div className="flex h-full flex-col items-center justify-center gap-4">
-            <div
-              className="relative rounded-sm border border-border bg-white shadow-md transition-all duration-200"
-              style={{ width: previewW, height: previewH }}
-            >
-              {/* Bleed area */}
-              {printOptions.bleed > 0 && (
-                <div
-                  className="absolute rounded-sm border border-dotted border-amber-600/40 bg-amber-500/10"
-                  style={{
-                    top:    `-${(printOptions.bleed / 10 / physH) * 100}%`,
-                    bottom: `-${(printOptions.bleed / 10 / physH) * 100}%`,
-                    left:   `-${(printOptions.bleed / 10 / physW) * 100}%`,
-                    right:  `-${(printOptions.bleed / 10 / physW) * 100}%`,
-                  }}
-                />
-              )}
-              {/* Crop marks */}
-              {printOptions.cropMarks && (
-                <>
-                  <div className="absolute -top-3 left-0 h-3 w-px bg-foreground/40" />
-                  <div className="absolute top-0 -left-3 h-px w-3 bg-foreground/40" />
-                  <div className="absolute -top-3 right-0 h-3 w-px bg-foreground/40" />
-                  <div className="absolute top-0 -right-3 h-px w-3 bg-foreground/40" />
-                  <div className="absolute -bottom-3 left-0 h-3 w-px bg-foreground/40" />
-                  <div className="absolute bottom-0 -left-3 h-px w-3 bg-foreground/40" />
-                  <div className="absolute -bottom-3 right-0 h-3 w-px bg-foreground/40" />
-                  <div className="absolute bottom-0 -right-3 h-px w-3 bg-foreground/40" />
-                </>
-              )}
-              {/* Margin area */}
-              <div
-                className="absolute rounded-sm border border-dashed border-primary/30 bg-primary/[0.03]"
-                style={{
-                  top:    `${(margins.top    / physH) * 100}%`,
-                  bottom: `${(margins.bottom / physH) * 100}%`,
-                  left:   `${(margins.left   / physW) * 100}%`,
-                  right:  `${(margins.right  / physW) * 100}%`,
-                }}
-              />
-              {/* Fake content lines */}
-              <div
-                className="absolute flex flex-col gap-[6px] opacity-30"
-                style={{
-                  top:   `calc(${(margins.top  / physH) * 100}% + 8px)`,
-                  left:  `calc(${(margins.left / physW) * 100}% + 8px)`,
-                  right: `calc(${(margins.right / physW) * 100}% + 8px)`,
-                }}
-              >
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className={`h-[3px] rounded-full ${
-                      printOptions.colorMode === "bw" ? "bg-black/60" : printOptions.colorMode === "grayscale" ? "bg-gray-400/60" : "bg-muted-foreground/60"
-                    }`}
-                    style={{ width: `${70 + (i % 3) * 10}%` }}
-                  />
-                ))}
+          {page && (
+            <>
+              <div>
+                <p aria-hidden className="mb-1.5 text-sm font-medium">Paper</p>
+                <Segmented label="Paper" value={page.size} options={SIZES} onChange={(size) => change({ ...page, size })} />
               </div>
-              {/* Grayscale/BW overlay */}
-              {printOptions.colorMode !== "color" && (
-                <div className={`pointer-events-none absolute inset-0 rounded-sm ${
-                  printOptions.colorMode === "bw" ? "mix-blend-saturation bg-white" : "mix-blend-saturation bg-gray-200/40"
-                }`} />
-              )}
-            </div>
-          </div>
+              <div>
+                <p aria-hidden className="mb-1.5 text-sm font-medium">Direction</p>
+                <Segmented label="Direction" value={page.orientation} options={ORIENTATIONS} onChange={(orientation) => change({ ...page, orientation })} />
+              </div>
+              <fieldset>
+                <legend className="mb-1.5 text-sm font-medium">Margins</legend>
+                <Segmented label="Unit for margins" value={unit} options={UNITS} onChange={setPickedUnit} className="mb-4" />
+                <div className="grid grid-cols-2 gap-4">
+                  {SIDES.map(({ side, label }) => (
+                    <Field key={side} label={label}>
+                      <MarginInput key={unit} mm={page.margins[side]} unit={unit} onChange={(mm) => change({ ...page, margins: { ...page.margins, [side]: mm } })} />
+                    </Field>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          )}
         </SetupColumn>
+        <SetupColumn>{page && <PagePreview page={page} />}</SetupColumn>
       </SetupPanelLayout>
     </SetupSection>
   )

@@ -232,7 +232,7 @@ export function CurriculumStructurePanel(props: CurriculumStructurePanelProps) {
           props.ollamaHealthy === null ? "border-border bg-muted/40 text-muted-foreground"
           : props.ollamaHealthy ? "border-emerald-600/30 bg-emerald-500/10 text-emerald-700"
           : "border-destructive/30 bg-destructive/10 text-destructive"}`}>
-          {props.ollamaHealthy === null ? "Checking Ollama…" : props.ollamaHealthy ? "Ollama Connected" : "Ollama Disconnected"}
+          {props.ollamaHealthy === null ? "Checking the AI…" : props.ollamaHealthy ? "AI connected" : "No AI connected"}
         </span>
         {props.ollamaHealthy !== null && (
           <span className="rounded-md border border-border bg-background/70 px-2 py-1 text-[11px] text-muted-foreground">
@@ -269,9 +269,6 @@ export function CurriculumStructurePanel(props: CurriculumStructurePanelProps) {
             )}
             {props.missing.classification && (
               <button type="button" onClick={() => props.goToSection("classification")} className={SECONDARY_ACTION_BUTTON_CLASS}>Go to Classification</button>
-            )}
-            {props.missing.resources && (
-              <button type="button" onClick={() => props.goToSection("resources")} className={SECONDARY_ACTION_BUTTON_CLASS}>Go to Resources</button>
             )}
             {props.missing.pedagogy && (
               <button type="button" onClick={() => props.goToSection("pedagogy")} className={SECONDARY_ACTION_BUTTON_CLASS}>Go to Pedagogy</button>

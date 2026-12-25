@@ -4,8 +4,6 @@ import { Children, useState, type ReactNode } from "react"
 import { Segmented } from "@/components/ui/segmented"
 import { buttonVariants } from "@/components/ui/button"
 
-export type SaveStatus = "empty" | "saving" | "saved" | "error"
-
 // Class strings for call sites that style a raw <button>. New code should use Button.
 export const PRIMARY_ACTION_BUTTON_CLASS = buttonVariants({ variant: "primary" })
 export const PRIMARY_ACTION_BUTTON_SM_CLASS = buttonVariants({ variant: "primary", size: "sm" })
@@ -21,11 +19,6 @@ export const SEGMENTED_CONTROL_BUTTON_INACTIVE_CLASS = "text-muted-foreground ho
 export const TOGGLE_SWITCH_TRACK_BASE_CLASS = "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition"
 export const TOGGLE_SWITCH_TRACK_ON_CLASS = "bg-primary"
 export const TOGGLE_SWITCH_TRACK_OFF_CLASS = "bg-foreground/20"
-
-function formatLastSaved(ts: string | null) {
-  if (!ts) return "No data submitted yet"
-  return `Last Saved: ${new Date(ts).toLocaleString()}`
-}
 
 /*
  * Below lg a section is one scrolling page, as on a phone. From lg up the two
@@ -132,35 +125,3 @@ export function SetupPanels({
     </SetupPanelLayout>
   )
 }
-
-export function SaveStatusBar({
-  status,
-  lastSavedAt,
-  sticky = false,
-}: {
-  status: SaveStatus
-  lastSavedAt: string | null
-  sticky?: boolean
-}) {
-  const text =
-    status === "saving"
-      ? "Saving…"
-      : status === "error"
-        ? "Could not save changes"
-        : formatLastSaved(lastSavedAt)
-
-  return (
-    <div className={`${sticky ? "sticky bottom-0 z-20 mt-auto" : "mt-0"} hidden bg-muted/20 pt-0 pb-2 backdrop-blur-sm md:block`}>
-      <div
-        className={`rounded-md border px-3 py-2 text-xs ${
-          status === "error"
-            ? "border-destructive/40 bg-destructive/5 text-destructive"
-            : "border-border/80 bg-background text-muted-foreground"
-        }`}
-      >
-        {text}
-      </div>
-    </div>
-  )
-}
-

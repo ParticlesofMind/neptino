@@ -9,23 +9,6 @@ const completeCourse = {
   teacher_id: "teacher-1",
   institution: "Neptino Academy",
   generation_settings: {
-    resources_preferences_confirmed: true,
-    resources_preferences: [
-      { id: "neptino", priority: "very_high" },
-      { id: "wikipedia", priority: "high" },
-      { id: "openstax", priority: "high" },
-      { id: "wikibooks", priority: "medium" },
-    ],
-    data_management: {
-      license_policy: "open-first",
-      citation_strictness: "strict",
-      attribution_retention: "retain-with-course",
-      provenance_tracking: true,
-      telemetry_retention: "course-lifetime",
-      export_policy: "teacher-and-institution",
-      deletion_policy: "delete-on-request",
-      ai_reuse_consent: "course-only",
-    },
     page_size: "a4",
     page_orientation: "portrait",
     page_count: 12,
@@ -82,7 +65,7 @@ describe("evaluateCourseSetupReadiness", () => {
     expect(report.readyForGeneration).toBe(false)
     expect(report.missingBySection.essentials).toBe(true)
     expect(report.missingBySection.classification).toBe(true)
-    expect(report.missingCriticalFields).toContain("Essentials: Meaningful course title")
+    expect(report.missingCriticalFields).toContain("Essentials: Title")
   })
 
   it("marks generation ready when required setup sections meet quality checks", () => {
@@ -90,22 +73,17 @@ describe("evaluateCourseSetupReadiness", () => {
 
     expect(report.readyForGeneration).toBe(true)
     expect(report.missingCriticalFields).toEqual([])
-    expect(report.sourceCoverage.sourcePreferencesConfirmed).toBe(true)
-    expect(report.sourceCoverage.highPriorityOpenSourceCount).toBe(2)
   })
 
-  it("uses default governance when resources are not explicitly confirmed", () => {
-    const report = evaluateCourseSetupReadiness({
-      ...completeCourse,
-      generation_settings: {
-        ...completeCourse.generation_settings,
-        resources_preferences_confirmed: false,
-      },
-    })
+  it("does not hold back generation over optional steps", () => {
+    const report = evaluateCourseSetupReadiness({ ...completeCourse, generation_settings: {}, template_settings: null })
 
     expect(report.readyForGeneration).toBe(true)
-    expect(report.missingBySection.resources).toBe(false)
-    expect(report.sourceCoverage.effectiveSourcePolicy).toBe(true)
-    expect(report.weakFields).not.toContain("Resources: Explicit source priorities or Neptino defaults")
+  })
+
+  it("accepts a class size without a list of students", () => {
+    const report = evaluateCourseSetupReadiness({ ...completeCourse, students_overview: { total: 24 } })
+
+    expect(report.missingBySection.students).toBe(false)
   })
 })

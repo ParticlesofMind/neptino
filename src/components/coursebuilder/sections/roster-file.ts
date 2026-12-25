@@ -139,8 +139,47 @@ export function parseRosterTable(text: string): { students: RosterStudent[] } | 
   }
 
   if (invalidEmails > 0) {
-    return { error: `Remove or fix ${invalidEmails} invalid email(s).` }
+    return { error: `Check the email address on ${invalidEmails} ${invalidEmails === 1 ? "line" : "lines"}.` }
   }
   if (students.length === 0) return { error: "No students found in the roster file." }
   return { students }
+}
+
+export interface Roster {
+  method: "upload" | "manual"
+  /** Expected class size, which may be larger than the list. */
+  total: number
+  students: RosterStudent[]
+}
+
+export function readRoster(saved: Record<string, unknown>): Roster {
+  const students = (Array.isArray(saved.students) ? saved.students : [])
+    .map((student) => rosterStudentFromRecord(student as Record<string, unknown>))
+    .filter((student): student is RosterStudent => student !== null)
+  return {
+    method: saved.method === "manual" ? "manual" : "upload",
+    total: typeof saved.total === "number" ? saved.total : students.length,
+    students,
+  }
+}
+
+export function writeRoster(roster: Roster) {
+  return { ...roster, synced: roster.students.length, updated_at: new Date().toISOString() }
+}
+
+/** Keeps the class size in step with the list, unless the teacher expects more students than are listed. */
+export function withStudents(roster: Roster, students: RosterStudent[]): Roster {
+  const followsList = roster.total <= roster.students.length
+  return { ...roster, students, total: followsList ? students.length : Math.max(roster.total, students.length) }
+}
+
+/** Adds students at the end, skipping anyone already listed by email. */
+export function addToRoster(current: RosterStudent[], added: RosterStudent[]): RosterStudent[] {
+  const listed = new Set(current.map((student) => student.email.toLowerCase()).filter(Boolean))
+  return [...current, ...added.filter((student) => {
+    const email = student.email.toLowerCase()
+    if (listed.has(email)) return false
+    if (email) listed.add(email)
+    return true
+  })]
 }

@@ -3,7 +3,7 @@
 import { CURRICULUM_LOADER_SELECT } from "./curriculum-loader-select"
 import { type MutableRefObject } from "react"
 import { useCourseRowLoader } from "@/components/coursebuilder"
-import { getPedagogyApproach } from "@/components/coursebuilder/sections/pedagogy-section"
+import { getPedagogyApproach } from "@/components/coursebuilder/sections/pedagogy-approach"
 import { evaluateCourseSetupReadiness } from "@/lib/curriculum/setup-readiness"
 import { mergeResourcePreferences, type ResourcePreference } from "@/lib/curriculum/resources"
 import { normalizeContentLoadConfig, MIN_TASKS_PER_OBJECTIVE } from "@/lib/curriculum/content-load-service"

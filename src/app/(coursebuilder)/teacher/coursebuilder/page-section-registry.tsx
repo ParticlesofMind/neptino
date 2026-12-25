@@ -4,7 +4,7 @@
 import React from "react"
 import {
   Brain,
-  Braces,
+  ListChecks,
   FileText,
   AlignJustify,
   Users,
@@ -12,12 +12,8 @@ import {
   LayoutTemplate,
   Calendar,
   BookMarked,
-  Eye,
-  Plug,
-  MessageSquare,
   Layers,
-  Monitor,
-  Database,
+  Library,
   Settings,
 } from "lucide-react"
 import { Eye as PreviewIcon, PenTool, Rocket, SlidersHorizontal } from "lucide-react"
@@ -79,25 +75,15 @@ export function getSections(): SectionGroup[] {
         { id: "students", label: "Students", icon: Users },
         { id: "pedagogy", label: "Pedagogy", icon: BookOpen },
         { id: "templates", label: "Templates", icon: LayoutTemplate },
-        { id: "resources", label: "Resources", icon: BookOpen },
+        { id: "resources", label: "Sources", icon: Library },
         { id: "page-setup", label: "Page setup", icon: Layers },
         { id: "llm", label: "AI model", icon: Brain },
-        { id: "context", label: "Context", icon: Braces },
-        { id: "interface", label: "Interface", icon: Monitor },
-      ],
-    },
-    {
-      heading: "Publish",
-      items: [
-        { id: "visibility", label: "Visibility", icon: Eye },
-        { id: "integrations", label: "Integrations", icon: Plug },
-        { id: "communication", label: "Communication", icon: MessageSquare },
+        { id: "context", label: "Readiness", icon: ListChecks },
       ],
     },
     {
       heading: "Advanced",
       items: [
-        { id: "data-management", label: "Data management", icon: Database },
         { id: "advanced", label: "Delete course", icon: Settings },
       ],
     },

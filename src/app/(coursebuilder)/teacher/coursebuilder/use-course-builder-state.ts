@@ -2,8 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useSearchParams } from "next/navigation"
-import { computePageConfig } from "@/lib/page-config"
-import type { CanvasPageConfig } from "@/lib/page-config"
 import { evaluateCourseSetupReadiness } from "@/lib/curriculum/setup-readiness"
 import { getCurrentAuthUser } from "@/components/coursebuilder/course-auth"
 import { selectCourseById } from "@/components/coursebuilder/course-queries"
@@ -30,7 +28,6 @@ export function useCourseBuilderState() {
   const [courseId, setCourseId] = useState<string | null>(resolvedUrlCourseId)
   const [courseCreatedData, setCourseCreatedData] = useState<CourseCreatedData | null>(null)
   const [initialEssentials, setInitialEssentials] = useState<CourseCreatedData | null>(null)
-  const [pageConfig, setPageConfig] = useState<CanvasPageConfig | null>(null)
   const [loadingCourse, setLoadingCourse] = useState(!!resolvedUrlCourseId)
   const [accessError, setAccessError] = useState<string | null>(null)
   const [flashSectionId, setFlashSectionId] = useState<SectionId | null>(null)
@@ -64,7 +61,7 @@ export function useCourseBuilderState() {
       setAccessError(null)
       const { data, error } = await selectCourseById<Record<string, unknown>>(
         urlCourseId,
-        "id, course_name, course_subtitle, course_description, course_language, course_type, course_image, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, template_settings, schedule_settings, curriculum_data, course_layout, visibility_settings, integration_settings, communication_settings",
+        "id, course_name, course_subtitle, course_description, course_language, course_type, course_image, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, template_settings, schedule_settings, curriculum_data, course_layout",
       )
       if (!error && data) {
         const ownerId = typeof data.teacher_id === "string" ? data.teacher_id : null
@@ -94,22 +91,6 @@ export function useCourseBuilderState() {
         setCourseCreatedData(loaded)
         setCourseId(urlCourseId)
 
-        const gsForPage = data.generation_settings as Record<string, unknown> | null
-        if (gsForPage?.page_size) {
-          try {
-            const cfg = computePageConfig(
-              gsForPage.page_size as "a4" | "us-letter",
-              (gsForPage.page_orientation as "portrait" | "landscape") ?? "portrait",
-              (gsForPage.page_count as number) ?? 1,
-              (gsForPage.margins_mm as { top: number; right: number; bottom: number; left: number }) ??
-                { top: 25.4, right: 19.05, bottom: 25.4, left: 19.05 },
-            )
-            setPageConfig(cfg)
-          } catch {
-            // ignore malformed settings
-          }
-        }
-
         hydrateSectionCompletion(data)
       }
       setLoadingCourse(false)
@@ -123,7 +104,7 @@ export function useCourseBuilderState() {
     completionFetchRef.current = { courseId, at: now }
     void selectCourseById<Record<string, unknown>>(
       courseId,
-      "course_name, course_description, course_language, course_type, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, template_settings, schedule_settings, curriculum_data, course_layout, visibility_settings, integration_settings, communication_settings",
+      "course_name, course_description, course_language, course_type, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, template_settings, schedule_settings, curriculum_data, course_layout",
     ).then(({ data, error }) => {
       if (error || !data) return
       hydrateSectionCompletion(data)
@@ -174,7 +155,6 @@ export function useCourseBuilderState() {
     courseId,
     courseCreatedData,
     initialEssentials,
-    pageConfig, setPageConfig,
     loadingCourse,
     accessError,
     flashSectionId,
