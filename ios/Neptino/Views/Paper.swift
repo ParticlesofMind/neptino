@@ -47,7 +47,7 @@ struct OutlineButton: ButtonStyle {
 }
 
 struct Pressable: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.5 : 1) }
+    func makeBody(configuration: Configuration) -> some View { configuration.label.contentShape(.rect).opacity(configuration.isPressed ? 0.5 : 1) }
 }
 
 struct IconButton: View {

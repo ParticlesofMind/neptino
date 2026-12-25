@@ -39,11 +39,19 @@ struct SearchView: View {
                         }
                         .buttonStyle(Pressable())
                     }
+                    // What the lessons don't hold, Atlas may: the search is also a way to summon it.
+                    if account.atlasAnswers, !text.trimmingCharacters(in: .whitespaces).isEmpty {
+                        Button { route.summonAtlas(about: text.trimmingCharacters(in: .whitespaces)) } label: {
+                            Label("Ask Atlas about \u{201C}\(text.trimmingCharacters(in: .whitespaces))\u{201D}", systemImage: "point.3.connected.trianglepath.dotted")
+                                .foregroundStyle(Color.here).frame(minHeight: 44).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+                        }
+                        .buttonStyle(Pressable()).padding(.top, hits.isEmpty ? 0 : 12)
+                    }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
             }
             .background(Color.paper)
-            .overlay { if hits.isEmpty, !text.isEmpty { ContentUnavailableView.search(text: text) } }
+            .overlay { if hits.isEmpty, !text.isEmpty, !account.atlasAnswers { ContentUnavailableView.search(text: text) } }
             .searchable(text: $text, prompt: "Anything in your lessons")
             .slimBar("Search")
         }

@@ -103,7 +103,7 @@ export function hasActualContent(cardType: CardType, content: Record<string, unk
     case "diagram":
       return Array.isArray(content.nodes) && content.nodes.length > 0
     case "dataset":
-      return readTrimmedString(content.source).length > 0
+      return readTrimmedString(content.source).length > 0 || (Array.isArray(content.records) && content.records.length > 0)
     case "interactive":
     case "form":
       return readTrimmedString(content.prompt).length > 0

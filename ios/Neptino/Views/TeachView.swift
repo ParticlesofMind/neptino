@@ -4,6 +4,7 @@ import SwiftUI
 struct TeachView: View {
     @Environment(Account.self) private var account
     @State private var isCreating = false
+    @State private var program: ProgramPage?
 
     private var classroom: Classroom { account.classroom }
 
@@ -15,17 +16,51 @@ struct TeachView: View {
                         NavigationLink(value: course) { TaughtBox(course: course, review: classroom.classes[course.id]) }.buttonStyle(Pressable())
                     }
                     if !classroom.courses.isEmpty { QuietButton("New course", systemImage: "plus") { isCreating = true } }
+                    if !account.schools.isEmpty, !classroom.courses.isEmpty { programs }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
             }
             .background(Color.paper)
             .overlay { if classroom.courses.isEmpty { empty } }
-            .refreshable { await classroom.refresh() }
+            .refreshable { await classroom.refresh(schools: account.schools) }
+            .sheet(item: $program, onDismiss: { Task { await classroom.refresh(schools: account.schools) } }) { SiteSheet(title: $0.title, url: Site.page($0.path)) { address in
+                // The page goes back to the courses list once a program is saved or removed.
+                Site.owns(address) && address.path == "/teacher/courses"
+            } }
             .startsAtTop()
             .navigationDestination(for: TaughtCourse.self) { TaughtCourseView(id: $0.id) }
             .navigationDestination(for: Stage.Place.self) { BuilderView(place: $0) }
             .navigationDestination(isPresented: $isCreating) { BuilderView(place: .init(course: nil, stage: .setup)) }
         }
+    }
+
+    /// Programs: courses of a school in an order. The site's page makes and changes them; the app lists them.
+    private var programs: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Programs").font(.headline).foregroundStyle(Color.ink).padding(.top, 20).padding(.bottom, 6)
+            ForEach(classroom.programs) { each in
+                Button { program = ProgramPage(id: each.id, title: each.name) } label: {
+                    Row(spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(each.name).foregroundStyle(Color.ink)
+                            Text(each.courseCount == 1 ? "1 course" : "\(each.courseCount) courses").font(.subheadline).foregroundStyle(Color.quiet)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.quiet)
+                    }
+                    .padding(.vertical, 10)
+                }
+                .buttonStyle(Pressable())
+                Divider().overlay(Color.line)
+            }
+            QuietButton("New program", systemImage: "plus") { program = ProgramPage(id: nil, title: "New program") }
+        }
+    }
+
+    private struct ProgramPage: Identifiable {
+        let id: String?
+        let title: String
+        var path: String { "/teacher/programs/new" + (id.map { "?id=\($0)" } ?? "") }
     }
 
     @ViewBuilder private var empty: some View {

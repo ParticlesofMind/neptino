@@ -1,10 +1,11 @@
 "use client"
 
 import { EditorSplitLayout } from "./editor-split-layout"
+import { MAX_ROWS, parseDataset, readDataset, writeDataset } from "@/lib/student-work/dataset"
+import { PasteOrFile } from "./paste-or-file"
 import { StudentPreview } from "./student-preview"
 import {
   StudioInput,
-  StudioNumberInput,
   StudioSection,
   StudioSelect,
   StudioTextarea,
@@ -19,8 +20,7 @@ export function DatasetEditor({ content, onChange }: DatasetEditorProps) {
   const title = typeof content.title === "string" ? content.title : ""
   const source = typeof content.source === "string" ? content.source : ""
   const schemaVersion = typeof content.schemaVersion === "string" ? content.schemaVersion : "v1"
-  const rows = typeof content.rows === "number" ? content.rows : 0
-  const columns = typeof content.columns === "number" ? content.columns : 0
+  const table = readDataset(content)
   const format = typeof content.format === "string" ? content.format : "csv"
   const refreshCadence = typeof content.refreshCadence === "string" ? content.refreshCadence : "manual"
   const description = typeof content.description === "string" ? content.description : ""
@@ -41,6 +41,18 @@ export function DatasetEditor({ content, onChange }: DatasetEditorProps) {
               rows={3}
               placeholder="What does this dataset contain?"
               onChange={(e) => onChange("description", e.target.value)}
+            />
+            <PasteOrFile
+              label="Data"
+              hint={`Paste cells from a spreadsheet. The first row names the columns. Up to ${MAX_ROWS} rows.`}
+              accept=".csv,.tsv,.txt,.json,text/csv,application/json"
+              status={table.rows.length > 0 ? `${table.rows.length} rows, ${table.fields.length} columns` : "No data yet"}
+              problem="That could not be read as rows and columns."
+              read={(text) => {
+                const next = parseDataset(text)
+                if (next) Object.entries(writeDataset(next)).forEach(([key, value]) => onChange(key, value))
+                return next !== null
+              }}
             />
             <StudioInput
               label="Source URL or table name"
@@ -66,21 +78,6 @@ export function DatasetEditor({ content, onChange }: DatasetEditorProps) {
                 value={schemaVersion}
                 placeholder="v1"
                 onChange={(e) => onChange("schemaVersion", e.target.value)}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <StudioNumberInput
-                label="Row count"
-                value={rows}
-                min={0}
-                onChange={(value) => onChange("rows", value)}
-              />
-              <StudioNumberInput
-                label="Columns"
-                value={columns}
-                min={0}
-                onChange={(value) => onChange("columns", value)}
               />
             </div>
 

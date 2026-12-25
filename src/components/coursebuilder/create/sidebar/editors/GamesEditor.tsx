@@ -81,7 +81,7 @@ function WordMatchEditor({ pairs, onChange }: { pairs: Pair[]; onChange: (p: Pai
               value={pair.term}
               onChange={(e) => updatePair(i, "term", e.target.value)}
               placeholder="Term"
-              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
+              className={`min-h-10 min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
             />
             <span className="text-neutral-300">↔</span>
             <input
@@ -89,7 +89,7 @@ function WordMatchEditor({ pairs, onChange }: { pairs: Pair[]; onChange: (p: Pai
               value={pair.match}
               onChange={(e) => updatePair(i, "match", e.target.value)}
               placeholder="Definition / match"
-              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
+              className={`min-h-10 min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
             />
             <button type="button" onClick={() => removePair(i)} disabled={pairs.length <= 1} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
               <Trash2 size={13} />
@@ -157,7 +157,7 @@ function DragOrderEditor({ items, onChange }: { items: string[]; onChange: (item
               value={item}
               onChange={(e) => updateItem(i, e.target.value)}
               placeholder={`Step ${i + 1}`}
-              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
+              className={`min-h-10 min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
             />
             <button type="button" onClick={() => removeItem(i)} disabled={items.length <= 2} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
               <Trash2 size={13} />
@@ -218,7 +218,7 @@ export function GamesEditor({ cardType = "games", content, onChange }: GamesEdit
             />
           </StudioSection>
 
-          <div className="flex-1 overflow-auto px-4 py-4">
+          <div className="px-4 py-4 lg:flex-1 lg:overflow-auto">
             {(gameType === "word-match" || gameType === "memory") && (
               <WordMatchEditor pairs={pairs} onChange={(p) => onChange("pairs", p)} />
             )}

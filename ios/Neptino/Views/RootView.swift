@@ -29,6 +29,7 @@ private struct MainTabs: View {
     @Environment(\.scenePhase) private var phase
     @State private var tab = Route.Place.learn
     @State private var lastRefresh = Date.distantPast
+    @AppStorage("heyAtlas") private var hearsName = false
 
     var body: some View {
         @Bindable var route = route
@@ -47,6 +48,10 @@ private struct MainTabs: View {
             }
         }
         .sheet(item: $route.joining) { JoinView(course: $0.id) }
+        .sheet(item: $route.atlas) { AtlasSheet(summons: $0) }
+        .onChange(of: listensForName, initial: true) { _, listens in
+            if listens { Ears.shared.watchForName { route.summonAtlas(spoken: true) } } else { Ears.shared.stopWatching() }
+        }
         .task { await account.load(); lastRefresh = .now; await account.alerts.check() }
         .onChange(of: phase) {
             guard phase == .active, lastRefresh < .now.addingTimeInterval(-30) else { return }
@@ -59,6 +64,11 @@ private struct MainTabs: View {
         .onChange(of: account.teaches, initial: true) { _, teaches in
             if teaches == true, tab == .learn { tab = .courses }
         }
+    }
+
+    /// "Hey Atlas" on the app's own screens. Inside a course the lesson listens for itself.
+    private var listensForName: Bool {
+        hearsName && phase == .active && route.visit == nil && route.atlas == nil && account.atlasAnswers
     }
 
     @ViewBuilder private var starting: some View {

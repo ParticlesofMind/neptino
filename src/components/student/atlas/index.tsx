@@ -10,7 +10,7 @@ import type { ChatTurn } from "@/lib/student-work/response"
 import { cardInView, readSelection, type Pointed } from "./selection"
 import { usePointing } from "./use-pointing"
 
-export type AtlasSight = Pick<AtlasRequest, "lesson" | "card">
+export type AtlasSight = Pick<AtlasRequest, "lesson" | "card"> & Partial<Pick<AtlasRequest, "courseId">>
 
 interface Talk {
   id: number
@@ -43,7 +43,7 @@ export function useAtlasConnected(): boolean {
   return connected
 }
 
-async function ask(request: AtlasRequest): Promise<AtlasAnswer> {
+async function ask(request: AtlasSight & Pick<AtlasRequest, "selection" | "messages">): Promise<AtlasAnswer> {
   try {
     const reply = await fetch("/api/atlas/ask", {
       method: "POST",
@@ -70,8 +70,9 @@ function useMarkedWords(range: Range | undefined) {
 /**
  * Atlas over a lesson. Nothing shows until a student holds a word, highlights something, or calls it.
  * `look` tells what Atlas can see from a card: the lesson around it and the student's work on it.
+ * While someone makes a course, holding things means dragging them, so `isMaking` leaves the pointing out.
  */
-export function Atlas({ look }: { look: (cardId: string | null) => AtlasSight }) {
+export function Atlas({ look, isMaking = false }: { look: (cardId: string | null) => AtlasSight; isMaking?: boolean }) {
   const [talk, setTalk] = useState<Talk | null>(null)
   const [thinking, setThinking] = useState(false)
   const [problem, setProblem] = useState<"" | keyof typeof PROBLEMS>("")
@@ -127,7 +128,7 @@ export function Atlas({ look }: { look: (cardId: string | null) => AtlasSight })
     returnTo.current?.focus({ preventScroll: true })
   }, [show])
 
-  const { pointed, isTouch } = usePointing(true, (held) => void summon(held))
+  const { pointed, isTouch } = usePointing(!isMaking, (held) => void summon(held))
   useMarkedWords(talk?.pointed?.range)
 
   const isOpen = talk !== null
@@ -160,7 +161,7 @@ export function Atlas({ look }: { look: (cardId: string | null) => AtlasSight })
         </Beside>
       )}
       {talk && (
-        <Panel key={talk.id} talk={talk} thinking={thinking} problem={problem && PROBLEMS[problem]} input={input} onInput={setInput} onAsk={(words) => { setInput(""); void say(talk, words) }} onClose={dismiss} isTask={look(talk.cardId).card?.isTask === true} />
+        <Panel key={talk.id} talk={talk} thinking={thinking} problem={problem && PROBLEMS[problem]} input={input} onInput={setInput} onAsk={(words) => { setInput(""); void say(talk, words) }} onClose={dismiss} suggestion={isMaking ? "What is this lesson missing?" : look(talk.cardId).card?.isTask ? "Help me take the next step" : "Explain this card"} />
       )}
     </div>
   )
@@ -198,12 +199,12 @@ function placeFor(range: Range | undefined): React.CSSProperties {
     : { left, right: "auto", bottom: window.innerHeight - box.top + EDGE, maxHeight: box.top - 2 * EDGE }
 }
 
-function Panel({ talk, thinking, problem, input, isTask, onInput, onAsk, onClose }: {
+function Panel({ talk, thinking, problem, input, suggestion, onInput, onAsk, onClose }: {
   talk: Talk
   thinking: boolean
   problem: string
   input: string
-  isTask: boolean
+  suggestion: string
   onInput: (text: string) => void
   onAsk: (words: string) => void
   onClose: () => void
@@ -216,7 +217,6 @@ function Panel({ talk, thinking, problem, input, isTask, onInput, onAsk, onClose
   useEffect(() => { panel.current?.focus({ preventScroll: true }) }, [])
   useEffect(() => { if (turns.length > 1) end.current?.scrollIntoView({ block: "nearest" }) }, [turns.length])
 
-  const suggestion = isTask ? "Help me take the next step" : "Explain this card"
   const send = () => { if (input.trim() && !thinking) onAsk(input.trim()) }
   return (
     <div

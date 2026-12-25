@@ -26,6 +26,9 @@ final class Ears {
     @ObservationIgnored private var done: ((String) -> Void)?
     @ObservationIgnored private var whenOver: ((String?) -> Void)?
     @ObservationIgnored private let voice = AVSpeechSynthesizer()
+    @ObservationIgnored private let spoken = Spoken()
+    /// True while Atlas is being read aloud.
+    private(set) var isSpeaking = false
     @ObservationIgnored private var watch: SFSpeechRecognitionTask?
     @ObservationIgnored private var watchRequest: SFSpeechAudioBufferRecognitionRequest?
     @ObservationIgnored private var watchRestart: Task<Void, Never>?
@@ -178,12 +181,43 @@ final class Ears {
         restartWatching()
     }
 
-    func say(_ text: String) {
+    /// Reads Atlas aloud in the best voice this iPhone has for the text's language, then calls `done`.
+    func say(_ text: String, in language: String? = nil, done: (() -> Void)? = nil) {
+        hush()
+        pauseWatching()
         try? AVAudioSession.sharedInstance().setCategory(.playback, options: .duckOthers)
-        voice.speak(AVSpeechUtterance(string: text))
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = Self.bestVoice(for: language ?? Locale.current.language.minimalIdentifier)
+        utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.95
+        spoken.done = { [weak self] in self?.isSpeaking = false; done?(); self?.resumeWatching() }
+        voice.delegate = spoken
+        isSpeaking = true
+        voice.speak(utterance)
     }
 
-    func hush() { voice.stopSpeaking(at: .immediate) }
+    func hush() {
+        spoken.done = nil
+        isSpeaking = false
+        voice.stopSpeaking(at: .immediate)
+    }
+
+    /// The clearest voice installed for a language: premium, then enhanced, then whatever there is.
+    nonisolated private static func bestVoice(for language: String) -> AVSpeechSynthesisVoice? {
+        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix(language) }
+        return voices.first { $0.quality == .premium } ?? voices.first { $0.quality == .enhanced } ?? voices.first
+            ?? AVSpeechSynthesisVoice(language: language)
+    }
+
+    /// Hears the end of what is being read, on the synthesiser's own thread.
+    private final class Spoken: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendable {
+        var done: (() -> Void)?
+        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+            Task { @MainActor in self.done?(); self.done = nil }
+        }
+        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+            Task { @MainActor in self.done = nil }
+        }
+    }
 
     private func waitForSilence(_ seconds: Double) {
         silence?.cancel()

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import type { Map as MapLibre, Marker, StyleSpecification } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { readNumber, readString } from "@/lib/student-work/card-content"
+import { readShapes, shapeBounds } from "@/lib/student-work/geo-shapes"
 import { records, Stepper, type ViewerProps } from "./parts"
 
 const STYLES: Record<string, string> = {
@@ -66,7 +67,16 @@ export default function PlaceMap({ content }: ViewerProps) {
       const spots = placesRef.current
       const bounds = new maplibre.LngLatBounds()
       spots.forEach(({ lng, lat }) => bounds.extend([lng, lat]))
-      const start = spots.length > 1
+      const areas = records(content.territories ?? content.geojsonLayers).filter(({ geojson, visible }) => geojson && visible !== false)
+      // Shapes set the view when there are no places to do it.
+      if (spots.length === 0) {
+        areas.forEach(({ geojson }) => {
+          const shapes = readShapes(geojson)
+          const box = shapes && shapeBounds(shapes)
+          if (box) bounds.extend([box[0], box[1]]).extend([box[2], box[3]])
+        })
+      }
+      const start = spots.length > 1 || !bounds.isEmpty() && spots.length === 0
         ? { bounds, fitBoundsOptions: { padding: 56, maxZoom: 13 } }
         : { center: [spots[0]?.lng ?? readNumber(content.lng, 10), spots[0]?.lat ?? readNumber(content.lat, 20)] as [number, number], zoom: readNumber(content.zoom, 5) }
       const view = new maplibre.Map({
@@ -83,12 +93,12 @@ export default function PlaceMap({ content }: ViewerProps) {
       view.once("error", () => { if (!styled) view.setStyle(PLAIN) })
       view.on("style.load", () => {
         styled = true
-        records(content.territories ?? content.geojsonLayers).forEach((area, order) => {
-          if (!area.geojson || area.visible === false) return
+        areas.forEach((area, order) => {
           const id = `area-${order}`
           view.addSource(id, { type: "geojson", data: area.geojson as GeoJSON.GeoJSON })
-          view.addLayer({ id, type: "fill", source: id, paint: { "fill-color": readString(area.color, "#2467d4"), "fill-opacity": readNumber(area.fillOpacity, 0.25) } })
+          view.addLayer({ id, type: "fill", source: id, filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": readString(area.color, "#2467d4"), "fill-opacity": readNumber(area.fillOpacity, 0.25) } })
           view.addLayer({ id: `${id}-edge`, type: "line", source: id, paint: { "line-color": readString(area.color, "#2467d4"), "line-width": readNumber(area.weight, 2) } })
+          view.addLayer({ id: `${id}-sites`, type: "circle", source: id, filter: ["==", ["geometry-type"], "Point"], paint: { "circle-color": readString(area.color, "#2467d4"), "circle-radius": 6, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 } })
         })
         if (content.route === true && spots.length > 1) {
           view.addSource(ROUTE, { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: spots.map(({ lng, lat }) => [lng, lat]) } } })

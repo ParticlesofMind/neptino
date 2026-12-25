@@ -10,9 +10,11 @@ import { htmlToPlainText } from "@/lib/lesson-chat/card-material"
 import { readString } from "@/lib/student-work/card-content"
 import { RichText } from "../rich-text"
 import { Chart } from "./chart"
+import { Dataset } from "./dataset"
 import { Flashcards, Slides } from "./decks"
 import { Diagram } from "./diagram"
 import { Embed, Film } from "./film"
+import { Legend } from "./legend"
 import type { ViewerProps } from "./parts"
 import { Picture } from "./picture"
 import { Quote } from "./quote"
@@ -39,10 +41,13 @@ const VIEWERS: Partial<Record<CardType, ComponentType<ViewerProps>>> = {
   citation: Quote,
   bibliography: Sources,
   table: Table,
+  dataset: Dataset,
+  legend: Legend,
   timeline: Timeline,
   chart: Chart,
   diagram: Diagram,
   map: dynamic(() => import("./place-map"), { ssr: false, loading: Waiting }),
+  "gis-layer": dynamic(() => import("./map-layer"), { ssr: false, loading: Waiting }),
   embed: Embed,
   "code-snippet": Snippet,
   "rich-sim": SimulationView,
@@ -51,7 +56,7 @@ const VIEWERS: Partial<Record<CardType, ComponentType<ViewerProps>>> = {
 }
 
 /** Viewers that bring their own panel, and run to the edges of a phone. The rest sit in the text. */
-const PANELS = new Set<string>(["image", "video", "audio", "animation", "slides", "flashcards", "document", "source-excerpt", "citation", "timeline", "chart", "diagram", "map", "embed", "code-snippet"])
+const PANELS = new Set<string>(["image", "video", "audio", "animation", "slides", "flashcards", "document", "source-excerpt", "citation", "timeline", "chart", "diagram", "map", "gis-layer", "embed", "code-snippet"])
 export const isPanel = (cardType: string) => PANELS.has(cardType)
 
 export { materialTitle } from "./title"

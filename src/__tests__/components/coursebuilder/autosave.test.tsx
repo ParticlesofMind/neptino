@@ -32,6 +32,17 @@ describe("useDebouncedChangeSave", () => {
     expect(edited).toHaveBeenCalledTimes(1)
   })
 
+  it("saves a waiting edit once when the page is hidden", () => {
+    const { edited, rerender } = mount()
+    rerender({ save: edited })
+    const hidden = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden")
+    document.dispatchEvent(new Event("visibilitychange"))
+    expect(edited).toHaveBeenCalledTimes(1)
+    vi.advanceTimersByTime(5000)
+    expect(edited).toHaveBeenCalledTimes(1)
+    hidden.mockRestore()
+  })
+
   it("does not save again on close when nothing is waiting", () => {
     const { edited, rerender, unmount } = mount()
     rerender({ save: edited })

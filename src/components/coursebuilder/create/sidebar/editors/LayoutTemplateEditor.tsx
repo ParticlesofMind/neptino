@@ -146,7 +146,7 @@ function SlotDropzone({
       </div>
 
       {items.length === 0 ? (
-        <div className="rounded-md border border-dashed border-neutral-200 bg-neutral-50 px-2 py-2 max-lg:hidden">
+        <div className="rounded-md border border-dashed border-neutral-200 bg-neutral-50 px-2 py-2 max-lg:hidden pointer-coarse:hidden">
           <p className="text-[13px] text-muted-foreground">Drop component</p>
         </div>
       ) : (
@@ -190,7 +190,7 @@ function SlotDropzone({
           value=""
           aria-label={`Add a component to ${slot.label}`}
           onChange={(event) => onAdd(slotKey, event.target.value as CardType)}
-          className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-primary outline-none focus-visible:border-primary lg:hidden"
+          className="mt-1.5 h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-primary outline-none focus-visible:border-primary lg:pointer-fine:hidden"
         >
           <option value="" disabled>Add a component</option>
           {options.map((type) => <option key={type} value={type}>{CARD_TYPE_META[type].label}</option>)}
@@ -253,8 +253,8 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden bg-white">
-      <div className="grid min-h-0 flex-1 gap-0 lg:grid-cols-[11rem_1fr]">
-        <aside className="border-r border-neutral-200 bg-white p-2 max-lg:hidden">
+      <div className="grid min-h-0 flex-1 gap-0 lg:pointer-fine:grid-cols-[11rem_1fr]">
+        <aside className="border-r border-neutral-200 bg-white p-2 max-lg:hidden pointer-coarse:hidden">
           <p className="mb-2 text-[13px] font-medium text-muted-foreground">Components</p>
           <div className="grid max-h-full grid-cols-1 gap-1 overflow-auto pr-1">
             {paletteTypes.map((type) => (
@@ -268,7 +268,7 @@ function LayoutTemplateEditorContent({ cardType, content, onChange }: LayoutTemp
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-sm font-semibold text-neutral-800">{def.label} layout</p>
-                <p className="text-[13px] text-muted-foreground max-lg:hidden">Drag components into slots to preview the composition.</p>
+                <p className="text-[13px] text-muted-foreground max-lg:hidden pointer-coarse:hidden">Drag components into slots to preview the composition.</p>
               </div>
               <div className="min-w-0 flex-1 max-w-[18rem]">
                 <input

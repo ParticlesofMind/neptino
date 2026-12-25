@@ -40,6 +40,8 @@ struct FeedbackView: View {
 }
 
 private struct CommentCard: View {
+    @Environment(Account.self) private var account
+    @Environment(Route.self) private var route
     let item: Library.Comment
     let isNew: Bool
 
@@ -66,6 +68,12 @@ private struct CommentCard: View {
         .padding(14)
         .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
         .accessibilityElement(children: .combine)
+        .contextMenu {
+            if account.atlasAnswers {
+                Button("Ask Atlas about this comment", systemImage: "point.3.connected.trianglepath.dotted") { route.summonAtlas(about: item.comment.comment) }
+            }
+        }
+        .accessibilityAction(named: "Ask Atlas about this comment") { route.summonAtlas(about: item.comment.comment) }
     }
 }
 

@@ -117,7 +117,7 @@ function buildLayoutSlots(content: Record<string, unknown>): Record<string, Drop
       cardTypes.map((slotEntry, index) => {
         const slotCardType = slotEntry.cardType
         const title = slotEntry.title ?? getSampleCardContent(slotCardType, "").title
-        const fallbackTitle = typeof title === "string" && title.trim() ? title : slotCardType
+        const fallbackTitle = typeof title === "string" && title.trim() ? title : CARD_TYPE_META[slotCardType]?.label ?? slotCardType
         return {
           id: randomId(`layout-slot-${slotKey}-${index}`) as DroppedCardId,
           cardId: randomId(`layout-slot-source-${slotKey}-${index}`) as CardId,

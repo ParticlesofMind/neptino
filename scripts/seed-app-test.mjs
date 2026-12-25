@@ -1,5 +1,5 @@
 /**
- * Fills a LOCAL Supabase with a teacher, two students and a full course, for trying the iPhone app
+ * Fills a LOCAL Supabase with a teacher who owns a small school, two students and a full course, for trying the iPhone app
  * signed in. Run it again to start over: node scripts/seed-app-test.mjs
  */
 import { readFileSync } from "node:fs"
@@ -41,9 +41,17 @@ for (const [key, { email, ...user_metadata }] of Object.entries(PEOPLE)) {
 }
 
 const teacherId = signedIn.teacher.id
+must(await admin.from("institutions").delete().eq("slug", "neptino-test-school"))
+const { id: institution_id } = must(await admin.from("institutions").insert({
+  name: "Test School", slug: "neptino-test-school", institution_type: "other", created_by: teacherId,
+}).select("id").single())
+must(await admin.from("institution_memberships").insert(["teacher", "student", "classmate"].map((key) => ({
+  institution_id, user_id: signedIn[key].id, role: key === "teacher" ? "owner" : "student", joined_at: new Date().toISOString(),
+}))))
 const { id: courseId } = must(await admin.from("courses").insert({
   ...course,
   teacher_id: teacherId,
+  institution_id,
   generation_settings: { ...course.generation_settings, teacher_id: teacherId },
   visibility_settings: { visible: true, enrollment: true, approval: false },
 }).select("id").single())

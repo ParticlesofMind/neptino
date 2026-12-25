@@ -6,6 +6,7 @@
  * Slide speaker notes are left out too, since they are written for the teacher.
  */
 
+import { readDataset } from "@/lib/student-work/dataset"
 import type { CardType } from "@/components/coursebuilder/create/types"
 
 type CardContent = Record<string, unknown>
@@ -209,8 +210,13 @@ function describeContent(cardType: CardType, content: CardContent): string {
         readText(content, "source") ? `Source: ${readText(content, "source")}` : "",
       ])
     case "table":
-    case "dataset":
       return joinParts([describeTable(content), readText(content, "caption")])
+    case "dataset": {
+      const { fields, rows } = readDataset(content)
+      return joinParts([readText(content, "description"), describeTable({ columns: fields, rows })])
+    }
+    case "legend":
+      return joinParts(readRecords(content.items).map((item) => joinParts([readText(item, "label"), readText(item, "description")], ": ")))
     case "map":
       return joinParts([readText(content, "caption"), describePlaces(readRecords(content.points))])
     case "village-3d":

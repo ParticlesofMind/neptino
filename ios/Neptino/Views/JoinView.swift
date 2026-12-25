@@ -51,7 +51,7 @@ struct JoinView: View {
             if !DataScannerViewController.isSupported { Spacer() }
         }
         .padding(20)
-        .onChange(of: link) { if let id = Site.courseToJoin(in: link) { course = id } }
+        .onChange(of: link) { _, link in if let id = Site.courseToJoin(in: link) { course = id } }
     }
 
     private func confirm(_ found: JoinCourse) -> some View {
