@@ -5,7 +5,7 @@ import type { Map as MapLibre, Marker, StyleSpecification } from "maplibre-gl"
 import "maplibre-gl/dist/maplibre-gl.css"
 import { readNumber, readString } from "@/lib/student-work/card-content"
 import { readShapes, shapeBounds } from "@/lib/student-work/geo-shapes"
-import { records, Stepper, type ViewerProps } from "./parts"
+import { NAME_CLASS, records, Stepper, type ViewerProps } from "./parts"
 
 const STYLES: Record<string, string> = {
   Dark: "https://tiles.openfreemap.org/styles/dark",
@@ -141,7 +141,7 @@ export default function PlaceMap({ content }: ViewerProps) {
               {place?.image && <img src={place.image} alt={place.alt || place.label} className="aspect-[3/2] w-full object-cover" />}
               <div className="px-4 pt-5 @2xl:px-6">
                 {place?.date && <p className="font-sans text-[15px] text-primary">{place.date}</p>}
-                <p className="text-2xl font-semibold leading-tight">{place ? place.label : `${places.length} ${places.length === 1 ? "place" : "places"}`}</p>
+                <p className={NAME_CLASS}>{place ? place.label : `${places.length} ${places.length === 1 ? "place" : "places"}`}</p>
                 {!place && <p className="mt-2 text-base leading-relaxed text-muted-foreground">{places.map(({ label }) => label).filter(Boolean).join(", ")}</p>}
                 {place?.description && <p className="mt-2.5 text-[17px] leading-relaxed text-muted-foreground">{place.description}</p>}
               </div>

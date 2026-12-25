@@ -1192,8 +1192,8 @@
             "cardId": "lib-village-3d",
             "taskId": "620b2e04-cac8-8e2c-da7e-cb84119b0c6d-t0-o1-k0",
             "content": {
-             "title": "Now walk in",
-             "prompt": "A playhouse like the Globe, rebuilt from drawings, contracts and digs. Turn it, stand in the yard, climb to the galleries. Find the place you would hide, and the place you would want to be seen.",
+             "title": "The playhouse",
+             "prompt": "A playhouse like the Globe, rebuilt from drawings, contracts and digs. Find the place you would hide, and the place you would want to be seen.",
              "scene": "playhouse",
              "stops": [
               {

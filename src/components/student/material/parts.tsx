@@ -8,6 +8,8 @@ import { readString } from "@/lib/student-work/card-content"
 export type Content = Record<string, unknown>
 export interface ViewerProps { content: Content }
 
+/** The name of one thing inside a card, such as a place, a detail or a stop: always smaller than the card's own title. */
+export const NAME_CLASS = "text-xl font-semibold leading-snug [overflow-wrap:anywhere] pages:text-[1.0625rem]!"
 export const NOTE_CLASS = "text-[15px] leading-relaxed text-muted-foreground [overflow-wrap:anywhere]"
 export const TEXT_CLASS = "whitespace-pre-wrap text-[17px] leading-relaxed [overflow-wrap:anywhere]"
 
