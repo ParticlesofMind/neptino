@@ -1,8 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { ExternalLink } from "lucide-react"
 import { DndContext, DragOverlay, MeasuringStrategy } from "@dnd-kit/core"
-import type { CourseCreatedData } from "@/components/coursebuilder/builder-types"
 import { CanvasVirtualizer } from "@/components/coursebuilder/create/canvas/CanvasVirtualizer"
 import { PhonePageView } from "@/components/coursebuilder/create/phone/page-view"
 import { PageNavStrip } from "@/components/coursebuilder/create/canvas/CanvasPageNavStrip"
@@ -12,8 +12,10 @@ import { useIsMobile } from "@/components/coursebuilder/create/hooks/useIsMobile
 import { useCourseSessionLoader } from "@/components/coursebuilder/create/hooks/useCourseSessionLoader"
 import { useCourseStore } from "@/components/coursebuilder/create/store/courseStore"
 import { useSteadyLoading } from "@/components/coursebuilder"
+import type { CourseCreatedData } from "@/components/coursebuilder/builder-types"
+import { Segmented } from "@/components/ui/segmented"
 
-export function PreviewView({ courseId }: { courseId: string | null; courseData?: CourseCreatedData | null }) {
+function PagesPreview({ courseId }: { courseId: string | null }) {
   const [atlasWidth, setAtlasWidth] = useState(520)
   const atlasWidthRef = useRef(atlasWidth)
   const isMobile = useIsMobile()
@@ -129,5 +131,35 @@ export function PreviewView({ courseId }: { courseId: string | null; courseData?
 
       <DragOverlay dropAnimation={null} />
     </DndContext>
+  )
+}
+
+type Look = "computer" | "phone" | "pages"
+const LOOKS = [{ value: "computer", label: "Computer" }, { value: "phone", label: "Phone" }, { value: "pages", label: "Pages" }] as const
+/** On a phone the lesson already has a phone's width. */
+const PHONE_LOOKS = [{ value: "computer", label: "Lesson" }, { value: "pages", label: "Pages" }] as const
+
+/** The course as students get it, or its pages as they were laid out. */
+export function PreviewView({ courseId }: { courseId: string | null; courseData?: CourseCreatedData | null }) {
+  const [look, setLook] = useState<Look>("computer")
+  const isMobile = useIsMobile()
+  if (!courseId) return <PagesPreview courseId={courseId} />
+  const lesson = `/student/courses/${courseId}`
+  const shown = isMobile && look === "phone" ? "computer" : look
+
+  return (
+    <div className="flex h-full min-w-0 flex-1 flex-col">
+      <div className="flex items-center justify-between gap-3 border-b border-border bg-background px-4 py-2">
+        <Segmented label="Show" value={shown} options={isMobile ? PHONE_LOOKS : LOOKS} onChange={setLook} className="w-full max-w-xs" />
+        <a href={lesson} target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 font-sans text-sm font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+          <ExternalLink aria-hidden className="h-4 w-4" /> <span className="max-sm:sr-only">Open on its own</span>
+        </a>
+      </div>
+      {shown === "pages" ? <PagesPreview courseId={courseId} /> : (
+        <div className={shown === "phone" ? "flex min-h-0 flex-1 justify-center bg-surface p-6" : "flex min-h-0 flex-1"}>
+          <iframe src={lesson} title="The course as students see it" className={shown === "phone" ? "h-full max-h-[844px] w-[390px] rounded-[2rem] border border-border bg-background shadow-lg" : "h-full w-full bg-background"} />
+        </div>
+      )}
+    </div>
   )
 }

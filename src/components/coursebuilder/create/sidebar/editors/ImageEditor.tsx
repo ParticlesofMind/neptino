@@ -1,230 +1,102 @@
 "use client"
 
-import { useState, useCallback, useRef, useEffect } from "react"
-import Cropper from "react-easy-crop"
-import type { Area, Point } from "react-easy-crop"
-import { ImageIcon, X, Check } from "lucide-react"
-import {
-  ImageEditorSidebar,
-  type FitMode,
-  type Preset,
-} from "./image-editor-sidebar"
-import { ImageSpots } from "./image-spots"
+import { useState } from "react"
+import Cropper, { type Area } from "react-easy-crop"
+import { Crop, Upload } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { readString } from "@/lib/student-work/card-content"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { EditorPreviewFrame } from "./editor-preview-frame"
-import { MAKE_BLUE_BUTTON } from "../make-theme"
+import { cropPicture, readPicture } from "./image-file"
+import { ImageSpots } from "./image-spots"
+import { StudentPreview } from "./student-preview"
+import { StudioDropZone, StudioInput, StudioOptionsPanel, StudioSection, StudioTextarea, StudioUrlInput } from "./studio-primitives"
+import type { EditorProps } from "./types"
 
-interface ImageEditorProps {
-  content: Record<string, unknown>
-  onChange: (key: string, value: unknown) => void
-}
+/** A picture, with spots to tap and the words around it. */
+export function ImageEditor({ content, onChange }: EditorProps) {
+  const [cropping, setCropping] = useState(false)
+  const [uncropped, setUncropped] = useState<{ url: string; hotspots: unknown; cropped: string } | null>(null)
+  const [error, setError] = useState("")
+  const url = readString(content.url)
+  const hasSpots = Array.isArray(content.hotspots) && content.hotspots.length > 0
+  const setText = (key: string) => (event: { target: { value: string } }) => onChange(key, event.target.value)
 
-function buildFilter(b: number, c: number, s: number, h: number, bl: number, preset: Preset): string {
-  if (preset === "grayscale") return "grayscale(100%)"
-  if (preset === "sepia")     return "sepia(90%)"
-  if (preset === "invert")    return "invert(100%)"
-  const parts = [`brightness(${b}%)`, `contrast(${c}%)`, `saturate(${s}%)`]
-  if (h  !== 0)  parts.push(`hue-rotate(${h}deg)`)
-  if (bl > 0)    parts.push(`blur(${bl}px)`)
-  return parts.join(" ")
-}
+  function setPicture(next: string) {
+    if (next === url) return
+    setError("")
+    onChange("url", next)
+  }
 
-function buildTransform(flipH: boolean, flipV: boolean, rotation: number): string {
-  const parts: string[] = []
-  if (flipH)     parts.push("scaleX(-1)")
-  if (flipV)     parts.push("scaleY(-1)")
-  if (rotation)  parts.push(`rotate(${rotation}deg)`)
-  return parts.length ? parts.join(" ") : "none"
-}
-
-async function makeCroppedDataUrl(src: string, px: Area): Promise<string> {
-  const img = new Image()
-  img.crossOrigin = "anonymous"
-  img.src = src
-  await new Promise<void>((res, rej) => { img.onload = () => res(); img.onerror = () => rej() })
-  const canvas = document.createElement("canvas")
-  canvas.width  = px.width
-  canvas.height = px.height
-  canvas.getContext("2d")!.drawImage(img, px.x, px.y, px.width, px.height, 0, 0, px.width, px.height)
-  return canvas.toDataURL("image/jpeg", 0.94)
-}
-
-export function ImageEditor({ content, onChange }: ImageEditorProps) {
-  const [sourceTab,       setSourceTab]       = useState<"url" | "upload">("url")
-  const [cropMode,        setCropMode]        = useState(false)
-  const [crop,            setCrop]            = useState<Point>({ x: 0, y: 0 })
-  const [zoom,            setZoom]            = useState(1)
-  const [cropPixels,      setCropPixels]      = useState<Area | null>(null)
-  const [applying,        setApplying]        = useState(false)
-  const urlDraftRef = useRef<string>("")
-  const [urlDraft, setUrlDraft] = useState((content.url as string) || "")
-
-  const url         = (content.url         as string)  || ""
-  const title       = (content.title       as string)  || ""
-  const alt         = (content.alt         as string)  || ""
-  const caption     = (content.caption     as string)  || ""
-  const attribution = (content.attribution as string)  || ""
-  const fitMode     = ((content.fitMode    as FitMode) || "contain")
-  const flipH       = (content.flipH       as boolean) || false
-  const flipV       = (content.flipV       as boolean) || false
-  const rotation    = (content.rotation    as number)  || 0
-  const brightness  = (content.brightness  as number)  ?? 100
-  const contrast    = (content.contrast    as number)  ?? 100
-  const saturate    = (content.saturate    as number)  ?? 100
-  const hue         = (content.hue         as number)  ?? 0
-  const blur        = (content.blur        as number)  ?? 0
-  const opacity     = (content.opacity     as number)  ?? 100
-  const preset      = ((content.preset     as Preset)  || "none")
-
-  const handleFileDrop = (files: FileList) => {
+  async function open(files: FileList) {
     const file = files[0]
-    if (!file?.type.startsWith("image/")) return
-    const reader = new FileReader()
-    reader.onload = (ev) => onChange("url", ev.target?.result as string)
-    reader.readAsDataURL(file)
-  }
-
-  useEffect(() => {
-    setUrlDraft(url)
-    urlDraftRef.current = url
-  }, [url])
-
-  const commitUrlDraft = useCallback(() => {
-    if (urlDraftRef.current !== url) onChange("url", urlDraftRef.current)
-  }, [url, onChange])
-
-  const handleApplyCrop = async () => {
-    if (!cropPixels || !url) return
-    setApplying(true)
+    if (!file) return
     try {
-      const cropped = await makeCroppedDataUrl(url, cropPixels)
-      onChange("url", cropped)
-      setCropMode(false)
-    } catch { /* swallow */ } finally { setApplying(false) }
+      setPicture(await readPicture(file))
+    } catch {
+      setError("That file could not be opened. Choose a PNG, JPG, WebP or GIF picture.")
+    }
   }
 
-  const rotate90   = () => onChange("rotation", (rotation + 90) % 360)
-  const resetAdj   = () => { onChange("brightness", 100); onChange("contrast", 100); onChange("saturate", 100); onChange("hue", 0); onChange("blur", 0); onChange("opacity", 100) }
-
-  const imgStyle: React.CSSProperties = {
-    width: "100%", height: "100%",
-    objectFit: fitMode,
-    filter:    buildFilter(brightness, contrast, saturate, hue, blur, preset),
-    transform: buildTransform(flipH, flipV, rotation),
-    opacity:   opacity / 100,
+  async function crop(area: Area) {
+    try {
+      const cropped = await cropPicture(url, area)
+      setUncropped({ url, hotspots: content.hotspots, cropped })
+      setPicture(cropped)
+      // Spots are measured on the whole picture, so they would point at the wrong places.
+      if (hasSpots) onChange("hotspots", [])
+    } catch {
+      setError("The website this picture comes from doesn't allow cropping. Save the picture and choose it from your device.")
+    }
+    setCropping(false)
   }
 
   return (
     <EditorSplitLayout
-      sidebarWidthClassName="md:w-[30rem] md:flex-none xl:w-[32rem]"
-      previewClassName="bg-surface"
       sidebar={(
-        <ImageEditorSidebar
-          sourceTab={sourceTab}
-          urlDraft={urlDraft}
-          url={url}
-          alt={alt}
-          caption={caption}
-          attribution={attribution}
-          fitMode={fitMode}
-          flipH={flipH}
-          flipV={flipV}
-          preset={preset}
-          brightness={brightness}
-          contrast={contrast}
-          saturate={saturate}
-          hue={hue}
-          blur={blur}
-          opacity={opacity}
-          cropMode={cropMode}
-          spots={url && <ImageSpots url={url} value={content.hotspots} onChange={(spots) => onChange("hotspots", spots)} />}
-          onSourceTabChange={setSourceTab}
-          onUrlDraftChange={(value) => {
-            setUrlDraft(value)
-            urlDraftRef.current = value
-          }}
-          onCommitUrl={commitUrlDraft}
-          onUploadChange={handleFileDrop}
-          onValueChange={onChange}
-          onRotate={rotate90}
-          onResetAdjustments={resetAdj}
-          onStartCrop={() => {
-            setCropMode(true)
-            setCrop({ x: 0, y: 0 })
-            setZoom(1)
-          }}
-        />
+        <StudioOptionsPanel>
+          <StudioSection label="Picture">
+            <StudioDropZone icon={<Upload aria-hidden size={20} />} label="Choose a picture" hint="PNG, JPG, WebP or GIF" accept="image/*" onDrop={(files) => void open(files)} />
+            <StudioUrlInput label="Or its web address" value={url.startsWith("data:") ? "" : url} placeholder="https://" onCommit={(next) => { if (next || !url.startsWith("data:")) setPicture(next) }} />
+            {url && !cropping && <Button variant="outline" onClick={() => setCropping(true)}><Crop aria-hidden className="h-4 w-4" /> Crop</Button>}
+            {uncropped?.cropped === url && (
+              <Button variant="outline" onClick={() => { setPicture(uncropped.url); onChange("hotspots", uncropped.hotspots); setUncropped(null) }}>Undo crop</Button>
+            )}
+            {error && <p role="alert" className="font-sans text-sm text-destructive">{error}</p>}
+          </StudioSection>
+          {url && <ImageSpots url={url} value={content.hotspots} onChange={(spots) => onChange("hotspots", spots)} />}
+          <StudioSection label="Words around it" noBorder>
+            <StudioInput label="What it shows" hint="Read out to students who can't see it." value={readString(content.alt)} onChange={setText("alt")} />
+            <StudioTextarea label="Caption" rows={2} value={readString(content.caption)} onChange={setText("caption")} />
+            <StudioInput label="Credit" placeholder="Who made it, and its licence" value={readString(content.attribution)} onChange={setText("attribution")} />
+          </StudioSection>
+        </StudioOptionsPanel>
       )}
-      preview={(
-        <div className="relative min-h-0 h-full overflow-hidden">
-          {url ? (
-            cropMode ? (
-              <>
-                <Cropper
-                  image={url}
-                  crop={crop}
-                  zoom={zoom}
-                  aspect={undefined}
-                  onCropChange={setCrop}
-                  onZoomChange={setZoom}
-                  onCropComplete={(_, px) => setCropPixels(px)}
-                  style={{ containerStyle: { position: "absolute", inset: 0 } }}
-                />
-                <div className="absolute bottom-2.5 right-2.5 z-20 flex gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setCropMode(false)}
-                    className="flex h-9 items-center gap-1 rounded-md border border-neutral-200 bg-white px-3.5 py-2 text-[13px] font-semibold text-neutral-700 transition-colors hover:bg-neutral-50 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
-                  >
-                    <X size={10} /> Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleApplyCrop}
-                    disabled={applying}
-                    className={`flex h-9 items-center gap-1 rounded-md border px-3.5 py-2 text-[13px] font-semibold transition-colors focus:outline-none focus:ring-[3px] focus:ring-primary/15 ${MAKE_BLUE_BUTTON} disabled:opacity-60`}
-                  >
-                    <Check size={10} /> Apply
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="flex h-full items-center justify-center p-4 md:p-6">
-                <EditorPreviewFrame
-                  cardType="image"
-                  title={title}
-                  onTitleChange={(next) => onChange("title", next)}
-                  className="h-full w-full"
-                  bodyClassName="relative h-[calc(100%-4.5rem)] min-h-[20rem] overflow-hidden bg-[repeating-conic-gradient(#f0f0f0_0%_25%,transparent_0%_50%)] bg-[length:12px_12px]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={url}
-                    alt={alt || "Preview"}
-                    style={imgStyle}
-                  />
-                </EditorPreviewFrame>
-              </div>
-            )
-          ) : (
-            <div className="flex h-full items-center justify-center px-4 md:px-6">
-              <EditorPreviewFrame
-                cardType="image"
-                title={title}
-                onTitleChange={(next) => onChange("title", next)}
-                className="w-full max-w-md"
-                bodyClassName="flex flex-col items-center gap-3 bg-white/75 px-8 py-12 text-center"
-              >
-                <ImageIcon size={28} className="text-neutral-300" />
-                <p className="text-[13px] font-medium text-neutral-700">No image loaded</p>
-                <p className="text-[13px] leading-relaxed text-muted-foreground">
-                  Add a remote image URL or upload a file from the source panel.
-                </p>
-              </EditorPreviewFrame>
-            </div>
-          )}
-        </div>
-      )}
+      preview={cropping
+        ? <CropStep url={url} losesSpots={hasSpots} onCancel={() => setCropping(false)} onCrop={crop} />
+        : <StudentPreview cardType="image" content={content} onTitleChange={(title) => onChange("title", title)} />}
     />
+  )
+}
+
+function CropStep({ url, losesSpots, onCancel, onCrop }: { url: string; losesSpots: boolean; onCancel: () => void; onCrop: (area: Area) => Promise<void> }) {
+  const [at, setAt] = useState({ x: 0, y: 0 })
+  const [zoom, setZoom] = useState(1)
+  const [area, setArea] = useState<Area | null>(null)
+  const [saving, setSaving] = useState(false)
+  return (
+    <div className="flex h-full min-h-96 flex-col">
+      <div className="relative min-h-0 flex-1">
+        <Cropper image={url} crop={at} zoom={zoom} onCropChange={setAt} onZoomChange={setZoom} onCropComplete={(_, pixels) => setArea(pixels)} />
+      </div>
+      <div className="flex flex-wrap items-center gap-3 border-t border-border bg-background p-4">
+        <label className="flex min-h-11 flex-1 items-center gap-3 font-sans text-sm font-medium">
+          Zoom
+          <input type="range" min={1} max={3} step={0.05} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="h-11 min-w-32 flex-1 accent-primary" />
+        </label>
+        <Button variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button disabled={!area || saving} onClick={() => { if (area) { setSaving(true); void onCrop(area) } }}>Crop</Button>
+        {losesSpots && <p className="w-full font-sans text-sm text-muted-foreground">Cropping removes the spots, because they would no longer be in the right place.</p>}
+      </div>
+    </div>
   )
 }

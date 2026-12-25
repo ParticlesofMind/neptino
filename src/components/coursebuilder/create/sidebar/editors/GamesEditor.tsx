@@ -12,7 +12,7 @@ import {
   StudioToggle,
 } from "./studio-primitives"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import { MAKE_BLUE_BADGE, MAKE_BLUE_INPUT_FOCUS } from "../make-theme"
 
 interface GamesEditorProps {
@@ -250,7 +250,7 @@ export function GamesEditor({ cardType = "games", content, onChange }: GamesEdit
           </div>
         </div>
       )}
-      preview={<GenericEditorPreview cardType={cardType} content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType={cardType} content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

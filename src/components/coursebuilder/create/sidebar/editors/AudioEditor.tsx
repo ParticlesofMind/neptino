@@ -1,348 +1,89 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
-import WaveSurfer from "wavesurfer.js"
-import { Upload } from "lucide-react"
-import {
-  StudioSection,
-  StudioUrlInput,
-  StudioDropZone,
-  StudioPillGroup,
-  StudioSegment,
-} from "./studio-primitives"
+import { useRef, useState } from "react"
+import { Sparkles } from "lucide-react"
+import { readRecords } from "@/components/lesson-cards/model"
+import { Button } from "@/components/ui/button"
+import { formatTimestampLabel, normalizeTranscriptSegments, serializeTranscriptSegments, type TranscriptSegment } from "@/lib/audio-transcript"
+import { readNumber, readString } from "@/lib/student-work/card-content"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { AudioTranscriptPanel } from "./audio-transcript-panel"
-import { AudioChaptersPanel } from "./audio-chapters-panel"
-import { AudioWaveformPreview } from "./audio-waveform-preview"
-import { formatSeconds, parseChapters, toSeconds, type Chapter } from "./audio-editor-shared"
-import { MAKE_BLUE_AXIS_HEX, MAKE_BLUE_TEXT_HEX } from "../make-theme"
-import {
-  findActiveTranscriptSegmentIndex,
-  normalizeTranscriptSegments,
-  serializeTranscriptSegments,
-  type TranscriptSegment,
-} from "@/lib/audio-transcript"
+import { ItemList } from "./item-list"
+import { StudentPreview } from "./student-preview"
+import { StudioInput, StudioNumberInput, StudioOptionsPanel, StudioSection, StudioTextarea, StudioUrlInput } from "./studio-primitives"
+import type { EditorProps } from "./types"
 
-interface AudioEditorProps {
-  content: Record<string, unknown>
-  onChange: (key: string, value: unknown) => void
+type Line = Record<string, unknown>
+
+/** Lines still being written are kept, so this doesn't tidy the stored list. */
+const readLines = (content: Record<string, unknown>): Line[] =>
+  Array.isArray(content.transcriptSegments) ? readRecords(content.transcriptSegments) : normalizeTranscriptSegments(null, content.transcript).map((line) => ({ ...line }))
+
+/** Works out a transcript with Neptino's own speech recognition. */
+async function transcribe(audioUrl: string): Promise<TranscriptSegment[]> {
+  const reply = await fetch("/api/transcribe-audio", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ audioUrl }) })
+  const { error, segments } = (await reply.json().catch(() => ({}))) as { error?: string; segments?: unknown }
+  const lines = normalizeTranscriptSegments(segments)
+  if (!reply.ok || lines.length === 0) throw new Error(error || "No words were found in this recording.")
+  return lines
 }
 
-const SPEED_OPTIONS = [
-  { value: "0.5x", label: "0.5×" },
-  { value: "0.75x", label: "0.75×" },
-  { value: "1x", label: "1×" },
-  { value: "1.25x", label: "1.25×" },
-  { value: "1.5x", label: "1.5×" },
-  { value: "2x", label: "2×" },
-] as const
+/** A recording, and its words timed to light up as they are spoken. */
+export function AudioEditor({ content, onChange }: EditorProps) {
+  const preview = useRef<HTMLDivElement>(null)
+  const [state, setState] = useState<"idle" | "writing">("idle")
+  const [error, setError] = useState("")
+  const [replaced, setReplaced] = useState<Line[] | null>(null)
+  const url = readString(content.url)
+  const lines = readLines(content)
 
-function getAudioSourceErrorMessage(url: string): string {
-  if (/youtube\.com|youtu\.be/i.test(url)) {
-    return "YouTube links are not supported in the audio card. Use the video card for YouTube URLs, or provide a direct MP3, WAV, or OGG file URL here."
-  }
-  if (/vimeo\.com/i.test(url)) {
-    return "Vimeo links are not supported in the audio card. Use the video card for Vimeo URLs, or provide a direct MP3, WAV, or OGG file URL here."
-  }
-  return "This audio URL could not be loaded. Check that it points directly to an MP3, WAV, or OGG file with browser access."
-}
+  const now = () => Math.round((preview.current?.querySelector("audio")?.currentTime ?? 0) * 10) / 10
 
-function isAbortError(error: unknown): boolean {
-  return (
-    (error instanceof DOMException && error.name === "AbortError")
-    || (error instanceof Error && error.name === "AbortError")
-  )
-}
-
-export function AudioEditor({ content, onChange }: AudioEditorProps) {
-  const [sourceTab, setSourceTab] = useState<"url" | "upload">("url")
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [audioError, setAudioError] = useState<string | null>(null)
-  const [isGeneratingTranscript, setIsGeneratingTranscript] = useState(false)
-  const [transcriptError, setTranscriptError] = useState<string | null>(null)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const waveformRef = useRef<HTMLDivElement | null>(null)
-  const waveSurferRef = useRef<WaveSurfer | null>(null)
-  const latestUrlRef = useRef("")
-
-  const url = typeof content.url === "string" ? content.url : ""
-  const title = typeof content.title === "string" ? content.title : ""
-  const playback = typeof content.playback === "string" ? content.playback : "1x"
-  const chapters = parseChapters(content.chapters)
-  const transcriptSegments = useMemo(
-    () => normalizeTranscriptSegments(content.transcriptSegments, content.transcript),
-    [content.transcript, content.transcriptSegments],
-  )
-  const playbackRate = useMemo(() => Number(playback.replace("x", "")) || 1, [playback])
-  const activeTranscriptSegmentIndex = useMemo(
-    () => findActiveTranscriptSegmentIndex(transcriptSegments, currentTime),
-    [currentTime, transcriptSegments],
-  )
-
-  useEffect(() => {
-    latestUrlRef.current = url
-  }, [url])
-
-  useEffect(() => {
-    if (!waveformRef.current || !audioRef.current) return
-    const audioElement = audioRef.current
-    const ws = WaveSurfer.create({
-      container: waveformRef.current,
-      media: audioElement,
-      waveColor: "#334155",
-      progressColor: MAKE_BLUE_TEXT_HEX,
-      cursorColor: MAKE_BLUE_AXIS_HEX,
-      barWidth: 2,
-      barGap: 1,
-      barRadius: 2,
-      height: 96,
-      normalize: true,
-      autoScroll: true,
-    })
-    ws.on("ready", () => {
-      setAudioError(null)
-      setDuration(ws.getDuration())
-      ws.setPlaybackRate(playbackRate)
-    })
-    ws.on("timeupdate", (t) => setCurrentTime(t))
-    ws.on("play", () => setIsPlaying(true))
-    ws.on("pause", () => setIsPlaying(false))
-    ws.on("finish", () => setIsPlaying(false))
-    ws.on("error", () => setAudioError(getAudioSourceErrorMessage(latestUrlRef.current)))
-    waveSurferRef.current = ws
-    return () => {
-      waveSurferRef.current = null
-      try {
-        ws.unAll()
-        audioElement.pause()
-        audioElement.removeAttribute("src")
-        audioElement.load()
-        ws.destroy()
-      } catch (error) {
-        if (!isAbortError(error)) {
-          console.error("[AudioEditor] Failed to clean up audio waveform", error)
-        }
-      }
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  useEffect(() => {
-    setAudioError(null)
-    setCurrentTime(0)
-    setDuration(0)
-  }, [url])
-
-  useEffect(() => {
-    setTranscriptError(null)
-    setAudioError(null)
-  }, [url])
-
-  useEffect(() => {
-    waveSurferRef.current?.setPlaybackRate(playbackRate)
-    if (audioRef.current) {
-      audioRef.current.playbackRate = playbackRate
-    }
-  }, [playbackRate])
-
-  const togglePlay = () => { void waveSurferRef.current?.playPause() }
-
-  const handleAudioError = () => {
-    setAudioError(getAudioSourceErrorMessage(url))
-    setIsPlaying(false)
+  function save(next: Line[]) {
+    const timed = next.map((line) => ({ start: readNumber(line.start, 0), text: readString(line.text) }))
+    onChange("transcriptSegments", next)
+    onChange("transcript", serializeTranscriptSegments(timed.filter(({ text }) => text.trim()).map((line) => ({ ...line, id: "", end: 0 }))))
   }
 
-  const handleLoadedMetadata = () => {
-    const nextDuration = audioRef.current?.duration
-    if (typeof nextDuration === "number" && Number.isFinite(nextDuration)) {
-      setDuration(nextDuration)
-    }
-    setAudioError(null)
-  }
-
-  const syncTranscript = (nextSegments: TranscriptSegment[]) => {
-    onChange("transcriptSegments", nextSegments)
-    onChange("transcript", serializeTranscriptSegments(nextSegments))
-  }
-
-  const seekToSecond = (targetSeconds: number) => {
-    const ws = waveSurferRef.current
-    if (!ws) return
-    const mediaDuration = duration > 0 ? duration : ws.getDuration()
-    if (mediaDuration <= 0) return
-    const target = Math.min(Math.max(0, targetSeconds), mediaDuration)
-    ws.seekTo(target / mediaDuration)
-    setCurrentTime(target)
-  }
-
-  const seekToChapter = (timecode: string) => { seekToSecond(toSeconds(timecode)) }
-
-  const addChapter = () => {
-    const t = duration > 0 ? formatSeconds(currentTime) : "0:00"
-    onChange("chapters", [...chapters, { time: t, title: `Chapter ${chapters.length + 1}` }])
-  }
-
-  const removeChapter = (i: number) => {
-    onChange("chapters", chapters.filter((_, idx) => idx !== i))
-  }
-
-  const updateChapter = (i: number, field: keyof Chapter, value: string) => {
-    onChange("chapters", chapters.map((c, idx) => (idx === i ? { ...c, [field]: value } : c)))
-  }
-
-  const moveChapter = (i: number, dir: -1 | 1) => {
-    const next = [...chapters]
-    const j = i + dir
-    if (j < 0 || j >= next.length) return
-    ;[next[i], next[j]] = [next[j], next[i]]
-    onChange("chapters", next)
-  }
-
-  const addTranscriptSegmentAtPlayhead = () => {
-    const nextSegments = [...transcriptSegments, {
-      id: `segment-manual-${Date.now()}`,
-      start: Math.max(0, currentTime),
-      end: Math.max(currentTime + 5, currentTime),
-      text: "",
-    }].sort((left, right) => left.start - right.start)
-    syncTranscript(nextSegments)
-  }
-
-  const updateTranscriptSegmentText = (index: number, text: string) => {
-    syncTranscript(transcriptSegments.map((segment, segmentIndex) => (
-      segmentIndex === index ? { ...segment, text } : segment
-    )))
-  }
-
-  const removeTranscriptSegment = (index: number) => {
-    syncTranscript(transcriptSegments.filter((_, segmentIndex) => segmentIndex !== index))
-  }
-
-  const generateTranscript = async () => {
-    if (!url.trim() || isGeneratingTranscript) return
-
-    setIsGeneratingTranscript(true)
-    setTranscriptError(null)
-
+  async function write() {
+    setState("writing")
+    setError("")
     try {
-      const response = await fetch("/api/transcribe-audio", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ audioUrl: url.trim() }),
-      })
-
-      const payload = (await response.json().catch(() => ({}))) as {
-        error?: string
-        segments?: TranscriptSegment[]
-      }
-
-      if (!response.ok) {
-        throw new Error(payload.error || "Transcript generation failed.")
-      }
-
-      const nextSegments = normalizeTranscriptSegments(payload.segments)
-      if (nextSegments.length === 0) {
-        throw new Error("No transcript was returned for this audio source.")
-      }
-
-      syncTranscript(nextSegments)
-    } catch (error) {
-      setTranscriptError(error instanceof Error ? error.message : "Transcript generation failed.")
-    } finally {
-      setIsGeneratingTranscript(false)
+      const found = await transcribe(url.trim())
+      setReplaced(lines)
+      save(found.map((line) => ({ ...line })))
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The words could not be written down.")
     }
+    setState("idle")
   }
 
   return (
     <EditorSplitLayout
-      previewClassName="bg-white"
-      previewContentClassName="overflow-hidden"
       sidebar={(
-        <>
-          <StudioSection className="pt-4">
-            <StudioSegment
-              options={[
-                { value: "url", label: "URL" },
-                { value: "upload", label: "Upload" },
-              ]}
-              value={sourceTab}
-              onChange={setSourceTab}
-            />
-            {sourceTab === "url" ? (
-              <StudioUrlInput
-                value={url}
-                placeholder="https://example.com/audio.mp3"
-                hint="Direct audio files only. Use the video card for YouTube or Vimeo links."
-                onCommit={(u) => onChange("url", u)}
-              />
-            ) : (
-              <StudioDropZone
-                icon={<Upload size={22} />}
-                label="Drop an MP3, WAV, or OGG file"
-                hint="Upload to Supabase storage — coming soon"
-                onDrop={() => {}}
-                accept="audio/*"
-              />
-            )}
+        <StudioOptionsPanel>
+          <StudioSection label="Recording" description="The address of an MP3, WAV or OGG file. For YouTube, use a video card.">
+            <StudioUrlInput value={url} placeholder="https://" onCommit={(next) => onChange("url", next)} />
           </StudioSection>
-
-          <StudioSection label="Playback speed">
-            <StudioPillGroup
-              options={SPEED_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-              value={playback}
-              onChange={(v) => onChange("playback", v)}
-            />
+          <StudioSection label="Words" description="Each line lights up when it is spoken. Students can tap a line to hear it again." noBorder>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" disabled={!url.trim() || state === "writing"} onClick={() => void write()}><Sparkles aria-hidden className="h-4 w-4" /> {state === "writing" ? "Listening…" : "Write them with AI"}</Button>
+              {replaced && <Button variant="outline" onClick={() => { save(replaced); setReplaced(null) }}>Undo</Button>}
+            </div>
+            {error && <p role="alert" className="font-sans text-sm text-destructive">{error}</p>}
+            <ItemList noun="line" items={lines} create={() => ({ id: crypto.randomUUID(), start: now(), text: "" })} onChange={save} empty="Play the recording, then add each line when you hear it start.">
+              {(line, update) => (
+                <>
+                  <StudioTextarea label="Words" rows={2} value={readString(line.text)} onChange={(event) => update({ text: event.target.value })} />
+                  <StudioInput label="Who speaks" value={readString(line.speaker)} onChange={(event) => update({ speaker: event.target.value })} />
+                  <StudioNumberInput label={`Starts at ${formatTimestampLabel(readNumber(line.start, 0))}`} unit="seconds" min={0} step={0.1} value={readNumber(line.start, 0)} onChange={(start) => update({ start })} />
+                  <Button variant="outline" onClick={() => update({ start: now() })}>Starts where the recording is now</Button>
+                </>
+              )}
+            </ItemList>
           </StudioSection>
-
-          <AudioChaptersPanel
-            chapters={chapters}
-            currentTime={currentTime}
-            duration={duration}
-            onAdd={addChapter}
-            onMove={moveChapter}
-            onRemove={removeChapter}
-            onSeek={seekToChapter}
-            onUpdate={updateChapter}
-          />
-
-          <AudioTranscriptPanel
-            segments={transcriptSegments}
-            activeSegmentIndex={activeTranscriptSegmentIndex}
-            canGenerate={url.trim().length > 0}
-            isGenerating={isGeneratingTranscript}
-            error={transcriptError}
-            onGenerate={generateTranscript}
-            onAddAtPlayhead={addTranscriptSegmentAtPlayhead}
-            onSeek={seekToSecond}
-            onChangeText={updateTranscriptSegmentText}
-            onRemove={removeTranscriptSegment}
-          />
-        </>
+        </StudioOptionsPanel>
       )}
-      preview={(
-        <div className="flex h-full min-h-0 flex-col justify-center px-6 py-6 md:px-8">
-          <AudioWaveformPreview
-            title={title}
-            url={url}
-            currentTime={currentTime}
-            duration={duration}
-            isPlaying={isPlaying}
-            audioError={audioError}
-            chapters={chapters}
-            activeSegment={activeTranscriptSegmentIndex >= 0 ? transcriptSegments[activeTranscriptSegmentIndex] : null}
-            audioRef={audioRef}
-            waveformRef={waveformRef}
-            onSeekToChapter={seekToChapter}
-            onSeekToSecond={seekToSecond}
-            onTitleChange={(next) => onChange("title", next)}
-            onTogglePlay={togglePlay}
-            onLoadedMetadata={handleLoadedMetadata}
-            onAudioError={handleAudioError}
-          />
-        </div>
-      )}
+      preview={<div ref={preview} className="h-full"><StudentPreview cardType="audio" content={content} onTitleChange={(title) => onChange("title", title)} /></div>}
     />
   )
 }

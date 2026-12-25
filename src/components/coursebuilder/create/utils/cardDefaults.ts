@@ -136,11 +136,7 @@ export function getSampleCardContent(
     case "chart":
       return {
         title,
-        chartType: "line",
-        xLabel: "Time",
-        yLabel: "Value",
-        source: "Sample data",
-        dataPoints: 24,
+        chartType: "bar",
       }
 
     case "diagram":
