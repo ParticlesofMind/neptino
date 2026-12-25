@@ -3,6 +3,7 @@
 import { createClient, getSupabaseClientConfigError } from '@/lib/supabase/client'
 import Link from 'next/link'
 import { useState } from 'react'
+import { useBotCheck } from '@/components/auth/bot-check'
 import { PublicShell } from '@/components/layout/public-shell'
 import { AuthErrorBanner, AuthInput, AuthSubmitButton } from '@/components/ui/auth-primitives'
 
@@ -19,6 +20,7 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitted, setSubmitted] = useState(false)
+  const botCheck = useBotCheck()
   const configError = getSupabaseClientConfigError()
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -34,7 +36,11 @@ export default function ForgotPasswordPage() {
 
     const supabase = createClient()
     const redirectTo = `${window.location.origin}/auth/callback?next=/reset-password`
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo })
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo,
+      captchaToken: botCheck.captchaToken,
+    })
+    botCheck.reset()
 
     setLoading(false)
     if (error) {
@@ -90,7 +96,9 @@ export default function ForgotPasswordPage() {
                   autoComplete="email"
                 />
 
-                <AuthSubmitButton loading={loading} loadingLabel="Sending link…">
+                {botCheck.widget}
+
+                <AuthSubmitButton loading={loading} loadingLabel="Sending link…" disabled={!botCheck.ready}>
                   Send reset link
                 </AuthSubmitButton>
               </form>
