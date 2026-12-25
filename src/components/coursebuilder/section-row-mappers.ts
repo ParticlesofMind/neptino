@@ -5,6 +5,7 @@ export type IscedDomain = { value: string; label: string; code: string; subjects
 
 export type ClassificationHydratedState = {
   classYear: string
+  framework: string
   domain: string
   subject: string
   topic: string
@@ -35,6 +36,7 @@ export function mapClassificationDataToState(
 
   return {
     classYear: typeof classificationData.class_year === "string" ? classificationData.class_year : "",
+    framework: typeof classificationData.curricular_framework === "string" ? classificationData.curricular_framework : "",
     domain: domain ? `${domain.code} — ${domain.label}` : (domainLabel && domainCode ? `${domainCode} — ${domainLabel}` : domainLabel),
     subject: subject ? `${subject.code} — ${subject.label}` : (subjectLabel && subjectCode ? `${subjectCode} — ${subjectLabel}` : subjectLabel),
     topic: topic ? `${topic.code} — ${topic.label}` : (topicLabel && topicCode ? `${topicCode} — ${topicLabel}` : topicLabel),

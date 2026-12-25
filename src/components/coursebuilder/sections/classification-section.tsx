@@ -23,6 +23,7 @@ import {
 import iscedData from "@/data/isced2011.json"
 import { OverlineLabel } from "@/components/ui/overline-label"
 import { buildClassificationGuidance, formatSuggestedPathLabel } from "@/lib/curriculum/classification-guidance"
+import { CURRICULAR_FRAMEWORKS } from "@/lib/curriculum/frameworks"
 import { CLASS_YEARS } from "./classification-section-data"
 import { ClassificationContextFields } from "./classification-context-fields"
 import { ProgramPlacementSection } from "./program-placement-section"
@@ -65,6 +66,7 @@ export function ClassificationSection({
   courseId: string | null
 }) {
   const [classYear, setClassYear] = useState("")
+  const [framework, setFramework] = useState("")
   const [domain, setDomain] = useState("")
   const [subject, setSubject] = useState("")
   const [topic, setTopic] = useState("")
@@ -90,6 +92,7 @@ export function ClassificationSection({
       if (!hydrated) return
 
       setClassYear(hydrated.classYear)
+      setFramework(hydrated.framework)
       setDomain(hydrated.domain)
       setSubject(hydrated.subject)
       setTopic(hydrated.topic)
@@ -108,6 +111,7 @@ export function ClassificationSection({
       const updatedAt = new Date().toISOString()
       const payload = buildClassificationUpdatePayload({
         classYear,
+        framework,
         domain,
         subject,
         topic,
@@ -125,7 +129,7 @@ export function ClassificationSection({
 
       return !error
     })
-  }, [runWithSaveState, courseId, classYear, domain, subject, topic, subtopic, courseCreatedData?.title, domains, priorKnowledge, keyTerms.items, mandatoryTopics.items, applicationContext])
+  }, [runWithSaveState, courseId, classYear, framework, domain, subject, topic, subtopic, courseCreatedData?.title, domains, priorKnowledge, keyTerms.items, mandatoryTopics.items, applicationContext])
 
   useDebouncedChangeSave(handleSave, 800, Boolean(courseId) && !loading)
 
@@ -227,6 +231,16 @@ export function ClassificationSection({
                   options={classYears}
                   placeholder="Select year..."
                   searchThreshold={15}
+                />
+              </div>
+              <div>
+                <FieldLabel>Curricular Framework</FieldLabel>
+                <SearchableSelect
+                  value={framework}
+                  onChange={setFramework}
+                  options={CURRICULAR_FRAMEWORKS}
+                  placeholder="Select framework..."
+                  searchThreshold={8}
                 />
               </div>
             </div>
@@ -391,12 +405,20 @@ export function ClassificationSection({
             </div>
           </div>
 
-          {classYear && (
+          {(classYear || framework) && (
             <div className="rounded-lg border border-border bg-background p-5 space-y-2.5">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Year</span>
-                <span className="font-medium text-foreground">{classYear}</span>
-              </div>
+              {classYear && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Year</span>
+                  <span className="font-medium text-foreground">{classYear}</span>
+                </div>
+              )}
+              {framework && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Framework</span>
+                  <span className="font-medium text-foreground text-right max-w-[60%]">{framework}</span>
+                </div>
+              )}
             </div>
           )}
 
