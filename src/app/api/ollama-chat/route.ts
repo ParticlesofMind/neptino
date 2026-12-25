@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
-import { sendOllamaChat } from "@/lib/ollama/chat"
+import { AI_UNAVAILABLE_ERROR, sendAiChat } from "@/lib/ai/chat"
+import { refuseUnlessTeacher } from "@/lib/auth/api-access"
 
 interface ChatRequestBody {
   model?: string
@@ -7,7 +8,11 @@ interface ChatRequestBody {
   messages?: Array<{ role?: string; content?: string }>
 }
 
+/** Writes text for teachers. Students must not reach it: it has no guidance rules. */
 export async function POST(request: Request) {
+  const refusal = await refuseUnlessTeacher()
+  if (refusal) return refusal
+
   const body = (await request.json()) as ChatRequestBody
   const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.trim() : ""
   const messages = Array.isArray(body.messages)
@@ -23,12 +28,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "At least one chat message is required." }, { status: 400 })
   }
 
-  const result = await sendOllamaChat(typeof body.model === "string" ? body.model : undefined, [
+  const message = await sendAiChat([
     ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
     ...messages,
-  ])
+  ], typeof body.model === "string" ? body.model : undefined)
 
-  return result.ok
-    ? NextResponse.json({ message: result.message, model: result.model })
-    : NextResponse.json({ error: result.error }, { status: result.status })
+  return message
+    ? NextResponse.json({ message })
+    : NextResponse.json({ error: AI_UNAVAILABLE_ERROR }, { status: 503 })
 }

@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { ChatCard } from "@/components/coursebuilder/create/cards/card-types/ChatCard"
 import { useCourseStore } from "@/components/coursebuilder/create/store/courseStore"
-import { makeLesson } from "@/__tests__/lib/lesson-chat/fixtures"
+import { makeCard, makeLesson } from "@/__tests__/lib/lesson-chat/fixtures"
 import type { CardId, DroppedCard, DroppedCardId, TaskId } from "@/components/coursebuilder/create/types"
 
 function makeChatCard(height: number): DroppedCard {
@@ -57,5 +57,22 @@ describe("ChatCard", () => {
       settings: { mode: "socratic", persona: "AI Tutor" },
       context: { lessonTitle: "Balcony scene", current: { objective: "Analyse light imagery" } },
     })
+  })
+
+  it("keeps the student's question and points to the lesson when no AI answers", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "down" }, { status: 503 })))
+    const card = makeChatCard(320)
+    const text = makeCard("text-1", "text", { title: "Act 2", text: "But soft" })
+    useCourseStore.setState({ sessions: [makeLesson(1, "Balcony scene", [[text, card]])] })
+
+    render(<ChatCard card={card} />)
+    const input = screen.getByPlaceholderText("Type your message…")
+    fireEvent.change(input, { target: { value: "What does light mean?" } })
+    fireEvent.click(screen.getByLabelText("Send message"))
+
+    const notice = await screen.findByRole("status")
+    expect(notice.textContent).toContain("your lesson still works")
+    expect(notice.textContent).toContain('"Act 2"')
+    expect(input).toHaveValue("What does light mean?")
   })
 })

@@ -1,5 +1,15 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { POST as postTeacherText } from "@/app/api/ollama-chat/route"
 import { POST } from "@/app/api/lesson-chat/route"
+
+const session = vi.hoisted(() => ({ user: null as { id: string } | null, role: "student" }))
+
+vi.mock("@/lib/supabase/server", () => ({
+  createClient: async () => ({
+    auth: { getUser: async () => ({ data: { user: session.user } }) },
+    from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { role: session.role }, error: null }) }) }) }),
+  }),
+}))
 
 function stubOllama() {
   const chatBodies: string[] = []
@@ -16,7 +26,14 @@ function post(body: unknown) {
 }
 
 describe("POST /api/lesson-chat", () => {
-  afterEach(() => vi.unstubAllGlobals())
+  beforeEach(() => {
+    session.user = { id: "student-1" }
+    session.role = "student"
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
 
   it("adds the guidance rules itself and ignores system text from the browser", async () => {
     const chatBodies = stubOllama()
@@ -40,6 +57,38 @@ describe("POST /api/lesson-chat", () => {
     for (const body of [null, {}, { messages: "x" }, { messages: [null, { role: "assistant", content: "Hi" }] }]) {
       expect((await post(body)).status).toBe(400)
     }
+    expect(chatBodies).toHaveLength(0)
+  })
+
+  it("turns away visitors who are not signed in, before any AI is called", async () => {
+    session.user = null
+    const chatBodies = stubOllama()
+    expect((await post({ messages: [{ role: "user", content: "Hi" }] })).status).toBe(401)
+    expect(chatBodies).toHaveLength(0)
+  })
+
+  it("answers 503 without technical details when no AI is available", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    vi.spyOn(console, "warn").mockImplementation(() => {})
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("connect ECONNREFUSED 127.0.0.1") }))
+    const response = await post({ messages: [{ role: "user", content: "Hi" }] })
+    expect(response.status).toBe(503)
+    expect(await response.json()).toEqual({ error: "The AI is not available right now." })
+  })
+})
+
+describe("POST /api/ollama-chat", () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("is closed to students, who could use it to get around the guidance rules", async () => {
+    session.user = { id: "student-1" }
+    session.role = "student"
+    const chatBodies = stubOllama()
+    const response = await postTeacherText(new Request("http://localhost/api/ollama-chat", {
+      method: "POST",
+      body: JSON.stringify({ messages: [{ role: "user", content: "Write my essay" }] }),
+    }))
+    expect(response.status).toBe(403)
     expect(chatBodies).toHaveLength(0)
   })
 })

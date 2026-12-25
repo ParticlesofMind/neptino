@@ -4,8 +4,9 @@ import { useMemo, useState } from "react"
 import { Bot, Loader2, RefreshCw, Send } from "lucide-react"
 import type { CardRenderProps } from "../CardRegistry"
 import { useCourseStore } from "../../store/courseStore"
+import { buildRestingNotice } from "@/lib/lesson-chat/resting-notice"
 import { buildLessonContext } from "@/lib/lesson-chat/lesson-context"
-import { AVAILABLE_MODELS, DEFAULT_MODEL } from "@/lib/ollama/models"
+import { DEFAULT_MODEL } from "@/lib/ollama/models"
 import { PretextText } from "../../text/PretextText"
 
 interface ChatMessage {
@@ -38,10 +39,9 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
   const initialMessages = useMemo<ChatMessage[]>(() => [{ role: "assistant", content: openingMessage }], [openingMessage])
 
   const [messages, setMessages] = useState<ChatMessage[]>(initialMessages)
-  const [selectedModel, setSelectedModel] = useState(configuredModel)
   const [input, setInput] = useState("")
   const [pending, setPending] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [restingNotice, setRestingNotice] = useState<string | null>(null)
 
   const userTurns = messages.filter((message) => message.role === "user").length
   const limitReached = maxTurns > 0 && userTurns >= maxTurns
@@ -54,29 +54,33 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
     setMessages(nextMessages)
     setInput("")
     setPending(true)
-    setError(null)
+    setRestingNotice(null)
+    // Read at send time so the AI sees the lesson as it is now.
+    const context = buildLessonContext(useCourseStore.getState().sessions, card.id)
 
     try {
       const response = await fetch("/api/lesson-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          model: selectedModel,
+          // Only used when a local Ollama answers.
+          model: configuredModel,
           settings: readChatSettings(card.content),
-          // Read at send time so the AI sees the lesson as it is now.
-          context: buildLessonContext(useCourseStore.getState().sessions, card.id),
+          context,
           messages: nextMessages,
         }),
       })
 
-      const data = await response.json() as { message?: string; error?: string }
-      if (!response.ok || !data.message) {
-        throw new Error(data.error || "Ollama request failed")
-      }
+      const data = await response.json() as { message?: string }
+      const reply = data.message
+      if (!response.ok || !reply) throw new Error("No reply")
 
-      setMessages((current) => [...current, { role: "assistant", content: data.message ?? "" }])
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Unable to reach Ollama.")
+      setMessages((current) => [...current, { role: "assistant", content: reply }])
+    } catch {
+      // Give the question back, so nothing is lost and no turn is used up.
+      setMessages(messages)
+      setInput(content)
+      setRestingNotice(buildRestingNotice(context))
     } finally {
       setPending(false)
     }
@@ -108,20 +112,11 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
             <p className="text-[11px] text-neutral-500">Chatting as {persona}</p>
           </div>
           <div className="flex items-center gap-2">
-            <select
-              value={selectedModel}
-              onChange={(event) => setSelectedModel(event.target.value)}
-              className="rounded-md border border-neutral-200 bg-white px-2 py-1 text-[11px] text-neutral-700 outline-none"
-            >
-              {AVAILABLE_MODELS.map((model) => (
-                <option key={model.name} value={model.name}>{model.displayName}</option>
-              ))}
-            </select>
             <button
               type="button"
               onClick={() => {
                 setMessages(initialMessages)
-                setError(null)
+                setRestingNotice(null)
               }}
               className="flex h-8 w-8 items-center justify-center rounded-md border border-neutral-200 bg-white text-neutral-500 hover:bg-neutral-50"
               aria-label="Reset conversation"
@@ -167,7 +162,7 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
         {pending && (
           <div className="flex items-center gap-2 text-[11px] text-neutral-500">
             <Loader2 size={14} className="animate-spin" />
-            Thinking with {selectedModel}…
+            Thinking…
           </div>
         )}
 
@@ -196,7 +191,7 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
       </div>
 
       <div className="border-t border-neutral-200 bg-white px-4 py-3">
-        {error && <p className="mb-2 text-[11px] text-destructive">{error}</p>}
+        {restingNotice && <p role="status" className="mb-2 text-[11px] leading-4 text-neutral-600">{restingNotice}</p>}
         {limitReached && <p className="mb-2 text-[11px] text-[#7a6010]">Turn limit reached for this product.</p>}
         <div className="flex items-end gap-2">
           <textarea

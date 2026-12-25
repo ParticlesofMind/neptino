@@ -10,6 +10,9 @@ import {
   normalizeGeneratedSessions,
 } from "./generation-route-utils"
 import type { GeneratedSession, GeneratedModule } from "./generation-route-utils"
+import { AI_UNAVAILABLE_ERROR } from "@/lib/ai/chat"
+import { askHostedAi, getAiHosts } from "@/lib/ai/hosts"
+import { refuseUnlessTeacher } from "@/lib/auth/api-access"
 import { DEFAULT_MODEL, normalizeOllamaModelName, resolveOllamaModel } from "@/lib/ollama/models"
 
 // Allow up to 10 minutes for Ollama to generate (reasoning models like deepseek-r1 can be very slow)
@@ -20,11 +23,7 @@ const OLLAMA_MODEL_DEFAULT = process.env.OLLAMA_MODEL || DEFAULT_MODEL
 const OLLAMA_LOW_POWER_MODEL = process.env.OLLAMA_LOW_POWER_MODEL || DEFAULT_MODEL
 const GENERATION_COOLDOWN_MS = 10_000
 
-// Cloud LLM fallback — used when Ollama is unreachable.
-// Any OpenAI-compatible endpoint works (OpenAI, Azure OpenAI, OpenRouter, etc.)
-const OPENAI_API_KEY = process.env.OPENAI_API_KEY ?? ""
-const OPENAI_BASE_URL = (process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "")
-const OPENAI_MODEL = process.env.OPENAI_MODEL ?? "gpt-4o-mini"
+const HOSTED_TIMEOUT_MS = 180_000
 
 let activeGenerationLock: { startedAt: number } | null = null
 let lastGenerationFinishedAt = 0
@@ -87,6 +86,9 @@ ACTION OVERRIDE:
  * Accepts a formatted prompt string and calls Ollama to generate curriculum content.
  */
 export async function POST(request: NextRequest) {
+  const refusal = await refuseUnlessTeacher()
+  if (refusal) return refusal
+
   const now = Date.now()
   const cooldownRemainingMs = Math.max(0, lastGenerationFinishedAt + GENERATION_COOLDOWN_MS - now)
   if (cooldownRemainingMs > 0) {
@@ -214,46 +216,18 @@ export async function POST(request: NextRequest) {
         )
       }
       rawContent = ollamaData.message?.content ?? ""
-    } else if (OPENAI_API_KEY) {
-      // Ollama is unreachable — try the configured cloud LLM endpoint
-      console.log(`[generate-curriculum] Ollama unreachable. Falling back to cloud model: ${OPENAI_MODEL} @ ${OPENAI_BASE_URL}`)
-      const cloudRequestBody = JSON.stringify({
-        model: OPENAI_MODEL,
-        messages: [
+    } else if (getAiHosts().length > 0) {
+      console.log("[generate-curriculum] Ollama unavailable. Using the hosted AI.")
+      rawContent = await askHostedAi(
+        [
           { role: "system", content: buildSystemPrompt(generationAction) },
           { role: "user", content: prompt },
         ],
-        temperature: 0.7,
-        max_tokens: tokenBudget,
-        stream: false,
-      })
-      const cloudResponse = await fetch(`${OPENAI_BASE_URL}/chat/completions`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${OPENAI_API_KEY}`,
-        },
-        body: cloudRequestBody,
-      })
-      if (!cloudResponse.ok) {
-        const errText = await cloudResponse.text()
-        console.error("[generate-curriculum] Cloud fallback error:", cloudResponse.status, errText)
-        return NextResponse.json(
-          { error: `Cloud LLM fallback returned ${cloudResponse.status}: ${errText}` },
-          { status: 502 },
-        )
+        { maxTokens: tokenBudget, timeoutMs: HOSTED_TIMEOUT_MS },
+      ) ?? ""
+      if (!rawContent) {
+        return NextResponse.json({ error: AI_UNAVAILABLE_ERROR }, { status: 503 })
       }
-      const cloudData = (await cloudResponse.json()) as {
-        choices?: Array<{ message?: { content?: string } }>
-        error?: { message?: string }
-      }
-      if (cloudData.error) {
-        return NextResponse.json(
-          { error: `Cloud LLM error: ${cloudData.error.message}` },
-          { status: 502 },
-        )
-      }
-      rawContent = cloudData.choices?.[0]?.message?.content ?? ""
     } else if (ollamaResponse && !ollamaResponse.ok) {
       const errorText = await ollamaResponse.text()
       console.error("[generate-curriculum] Ollama error:", ollamaResponse.status, errorText)
@@ -355,11 +329,8 @@ export async function POST(request: NextRequest) {
 
     // Detect Ollama connection issues
     if (message.includes("ECONNREFUSED") || message.includes("fetch failed")) {
-      const fallbackHint = OPENAI_API_KEY
-        ? ""
-        : " Alternatively, set OPENAI_API_KEY (and optionally OPENAI_BASE_URL, OPENAI_MODEL) to enable cloud LLM fallback."
       return NextResponse.json(
-        { error: `Cannot connect to Ollama at ${OLLAMA_BASE_URL}. Make sure Ollama is running (ollama serve).${fallbackHint}` },
+        { error: `Cannot connect to Ollama at ${OLLAMA_BASE_URL}. Make sure Ollama is running (ollama serve), or set AI_BASE_URL, AI_API_KEY and AI_MODEL to use a hosted model.` },
         { status: 503 },
       )
     }
