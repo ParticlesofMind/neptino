@@ -227,6 +227,7 @@ final class WebPage: NSObject {
             phase = .ready
         case "builder":
             let state: BuilderState = try decode(message)
+            if builder == nil { Task { await lookForAtlas() } }
             if state != builder { builder = state }
         case "atlas": isAtlasOpen = message["open"] as? Bool ?? false
         case "listen":

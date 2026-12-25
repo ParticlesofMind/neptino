@@ -4,6 +4,7 @@ import { Suspense, startTransition, useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { onCourseRowPatch } from "@/components/coursebuilder/course-row-events"
 import { patchCachedCourseRows, prefetchCourseRow } from "@/components/coursebuilder/use-course-row-loader"
+import { MakerAtlas } from "./maker-atlas"
 import { useCourseBuilderState } from "./use-course-builder-state"
 import {
   CreateEditorLayout,
@@ -121,7 +122,7 @@ function CourseBuilderPageInner() {
   }, [activeSection, courseId, queryClient, view])
 
   return (
-    <div className="flex h-full min-h-0 flex-col overflow-hidden bg-muted/20">
+    <div data-maker className="flex h-full min-h-0 flex-col overflow-hidden bg-muted/20">
       <CourseBuilderTopBar view={view} setView={setView} courseTitle={courseCreatedData?.title} courseId={courseId} />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -190,6 +191,7 @@ function CourseBuilderPageInner() {
       </div>
 
       <CourseBuilderStageTabs view={view} setView={setView} />
+      {courseId && !accessError && <MakerAtlas courseId={courseId} />}
     </div>
   )
 }

@@ -1,13 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { GET, POST } from "@/app/api/atlas/ask/route"
 
-const session = vi.hoisted(() => ({ user: null as { id: string } | null, allowance: "ok" as string | null, library: [] as unknown[] }))
+const session = vi.hoisted(() => ({ user: null as { id: string } | null, allowance: "ok" as string | null, library: [] as unknown[], ownsCourse: false }))
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: session.user } }) },
     rpc: async () => ({ data: session.allowance, error: session.allowance ? null : { message: "db down" } }),
-    from: () => ({ select: () => ({ ilike: () => ({ limit: async () => ({ data: session.library, error: null }) }) }) }),
+    from: () => ({
+      select: () => ({
+        ilike: () => ({ limit: async () => ({ data: session.library, error: null }) }),
+        eq: () => ({ eq: () => ({ maybeSingle: async () => ({ data: session.ownsCourse ? { id: "course-1" } : null, error: null }) }) }),
+      }),
+    }),
   }),
 }))
 
@@ -29,6 +34,7 @@ describe("POST /api/atlas/ask", () => {
     session.user = { id: "student-1" }
     session.allowance = "ok"
     session.library = []
+    session.ownsCourse = false
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -59,6 +65,18 @@ describe("POST /api/atlas/ask", () => {
     const bodies = stubModel()
     await post({ selection: { text: "Globe Theatre" } })
     expect(sent(bodies)[0]?.content).toContain("Globe Theatre (1599): An open-air playhouse.")
+  })
+
+  it("speaks as to a teacher only to whoever made the course", async () => {
+    const asked = { courseId: "course-1", messages: [{ role: "user", content: "What is missing?" }] }
+    const asStudent = stubModel()
+    await post(asked)
+    expect(sent(asStudent)[0]?.content).toContain("GUIDANCE RULES")
+    session.ownsCourse = true
+    const asMaker = stubModel()
+    await post(asked)
+    expect(sent(asMaker)[0]?.content).toContain("speaking to the teacher")
+    expect(sent(asMaker)[0]?.content).not.toContain("GUIDANCE RULES")
   })
 
   it("refuses an empty summons and a reply that ends with the assistant", async () => {

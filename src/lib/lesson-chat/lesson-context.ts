@@ -44,8 +44,8 @@ function namedLabel(label: string | undefined): string {
   return PLACEHOLDER_LABEL.test(trimmed) ? "" : trimmed
 }
 
-/** A card plus everything nested in its layout slots. */
-function flattenCard(card: DroppedCard): DroppedCard[] {
+/** The cards themselves: a layout gives way to everything nested in its slots. */
+export function flattenCard(card: DroppedCard): DroppedCard[] {
   if (!card.cardType.startsWith("layout-")) return [card]
   const slots = (card.content.slots ?? {}) as Record<string, DroppedCard[]>
   return Object.keys(slots)

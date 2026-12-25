@@ -456,6 +456,7 @@ function buildMapInvestigationOption(result: AtlasSourceSearchResult): AtlasInje
           title: `${result.title} GIS layer candidate`,
           layerType: "boundary",
           geometryType: point ? "Point seed" : "Missing geometry",
+          ...(point && { geojson: { type: "Point", coordinates: [point.longitude, point.latitude] } }),
           featureCount: point ? 1 : 0,
           dateRange: temporalRangeLabel(result),
           geometryPrecision: point ? "Point only; boundary required" : "No source geometry found",

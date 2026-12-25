@@ -52,6 +52,11 @@ private struct Builder: View {
                 }
             }
             .toolbar {
+                if page.hasAtlas {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Atlas") { Task { await page.askAtlas() } }.accessibilityHint("Answers questions about this course")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     switch page.builder?.save {
                     case .saving: ProgressView().accessibilityLabel("Saving")

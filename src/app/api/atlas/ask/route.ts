@@ -23,10 +23,21 @@ async function lookUp(selection: AtlasSelection | null): Promise<LibraryEntry[]>
   return (data ?? []).filter(({ summary }) => summary).map(({ title, era_label, summary }) => ({ title, era: era_label ?? "", summary }))
 }
 
+/** Whether this person made the course. Only then does Atlas speak as to a teacher, and may give answers. */
+async function isMaker(courseId?: string): Promise<boolean> {
+  if (!courseId) return false
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return false
+  const { data } = await supabase.from("courses").select("id").eq("id", courseId).eq("teacher_id", user.id).maybeSingle()
+  return data !== null
+}
+
 /**
  * POST /api/atlas/ask
  * Atlas for the lesson pages and the iPhone app. Send what the student points at, the card, the
- * lesson, and the talk so far. Each of them may be missing, but not all.
+ * lesson, and the talk so far. Each of them may be missing, but not all. Someone making a course also
+ * sends its `courseId`.
  */
 export async function POST(request: Request) {
   const refusal = await refuseUnlessSignedIn()
@@ -41,7 +52,8 @@ export async function POST(request: Request) {
   const overLimit = await refuseWhenOverDailyLimit("chat")
   if (overLimit) return overLimit
 
-  const message = await sendAiChat(buildAtlasMessages(asked, await lookUp(asked.selection)))
+  const [library, isMaking] = await Promise.all([lookUp(asked.selection), isMaker(asked.courseId)])
+  const message = await sendAiChat(buildAtlasMessages(asked, library, isMaking))
   return message
     ? NextResponse.json({ message: plainReply(message) })
     : NextResponse.json({ error: AI_UNAVAILABLE_ERROR }, { status: 503 })

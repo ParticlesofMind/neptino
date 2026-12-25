@@ -3,6 +3,8 @@
 import type { CardType } from "../../types"
 import { normalizeSourceProvenance, type AtlasContentReviewStatus } from "@/lib/atlas/source-provenance"
 import { EditorSplitLayout } from "./editor-split-layout"
+import { readShapes } from "@/lib/student-work/geo-shapes"
+import { PasteOrFile } from "./paste-or-file"
 import { StudentPreview } from "./student-preview"
 import {
   StudioFieldGrid,
@@ -195,9 +197,28 @@ function SpecificFields({ cardType, content, onChange }: SourcePrimitiveEditorPr
     )
   }
 
+  const shapes = readShapes(content.geojson)
+  const count = shapes?.features.length ?? 0
   return (
     <StudioSection label="GIS layer" priority="primary">
       <StudioInput label="Title" value={stringValue(content.title)} onChange={(event) => onChange("title", event.target.value)} />
+      <PasteOrFile
+        label="Shapes"
+        hint="Paste GeoJSON, with longitude and latitude in degrees."
+        accept=".geojson,.json,application/geo+json,application/json"
+        status={count > 0 ? `${count} ${count === 1 ? "shape" : "shapes"} on the map` : "No shapes yet"}
+        problem="No shapes found that can be put on a map."
+        read={(text) => {
+          const next = readShapes(text)
+          if (next) {
+            onChange("geojson", next)
+            onChange("geometryType", "GeoJSON")
+            onChange("featureCount", next.features.length)
+          }
+          return next !== null
+        }}
+      />
+      <StudioInput label="Colour" type="color" value={stringValue(content.color) || "#2467d4"} onChange={(event) => onChange("color", event.target.value)} className="h-10 px-1 py-1" />
       <StudioFieldGrid>
         <StudioSelect label="Layer type" value={stringValue(content.layerType) || "boundary"} onChange={(event) => onChange("layerType", event.target.value)}>
           <option value="boundary">Boundary</option>
