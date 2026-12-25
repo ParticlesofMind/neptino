@@ -1,4 +1,6 @@
+import Link from "next/link"
 import { SignOutButton } from "@/components/auth/sign-out-button"
+import { buttonVariants } from "@/components/ui/button"
 import { formatInstitutionRoles } from "@/lib/institutions/core"
 import { requireDashboardArea } from "@/lib/institutions/server"
 import { ProfileForm } from "./profile-form"
@@ -39,7 +41,10 @@ export default async function TeacherSettingsPage() {
           <h2 id="account-heading" className="text-lg font-semibold">Account</h2>
           <p className="mt-0.5 break-words text-muted-foreground">Signed in as {user.email}</p>
         </div>
-        <SignOutButton labelled />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/account" className={buttonVariants({ variant: "outline" })}>Your data and account</Link>
+          <SignOutButton labelled />
+        </div>
       </section>
     </div>
   )
