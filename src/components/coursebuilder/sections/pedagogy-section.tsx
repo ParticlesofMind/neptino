@@ -3,6 +3,7 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react"
 import { SetupColumn, SetupPanelLayout, SetupSection, mapPedagogyLayoutToPos, useCourseSetting } from "@/components/coursebuilder"
 import { getPedagogyApproach } from "./pedagogy-approach"
+import { SectionBody } from "./section-body"
 
 type Position = { x: number; y: number }
 
@@ -93,7 +94,7 @@ export function PedagogySection({ courseId }: { courseId: string | null }) {
 
   return (
     <SetupSection title="Pedagogy" description="How you like to teach. The AI follows this when it drafts tasks.">
-      <SetupPanelLayout>
+      {!value ? <SectionBody loading /> : <SetupPanelLayout>
         <SetupColumn className="space-y-5">
           <div role="group" aria-label="Starting points" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {PRESETS.map(({ label, x, y }) => {
@@ -133,7 +134,7 @@ export function PedagogySection({ courseId }: { courseId: string | null }) {
             <p className="text-base text-muted-foreground">Choose an approach to see what it means in class.</p>
           )}
         </SetupColumn>
-      </SetupPanelLayout>
+      </SetupPanelLayout>}
     </SetupSection>
   )
 }

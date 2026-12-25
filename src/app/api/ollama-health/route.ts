@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { getAiHosts } from "@/lib/ai/hosts"
+import { hasHostedAi } from "@/lib/ai/hosts"
 
 const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434"
 
@@ -22,7 +22,7 @@ type OllamaPsResponse = { models?: OllamaPsModel[] }
 
 /** Whether any AI can answer: a hosted model if one is configured, else Ollama. */
 export async function GET() {
-  if (getAiHosts().length > 0) {
+  if (hasHostedAi()) {
     return NextResponse.json({ healthy: true, hosted: true, activeBaseUrl: null, runningModels: [], installedModels: [], highLoad: false })
   }
 
