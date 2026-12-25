@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 
 export const metadata: Metadata = {
   title: "Neptino: the teacher builds the lesson, the AI works inside it",
-  description: "A course builder for teachers, and the tutor we are building to guide students inside each lesson.",
+  description: "A course builder for teachers, with a tutor that guides students inside each lesson.",
 }
 
 const WORKS_TODAY = [
@@ -15,22 +15,19 @@ const WORKS_TODAY = [
   },
   {
     title: "Draft with AI, then edit",
-    body: "Connect an AI model and it drafts a curriculum from your setup. You change what you like, or write your own.",
+    body: "Neptino drafts a curriculum from your setup, or a scene or debate from a text you paste. You change what you like, or write your own.",
   },
   {
     title: "Build the lesson pages",
-    body: "Put text, images, video, maps, timelines, whiteboards and code editors on the page your class will work from.",
+    body: "Put video, maps, timelines, charts, simulations, 3D places and scenes to act through on the page your class will work from.",
   },
   {
     title: "Teach with it",
     body: "Students join with a link or QR code and do the lesson on a phone or a computer. You read their work, comment, and hand it back.",
   },
-]
-
-const BEING_BUILT = [
   {
-    title: "The tutor",
-    body: "It reads the course, the lesson and the page, then guides with questions instead of answers.",
+    title: "Let the tutor ask",
+    body: "In each task it asks about the student's own thinking. It doesn't write their work. You can switch it off on any card.",
   },
 ]
 
@@ -44,7 +41,7 @@ export default function Home() {
           </h1>
           <p className="mt-6 max-w-[52ch] text-lg leading-relaxed text-muted-foreground">
             Neptino is a course builder for teachers. You choose the goals, the material and the tasks.
-            We are building a tutor that knows all three, and asks the next question instead of handing over the answer.
+            The tutor knows all three, and asks the next question instead of handing over the answer.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link href="/signup" className={buttonVariants({ size: "lg" })}>Create an account</Link>
@@ -71,14 +68,10 @@ export default function Home() {
       </section>
 
       <section id="today" className="scroll-mt-16">
-        <div className="mx-auto grid max-w-7xl gap-14 px-5 py-16 lg:grid-cols-[1.6fr_1fr] lg:gap-20 lg:px-8 lg:py-24">
+        <div className="mx-auto max-w-7xl px-5 py-16 lg:px-8 lg:py-24">
           <div>
-            <h2 className="text-2xl font-semibold sm:text-3xl">What teachers can do today</h2>
-            <FeatureList items={WORKS_TODAY} className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2" />
-          </div>
-          <div>
-            <h2 className="text-2xl font-semibold sm:text-3xl">What we are building</h2>
-            <FeatureList items={BEING_BUILT} className="mt-8 grid gap-y-8" />
+            <h2 className="text-2xl font-semibold sm:text-3xl">What you can do today</h2>
+            <FeatureList items={WORKS_TODAY} className="mt-8 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" />
           </div>
         </div>
       </section>
@@ -139,7 +132,7 @@ function TutorInContext() {
         </div>
       </div>
       <figcaption className="mt-3 text-sm text-muted-foreground">
-        An example of the tutor we are building. It is not ready for students yet.
+        An example of how the tutor answers. AI can be wrong, so the teacher&apos;s material stays next to it.
       </figcaption>
     </figure>
   )
