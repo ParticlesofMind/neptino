@@ -13,6 +13,7 @@ struct AtlasView: View {
     @State private var text = ""
     @State private var reading: AtlasEntry?
     @State private var showsSources = false
+    @State private var showsReview = false
     @State private var dragStart: AtlasCamera?
     @State private var pinchStart: AtlasCamera?
     @FocusState private var isSearching: Bool
@@ -39,6 +40,7 @@ struct AtlasView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { if !atlas.entries.isEmpty { foot } }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsSources) { SourcesView() }
+            .navigationDestination(isPresented: $showsReview) { SourceReviewView() }
         }
         .sheet(item: $reading) { entry in EntryView(entry: entry) { other in reading = nil; choose(other) } }
         .task { await atlas.refresh() }
@@ -106,7 +108,10 @@ struct AtlasView: View {
                     .padding(.leading, 8).frame(minHeight: 44)
                     .onSubmit { if let first = found.first { choose(first) } }
                 if isSearching { Button("Close") { isSearching = false; text = "" }.frame(minHeight: 44) }
-                else { IconButton("Bring in material", systemImage: "plus") { showsSources = true } }
+                else {
+                    IconButton("Review sources", systemImage: "checklist") { showsReview = true }
+                    IconButton("Bring in material", systemImage: "plus") { showsSources = true }
+                }
             }
         }
         .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 4)
@@ -507,6 +512,17 @@ private struct EntryView: View {
 }
 
 /// Bringing in material from outside sources is still the site's own page.
+/// The site's source review: what was brought in, waiting to be checked and let into the Atlas.
+private struct SourceReviewView: View {
+    var body: some View {
+        PageHost(url: Site.page("/teacher/atlas/repository")) { page in
+            WebPageView(page: page, bottomSpace: 96).ignoresSafeArea(edges: .bottom).overlay { PageCover(page: page) }
+        }
+        .navigationTitle("Source review").navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color.paper, for: .navigationBar)
+    }
+}
+
 private struct SourcesView: View {
     var body: some View {
         PageHost(url: Site.page("/teacher/atlas?bring=1")) { page in

@@ -35,6 +35,13 @@ struct API {
         ])
     }
 
+    func programs(of institutions: [String]) async throws -> Data {
+        try await database("programs", query: [
+            "select": "id,name,description,duration_label,program_courses(course_id)",
+            "institution_id": "in.(\(institutions.joined(separator: ",")))", "order": "created_at.desc", "limit": "200",
+        ])
+    }
+
     func classReview(_ course: String) async throws -> Data { try await site("/api/app/courses/\(course)/class") }
 
     func review(_ work: String, comment: String, giveBack: Bool) async throws {

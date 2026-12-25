@@ -15,6 +15,9 @@ final class Account {
     private(set) var person: Person?
     private(set) var teaches: Bool?
     private(set) var hasSeveralSchools = false
+    /// The schools the person belongs to. Programs are theirs.
+    private(set) var schools: [String] = []
+    var isAdmin: Bool { ["admin", "owner"].contains(person?.role ?? "") }
     /// Set when the first load has no connection and nothing is saved yet.
     private(set) var problem: Problem?
 
@@ -40,7 +43,8 @@ final class Account {
             async let memberships = api.memberships(userId)
             let (latest, schools) = try await (person, memberships)
             self.person = latest
-            hasSeveralSchools = Set(schools.compactMap(\.institutionId)).count > 1
+            self.schools = Array(Set(schools.compactMap(\.institutionId))).sorted()
+            hasSeveralSchools = self.schools.count > 1
             let staff: Set = ["teacher", "admin", "owner"]
             let teaches = staff.contains(latest?.role ?? "") || schools.contains { staff.contains($0.role) }
             if self.teaches != teaches { self.teaches = teaches }
@@ -54,7 +58,7 @@ final class Account {
 
     func refresh() async {
         guard let teaches else { return }
-        if teaches { await classroom.refresh() }
+        if teaches { await classroom.refresh(schools: schools) }
         await library.refresh()
         alerts.remember(library: library, classroom: classroom)
         await keeper.renew(library.outlines)

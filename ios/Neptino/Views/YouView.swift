@@ -9,9 +9,13 @@ struct YouView: View {
     @State private var isLeaving = false
 
     private enum SitePage: String, Identifiable {
-        case account = "/account", schools = "/select-institution", privacy = "/privacy", terms = "/terms"
+        case account = "/account", schools = "/select-institution", admin = "/admin", privacy = "/privacy", terms = "/terms"
         var id: Self { self }
-        var title: String { switch self { case .account: "Your data and account"; case .schools: "Your schools"; case .privacy: "Privacy"; case .terms: "Terms" } }
+        var title: String {
+            switch self {
+            case .account: "Your data and account"; case .schools: "Your schools"; case .admin: "Administration"; case .privacy: "Privacy"; case .terms: "Terms"
+            }
+        }
     }
 
     var body: some View {
@@ -35,6 +39,7 @@ struct YouView: View {
                 if !account.keeper.courses.isEmpty { kept }
                 Section {
                     if account.hasSeveralSchools { link(.schools) }
+                    if account.isAdmin { link(.admin) }
                     link(.account)
                     link(.privacy)
                     link(.terms)

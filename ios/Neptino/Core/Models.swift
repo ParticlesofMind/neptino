@@ -131,6 +131,19 @@ struct JoinCourse: Codable {
 
 // MARK: - Teaching
 
+/// A program of a school: courses in an order, with a credential at the end. Made and changed on the site's page.
+struct Program: Codable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let description: String?
+    let durationLabel: String?
+    let programCourses: [ProgramCourse]?
+
+    var courseCount: Int { programCourses?.count ?? 0 }
+
+    struct ProgramCourse: Codable, Hashable { let courseId: String }
+}
+
 struct TaughtCourse: Codable, Identifiable, Hashable {
     let id: String
     let courseName: String?
