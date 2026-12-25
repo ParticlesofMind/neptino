@@ -10,6 +10,7 @@ export const useCourseStore = create<CourseState>()(
     (set, get) => ({
       sessions: [],
       activeSessionId: null,
+      sessionHydrationId: 0,
       ...createSessionActions(set, get),
       ...createCardActions(set),
       ...createCanvasActions(set),
