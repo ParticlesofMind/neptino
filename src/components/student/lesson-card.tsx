@@ -1,17 +1,17 @@
 "use client"
 
-import { createContext, useContext, useState } from "react"
+import { createContext, useContext, useEffect, useState } from "react"
 import { useStore, type StoreApi } from "zustand"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { Button } from "@/components/ui/button"
 import { Dialog } from "@/components/ui/dialog"
 import type { LessonContext } from "@/lib/lesson-chat/lesson-context"
 import { listWork } from "@/lib/student-work/api"
-import { canHandIn, checkParts, checkResponse, finalResponse, isComplete, taskKind, type StudentResponse } from "@/lib/student-work/response"
+import { canHandIn, checkParts, checkResponse, finalResponse, isComplete, isKeyHidden, taskKind, type StudentResponse } from "@/lib/student-work/response"
 import { newCardWork, type WorkStore } from "@/lib/student-work/work-store"
 import { Activity, taskPrompt } from "./activities"
 import { innerCards } from "./lesson-steps"
-import { Material, materialTitle } from "./material"
+import { Material, materialTitle, showsTitle } from "./material"
 
 export interface LessonWork {
   courseId: string
@@ -20,7 +20,8 @@ export interface LessonWork {
   /** The course's teacher is looking. Answers work but are not saved. */
   isPreview: boolean
   getContext: (cardId: string) => LessonContext | null
-  onHandedIn: () => void
+  /** Loads the course again: handing in unlocks a task's answers. */
+  refresh: () => void
 }
 
 const LessonWorkContext = createContext<LessonWork | null>(null)
@@ -40,7 +41,7 @@ export function LessonCard({ card }: { card: DroppedCard }) {
   if (taskKind(card)) return <TaskCard card={card} />
   return (
     <section aria-label={materialTitle(card)}>
-      {card.cardType !== "text" && <h3 className="mb-3 text-lg leading-snug">{materialTitle(card)}</h3>}
+      {showsTitle(card) && <h3 className="mb-3 text-lg leading-snug">{materialTitle(card)}</h3>}
       <Material card={card} />
     </section>
   )
@@ -59,6 +60,12 @@ function TaskCard({ card }: { card: DroppedCard }) {
   const handedIn = work.status === "handed_in"
   const marks = handedIn ? checkParts(card, response) : null
   const result = handedIn ? checkResponse(card, response) : null
+  // Handed in here or on another device, but this page still holds the card without its answers.
+  const awaitsKey = handedIn && isKeyHidden(card)
+  const { refresh } = lesson
+  useEffect(() => {
+    if (awaitsKey) refresh()
+  }, [awaitsKey, refresh])
   const complete = isComplete(card, response)
   const prompt = taskPrompt(card.content)
   const hint = typeof card.content.hint === "string" ? card.content.hint.trim() : ""
@@ -69,7 +76,7 @@ function TaskCard({ card }: { card: DroppedCard }) {
     const done = await handIn(card.id)
     setSending(false)
     setConfirming(false)
-    if (done) lesson?.onHandedIn()
+    if (done && !isKeyHidden(card)) refresh()
   }
 
   async function settleConflict(keepMine: boolean) {
@@ -114,7 +121,7 @@ function TaskCard({ card }: { card: DroppedCard }) {
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
           {handedIn ? (
             <p className="font-sans text-base font-medium" role="status">
-              Handed in{result ? `. ${result.total === 1 ? (result.correct ? "Correct" : "Not correct") : `${result.correct} of ${result.total} correct`}.` : ". Your teacher will look at it."}
+              Handed in{awaitsKey ? "." : result ? `. ${result.total === 1 ? (result.correct ? "Correct" : "Not correct") : `${result.correct} of ${result.total} correct`}.` : ". Your teacher will look at it."}
             </p>
           ) : (
             <>

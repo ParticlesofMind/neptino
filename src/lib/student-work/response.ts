@@ -132,8 +132,12 @@ export interface Result {
 
 const sameText = (a = "", b = "") => a.trim().toLowerCase() === b.trim().toLowerCase()
 
-/** Per-part correctness, or null for work only a teacher can judge. Needs the card with its key. */
+/** The database left the answer key out of this card, because the task was not handed in when it was loaded. */
+export const isKeyHidden = ({ content }: Card) => content.keyHidden === true
+
+/** Per-part correctness, or null for work only a teacher can judge and while the key is hidden. */
 export function checkParts(card: Card, response: StudentResponse): boolean[] | null {
+  if (isKeyHidden(card)) return null
   const { content } = card
   switch (taskKind(card)) {
     case "choice": {

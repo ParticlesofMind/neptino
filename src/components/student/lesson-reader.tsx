@@ -34,7 +34,7 @@ export function LessonReader({ courseId, lessonNumber }: { courseId: string; les
   if (loading || (work && !store)) return <PageSkeleton label="Loading the lesson" />
   if (!course) return <CourseClosed />
   if (!session || !store || !work) return <PageMessage title="This lesson isn't here">Your teacher may have moved it. Open the course to see its lessons.</PageMessage>
-  return <Reader key={session.id} course={course} session={session} store={store} studentId={work.studentId} onHandedIn={refresh} />
+  return <Reader key={session.id} course={course} session={session} store={store} studentId={work.studentId} refresh={refresh} />
 }
 
 function SaveState({ store, isPreview }: { store: StoreApi<WorkStore>; isPreview: boolean }) {
@@ -74,12 +74,12 @@ function StepList({ steps, current, store, onPick }: { steps: LessonStep[]; curr
   )
 }
 
-function Reader({ course, session, store, studentId, onHandedIn }: {
+function Reader({ course, session, store, studentId, refresh }: {
   course: StudentCourse
   session: CourseSession
   store: StoreApi<WorkStore>
   studentId: string
-  onHandedIn: () => void
+  refresh: () => void
 }) {
   const router = useRouter()
   const params = useSearchParams()
@@ -117,8 +117,8 @@ function Reader({ course, session, store, studentId, onHandedIn }: {
     store,
     isPreview: course.isPreview,
     getContext: (cardId) => withStudentAnswers(buildLessonContext(course.sessions, cardId), course.sessions, cardId, store.getState().cards),
-    onHandedIn,
-  }), [course, onHandedIn, store, studentId])
+    refresh,
+  }), [course, refresh, store, studentId])
 
   if (!step) return <PageMessage title={session.title}>Your teacher hasn&apos;t added anything to this lesson yet.</PageMessage>
 

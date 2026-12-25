@@ -12,6 +12,7 @@ import {
 } from "@/components/coursebuilder/create/sidebar/editors/video-utils"
 import type { DroppedCard } from "@/components/coursebuilder/create/types"
 import { Button } from "@/components/ui/button"
+import { htmlToPlainText } from "@/lib/lesson-chat/card-material"
 import { parsePairs, readNumber, readString } from "@/lib/student-work/card-content"
 import { RichText } from "./rich-text"
 
@@ -241,6 +242,13 @@ function Drawn({ card }: { card: DroppedCard }) {
 }
 
 export const materialTitle = (card: DroppedCard) => readString(card.content.title).trim() || CARD_TYPE_META[card.cardType]?.label || ""
+
+/** A text card only has the heading its teacher gave it, and not when the text opens with the same words. */
+export function showsTitle({ cardType, content }: DroppedCard) {
+  if (cardType !== "text") return true
+  const title = readString(content.title).trim()
+  return title !== "" && title !== CARD_TYPE_META.text?.label && !htmlToPlainText(readString(content.text)).startsWith(title)
+}
 
 /** Something to read, watch or explore, sized for reading on any screen. */
 export function Material({ card }: { card: DroppedCard }) {

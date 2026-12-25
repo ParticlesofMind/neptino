@@ -27,6 +27,11 @@ describe("student answers", () => {
     expect(checkResponse(card("interactive", { options: [{ text: "Sun" }] }), { choice: "Sun" })).toBeNull()
   })
 
+  it("gives no score while the answer key is hidden", () => {
+    const sent = card("games", { ...match.content, pairs: [{ term: "Ice" }, { term: "Vapour" }], choices: ["Gas", "Solid"], keyHidden: true })
+    expect(checkResponse(sent, { matches: { Ice: "Solid", Vapour: "Gas" } })).toBeNull()
+  })
+
   it("does not give full marks for an order the student never touched", () => {
     const shuffled = card("sorter", { mode: "order", items: ["c", "a", "b"] })
     expect(checkResponse(order, finalResponse(shuffled, {}))).toEqual({ correct: 0, total: 3 })
