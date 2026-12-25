@@ -8,7 +8,7 @@ struct RootView: View {
     var body: some View {
         ZStack {
             switch session.state {
-            case .starting: Color(.systemBackground).overlay { Image("Octopus").resizable().scaledToFit().frame(width: 120, height: 120) }.ignoresSafeArea()
+            case .starting: Color.paper.overlay { Image("Octopus").resizable().scaledToFit().frame(width: 120, height: 120) }.ignoresSafeArea()
             case .signedOut: SignInView().transition(.opacity)
             case .signedIn:
                 if let account { MainTabs().environment(account).id(account.userId).transition(.opacity) }
@@ -32,11 +32,18 @@ private struct MainTabs: View {
 
     var body: some View {
         @Bindable var route = route
-        Group {
-            switch account.teaches {
-            case nil: starting
-            case false?: student
-            case true?: teacher
+        ZStack {
+            Group {
+                switch account.teaches {
+                case nil: starting
+                case false?: student
+                case true?: teacher
+                }
+            }
+            .accessibilityHidden(route.visit != nil)
+            if let visit = route.visit {
+                InsideCourse(visit: visit) { route.leave() }
+                    .transition(.move(edge: .trailing)).zIndex(1)
             }
         }
         .sheet(item: $route.joining) { JoinView(course: $0.id) }
@@ -77,7 +84,7 @@ private struct MainTabs: View {
             Tab("Courses", systemImage: "books.vertical.fill", value: Route.Place.courses) { TeachView() }
             Tab("To review", systemImage: "tray.full.fill", value: Route.Place.review) { ReviewView() }
                 .badge(account.classroom.waiting)
-            Tab("Atlas", systemImage: "globe.europe.africa.fill", value: Route.Place.atlas) { AtlasView() }
+            Tab("Atlas", systemImage: "point.3.connected.trianglepath.dotted", value: Route.Place.atlas) { AtlasView() }
             if !account.library.courses.isEmpty {
                 Tab("Learn", systemImage: "book.fill", value: Route.Place.learn) { LearnView() }
             }

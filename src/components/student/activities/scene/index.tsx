@@ -73,12 +73,12 @@ export function Scene({ card, response, onChange, readOnly, responseOf }: SceneP
   const panel = "border-t border-[#e0b070]/25 bg-[#120c09] px-5 pb-6 pt-5 sm:px-8 sm:pb-8"
 
   return (
-    <div ref={frame} className="relative flex min-h-[min(44rem,82dvh)] cinema:min-h-dvh cinema:pt-[env(safe-area-inset-top,0px)] scroll-mt-16 flex-col overflow-hidden bg-[#0d0907] text-[#f6ead6] sm:rounded-2xl">
+    <div ref={frame} className="relative flex min-h-[min(44rem,82dvh)] paper:min-h-dvh paper:pt-[env(safe-area-inset-top,0px)] scroll-mt-16 flex-col overflow-hidden bg-[#0d0907] text-[#f6ead6] sm:rounded-2xl">
       <div aria-hidden className="absolute inset-x-0 top-0 z-20 h-1 bg-white/10">
         <div className="h-full bg-[#e0b070] transition-[width] duration-500" style={{ width: `${phase === "closing" ? 100 : phase === "opening" ? 0 : (index / script.steps.length) * 100}%` }} />
       </div>
 
-      <div className="relative min-h-[17rem] flex-1 sm:min-h-[24rem] cinema:sm:min-h-[70dvh]">
+      <div className="relative min-h-[17rem] flex-1 sm:min-h-[24rem] paper:sm:min-h-[70dvh]">
         <Stage script={script} distance={distance} speaker={speaker} isSilent={phase === "silence"} />
       {phase === "playing" && step?.kind === "line" && (
         <button

@@ -30,7 +30,7 @@ export function ModelView({ content }: { content: Record<string, unknown> }) {
 
   return (
     <figure>
-      <div ref={frame} className="relative isolate h-[min(60dvh,24rem)] overflow-hidden rounded-2xl bg-surface sm:h-[28rem]">
+      <div ref={frame} className="relative isolate h-[min(60dvh,24rem)] overflow-hidden rounded-2xl paper:-mx-4 paper:h-[68dvh]! paper:rounded-none bg-surface sm:h-[28rem]">
         {drawable ? (
           <DrawingBoundary key={url} fallback={unavailable}>
             {near && <ModelCanvas url={url} view={readString(content.cameraPreset, "iso")} turning={turning} label={title} />}

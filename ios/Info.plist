@@ -28,7 +28,9 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Neptino records your voice when a lesson asks for a spoken answer.</string>
+	<string>Neptino listens when you ask Atlas something out loud, and records your voice when a lesson asks for a spoken answer.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>When you ask Atlas something out loud, your iPhone turns it into words. The sound stays on your iPhone.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Neptino uses the camera to scan a class code, or to take a photo for a course.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

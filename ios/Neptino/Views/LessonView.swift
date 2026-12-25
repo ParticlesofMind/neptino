@@ -1,145 +1,168 @@
 import SwiftUI
 
-/// A lesson: the cards are the site's, everything around them is the app's.
+/// What is at an address. It has the whole screen: the cards are the site's, and the app adds one strip,
+/// which says where this is and what comes next, and steps aside while someone goes on.
 struct LessonView: View {
-    let place: LessonPlace
+    let course: String
+    @Binding var address: Address?
+    let start: Address
+    let isAt: (Address) -> Void
+    let showContents: () -> Void
 
     var body: some View {
-        PageHost(url: Site.lesson(place.course, place.order, part: place.part)) { Reader(place: place, page: $0) }
+        PageHost(url: Site.lesson(course, start.order, part: start.part)) {
+            Reader(course: course, address: $address, page: $0, isAt: isAt, showContents: showContents)
+        }
     }
 }
 
 private struct Reader: View {
     @Environment(Account.self) private var account
-    @Environment(\.dismiss) private var dismiss
-    @State private var place: LessonPlace
+    let course: String
+    @Binding var address: Address?
     let page: WebPage
-    @State private var showsParts = false
+    let isAt: (Address) -> Void
+    let showContents: () -> Void
     @State private var isTyping = false
     @State private var finished = 0
+    private let ears = Ears.shared
 
-    init(place: LessonPlace, page: WebPage) {
-        _place = State(initialValue: place)
-        self.page = page
-    }
-
-    private var lesson: Lesson? { account.library.outlines[place.course]?.lessons.first { $0.order == place.order } }
+    private var order: Int { address?.order ?? 1 }
+    private var lesson: Lesson? { account.library.outlines[course]?.lessons.first { $0.order == order } }
     private var parts: [LessonPart] { page.lesson?.parts ?? lesson?.parts ?? [] }
-    private var current: Int { page.lesson?.current ?? place.part }
+    private var here: Address { Address(order: order, part: page.lesson?.current ?? address?.part ?? 0) }
+    private var isReady: Bool { page.phase == .ready }
+    private var hasFailed: Bool { if case .failed = page.phase { true } else { false } }
+    private var showsStrip: Bool {
+        ears.isListening || !isTyping && !page.isWide && !page.isAtlasOpen && (!isReady || page.showsControls || UIAccessibility.isVoiceOverRunning || page.lesson?.save == .failed)
+    }
 
     var body: some View {
-        // The page leaves room for the bar itself, so its dialogs stay in place at the end of a part.
-        WebPageView(page: page)
-            .ignoresSafeArea(edges: .bottom)
-            .ignoresSafeArea(.keyboard)
-            .overlay { cover }
-            .overlay(alignment: .bottom) { if page.lesson != nil, !isTyping { bar.transition(.move(edge: .bottom).combined(with: .opacity)) } }
-            .animation(.snappy, value: isTyping)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .principal) { progress } }
-            .toolbar(.hidden, for: .tabBar)
-            .toolbarBackground(Color(.systemBackground), for: .navigationBar)
-            .sheet(isPresented: $showsParts) { PartsSheet(title: lesson?.title ?? "", parts: parts, current: current) { page.goToPart($0) } }
-            .sensoryFeedback(.selection, trigger: page.lesson?.current)
-            .sensoryFeedback(.success, trigger: finished)
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isTyping = true }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isTyping = false }
-            .onChange(of: page.lesson?.parts.reduce(0) { $0 + $1.handedIn }) { old, new in
-                if let old, let new, new > old { finished += 1 }
-            }
-            .onChange(of: page.address) { _, address in
-                // The page went somewhere else by itself, for example to the list of courses.
-                if let address, Site.owns(address), !address.path.contains("/lessons/") { dismiss() }
-            }
-            .onAppear { account.library.opened(place.course) }
-            .onDisappear { Task { try? await account.library.loadOutline(place.course) } }
-    }
-
-    /// How far the lesson is, in the bar itself. Words only when something needs attention.
-    private var progress: some View {
-        VStack(spacing: 5) {
-            PartTrack(parts: parts, current: current)
-            if page.lesson?.save == .failed { Text("Not saved yet").font(.caption2.weight(.semibold)).foregroundStyle(.red) }
+        ZStack {
+            Color.paper
+            WebPageView(page: page).ignoresSafeArea(.keyboard)
+            if !isReady { beginning }
         }
-        .frame(width: 210)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(lesson?.title ?? "Lesson"), part \(current + 1) of \(max(parts.count, 1))")
-    }
-
-    @ViewBuilder private var cover: some View {
-        switch page.phase {
-        case .ready: EmptyView()
-        case .failed: PageCover(page: page)
-        case .loading: Color(.systemBackground).overlay { ProgressView().controlSize(.large) }.ignoresSafeArea(edges: .bottom).transition(.opacity)
+        .ignoresSafeArea()
+        .overlay { if hasFailed { PageCover(page: page) } }
+        .overlay(alignment: .bottom) { if showsStrip { strip.transition(.move(edge: .bottom)) } }
+        .animation(.smooth(duration: 0.25), value: showsStrip)
+        .sensoryFeedback(.success, trigger: finished)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in isTyping = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in isTyping = false }
+        .onChange(of: address) { old, new in
+            guard let new, new != old else { return }
+            if new.order == old?.order, isReady { page.goToPart(new.part) } else { page.open(Site.lesson(course, new.order, part: new.part)) }
+        }
+        .onChange(of: page.lesson?.current) { if page.lesson != nil { isAt(here) } }
+        .onChange(of: page.lesson?.parts.reduce(0) { $0 + $1.handedIn }) { old, new in
+            if let old, let new, new > old { finished += 1 }
+        }
+        .onChange(of: page.address) { _, went in
+            // The page went somewhere else by itself, for example to the list of courses.
+            if let went, Site.owns(went), !went.path.contains("/lessons/") { showContents() }
+        }
+        .onAppear { account.library.opened(course) }
+        .onChange(of: page.isAtlasOpen) { if !page.isAtlasOpen { ears.hush() } }
+        .onDisappear {
+            ears.stop()
+            ears.hush()
+            page.setWide(false)
+            Task { try? await account.library.loadOutline(course) }
         }
     }
 
-    private var bar: some View {
-        HStack(spacing: 10) {
-            Button { page.goToPart(current - 1) } label: { Image(systemName: "chevron.left").font(.headline).frame(width: 30, height: 38) }
-                .sideButton().disabled(current == 0).accessibilityLabel("Back")
-            Button { showsParts = true } label: { Image(systemName: "list.bullet").font(.headline).frame(width: 30, height: 38) }
-                .sideButton().accessibilityLabel("Parts of this lesson")
-            Button(action: forward) {
-                HStack {
-                    Text(forwardLabel).lineLimit(1)
-                    Spacer(minLength: 8)
-                    Image(systemName: isLastPart && page.lesson?.next == nil ? "checkmark" : "arrow.right")
+    /// The first lines of the page, where the page itself will put them.
+    private var beginning: some View {
+        GeometryReader { space in
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 12) {
+                    Text(here.text).monospacedDigit().foregroundStyle(Color.ink)
+                    Text(lesson?.title ?? "").foregroundStyle(Color.quiet)
                 }
-                .font(.headline).frame(maxWidth: .infinity, minHeight: 38)
+                .font(.system(size: 16))
+                Text(parts.indices.contains(here.part) ? parts[here.part].title : "").font(.system(size: 28, weight: .semibold)).foregroundStyle(Color.ink)
             }
-            .mainButton()
+            .padding(.horizontal, 16).padding(.top, max(space.safeAreaInsets.top, UIApplication.topInset) + 20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Color.paper)
         }
-        .buttonBorderShape(.capsule)
-        .padding(.horizontal, 16).padding(.top, 10)
-        .frame(maxWidth: 560)
+    }
+
+    /// Atlas is a word on the strip. A press makes it listen, and it goes again when it is no longer needed.
+    private func summon() {
+        if ears.isListening { return ears.finish() }
+        Task {
+            let hears = await ears.listen { question in
+                Task { if let answer = await page.askAtlas(question), page.isAtlasOpen { ears.say(answer) } }
+            }
+            // Without ears there is still the keyboard.
+            if !hears { await page.askAtlas() }
+        }
+    }
+
+    @ViewBuilder private var strip: some View {
+        if ears.isListening { listening } else { way }
+    }
+
+    private var listening: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(ears.words.isEmpty ? "Ask Atlas" : ears.words).foregroundStyle(ears.words.isEmpty ? Color.quiet : .ink)
+                .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.updatesFrequently)
+            Button("Type") { ears.stop(); Task { await page.askAtlas() } }.frame(minHeight: 52)
+            Button("Stop") { ears.stop() }.frame(minHeight: 52)
+        }
+        .buttonStyle(Pressable()).foregroundStyle(Color.ink).padding(.horizontal, 16)
+        .background(Color.paper, ignoresSafeAreaEdges: .bottom)
+        .overlay(alignment: .top) { Color.here.frame(height: 2) }
+    }
+
+    private var way: some View {
+        HStack(spacing: 0) {
+            Button(action: showContents) {
+                HStack(spacing: 6) {
+                    Image(systemName: "chevron.left").foregroundStyle(Color.ink)
+                    Text(here.text).monospacedDigit().foregroundStyle(Color.here)
+                }
+                .padding(.horizontal, 16).frame(minHeight: 52).contentShape(.rect)
+            }
+            .accessibilityLabel("Contents. You are at \(here.text)")
+            if page.lesson?.save == .failed { Text("Not saved").foregroundStyle(.red).fixedSize() }
+            if page.hasAtlas { Button("Atlas", action: summon).foregroundStyle(Color.ink).padding(.horizontal, 12).frame(minHeight: 52).accessibilityHint("Listens to a question about this") }
+            Button(action: forward) {
+                HStack(spacing: 10) {
+                    Text(forwardLabel).lineLimit(1)
+                    Image(systemName: isLast ? "checkmark" : "arrow.right")
+                }
+                .foregroundStyle(Color.ink).padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .trailing).contentShape(.rect)
+            }
+        }
+        .font(.body).buttonStyle(Pressable())
+        .background(Color.paper, ignoresSafeAreaEdges: .bottom)
+        .overlay(alignment: .top) { Color.line.frame(height: 1) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
-    private var isLastPart: Bool { current >= parts.count - 1 }
+    private var isLastPart: Bool { here.part >= parts.count - 1 }
+    private var isLast: Bool { isLastPart && page.lesson?.next == nil }
     private var forwardLabel: String {
-        if !isLastPart { return parts[current + 1].title }
-        return page.lesson?.next.map { "Next: \($0.title)" } ?? "Finish"
+        if !isLastPart { return parts[here.part + 1].title }
+        return page.lesson?.next?.title ?? "Finish"
     }
 
     private func forward() {
-        if !isLastPart { page.goToPart(current + 1); return }
-        guard let next = page.lesson?.next else { return dismiss() }
-        let course = place.course
-        Task { try? await account.library.loadOutline(course) }
-        withAnimation { place = LessonPlace(course: course, order: next.order) }
-        page.open(Site.lesson(course, next.order))
+        guard isReady else { return }
+        if !isLastPart { page.goToPart(here.part + 1) }
+        else if let next = page.lesson?.next {
+            address = Address(order: next.order)
+            isAt(Address(order: next.order))
+            Task { try? await account.library.loadOutline(course) }
+        } else { showContents() }
     }
 }
 
-private struct PartsSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    let title: String
-    let parts: [LessonPart]
-    let current: Int
-    let pick: (Int) -> Void
-
-    var body: some View {
-        NavigationStack {
-            List(parts.indices, id: \.self) { index in
-                let part = parts[index]
-                Button { pick(index); dismiss() } label: {
-                    HStack(spacing: 14) {
-                        Text("\(index + 1)").font(.headline.monospacedDigit()).foregroundStyle(index == current ? Color.brand : .secondary)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(part.title).font(index == current ? .headline : .body).foregroundStyle(Color.primary)
-                            if !part.block.isEmpty { Text(part.block).font(.subheadline).foregroundStyle(.secondary) }
-                        }
-                        Spacer()
-                        if part.isDone { Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).accessibilityLabel("Handed in") }
-                        else if part.tasks > 0 { Text(part.tasks == 1 ? "1 task" : "\(part.tasks) tasks").font(.subheadline).foregroundStyle(.secondary) }
-                    }
-                    .frame(minHeight: 44)
-                }
-                .accessibilityAddTraits(index == current ? .isSelected : [])
-            }
-            .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
-        }
-        .presentationDetents([.medium, .large])
-    }
+private extension UIApplication {
+    /// The room the camera takes at the top of the screen.
+    static var topInset: CGFloat { shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first?.safeAreaInsets.top ?? 0 }
 }

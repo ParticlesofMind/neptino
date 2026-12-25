@@ -72,6 +72,9 @@ struct Lesson: Codable, Identifiable, Hashable {
 
     var id: Int { order }
 
+    /// Where to go on: the first part with something left to hand in.
+    var nextPart: Int { isDone ? 0 : parts.firstIndex { $0.tasks > $0.handedIn } ?? 0 }
+
     var progress: String {
         if parts.isEmpty { return "Nothing here yet" }
         if isDone { return "Done" }
@@ -111,16 +114,6 @@ struct JoinCourse: Codable {
     let courseName: String
     let courseDescription: String?
     let isTeacher: Bool
-}
-
-/// Where a tap leads: a lesson, opened at one of its parts.
-struct LessonPlace: Hashable, Identifiable {
-    let course: String
-    var order: Int
-    var part = 0
-    /// Tells two cards for the same lesson apart, so it opens out of the one that was tapped.
-    var from = ""
-    var id: String { "\(from)\(course)/\(order)" }
 }
 
 // MARK: - Teaching

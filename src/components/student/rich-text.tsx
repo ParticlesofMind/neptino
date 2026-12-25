@@ -33,5 +33,5 @@ export function RichText({ html }: { html: string }) {
     if (typeof DOMParser === "undefined") return null
     return [...new DOMParser().parseFromString(html, "text/html").body.childNodes].map(toReact)
   }, [html])
-  return <div className={`${RICH_TEXT_CLASS} cinema:font-voice cinema:text-[1.3125rem]! cinema:leading-[1.45]!`}>{content}</div>
+  return <div className={RICH_TEXT_CLASS}>{content}</div>
 }

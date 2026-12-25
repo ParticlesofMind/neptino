@@ -62,7 +62,7 @@ struct RecorderScreen: View {
     private var controls: some View {
         HStack(spacing: 32) {
             if recorder.stage == .made {
-                Button { recorder.togglePlaying() } label: { round(recorder.isPlaying ? "pause.fill" : "play.fill", Color.brand) }
+                Button { recorder.togglePlaying() } label: { round(recorder.isPlaying ? "pause.fill" : "play.fill", Color.ink) }
                     .accessibilityLabel(recorder.isPlaying ? "Pause" : "Listen")
                 Button { recorder.record() } label: { round("arrow.counterclockwise", .secondary) }
                     .accessibilityLabel("Record again")
@@ -94,7 +94,7 @@ private struct Waveform: View {
             let shown = Array(repeating: Float(0), count: max(0, count - levels.count)) + levels.suffix(count)
             HStack(spacing: 3) {
                 ForEach(shown.indices, id: \.self) { index in
-                    Capsule().fill(isLive ? Color.red : Color.brand)
+                    Capsule().fill(isLive ? Color.red : Color.ink)
                         .frame(width: 3, height: max(3, CGFloat(shown[index]) * space.size.height))
                 }
             }

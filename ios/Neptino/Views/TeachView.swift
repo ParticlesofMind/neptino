@@ -10,14 +10,15 @@ struct TeachView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 10) {
-                    ForEach(classroom.courses.enumerated().map { ($0, $1) }, id: \.1.id) { index, course in
-                        NavigationLink(value: course) { TaughtCard(course: course, review: classroom.classes[course.id], index: index) }.buttonStyle(Pressable())
+                LazyVStack(alignment: .leading, spacing: 12) {
+                    ForEach(classroom.courses) { course in
+                        NavigationLink(value: course) { TaughtBox(course: course, review: classroom.classes[course.id]) }.buttonStyle(Pressable())
                     }
                     if !classroom.courses.isEmpty { QuietButton("New course", systemImage: "plus") { isCreating = true } }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
             }
+            .background(Color.paper)
             .overlay { if classroom.courses.isEmpty { empty } }
             .refreshable { await classroom.refresh() }
             .startsAtTop()
@@ -33,51 +34,38 @@ struct TeachView: View {
             ContentUnavailableView {
                 Label("Make your first course", systemImage: "books.vertical")
             } description: { Text("Set it up, fill its lessons with cards, then open it to your class.") } actions: {
-                Button("New course") { isCreating = true }.buttonStyle(.borderedProminent)
+                Button("New course") { isCreating = true }.buttonStyle(SolidButton())
             }
         } else { ProgressView().controlSize(.large) }
     }
 }
 
-private struct TaughtCard: View {
+private struct TaughtBox: View {
+    @Environment(Account.self) private var account
     let course: TaughtCourse
     let review: ClassReview?
-    let index: Int
-
-    private static let colours = ["#1b3560", "#6a2730", "#1d4a3c", "#57401a", "#44305f", "#234a5a"]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Label(course.isOpen ? "Open" : "Not open yet", systemImage: course.isOpen ? "circle.fill" : "circle.dashed")
-                    .font(.caption.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 6).background(.black.opacity(0.25), in: .capsule)
-                Spacer()
-                if let waiting = review?.waiting, waiting > 0 {
-                    Text("\(waiting) to review").font(.caption.bold()).foregroundStyle(.black).padding(.horizontal, 10).padding(.vertical, 6).background(.white, in: .capsule)
-                }
-            }
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            Spacer(minLength: 8)
-            Text(course.name).font(.title2.bold()).multilineTextAlignment(.leading)
-            if let count = review?.students.count { Text(count == 1 ? "1 student" : "\(count) students").font(.subheadline).opacity(0.85) }
-        }
-        .foregroundStyle(.white).padding(16)
-        .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
-        .background {
-            ZStack {
-                Color(hex: Self.colours[index % Self.colours.count])
-                Picture(address: course.courseImage)
-                LinearGradient(colors: [.white.opacity(0.12), .black.opacity(course.courseImage == nil ? 0.15 : 0.7)], startPoint: .top, endPoint: .bottom)
+        CourseBox(name: course.name, lessons: account.library.outlines[course.id]?.lessons ?? []) {
+            HStack(spacing: 0) {
+                Text(facts).foregroundStyle(Color.quiet).frame(maxWidth: .infinity, alignment: .leading)
+                if let waiting = review?.waiting, waiting > 0 { Text("\(waiting) to review").foregroundStyle(Color.here) }
             }
         }
-        .clipShape(.rect(cornerRadius: 24))
-        .accessibilityElement(children: .combine)
+        .task { if account.library.outlines[course.id] == nil { try? await account.library.loadOutline(course.id) } }
+    }
+
+    private var facts: String {
+        let state = course.isOpen ? "Open" : "Not open yet"
+        guard let count = review?.students.count else { return state }
+        return state + (count == 1 ? ", 1 student" : ", \(count) students")
     }
 }
 
 /// One course as its teacher runs it: building it, inviting the class, and the students in it.
 struct TaughtCourseView: View {
     @Environment(Account.self) private var account
+    @Environment(Route.self) private var route
     @Environment(\.dynamicTypeSize) private var size
     let id: String
     @State private var problem: String?
@@ -89,6 +77,7 @@ struct TaughtCourseView: View {
     var body: some View {
         List {
             Section { stages }
+            Section { visit }
             if let pending = review?.pending, !pending.isEmpty {
                 Section("Want to join") { ForEach(pending) { PendingRow(course: id, student: $0, problem: $problem) } }
             }
@@ -104,15 +93,16 @@ struct TaughtCourseView: View {
                                     Text("\(student.handedIn) of \(review.tasks) tasks").font(.subheadline).foregroundStyle(.secondary)
                                 }
                             }
-                            if student.waiting > 0 { Text("\(student.waiting) new").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4).background(Color.brand, in: .capsule) }
+                            if student.waiting > 0 { Text("\(student.waiting) new").font(.caption.bold()).foregroundStyle(Color.paper).padding(.horizontal, 10).padding(.vertical, 4).background(Color.ink, in: .capsule) }
                         }
                         .padding(.vertical, 4)
                     }
                 } else { ProgressView() }
             } header: { Text("Students") } footer: { if let problem { Text(problem).foregroundStyle(.red) } }
         }
-        .listSectionSpacing(.compact)
-        .contentMargins(.top, 4, for: .scrollContent)
+        .listStyle(.plain).listSectionSpacing(.compact)
+        .contentMargins(.top, 0, for: .scrollContent)
+        .scrollContentBackground(.hidden).background(Color.paper)
         .slimBar(course?.name ?? "Course")
         .toolbar {
             if course?.takesStudents == true {
@@ -125,17 +115,29 @@ struct TaughtCourseView: View {
         .sheet(isPresented: $showsCode) { ClassCode(name: course?.name ?? "", link: Site.joinLink(id)) }
     }
 
+    /// The way into the course, exactly as a student has it.
+    private var visit: some View {
+        Button { route.enter(id) } label: {
+            HStack {
+                Text("Go inside as a student").foregroundStyle(Color.ink)
+                Spacer()
+                Image(systemName: "arrow.right").foregroundStyle(Color.ink)
+            }
+        }
+        .disabled(account.library.outlines[id]?.openLessons.isEmpty ?? true)
+    }
+
     /// The four stages side by side, so the students are on the first screen too.
     private var stages: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: size.isAccessibilitySize ? 140 : 72), spacing: 8)], spacing: 8) {
             ForEach(Stage.allCases) { stage in
                 NavigationLink(value: Stage.Place(course: id, stage: stage)) {
                     VStack(spacing: 6) {
-                        Image(systemName: stage.symbol).font(.title3).foregroundStyle(Color.brand).frame(height: 24)
+                        Image(systemName: stage.symbol).font(.title3).foregroundStyle(Color.ink).frame(height: 24)
                         Text(stage.title).font(.footnote.weight(.semibold)).foregroundStyle(Color.primary)
                     }
                     .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+                    .background(Color.panel, in: .rect(cornerRadius: 16))
                     .accessibilityElement(children: .combine).accessibilityHint(stage.purpose)
                 }
                 .buttonStyle(Pressable())
@@ -164,7 +166,7 @@ private struct PendingRow: View {
             Text(student.name).font(.headline)
             if !student.email.isEmpty, student.email != student.name { Text(student.email).font(.subheadline).foregroundStyle(.secondary) }
             HStack {
-                ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: true) }, problem: $problem) { Text("Let in") }.buttonStyle(.borderedProminent)
+                ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: true) }, problem: $problem) { Text("Let in") }.buttonStyle(SolidButton())
                 ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: false) }, problem: $problem) { Text("Decline") }.buttonStyle(.bordered)
             }
         }
@@ -185,7 +187,7 @@ private struct ClassCode: View {
                 if let code { Image(uiImage: code).interpolation(.none).resizable().scaledToFit().frame(maxWidth: 420).accessibilityLabel("Class code") }
                 Text("Scan to join").font(.title3).foregroundStyle(.secondary)
             }
-            .padding(32).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(32).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.paper)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
     }

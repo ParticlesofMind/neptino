@@ -3,7 +3,7 @@ import SwiftUI
 /// Every comment a teacher wrote, from all courses, newest first.
 struct FeedbackView: View {
     @Environment(Account.self) private var account
-    @Namespace private var zoom
+    @Environment(Route.self) private var route
     /// New when the tab was opened. They stay marked until the student leaves.
     @State private var new: Set<String> = []
 
@@ -14,7 +14,7 @@ struct FeedbackView: View {
                 LazyVStack(spacing: 10) {
                     if !comments.isEmpty { AlertsCard(text: "Hear about it when your teacher writes to you.") }
                     ForEach(comments) { item in
-                        NavigationLink(value: LessonPlace(course: item.course.id, order: item.comment.lesson, part: item.comment.part)) {
+                        Button { route.enter(item.course.id, at: Address(order: item.comment.lesson, part: item.comment.part)) } label: {
                             CommentCard(item: item, isNew: new.contains(item.id))
                         }
                         .buttonStyle(Pressable())
@@ -22,15 +22,14 @@ struct FeedbackView: View {
                 }
                 .padding(.horizontal, 16).padding(.vertical, 8)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.paper)
             .overlay {
                 if comments.isEmpty {
                     ContentUnavailableView("No comments yet", systemImage: "text.bubble", description: Text("When your teacher answers your work, you read it here."))
                 }
             }
             .refreshable { await account.library.refresh() }
-            .startsAtTop(background: Color(.systemGroupedBackground))
-            .learningDestinations(zoom: zoom)
+            .startsAtTop(background: Color.paper)
         }
         .onChange(of: comments, initial: true) { _, comments in
             new.formUnion(comments.filter(account.library.isNew).map(\.id))
@@ -47,9 +46,9 @@ private struct CommentCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(item.comment.task).font(.headline)
+                Text(item.comment.task).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
                 Spacer()
-                if isNew { Text("New").font(.caption.bold()).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4).background(Color.brand, in: .capsule) }
+                if isNew { Text("New").font(.caption.bold()).foregroundStyle(Color.paper).padding(.horizontal, 10).padding(.vertical, 4).background(Color.here, in: .capsule) }
             }
             Text(item.comment.comment).font(.body)
             if !item.comment.answer.isEmpty {
@@ -59,13 +58,13 @@ private struct CommentCard: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
-            if item.comment.givenBack { Label("Given back, so you can change your answer", systemImage: "arrow.uturn.backward").font(.subheadline.weight(.medium)).foregroundStyle(Color.brand) }
+            if item.comment.givenBack { Label("Given back, so you can change your answer", systemImage: "arrow.uturn.backward").font(.subheadline.weight(.medium)).foregroundStyle(Color.ink) }
             Text([item.lesson, When.ago(item.comment.at)].compactMap { $0 }.joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary)
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 }
@@ -81,12 +80,12 @@ struct AlertsCard: View {
             VStack(alignment: .leading, spacing: 12) {
                 Label(text, systemImage: "bell.badge.fill").font(.headline)
                 Row {
-                    Button("Turn on alerts") { Task { await account.alerts.turn(on: true); wasOffered = true } }.buttonStyle(.borderedProminent)
+                    Button("Turn on alerts") { Task { await account.alerts.turn(on: true); wasOffered = true } }.buttonStyle(SolidButton())
                     Button("Not now") { withAnimation { wasOffered = true } }.buttonStyle(.bordered)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(14)
-            .background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 20))
+            .background(Color.panel, in: .rect(cornerRadius: 10))
         }
     }
 }

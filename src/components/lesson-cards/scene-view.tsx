@@ -64,8 +64,8 @@ export function SceneView({ content }: { content: Record<string, unknown> }) {
       {prompt && <p className="whitespace-pre-wrap text-[17px] leading-relaxed [overflow-wrap:anywhere]">{prompt}</p>}
       {drawable ? (
         <DrawingBoundary fallback={list}>
-          <div className="overflow-hidden rounded-2xl border border-border bg-background">
-            <div ref={frame} className="relative isolate h-[min(62dvh,26rem)] bg-[#dfe9f3] bg-[url(/lesson-cards/playhouse.webp)] bg-cover bg-center sm:h-[min(70dvh,34rem)]">
+          <div className="overflow-hidden rounded-2xl border border-border bg-background paper:-mx-4 paper:rounded-none paper:border-0">
+            <div ref={frame} className="relative isolate h-[min(62dvh,26rem)] paper:h-[68dvh]! bg-[#dfe9f3] bg-[url(/lesson-cards/playhouse.webp)] bg-cover bg-center sm:h-[min(70dvh,34rem)]">
               {near && <PlayhouseScene stops={stops} active={active} onChoose={setActive} handle={handle} label={title} />}
               <div className="absolute bottom-3 right-3 z-30 flex gap-2">
                 <button type="button" aria-label="Turn left" className={CONTROL_CLASS} onClick={() => handle.current?.turn(-30)}><ArrowLeft aria-hidden className="h-5 w-5" /></button>

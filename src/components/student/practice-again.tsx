@@ -40,7 +40,7 @@ export function PracticeAgain({ courseId, cards, store }: { courseId: string; ca
 
   if (missed.length === 0) return null
   return (
-    <section aria-label="Try again" className="@container ink stage -mx-4 overflow-hidden px-4 py-6 sm:mx-0 sm:rounded-2xl sm:px-10 sm:py-14 pages:rounded-lg! pages:px-6!">
+    <section aria-label="Try again" className="put @container ink stage -mx-4 overflow-hidden px-4 py-6 sm:mx-0 sm:rounded-2xl sm:px-10 sm:py-14 pages:rounded-lg! pages:px-6!">
       <h2 className="text-xl font-bold tracking-[-0.03em] sm:text-5xl">{card ? "Once more" : "Now you have them all"}</h2>
       <p className="mt-2 max-w-[50ch] text-base sm:mt-3 sm:text-lg leading-relaxed text-muted-foreground">
         {card

@@ -136,15 +136,16 @@ function Reader({ course, session, store, studentId, refresh }: {
 
   if (!step) return <PageMessage title={session.title}>Your teacher hasn&apos;t added anything to this lesson yet.</PageMessage>
 
-  const opening = current === 0 ? openingPicture(steps) : null
+  // In the app a lesson starts with its content, and its first picture is one of the things to look at.
+  const onPaper = document.documentElement.dataset.look === "paper"
+  const opening = current === 0 && !onPaper ? openingPicture(steps) : null
   const nextHref = nextLesson ? `${courseHref}/lessons/${nextLesson.order}` : courseHref
 
   const menu = <LessonMenu course={course} session={session} steps={steps} current={asPages ? reached : current} store={store} onPick={go} />
 
   return (
     <LessonWorkProvider value={value}>
-      <div className="relative flex min-h-dvh" style={stageStyle(course.sessions, session)}>
-      <div aria-hidden className="pointer-events-none fixed inset-0 hidden bg-[radial-gradient(130%_70%_at_50%_0%,var(--stage),color-mix(in_oklab,var(--stage)_30%,#07090d)_55%,#07090d)] cinema:block" />
+      <div className="flex min-h-dvh" style={stageStyle(course.sessions, session)}>
       {menuShown && (
         <aside id="lesson-menu" className="in-app:hidden sticky top-0 hidden h-dvh w-72 shrink-0 animate-fade-in overflow-y-auto overscroll-contain border-r border-border bg-background p-2 lg:block">
           {menu}
@@ -173,18 +174,19 @@ function Reader({ course, session, store, studentId, refresh }: {
           </nav>
         </main>
       ) : (
-      <main className={`relative w-full flex-1 overflow-x-clip in-app:pb-24 cinema:pb-32 ${current === 0 ? "" : "cinema:pt-[calc(env(safe-area-inset-top,0px)+1.5rem)]"}`}>
-        {current === 0
+      <main className="w-full flex-1 overflow-x-clip in-app:pb-24 paper:pb-0!">
+        {current === 0 && !onPaper
           ? <Opening session={session} picture={opening} heading={heading} title={session.title} />
           : null}
-        <div className="mx-auto w-full max-w-[72rem] px-4 pb-10 pt-5 sm:px-8 sm:pb-24 sm:pt-16">
+        <div className="mx-auto w-full max-w-[72rem] px-4 pb-10 pt-5 paper:max-w-none! paper:p-0! sm:px-8 sm:pb-24 sm:pt-16">
           <div key={step.id}>
-            <div className="mb-6 animate-fade-up sm:mb-16">
-              {step.block && <p className="mb-1 font-sans text-sm sm:mb-2 sm:text-base text-muted-foreground">{step.block}</p>}
-              <StepTitle ref={current === 0 ? undefined : heading} level={current === 0 ? "h2" : "h1"}>{step.title}</StepTitle>
+            <div className="mb-6 animate-fade-up paper:mb-0! paper:animate-none! paper:snap-start paper:px-4 paper:pb-6 paper:pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:mb-16">
+              {onPaper && <p className="mb-1 text-base text-muted-foreground"><span className="mr-3 tabular-nums text-foreground">{session.order}.{current + 1}</span>{session.title}</p>}
+              {step.block && !onPaper && <p className="mb-1 font-sans text-sm sm:mb-2 sm:text-base text-muted-foreground">{step.block}</p>}
+              <StepTitle ref={current === 0 && !onPaper ? undefined : heading} level={current === 0 && !onPaper ? "h2" : "h1"}>{step.title}</StepTitle>
               {step.objective && <p className="mt-2 max-w-[46ch] text-base leading-snug sm:mt-4 text-muted-foreground sm:text-2xl">{step.objective}</p>}
             </div>
-            <div className="scenes space-y-8 cinema:space-y-0! sm:space-y-24">
+            <div className="boxes space-y-8 paper:space-y-0! sm:space-y-24">
               {step.areas.flatMap((area) => area.cards).filter((card) => card !== opening).map((card) => <LessonCard key={card.id} card={card} />)}
               {current === steps.length - 1 && !course.isPreview && <PracticeAgain courseId={course.id} cards={tasks} store={store} />}
             </div>
@@ -231,7 +233,7 @@ function ForwardLabel({ hint, title }: { hint: string; title: string }) {
 }
 
 function StepTitle({ ref, level: Level, children }: { ref?: RefObject<HTMLHeadingElement | null>; level: "h1" | "h2"; children: string }) {
-  return <Level ref={ref} tabIndex={-1} className="max-w-[24ch] cinema:font-voice cinema:font-normal cinema:text-[2.5rem] cinema:leading-[1.02] text-2xl font-bold leading-[1.1] tracking-[-0.02em] sm:max-w-[18ch] sm:text-[clamp(2.25rem,6.2cqi,4.75rem)] sm:leading-[1] sm:tracking-[-0.04em] outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
+  return <Level ref={ref} tabIndex={-1} className="max-w-[24ch] text-2xl font-bold leading-[1.1] tracking-[-0.02em] sm:max-w-[18ch] sm:text-[clamp(2.25rem,6.2cqi,4.75rem)] sm:leading-[1] sm:tracking-[-0.04em] paper:text-[1.75rem]! paper:font-semibold! paper:leading-[1.15]! paper:tracking-[-0.02em]! outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
 }
 
 /** One segment for each part of the lesson, filled as its tasks are handed in. */
@@ -263,17 +265,17 @@ function Opening({ session, picture, heading, title }: { session: CourseSession;
   const words = title.split(/\s+/)
   const size = title.length > 34 ? "text-3xl sm:text-[clamp(2.75rem,9cqi,8rem)]" : "text-3xl sm:text-[clamp(3.5rem,13cqi,12rem)]"
   return (
-    <div className={`ink ${picture ? "" : "stage"} relative flex flex-col justify-end overflow-hidden ${picture ? "min-h-[36dvh] cinema:min-h-[62dvh]! sm:min-h-[88dvh]" : "cinema:min-h-0! cinema:bg-transparent! sm:min-h-[62dvh]"} cinema:bg-transparent`}>
+    <div className={`ink ${picture ? "" : "stage"} relative flex flex-col justify-end overflow-hidden ${picture ? "min-h-[36dvh] sm:min-h-[88dvh]" : "sm:min-h-[62dvh]"}`}>
       {picture && (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={text("url")} alt={text("alt")} className="absolute inset-0 h-full w-full animate-fade-in object-cover cinema:[mask-image:linear-gradient(to_bottom,#000_40%,transparent)]" />
-          <div aria-hidden className="cinema:hidden absolute inset-0 bg-[linear-gradient(to_top,rgb(14_17_22/0.94),rgb(14_17_22/0.68)_45%,rgb(14_17_22/0.15))]" />
+          <img src={text("url")} alt={text("alt")} className="absolute inset-0 h-full w-full animate-fade-in object-cover" />
+          <div aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgb(14_17_22/0.94),rgb(14_17_22/0.68)_45%,rgb(14_17_22/0.15))]" />
         </>
       )}
-      <div className="relative mx-auto w-full max-w-[72rem] px-4 pb-4 pt-4 cinema:pt-[calc(env(safe-area-inset-top,0px)+1.5rem)] sm:px-8 sm:pb-14 sm:pt-24">
-        <p className="animate-fade-in font-sans text-sm cinema:mb-3 sm:text-lg">Lesson {session.order}{session.moduleName ? `, ${session.moduleName}` : ""}</p>
-        <h1 ref={heading} tabIndex={-1} aria-label={title} className={`mt-1 font-bold leading-[1.05] tracking-[-0.03em] outline-none cinema:font-voice cinema:text-[3.25rem]! cinema:font-normal cinema:leading-[0.95] sm:mt-3 sm:leading-[0.92] sm:tracking-[-0.05em] sm:-ml-1 ${size}`}>
+      <div className="relative mx-auto w-full max-w-[72rem] px-4 pb-4 pt-4 sm:px-8 sm:pb-14 sm:pt-24">
+        <p className="animate-fade-in font-sans text-sm sm:text-lg">Lesson {session.order}{session.moduleName ? `, ${session.moduleName}` : ""}</p>
+        <h1 ref={heading} tabIndex={-1} aria-label={title} className={`mt-1 font-bold leading-[1.05] tracking-[-0.03em] outline-none sm:mt-3 sm:leading-[0.92] sm:tracking-[-0.05em] sm:-ml-1 ${size}`}>
           {words.map((word, index) => (
             <span key={index} aria-hidden className="mr-[0.22em] inline-block overflow-hidden -mb-[0.25em]">
               <span className="inline-block pb-[0.25em] animate-[rise-in_0.9s_cubic-bezier(0.16,1,0.3,1)_both]" style={{ animationDelay: `${index * 80}ms` }}>{word}</span>

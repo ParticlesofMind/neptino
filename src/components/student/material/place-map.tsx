@@ -123,7 +123,7 @@ export default function PlaceMap({ content }: ViewerProps) {
       <div className={places.length > 0 ? "@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_23rem]" : ""}>
         {failed ? (
           <ol className="space-y-1 px-5 py-6">{places.map((spot, order) => <li key={order} className="text-base">{order + 1}. {spot.label}</li>)}</ol>
-        ) : <div ref={holder} role="region" aria-label={readString(content.title) || "Map"} className="relative h-[min(26rem,60dvh)] w-full text-[#0e1116] @4xl:h-[36rem]" />}
+        ) : <div ref={holder} role="region" aria-label={readString(content.title) || "Map"} className="relative h-[min(26rem,60dvh)] paper:h-[60dvh] w-full text-[#0e1116] @4xl:h-[36rem]" />}
         {places.length > 0 && (
           <div className="flex min-h-56 flex-col justify-between gap-5 border-border @4xl:h-[36rem] @4xl:overflow-y-auto @4xl:border-l">
             <div key={index} aria-live="polite" className="animate-fade-up">

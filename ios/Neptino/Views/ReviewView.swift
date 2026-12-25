@@ -26,9 +26,9 @@ struct ReviewView: View {
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 Picker("Show", selection: $showsAnswered) { Text("Waiting").tag(false); Text("Answered").tag(true) }.pickerStyle(.segmented)
-                    .padding(.horizontal, 16).padding(.vertical, 8).background(Color(.systemGroupedBackground))
+                    .padding(.horizontal, 16).padding(.vertical, 8).background(Color.paper)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Color.paper)
             .overlay {
                 if work.isEmpty, showsAnswered || requests.isEmpty {
                     if !classroom.hasLoaded { ProgressView().controlSize(.large) }
@@ -39,7 +39,7 @@ struct ReviewView: View {
                 }
             }
             .refreshable { await classroom.refresh() }
-            .startsAtTop(background: Color(.systemGroupedBackground))
+            .startsAtTop(background: Color.paper)
             .navigationDestination(for: Classroom.Item.self) { WorkView(item: $0) }
             .navigationDestination(for: TaughtCourse.self) { TaughtCourseView(id: $0.id) }
             .navigationDestination(for: Stage.Place.self) { BuilderView(place: $0) }
@@ -53,7 +53,7 @@ struct ReviewView: View {
             Spacer()
             Text(course.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
         }
-        .padding(14).background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 20))
+        .padding(14).background(Color.panel, in: .rect(cornerRadius: 10))
     }
 }
 
@@ -77,7 +77,7 @@ private struct WorkCard: View {
             }
         }
         .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14).background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
+        .padding(14).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
 }
@@ -100,12 +100,12 @@ private struct WorkView: View {
                     Text(item.work.student).font(.headline)
                     Text("\(item.work.task), \(item.work.lesson)").font(.subheadline).foregroundStyle(.secondary)
                 }
-                if !item.work.prompt.isEmpty { Text(item.work.prompt).font(.callout).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20)) }
+                if !item.work.prompt.isEmpty { Text(item.work.prompt).font(.callout).padding(16).frame(maxWidth: .infinity, alignment: .leading).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect) }
                 answer
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Your comment").font(.headline)
                     TextField("What did they do well, and what next?", text: $comment, axis: .vertical).lineLimit(4...12).focused($isWriting)
-                        .padding(16).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20))
+                        .padding(16).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
                     if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
                     ActionButton(action: { try await send(giveBack: false) }, problem: $problem) { Text("Send comment").font(.headline).frame(maxWidth: .infinity, minHeight: 38) }
                         .mainButton().disabled(isUnchanged)
