@@ -39,7 +39,7 @@ export function VerseEditor({ content, onChange }: EditorProps) {
     setSet(lines)
     onChange("lines", lines.map((line, index) => {
       const before = readString(set[index]?.text) === readString(line.text) ? set[index] : undefined
-      const plain = readString(line.text).toLowerCase().replace(/[^\p{L}’'\s-]/gu, " ").trim()
+      const plain = readString(line.text).toLowerCase().replace(/[^\p{L}’'\s-]/gu, " ").replace(/\s+/g, " ").trim()
       return next === "beat" ? { ...line, beat: readString(before?.beat) || plain } : { ...line, beat: "" }
     }))
   }
@@ -68,12 +68,14 @@ export function VerseEditor({ content, onChange }: EditorProps) {
           />
           {lines.length > 0 && (
             <>
-              <Segmented
-                label="What students listen for"
-                value={listenFor}
-                options={[{ value: "rhyme", label: "Rhymes" }, { value: "beat", label: "Beat" }]}
-                onChange={listen}
-              />
+              <StudioSection label="What students listen for">
+                <Segmented
+                  label="What students listen for"
+                  value={listenFor}
+                  options={[{ value: "rhyme", label: "Rhymes" }, { value: "beat", label: "Beat" }]}
+                  onChange={listen}
+                />
+              </StudioSection>
               <StudioSection label="Lines" description={listenFor === "beat" ? "Write the strong syllables in capitals, and put a hyphen between the syllables of a word: YON-der." : "Lines with the same letter rhyme."}>
                 <VerseLineList lines={lines} listenFor={listenFor} onRemove={removeLine} onChange={(next) => { setRemoved(null); onChange("lines", next) }} />
                 {removed && (
