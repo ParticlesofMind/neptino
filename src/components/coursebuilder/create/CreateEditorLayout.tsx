@@ -23,6 +23,8 @@ import {
   useSensors,
 } from "@dnd-kit/core"
 import type { DragStartEvent, DragEndEvent } from "@dnd-kit/core"
+import { ChevronLeft } from "lucide-react"
+import { PhoneCanvas } from "@/components/coursebuilder/create/phone/phone-canvas"
 import { useIsMobile } from "@/components/coursebuilder/create/hooks/useIsMobile"
 
 import { MakePanel }         from "@/components/coursebuilder/create/sidebar/MakePanel"
@@ -82,7 +84,8 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
   // editor mode state lives in a global store so that the header can read it
   const mode = useCreateModeStore((s) => s.mode)
 
-  const isMobile = useIsMobile()
+  // Below this width the side panels leave no room for the page between them.
+  const isCompact = useIsMobile(1024)
 
   const [cardsPanelWidth, setCardsPanelWidth] = useState(CARDS_PANEL_DEFAULT_WIDTH)
   const cardsPanelWidthRef = useRef(cardsPanelWidth)
@@ -90,19 +93,10 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
   const [atlasWidth, setAtlasWidth] = useState(ATLAS_PANEL_DEFAULT_WIDTH)
   const atlasWidthRef = useRef(atlasWidth)
 
-  const [viewportWidth, setViewportWidth] = useState(0)
   const [showCanvasDebug, setShowCanvasDebug] = useState(false)
 
   useEffect(() => { cardsPanelWidthRef.current = cardsPanelWidth }, [cardsPanelWidth])
   useEffect(() => { atlasWidthRef.current = atlasWidth }, [atlasWidth])
-
-  useEffect(() => {
-    if (typeof window === "undefined") return
-    const sync = () => setViewportWidth(window.innerWidth)
-    sync()
-    window.addEventListener("resize", sync)
-    return () => window.removeEventListener("resize", sync)
-  }, [])
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "development") return
@@ -113,35 +107,8 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
     return () => window.cancelAnimationFrame(frame)
   }, [])
 
-  // Collapse both panels on mobile. On desktop, keep Cards and Atlas available by default.
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      if (isMobile) {
-        setCardsPanelWidth(0)
-        setAtlasWidth(0)
-      } else {
-        setCardsPanelWidth(CARDS_PANEL_DEFAULT_WIDTH)
-        setAtlasWidth(ATLAS_PANEL_DEFAULT_WIDTH)
-      }
-    })
-
-    return () => window.cancelAnimationFrame(frame)
-  }, [isMobile])
-
-  const handleCloseMobilePanel = useCallback(() => {
-    setCardsPanelWidth(0)
-    setAtlasWidth(0)
-  }, [])
-
-  const openCardsPanel = useCallback(() => {
-    setCardsPanelWidth(isMobile ? viewportWidth : CARDS_PANEL_DEFAULT_WIDTH)
-    if (isMobile) setAtlasWidth(0)
-  }, [isMobile, viewportWidth])
-
-  const openAtlasPanel = useCallback(() => {
-    setAtlasWidth(isMobile ? viewportWidth : ATLAS_PANEL_DEFAULT_WIDTH)
-    if (isMobile) setCardsPanelWidth(0)
-  }, [isMobile, viewportWidth])
+  const openCardsPanel = useCallback(() => setCardsPanelWidth(CARDS_PANEL_DEFAULT_WIDTH), [])
+  const openAtlasPanel = useCallback(() => setAtlasWidth(ATLAS_PANEL_DEFAULT_WIDTH), [])
 
   // Desktop drag handles — live preview while dragging, snap to fixed/closed on release
   const handleCardsResizeStart = useCallback((e: React.MouseEvent) => {
@@ -251,7 +218,7 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
     >
       <div className={`flex h-full w-full flex-col overflow-hidden bg-muted/20 ${className ?? ""}`}>
         {/* Top mode bar */}
-        {showModeBar !== false && <ModeBar />}
+        {showModeBar !== false && (isCompact ? mode === "make" && <BackToLesson /> : <ModeBar />)}
 
         {/* Mode bodies */}
         {mode === "curate" && (
@@ -261,6 +228,8 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
             <div className="flex flex-1 flex-col overflow-hidden bg-neutral-200">
               {error ? (
                 <EditorLoadError message={error} />
+              ) : sessions.length > 0 && isCompact ? (
+                <PhoneCanvas sessions={sessions} />
               ) : sessions.length > 0 ? (
                 <CanvasVirtualizer
                   sessions={sessions}
@@ -275,7 +244,7 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
               )}
             </div>
 
-            <CurateOverlayPanels
+            {!isCompact && <CurateOverlayPanels
               filesWidth={cardsPanelWidth}
               atlasWidth={atlasWidth}
               onResizeFilesStart={handleCardsResizeStart}
@@ -283,9 +252,7 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
               onOpenFiles={openCardsPanel}
               onOpenAtlas={openAtlasPanel}
               rightAttachedSlot={<PageNavStrip sessions={sessions} />}
-              isMobile={isMobile}
-              onCloseMobilePanel={handleCloseMobilePanel}
-            />
+            />}
 
           </div>
         )}
@@ -308,6 +275,22 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
       {/* Dev debug panel — opt-in with ?debugCanvas=1. */}
       {showCanvasDebug && <CanvasDebugPanel />}
     </DndContext>
+  )
+}
+
+function BackToLesson() {
+  const setMode = useCreateModeStore((s) => s.setMode)
+  return (
+    <div className="flex h-14 shrink-0 items-center border-b border-border bg-background px-2">
+      <button
+        type="button"
+        onClick={() => setMode("curate")}
+        className="flex h-11 items-center gap-1 rounded-lg pl-1 pr-3 font-sans text-[15px] font-medium text-primary active:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
+      >
+        <ChevronLeft size={20} aria-hidden />
+        Back to lesson
+      </button>
+    </div>
   )
 }
 

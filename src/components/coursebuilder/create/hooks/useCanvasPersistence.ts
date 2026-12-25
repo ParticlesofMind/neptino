@@ -16,7 +16,7 @@
  * Mount this hook once in CreateEditorLayout.
  */
 
-import { useEffect, useRef } from "react"
+import { useCallback, useEffect, useRef } from "react"
 import { useCourseStore } from "../store/courseStore"
 import { upsertLessonSession } from "@/components/coursebuilder/course-mutations"
 import type { CanvasPage, CourseSession } from "../types"
@@ -46,34 +46,39 @@ const DEBOUNCE_MS = 1200
 
 export function useCanvasPersistence({ enabled = true }: { enabled?: boolean } = {}): void {
   const sessions = useCourseStore((s) => s.sessions)
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** Sessions waiting to be written. Null when everything is saved. */
+  const pendingRef = useRef<CourseSession[] | null>(null)
+  const savedRef = useRef(new Map<string, CourseSession>())
+
+  const flush = useCallback(() => {
+    const pending = pendingRef.current
+    pendingRef.current = null
+    if (!pending) return
+    for (const session of pending) {
+      if (savedRef.current.get(session.id) === session) continue
+      savedRef.current.set(session.id, session)
+      void upsertLessonSession(session.courseId, session.order, session.title, buildPayload(session))
+        .then(({ error }) => {
+          // Try again with the next change rather than treating a failed write as saved.
+          if (error && savedRef.current.get(session.id) === session) savedRef.current.delete(session.id)
+        })
+    }
+  }, [])
 
   useEffect(() => {
-    if (!enabled) return
-    if (sessions.length === 0) return
+    if (!enabled || !sessions[0]?.courseId) return
+    pendingRef.current = sessions
+    const timer = setTimeout(flush, DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+  }, [enabled, flush, sessions])
 
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-    }
-
-    timerRef.current = setTimeout(() => {
-      const courseId = sessions[0]?.courseId
-      if (!courseId) return
-
-      void Promise.all(
-        sessions.map((session) =>
-          upsertLessonSession(
-            courseId,
-            session.order,
-            session.title,
-            buildPayload(session),
-          ),
-        ),
-      )
-    }, DEBOUNCE_MS)
-
+  // Leaving the canvas, or putting the phone away, must not drop the last edit.
+  useEffect(() => {
+    const onHide = () => { if (document.visibilityState === "hidden") flush() }
+    document.addEventListener("visibilitychange", onHide)
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current)
+      document.removeEventListener("visibilitychange", onHide)
+      flush()
     }
-  }, [enabled, sessions])
+  }, [flush])
 }

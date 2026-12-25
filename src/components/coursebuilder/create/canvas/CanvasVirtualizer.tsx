@@ -27,6 +27,7 @@ import { useCanvasStore }    from "../store/canvasStore"
 import { CanvasControlsStrip } from "./CanvasControlsStrip"
 import { useLayoutEngine } from "../hooks/useLayoutEngine"
 import { useCourseStore } from "../store/courseStore"
+import { usePinchZoom } from "../hooks/usePinchZoom"
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -99,6 +100,8 @@ interface CanvasVirtualizerProps {
   rightOverlayInset?: number
   /** Canvas rendering mode. Preview mode suppresses edit-only card controls. */
   renderMode?: CanvasRenderMode
+  /** For phones: no floating tool strip, pages fill the width, drag to scroll any way, pinch to zoom. */
+  touch?: boolean
 }
 
 // ─── Field values helper ───────────────────────────────────────────────────────
@@ -252,7 +255,9 @@ export function CanvasVirtualizer({
   leftOverlayInset = 16,
   rightOverlayInset = 8,
   renderMode = "editor",
+  touch = false,
 }: CanvasVirtualizerProps) {
+  const stripWidth = touch ? 0 : OVERLAY_STRIP_WIDTH
   const scrollParentRef = useRef<HTMLDivElement>(null)
   const zoomLevel       = useCanvasStore((s) => s.zoomLevel)
   const setZoom         = useCanvasStore((s) => s.setZoom)
@@ -290,8 +295,8 @@ export function CanvasVirtualizer({
   )
 
   const rightWorkspaceInset = useMemo(
-    () => rightOverlayInset + OVERLAY_STRIP_WIDTH,
-    [rightOverlayInset],
+    () => rightOverlayInset + stripWidth,
+    [rightOverlayInset, stripWidth],
   )
   const isCompactViewport = viewportWidth > 0 && viewportWidth < 640
   const pageHorizontalPadding = isCompactViewport ? COMPACT_PAGE_H_PADDING : PAGE_H_PADDING
@@ -612,7 +617,7 @@ export function CanvasVirtualizer({
       return
     }
 
-    if (!isPanTool) {
+    if (!isPanTool && !touch) {
       const centeredPanX = computeCenteredPanXMeasured(el)
       suppressScrollSyncRef.current = true
       el.scrollLeft = centeredPanX
@@ -636,7 +641,9 @@ export function CanvasVirtualizer({
     if (panOffset.x !== clampedPanX || panOffset.y !== clampedPanY) {
       setPan({ x: clampedPanX, y: clampedPanY })
     }
-  }, [clampPanXToBounds, clampPanYToBounds, computeCenteredPanXMeasured, isPanTool, panOffset.x, panOffset.y, setPan])
+  }, [clampPanXToBounds, clampPanYToBounds, computeCenteredPanXMeasured, isPanTool, panOffset.x, panOffset.y, setPan, touch])
+
+  usePinchZoom(scrollParentRef, touch)
 
   useEffect(() => {
     const el = scrollParentRef.current
@@ -900,14 +907,16 @@ export function CanvasVirtualizer({
         </div>
 
         {/* Fixed overlay strips — not affected by horizontal canvas growth */}
-        <div
-          className="absolute inset-y-0 z-30 flex items-center pointer-events-none"
-          style={{ left: leftStripLeft }}
-        >
-          <div className="pointer-events-auto">
-            <CanvasControlsStrip />
+        {!touch && (
+          <div
+            className="absolute inset-y-0 z-30 flex items-center pointer-events-none"
+            style={{ left: leftStripLeft }}
+          >
+            <div className="pointer-events-auto">
+              <CanvasControlsStrip />
+            </div>
           </div>
-        </div>
+        )}
 
       </div>
       {printRenderActive && (

@@ -27,6 +27,7 @@ import type {
   CourseSession,
 } from "../types"
 import { useCourseStore } from "../store/courseStore"
+import { findTask, needsLayout, orderBetween } from "../utils/lesson-placement"
 import { getDefaultCardDimensions } from "../utils/cardDefaults"
 import { withDefaultSourceProvenance } from "@/lib/atlas/source-provenance"
 
@@ -333,15 +334,7 @@ function computeDropOrder(
 }
 
 function computeDropOrderFromHints(target: DropTargetData): number | null {
-  const prev = typeof target.prevOrder === "number" ? target.prevOrder : null
-  const next = typeof target.nextOrder === "number" ? target.nextOrder : null
-
-  if (prev !== null && next !== null && next > prev) {
-    return prev + (next - prev) / 2
-  }
-  if (prev !== null) return prev + 1
-  if (next !== null) return next - 1
-  return null
+  return orderBetween(target.prevOrder, target.nextOrder)
 }
 
 function findSessionForTask(sessions: CourseSession[], taskId: TaskId): CourseSession | undefined {
@@ -463,18 +456,7 @@ export function useCardDrop() {
       // a task area that has no layout container, or one that holds only layout
       // containers (content must go through a slot, not the bare task area).
       // Exception: re-dragging an already-placed card skips this check.
-      const isLayoutCard = source.cardType.startsWith("layout-")
-      if (!isLayoutCard && !source.droppedCardId) {
-        const targetTask = targetSession?.topics
-          .flatMap((t) => t.objectives)
-          .flatMap((o) => o.tasks)
-          .find((ta) => ta.id === target.taskId)
-        const hasOnlyLayoutCards =
-          targetTask != null &&
-          (targetTask.droppedCards.length === 0 ||
-            targetTask.droppedCards.every((c) => c.cardType.startsWith("layout-")))
-        if (hasOnlyLayoutCards) return
-      }
+      if (!source.droppedCardId && needsLayout(findTask(targetSession, target.taskId), source.cardType)) return
 
       const targetCanvasId = target.canvasId ?? null
       const visibleTaskIds = targetSession

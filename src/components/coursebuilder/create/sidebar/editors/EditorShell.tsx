@@ -2,10 +2,13 @@
 
 import { renderEditor, type EditorShellProps } from "./editor-registry"
 import { EditorSurfaceContext, type EditorSurface } from "./editor-surface-context"
+import type { EditorPane } from "./editor-pane-switch"
 
 type MakeEditorShellProps = EditorShellProps & {
   expandSidebar?: boolean
   surface?: EditorSurface
+  /** The half of the editor shown below 1024px. Both halves stay mounted, so switching loses nothing. */
+  phonePane?: EditorPane
 }
 
 /**
@@ -14,7 +17,7 @@ type MakeEditorShellProps = EditorShellProps & {
  * Routes to the appropriate per-type rich editor component.
  * Each editor receives the full content object and an onChange callback.
  */
-export function EditorShell({ cardType, content, onChange, expandSidebar = false, surface = "full" }: MakeEditorShellProps) {
+export function EditorShell({ cardType, content, onChange, expandSidebar = false, surface = "full", phonePane = "content" }: MakeEditorShellProps) {
   const editor = renderEditor({ cardType, content, onChange }) ?? (
     <div className="flex h-full items-center justify-center">
       <p className="text-[12px] text-neutral-400">No editor available for this card type.</p>
@@ -26,6 +29,7 @@ export function EditorShell({ cardType, content, onChange, expandSidebar = false
       className="make-editor-shell flex h-full min-h-0 flex-col overflow-hidden"
       data-expand-sidebar={expandSidebar}
       data-surface={surface}
+      data-phone-pane={phonePane}
     >
       <EditorSurfaceContext.Provider value={surface}>
         {editor}
@@ -39,6 +43,24 @@ export function EditorShell({ cardType, content, onChange, expandSidebar = false
         .make-editor-shell textarea {
           padding-top: 0.625rem;
           padding-bottom: 0.625rem;
+        }
+
+        @media (max-width: 1023px) {
+          .make-editor-shell .make-editor-split-sidebar {
+            flex: 1 1 0%;
+            width: 100% !important;
+            min-height: 0;
+            border: 0;
+          }
+
+          .make-editor-shell .make-editor-split-layout > div:nth-child(2) {
+            flex: 1 1 0%;
+          }
+
+          .make-editor-shell[data-phone-pane="content"] .make-editor-split-sidebar,
+          .make-editor-shell[data-phone-pane="settings"] .make-editor-split-layout > div:nth-child(2) {
+            display: none;
+          }
         }
 
         @media (min-width: 768px) {

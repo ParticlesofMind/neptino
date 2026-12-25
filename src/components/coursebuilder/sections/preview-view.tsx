@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { DndContext, DragOverlay, MeasuringStrategy } from "@dnd-kit/core"
 import type { CourseCreatedData } from "@/components/coursebuilder/builder-types"
 import { CanvasVirtualizer } from "@/components/coursebuilder/create/canvas/CanvasVirtualizer"
+import { PhonePageView } from "@/components/coursebuilder/create/phone/page-view"
 import { PageNavStrip } from "@/components/coursebuilder/create/canvas/CanvasPageNavStrip"
 import { CreateAtlasSidebar } from "@/components/coursebuilder/create/sidebar/create-atlas-sidebar"
 import { DEFAULT_PAGE_DIMENSIONS } from "@/components/coursebuilder/create/types"
@@ -86,13 +87,17 @@ export function PreviewView({ courseId }: { courseId: string | null; courseData?
       <div className="flex h-full flex-1 flex-col overflow-hidden bg-neutral-100">
         <div className="flex min-h-0 flex-1 overflow-hidden">
           <div className="relative flex min-w-0 flex-1 flex-col overflow-hidden bg-neutral-200">
-            <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-4 md:px-8">
-              <CanvasVirtualizer
-                sessions={sessions}
-                dims={DEFAULT_PAGE_DIMENSIONS}
-                rightOverlayInset={isMobile ? 0 : 72}
-                renderMode="preview"
-              />
+            <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:px-8">
+              {isMobile ? (
+                <PhonePageView sessions={sessions} renderMode="preview" />
+              ) : (
+                <CanvasVirtualizer
+                  sessions={sessions}
+                  dims={DEFAULT_PAGE_DIMENSIONS}
+                  rightOverlayInset={72}
+                  renderMode="preview"
+                />
+              )}
             </div>
 
             <div className="pointer-events-none absolute inset-y-0 right-3 z-30 hidden items-center md:flex">

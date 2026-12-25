@@ -9,26 +9,46 @@ import { useCourseSaveStatus } from "./course-save-status"
  * `payload` stores the full CourseSession snapshot (topics, canvases, fieldEnabled)
  * — ephemeral render fields (measuredContentHeightPx) are stripped by the caller.
  */
+const lessonWrites = new Set<Promise<unknown>>()
+
+/** Resolves once every lesson write already under way has landed. Read lessons after this, never before. */
+export async function lessonWritesSettled() {
+  await Promise.allSettled([...lessonWrites])
+}
+
 export async function upsertLessonSession(
   courseId: string,
   lessonNumber: number,
   title: string,
   payload: Record<string, unknown>,
 ) {
-  const supabase = createClient()
-  const { error } = await supabase
-    .from("lessons")
-    .upsert(
-      {
-        course_id:     courseId,
-        lesson_number: lessonNumber,
-        title,
-        payload,
-        updated_at:    new Date().toISOString(),
-      },
-      { onConflict: "course_id,lesson_number" },
-    )
-  return { error }
+  const { begin, end } = useCourseSaveStatus.getState()
+  const write = Promise.resolve(
+    createClient()
+      .from("lessons")
+      .upsert(
+        {
+          course_id:     courseId,
+          lesson_number: lessonNumber,
+          title,
+          payload,
+          updated_at:    new Date().toISOString(),
+        },
+        { onConflict: "course_id,lesson_number" },
+      ),
+  )
+  lessonWrites.add(write)
+  begin()
+
+  let ok = false
+  try {
+    const { error } = await write
+    ok = !error
+    return { error }
+  } finally {
+    lessonWrites.delete(write)
+    end(ok)
+  }
 }
 
 // ─── Course mutations ─────────────────────────────────────────────────────────

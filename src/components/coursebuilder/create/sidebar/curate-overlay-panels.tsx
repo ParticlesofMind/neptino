@@ -1,6 +1,5 @@
 "use client"
 
-import { X } from "lucide-react"
 import { FilesBrowser } from "@/components/coursebuilder/create/sidebar/FilesBrowser"
 import { CreateAtlasSidebar } from "@/components/coursebuilder/create/sidebar/create-atlas-sidebar"
 
@@ -14,9 +13,6 @@ interface CurateOverlayPanelsProps {
   onOpenFiles: () => void
   onOpenAtlas: () => void
   rightAttachedSlot?: React.ReactNode
-  /** When true, show a close button inside each visible panel */
-  isMobile?: boolean
-  onCloseMobilePanel?: () => void
 }
 
 export function getCurateOverlayInset(width: number): number {
@@ -31,8 +27,6 @@ export function CurateOverlayPanels({
   onOpenFiles,
   onOpenAtlas,
   rightAttachedSlot,
-  isMobile,
-  onCloseMobilePanel,
 }: CurateOverlayPanelsProps) {
   const filesCollapsed = filesWidth === 0
   const atlasCollapsed = atlasWidth === 0
@@ -45,22 +39,10 @@ export function CurateOverlayPanels({
           style={{ width: filesWidth }}
           className="relative flex h-full flex-col overflow-hidden bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.04)]"
         >
-          {isMobile && filesWidth > 0 && (
-            <div className="flex shrink-0 items-center justify-between border-b border-neutral-100 px-3 py-2">
-              <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Cards</span>
-              <button
-                onClick={onCloseMobilePanel}
-                className="p-1 rounded text-neutral-400 hover:text-neutral-700 transition-colors"
-                aria-label="Close cards panel"
-              >
-                <X size={14} />
-              </button>
-            </div>
-          )}
           <FilesBrowser />
         </div>
 
-        {/* Drag handle — desktop only */}
+        {/* Drag handle */}
         <div
           role="separator"
           aria-orientation="vertical"
@@ -94,7 +76,7 @@ export function CurateOverlayPanels({
           </div>
         ) : null}
 
-        {/* Drag handle — desktop only */}
+        {/* Drag handle */}
         <div
           role="separator"
           aria-orientation="vertical"
@@ -122,18 +104,6 @@ export function CurateOverlayPanels({
           style={{ width: atlasWidth }}
           className="relative flex h-full flex-col overflow-hidden shadow-[0_0_0_1px_rgba(0,0,0,0.04)]"
         >
-          {isMobile && atlasWidth > 0 && (
-            <div className="flex shrink-0 items-center justify-between border-b border-neutral-100 px-3 py-2 bg-white">
-              <span className="text-[11px] font-semibold text-neutral-500 uppercase tracking-wide">Atlas</span>
-              <button
-                onClick={onCloseMobilePanel}
-                className="p-1 rounded text-neutral-400 hover:text-neutral-700 transition-colors"
-                aria-label="Close Atlas panel"
-              >
-                <X size={14} />
-              </button>
-            </div>
-          )}
           <CreateAtlasSidebar />
         </div>
       </div>
