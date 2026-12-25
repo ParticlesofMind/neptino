@@ -33,14 +33,10 @@ private struct Reader: View {
             .ignoresSafeArea(edges: .bottom)
             .ignoresSafeArea(.keyboard)
             .overlay { cover }
-            .safeAreaInset(edge: .top, spacing: 0) {
-                PartTrack(parts: parts, current: current).padding(.horizontal, 16).padding(.vertical, 8)
-                    .background(Color(.systemBackground))
-            }
             .overlay(alignment: .bottom) { if page.lesson != nil, !isTyping { bar.transition(.move(edge: .bottom).combined(with: .opacity)) } }
             .animation(.snappy, value: isTyping)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .principal) { heading } }
+            .toolbar { ToolbarItem(placement: .principal) { progress } }
             .toolbar(.hidden, for: .tabBar)
             .toolbarBackground(Color(.systemBackground), for: .navigationBar)
             .sheet(isPresented: $showsParts) { PartsSheet(title: lesson?.title ?? "", parts: parts, current: current) { page.goToPart($0) } }
@@ -59,43 +55,22 @@ private struct Reader: View {
             .onDisappear { Task { try? await account.library.loadOutline(place.course) } }
     }
 
-    private var heading: some View {
-        VStack(spacing: 1) {
-            Text(lesson?.title ?? "Lesson").font(.headline).lineLimit(1)
-            Group {
-                switch page.lesson?.save {
-                case .saving: Text("Saving")
-                case .failed: Text("Not saved yet").foregroundStyle(.red)
-                default: Text(parts.isEmpty ? " " : "Part \(current + 1) of \(parts.count)")
-                }
-            }
-            .font(.caption).foregroundStyle(.secondary)
+    /// How far the lesson is, in the bar itself. Words only when something needs attention.
+    private var progress: some View {
+        VStack(spacing: 5) {
+            PartTrack(parts: parts, current: current)
+            if page.lesson?.save == .failed { Text("Not saved yet").font(.caption2.weight(.semibold)).foregroundStyle(.red) }
         }
-        .accessibilityElement(children: .combine)
+        .frame(width: 210)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(lesson?.title ?? "Lesson"), part \(current + 1) of \(max(parts.count, 1))")
     }
 
     @ViewBuilder private var cover: some View {
         switch page.phase {
         case .ready: EmptyView()
         case .failed: PageCover(page: page)
-        case .loading:
-            Group {
-                if let lesson, place.part == 0 {
-                    ZStack(alignment: .bottomLeading) {
-                        Cover(lesson: lesson, numberSize: 360)
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text("Lesson \(lesson.order)").font(.headline).opacity(0.85)
-                            Text(lesson.title).font(.system(size: 52, weight: .bold)).tracking(-2).minimumScaleFactor(0.6)
-                            ProgressView().tint(.white).padding(.top, 12)
-                        }
-                        .foregroundStyle(.white).padding(20).padding(.bottom, 80)
-                    }
-                } else {
-                    Color(.systemBackground).overlay { ProgressView().controlSize(.large) }
-                }
-            }
-            .ignoresSafeArea(edges: .bottom)
-            .transition(.opacity)
+        case .loading: Color(.systemBackground).overlay { ProgressView().controlSize(.large) }.ignoresSafeArea(edges: .bottom).transition(.opacity)
         }
     }
 

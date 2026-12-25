@@ -13,12 +13,12 @@ struct SignInView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                Image("Octopus").resizable().scaledToFit().frame(width: 88, height: 88).accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Neptino").font(.system(size: 52, weight: .bold)).tracking(-2)
+            VStack(alignment: .leading, spacing: 20) {
+                Image("Octopus").resizable().scaledToFit().frame(width: 56, height: 56).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Neptino").font(.title.bold())
                     Text(route.joining == nil ? "Sign in to go on with your courses." : "Sign in to join the class.")
-                        .font(.title3).foregroundStyle(.secondary)
+                        .foregroundStyle(.secondary)
                 }
                 if session.config?.botCheck == true {
                     Button { page = .signIn } label: { wide("Sign in") }.mainButton()
@@ -33,7 +33,6 @@ struct SignInView: View {
             }
             .frame(maxWidth: 440, alignment: .leading)
             .padding(24)
-            .padding(.top, 40)
             .frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)

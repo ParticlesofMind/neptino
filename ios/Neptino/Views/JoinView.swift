@@ -57,7 +57,7 @@ struct JoinView: View {
     private func confirm(_ found: JoinCourse) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer()
-            Text(found.courseName).font(.system(size: 40, weight: .bold)).tracking(-1.4)
+            Text(found.courseName).font(.title.bold())
             if let text = found.courseDescription, !text.isEmpty { Text(text).font(.title3).foregroundStyle(.secondary) }
             Spacer()
             if let problem { Text(problem).font(.callout).foregroundStyle(.red) }

@@ -11,7 +11,7 @@ struct FeedbackView: View {
         let comments = account.library.comments
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 14) {
+                LazyVStack(spacing: 10) {
                     if !comments.isEmpty { AlertsCard(text: "Hear about it when your teacher writes to you.") }
                     ForEach(comments) { item in
                         NavigationLink(value: LessonPlace(course: item.course.id, order: item.comment.lesson, part: item.comment.part)) {
@@ -20,7 +20,7 @@ struct FeedbackView: View {
                         .buttonStyle(Pressable())
                     }
                 }
-                .padding(20)
+                .padding(.horizontal, 16).padding(.vertical, 8)
             }
             .background(Color(.systemGroupedBackground))
             .overlay {
@@ -29,7 +29,7 @@ struct FeedbackView: View {
                 }
             }
             .refreshable { await account.library.refresh() }
-            .navigationTitle("Feedback")
+            .startsAtTop(background: Color(.systemGroupedBackground))
             .learningDestinations(zoom: zoom)
         }
         .onChange(of: comments, initial: true) { _, comments in
@@ -45,7 +45,7 @@ private struct CommentCard: View {
     let isNew: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Text(item.comment.task).font(.headline)
                 Spacer()
@@ -64,8 +64,8 @@ private struct CommentCard: View {
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+        .padding(14)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .combine)
     }
 }
@@ -85,8 +85,8 @@ struct AlertsCard: View {
                     Button("Not now") { withAnimation { wasOffered = true } }.buttonStyle(.bordered)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(18)
-            .background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 24))
+            .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+            .background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 20))
         }
     }
 }

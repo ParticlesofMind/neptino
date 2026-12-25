@@ -31,23 +31,37 @@ struct AtlasView: View {
         NavigationStack {
             ScrollView {
                 if !atlas.entries.isEmpty { filters }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 156), spacing: 12)], spacing: 12) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 156), spacing: 10)], spacing: 10) {
                     ForEach(shown) { entry in
                         NavigationLink(value: entry) { EntryCard(entry: entry, picture: atlas.pictures[entry.id]) }
                             .buttonStyle(Pressable()).matchedTransitionSource(id: entry.id, in: zoom)
                     }
                 }
-                .padding(.horizontal, 20).padding(.vertical, 8)
+                .padding(.horizontal, 16).padding(.vertical, 8)
             }
+            .scrollDismissesKeyboard(.immediately)
+            .safeAreaInset(edge: .top, spacing: 0) { searchRow }
             .overlay { if shown.isEmpty { empty } }
             .refreshable { await atlas.refresh() }
-            .navigationTitle("Atlas")
-            .searchable(text: $text, prompt: "People, works, places and ideas")
-            .toolbar { Button("Bring in material", systemImage: "plus") { showsSources = true } }
+            .startsAtTop()
             .navigationDestination(for: AtlasEntry.self) { EntryView(entry: $0).navigationTransition(.zoom(sourceID: $0.id, in: zoom)) }
             .navigationDestination(isPresented: $showsSources) { SourcesView() }
         }
         .task { await atlas.refresh() }
+    }
+
+    private var searchRow: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                TextField("Search the Atlas", text: $text).submitLabel(.search).autocorrectionDisabled()
+                if !text.isEmpty { Button("Clear", systemImage: "xmark.circle.fill") { text = "" }.labelStyle(.iconOnly).foregroundStyle(.secondary) }
+            }
+            .padding(.horizontal, 12).frame(minHeight: 44).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 14))
+            Button("Bring in material", systemImage: "plus") { showsSources = true }
+                .labelStyle(.iconOnly).font(.headline).frame(width: 44, height: 44).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 14))
+        }
+        .padding(.horizontal, 16).padding(.vertical, 6).background(Color(.systemBackground))
     }
 
     private var filters: some View {
@@ -56,7 +70,7 @@ struct AtlasView: View {
                 filter("All", nil)
                 ForEach(kinds, id: \.self) { filter($0.several, $0) }
             }
-            .padding(.horizontal, 20).padding(.vertical, 4)
+            .padding(.horizontal, 16)
         }
         .scrollIndicators(.hidden)
         .sensoryFeedback(.selection, trigger: kind)
@@ -65,7 +79,7 @@ struct AtlasView: View {
     private func filter(_ name: String, _ value: AtlasEntry.Kind?) -> some View {
         let isOn = kind == value
         return Button { withAnimation(.snappy) { kind = value } } label: {
-            Text(name).font(.subheadline.weight(.semibold)).padding(.horizontal, 16).frame(minHeight: 44)
+            Text(name).font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 36)
                 .foregroundStyle(isOn ? Color.white : Color.primary)
                 .background(isOn ? Color.brand : Color(.secondarySystemBackground), in: .capsule)
         }
@@ -112,10 +126,10 @@ private struct EntryCard: View {
             Text(entry.title).font(.headline).lineLimit(3).minimumScaleFactor(0.8)
             Text(entry.kind.name).font(.caption.weight(.medium)).opacity(0.85)
         }
-        .multilineTextAlignment(.leading).foregroundStyle(.white).padding(14)
-        .frame(maxWidth: .infinity, minHeight: 200, maxHeight: 200, alignment: .leading)
+        .multilineTextAlignment(.leading).foregroundStyle(.white).padding(12)
+        .frame(maxWidth: .infinity, minHeight: 148, maxHeight: 148, alignment: .leading)
         .background { EntryPicture(entry: entry, picture: picture) }
-        .clipShape(.rect(cornerRadius: 24))
+        .clipShape(.rect(cornerRadius: 20))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .combine)
     }
@@ -133,9 +147,9 @@ private struct EntryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 16) {
                 header
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 20) {
                     if let summary = entry.summary { Text(summary).font(.body).lineSpacing(4).textSelection(.enabled) }
                     if !links.isEmpty {
                         section("Sources") {
@@ -154,31 +168,31 @@ private struct EntryView: View {
                     Link(destination: article) { Label("Read more on Wikipedia, the source of the picture", systemImage: "arrow.up.right") }
                         .font(.subheadline)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
             }
-            .padding(.bottom, 32)
+            .padding(.bottom, 16)
         }
         .ignoresSafeArea(edges: .top)
-        .navigationBarTitleDisplayMode(.inline)
+        .slimBar(entry.title)
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             Spacer(minLength: 0)
-            Label(entry.kind.name, systemImage: entry.kind.symbol).font(.headline).opacity(0.9)
-            Text(entry.title).font(.system(size: 40, weight: .bold)).tracking(-1.4).minimumScaleFactor(0.6)
+            Label(entry.kind.name, systemImage: entry.kind.symbol).font(.subheadline).opacity(0.9)
+            Text(entry.title).font(.title.bold())
             Text([entry.eraLabel, entry.domain].compactMap(\.self).joined(separator: ", ")).font(.subheadline).opacity(0.85)
         }
         // The room at the top keeps large text clear of the clock and the back button.
-        .foregroundStyle(.white).padding(20).padding(.top, 96)
-        .frame(maxWidth: .infinity, minHeight: 440, alignment: .leading)
+        .foregroundStyle(.white).padding(16).padding(.top, 96)
+        .frame(maxWidth: .infinity, minHeight: 300, alignment: .leading)
         .background { EntryPicture(entry: entry, picture: account.atlas.pictures[entry.id], symbolSize: 140) }
         .clipped()
     }
 
     private func section(_ title: String, @ViewBuilder rows: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.title2.bold())
+            Text(title).font(.headline)
             rows().buttonStyle(Pressable())
         }
     }
@@ -192,8 +206,8 @@ private struct EntryView: View {
             }
             Spacer(minLength: 0)
         }
-        .multilineTextAlignment(.leading).padding(16)
-        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20))
+        .multilineTextAlignment(.leading).padding(12)
+        .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 16))
     }
 }
 

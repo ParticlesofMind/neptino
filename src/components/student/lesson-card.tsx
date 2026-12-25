@@ -36,7 +36,7 @@ const SIDE_BY_SIDE = new Set(["layout-split", "layout-comparison", "layout-dialo
 const EDGE_TO_EDGE = new Set<string>(["scene"])
 
 const EDGE_CLASS = "-mx-4 overflow-hidden sm:mx-0 sm:rounded-2xl pages:rounded-lg!"
-const TITLE_CLASS = "text-[1.625rem] font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] [overflow-wrap:anywhere] sm:text-3xl pages:text-xl!"
+const TITLE_CLASS = "text-xl font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] [overflow-wrap:anywhere] sm:text-3xl pages:text-xl!"
 
 /** Cards rise into place the first time the student reaches them. */
 function Arriving({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
@@ -127,10 +127,10 @@ function TaskCard({ card }: { card: DroppedCard }) {
   }
 
   return (
-    <Arriving label={materialTitle(card)} className={`@container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "" : "bg-surface px-4 py-8 sm:px-10 sm:py-12 pages:bg-transparent pages:p-0!"}`}>
-      <h3 className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : prompt ? "text-lg leading-snug text-muted-foreground pages:text-base!" : TITLE_CLASS}>{materialTitle(card)}</h3>
-      {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`mt-2 whitespace-pre-wrap [text-wrap:pretty] [overflow-wrap:anywhere] ${prompt.length > 170 ? "max-w-[56ch] text-xl leading-normal pages:max-w-none! pages:text-[1.0625rem]!" : "max-w-[34ch] text-[1.625rem] font-bold leading-[1.2] tracking-[-0.015em] sm:text-[2rem] pages:max-w-[52ch] pages:text-lg!"}`}>{prompt}</p>}
-      <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-7 pages:mt-4"}>
+    <Arriving label={materialTitle(card)} className={`@container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "" : "bg-surface px-4 py-5 sm:px-10 sm:py-12 pages:bg-transparent pages:p-0!"}`}>
+      <h3 className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : prompt ? "text-base leading-snug text-muted-foreground sm:text-lg pages:text-base!" : TITLE_CLASS}>{materialTitle(card)}</h3>
+      {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`mt-2 whitespace-pre-wrap [text-wrap:pretty] [overflow-wrap:anywhere] ${prompt.length > 170 ? "max-w-[56ch] text-lg leading-normal sm:text-xl pages:max-w-none! pages:text-[1.0625rem]!" : "max-w-[34ch] text-xl font-bold leading-[1.2] tracking-[-0.015em] sm:text-[2rem] pages:max-w-[52ch] pages:text-lg!"}`}>{prompt}</p>}
+      <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-4 sm:mt-7 pages:mt-4"}>
         <Activity
           courseId={lesson.courseId}
           card={card}
@@ -165,10 +165,10 @@ function TaskCard({ card }: { card: DroppedCard }) {
       </div>
 
       {canHandIn(card) && !lesson.isPreview && (
-        <div className={`mt-8 pages:mt-3 ${EDGE_TO_EDGE.has(card.cardType) ? "px-4 pb-6" : ""}`}>
+        <div className={`mt-5 sm:mt-8 pages:mt-3 ${EDGE_TO_EDGE.has(card.cardType) ? "px-4 pb-6" : ""}`}>
           {handedIn ? <Outcome card={card} result={result} waiting={awaitsKey} /> : (
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Button size="lg" loading={sending} disabled={!complete || work.conflict} onClick={() => (hasKey(card) ? void confirmHandIn() : setConfirming(true))} className="h-14 px-8 text-lg pages:h-11! pages:px-5! pages:text-base!">
+              <Button size="lg" loading={sending} disabled={!complete || work.conflict} onClick={() => (hasKey(card) ? void confirmHandIn() : setConfirming(true))} className="h-12 px-6 text-base sm:h-14 sm:px-8 sm:text-lg pages:h-11! pages:px-5! pages:text-base!">
                 {hasKey(card) ? "Check my answer" : "Hand in"}
               </Button>
               {hint && (

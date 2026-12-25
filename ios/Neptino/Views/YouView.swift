@@ -18,16 +18,15 @@ struct YouView: View {
             List {
                 Section {
                     Button { isRenaming = true } label: {
-                        Row(spacing: 16) {
-                            Text(initials).font(.title2.bold()).foregroundStyle(.white).frame(width: 64, height: 64).background(Color.brand, in: .circle).dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityHidden(true)
+                        Row(spacing: 12) {
+                            Text(initials).font(.headline).foregroundStyle(.white).frame(width: 44, height: 44).background(Color.brand, in: .circle).dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(name).font(.title3.bold()).foregroundStyle(Color.primary)
+                                Text(name).font(.headline).foregroundStyle(Color.primary)
                                 Text(account.person?.email ?? "").font(.subheadline).foregroundStyle(.secondary)
                             }
                             Spacer()
                             Text("Edit").foregroundStyle(Color.brand)
                         }
-                        .padding(.vertical, 6)
                     }
                 }
                 alerts
@@ -44,7 +43,8 @@ struct YouView: View {
                     Text("Neptino \(Site.version)").frame(maxWidth: .infinity).padding(.top, 12)
                 }
             }
-            .navigationTitle("You")
+            .contentMargins(.top, 8, for: .scrollContent)
+            .startsAtTop(background: Color(.systemGroupedBackground))
             .confirmationDialog("Sign out of Neptino?", isPresented: $isLeaving, titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) { Task { await session.signOut() } }
             } message: {

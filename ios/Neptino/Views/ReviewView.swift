@@ -13,8 +13,7 @@ struct ReviewView: View {
         let requests = classroom.courses.filter { !(classroom.classes[$0.id]?.pending ?? []).isEmpty }
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 14) {
-                    Picker("Show", selection: $showsAnswered) { Text("Waiting").tag(false); Text("Answered").tag(true) }.pickerStyle(.segmented)
+                LazyVStack(spacing: 10) {
                     if !showsAnswered {
                         AlertsCard(text: "Hear about it when students hand in work.")
                         ForEach(requests) { course in
@@ -23,7 +22,11 @@ struct ReviewView: View {
                     }
                     ForEach(work) { item in NavigationLink(value: item) { WorkCard(item: item) }.buttonStyle(Pressable()) }
                 }
-                .padding(20)
+                .padding(.horizontal, 16).padding(.bottom, 8)
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                Picker("Show", selection: $showsAnswered) { Text("Waiting").tag(false); Text("Answered").tag(true) }.pickerStyle(.segmented)
+                    .padding(.horizontal, 16).padding(.vertical, 8).background(Color(.systemGroupedBackground))
             }
             .background(Color(.systemGroupedBackground))
             .overlay {
@@ -36,7 +39,7 @@ struct ReviewView: View {
                 }
             }
             .refreshable { await classroom.refresh() }
-            .navigationTitle("To review")
+            .startsAtTop(background: Color(.systemGroupedBackground))
             .navigationDestination(for: Classroom.Item.self) { WorkView(item: $0) }
             .navigationDestination(for: TaughtCourse.self) { TaughtCourseView(id: $0.id) }
             .navigationDestination(for: Stage.Place.self) { BuilderView(place: $0) }
@@ -50,7 +53,7 @@ struct ReviewView: View {
             Spacer()
             Text(course.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
         }
-        .padding(18).background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 24))
+        .padding(14).background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 20))
     }
 }
 
@@ -58,7 +61,7 @@ private struct WorkCard: View {
     let item: Classroom.Item
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(item.work.student).font(.headline)
                 Spacer()
@@ -74,7 +77,7 @@ private struct WorkCard: View {
             }
         }
         .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-        .padding(18).background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24))
+        .padding(14).background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 20))
         .accessibilityElement(children: .combine)
     }
 }
@@ -92,10 +95,10 @@ private struct WorkView: View {
 
     var body: some View {
         ScrollViewReader { reader in ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(item.work.student).font(.largeTitle.bold())
-                    Text("\(item.work.task), \(item.work.lesson)").foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(item.work.student).font(.headline)
+                    Text("\(item.work.task), \(item.work.lesson)").font(.subheadline).foregroundStyle(.secondary)
                 }
                 if !item.work.prompt.isEmpty { Text(item.work.prompt).font(.callout).padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color(.secondarySystemBackground), in: .rect(cornerRadius: 20)) }
                 answer
@@ -112,14 +115,14 @@ private struct WorkView: View {
                 }
                 .id("comment")
             }
-            .padding(20)
+            .padding(.horizontal, 16).padding(.bottom, 16)
         }
         // Lifts the comment and its buttons above the keyboard once it is up.
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
             if isWriting { withAnimation { reader.scrollTo("comment", anchor: .bottom) } }
         } }
         .scrollDismissesKeyboard(.interactively)
-        .navigationBarTitleDisplayMode(.inline)
+        .slimBar(item.work.student)
         .toolbar(.hidden, for: .tabBar)
         .onAppear { if comment.isEmpty { comment = item.work.comment } }
         .sensoryFeedback(.success, trigger: done)

@@ -33,12 +33,12 @@ struct SearchView: View {
         let hits = hits
         NavigationStack {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 6) {
+                LazyVStack(alignment: .leading, spacing: 4) {
                     ForEach(hits) { hit in
                         NavigationLink(value: hit.place) {
                             if let part = hit.part {
-                                HStack(spacing: 14) {
-                                    Image(systemName: "text.page").font(.title3).foregroundStyle(Color.brand).frame(width: 72, height: 56)
+                                HStack(spacing: 12) {
+                                    Image(systemName: "text.page").font(.title3).foregroundStyle(Color.brand).frame(width: 52, height: 52)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(hit.lesson.parts[part].title).font(.headline)
                                         Text("Lesson \(hit.lesson.order), \(hit.lesson.title)").font(.subheadline).foregroundStyle(.secondary)
@@ -53,11 +53,11 @@ struct SearchView: View {
                         .buttonStyle(Pressable()).matchedTransitionSource(id: hit.id, in: zoom)
                     }
                 }
-                .padding(.horizontal, 20).padding(.vertical, 8)
+                .padding(.horizontal, 16).padding(.vertical, 8)
             }
             .overlay { if hits.isEmpty, !text.isEmpty { ContentUnavailableView.search(text: text) } }
-            .navigationTitle("Search")
             .searchable(text: $text, prompt: "Anything in your lessons")
+            .slimBar("Search")
             .learningDestinations(zoom: zoom)
         }
     }

@@ -142,6 +142,18 @@ struct ActionButton<Label: View>: View {
 }
 
 extension View {
+    /// For the first screen of a tab: the tab already says where you are, so the content starts at the top.
+    /// The clock keeps a plain background while the content scrolls under it.
+    func startsAtTop(background: Color = Color(.systemBackground)) -> some View {
+        toolbar(.hidden, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(background, ignoresSafeAreaEdges: .top) }
+    }
+
+    /// For a screen opened from another: only Back and its actions, in one slim bar. The title is for VoiceOver and the way back.
+    func slimBar(_ title: String) -> some View {
+        navigationTitle(title).navigationBarTitleDisplayMode(.inline).toolbar(removing: .title)
+    }
+
     /// The glass buttons of iOS 26, and plain filled ones before it.
     @ViewBuilder func mainButton() -> some View {
         if #available(iOS 26, *) { buttonStyle(.glassProminent) } else { buttonStyle(.borderedProminent) }
@@ -149,6 +161,23 @@ extension View {
 
     @ViewBuilder func sideButton() -> some View {
         if #available(iOS 26, *) { buttonStyle(.glass) } else { buttonStyle(.bordered).background(.regularMaterial, in: .capsule) }
+    }
+}
+
+/// An action at the end of a list, for what is needed now and then.
+struct QuietButton: View {
+    let title: String
+    let symbol: String
+    let action: () -> Void
+
+    init(_ title: String, systemImage: String, action: @escaping () -> Void) { (self.title, symbol, self.action) = (title, systemImage, action) }
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(Color.brand)
+                .frame(maxWidth: .infinity, minHeight: 48).background(Color.brand.opacity(0.1), in: .rect(cornerRadius: 16))
+        }
+        .buttonStyle(Pressable())
     }
 }
 

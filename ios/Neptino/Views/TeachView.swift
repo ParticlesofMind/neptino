@@ -10,17 +10,17 @@ struct TeachView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 16) {
+                LazyVStack(spacing: 10) {
                     ForEach(classroom.courses.enumerated().map { ($0, $1) }, id: \.1.id) { index, course in
                         NavigationLink(value: course) { TaughtCard(course: course, review: classroom.classes[course.id], index: index) }.buttonStyle(Pressable())
                     }
+                    if !classroom.courses.isEmpty { QuietButton("New course", systemImage: "plus") { isCreating = true } }
                 }
-                .padding(20)
+                .padding(.horizontal, 16).padding(.vertical, 8)
             }
             .overlay { if classroom.courses.isEmpty { empty } }
             .refreshable { await classroom.refresh() }
-            .navigationTitle("Courses")
-            .toolbar { Button("New course", systemImage: "plus") { isCreating = true } }
+            .startsAtTop()
             .navigationDestination(for: TaughtCourse.self) { TaughtCourseView(id: $0.id) }
             .navigationDestination(for: Stage.Place.self) { BuilderView(place: $0) }
             .navigationDestination(isPresented: $isCreating) { BuilderView(place: .init(course: nil, stage: .setup)) }
@@ -57,12 +57,12 @@ private struct TaughtCard: View {
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            Spacer(minLength: 40)
-            Text(course.name).font(.system(.title, weight: .bold)).tracking(-0.8).multilineTextAlignment(.leading)
+            Spacer(minLength: 8)
+            Text(course.name).font(.title2.bold()).multilineTextAlignment(.leading)
             if let count = review?.students.count { Text(count == 1 ? "1 student" : "\(count) students").font(.subheadline).opacity(0.85) }
         }
-        .foregroundStyle(.white).padding(20)
-        .frame(maxWidth: .infinity, minHeight: 200, alignment: .leading)
+        .foregroundStyle(.white).padding(16)
+        .frame(maxWidth: .infinity, minHeight: 124, alignment: .leading)
         .background {
             ZStack {
                 Color(hex: Self.colours[index % Self.colours.count])
@@ -70,7 +70,7 @@ private struct TaughtCard: View {
                 LinearGradient(colors: [.white.opacity(0.12), .black.opacity(course.courseImage == nil ? 0.15 : 0.7)], startPoint: .top, endPoint: .bottom)
             }
         }
-        .clipShape(.rect(cornerRadius: 28))
+        .clipShape(.rect(cornerRadius: 24))
         .accessibilityElement(children: .combine)
     }
 }
@@ -78,6 +78,7 @@ private struct TaughtCard: View {
 /// One course as its teacher runs it: building it, inviting the class, and the students in it.
 struct TaughtCourseView: View {
     @Environment(Account.self) private var account
+    @Environment(\.dynamicTypeSize) private var size
     let id: String
     @State private var problem: String?
     @State private var showsCode = false
@@ -87,28 +88,13 @@ struct TaughtCourseView: View {
 
     var body: some View {
         List {
-            Section {
-                ForEach(Stage.allCases) { stage in
-                    NavigationLink(value: Stage.Place(course: id, stage: stage)) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) { Text(stage.title).font(.headline); Text(stage.purpose).font(.subheadline).foregroundStyle(.secondary) }
-                        } icon: { Image(systemName: stage.symbol).foregroundStyle(Color.brand) }
-                        .padding(.vertical, 4)
-                    }
-                }
-            }
-            if course?.takesStudents == true {
-                Section {
-                    Button("Show the class code", systemImage: "qrcode") { showsCode = true }
-                    ShareLink(item: Site.joinLink(id)) { Label("Send the class link", systemImage: "square.and.arrow.up") }
-                } header: { Text("Invite") } footer: { Text("Students scan the code with their camera or in the Neptino app.") }
-            }
+            Section { stages }
             if let pending = review?.pending, !pending.isEmpty {
                 Section("Want to join") { ForEach(pending) { PendingRow(course: id, student: $0, problem: $problem) } }
             }
             Section {
                 if let review {
-                    if review.students.isEmpty { Text("Nobody has joined yet.").foregroundStyle(.secondary) }
+                    if review.students.isEmpty { nobody }
                     ForEach(review.students) { student in
                         HStack {
                             VStack(alignment: .leading, spacing: 6) {
@@ -125,10 +111,45 @@ struct TaughtCourseView: View {
                 } else { ProgressView() }
             } header: { Text("Students") } footer: { if let problem { Text(problem).foregroundStyle(.red) } }
         }
-        .navigationTitle(course?.name ?? "Course")
+        .listSectionSpacing(.compact)
+        .contentMargins(.top, 4, for: .scrollContent)
+        .slimBar(course?.name ?? "Course")
+        .toolbar {
+            if course?.takesStudents == true {
+                ShareLink(item: Site.joinLink(id)) { Label("Send the class link", systemImage: "square.and.arrow.up") }
+                Button("Show the class code", systemImage: "qrcode") { showsCode = true }
+            }
+        }
         .refreshable { await account.classroom.refresh() }
         .task { try? await account.classroom.loadClass(id) }
         .sheet(isPresented: $showsCode) { ClassCode(name: course?.name ?? "", link: Site.joinLink(id)) }
+    }
+
+    /// The four stages side by side, so the students are on the first screen too.
+    private var stages: some View {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: size.isAccessibilitySize ? 140 : 72), spacing: 8)], spacing: 8) {
+            ForEach(Stage.allCases) { stage in
+                NavigationLink(value: Stage.Place(course: id, stage: stage)) {
+                    VStack(spacing: 6) {
+                        Image(systemName: stage.symbol).font(.title3).foregroundStyle(Color.brand).frame(height: 24)
+                        Text(stage.title).font(.footnote.weight(.semibold)).foregroundStyle(Color.primary)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 64)
+                    .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 16))
+                    .accessibilityElement(children: .combine).accessibilityHint(stage.purpose)
+                }
+                .buttonStyle(Pressable())
+            }
+        }
+        .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+    }
+
+    @ViewBuilder private var nobody: some View {
+        if course?.takesStudents == true {
+            Text("Nobody has joined yet. Show your class the code, or send them the link.").foregroundStyle(.secondary)
+            Button("Show the class code", systemImage: "qrcode") { showsCode = true }
+            ShareLink(item: Site.joinLink(id)) { Label("Send the class link", systemImage: "square.and.arrow.up") }
+        } else { Text("Open the course in Launch to let students join.").foregroundStyle(.secondary) }
     }
 }
 
@@ -160,7 +181,7 @@ private struct ClassCode: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                Text(name).font(.largeTitle.bold()).multilineTextAlignment(.center)
+                Text(name).font(.title2.bold()).multilineTextAlignment(.center)
                 if let code { Image(uiImage: code).interpolation(.none).resizable().scaledToFit().frame(maxWidth: 420).accessibilityLabel("Class code") }
                 Text("Scan to join").font(.title3).foregroundStyle(.secondary)
             }
