@@ -50,6 +50,9 @@
 :root {
   --background: #faf8f3;
   --foreground: #1c1a17;
+  /* Folio names, read by the iPhone app from the page. Same values as above. */
+  --paper: var(--background);
+  --ink: var(--foreground);
 
   --primary: #1c1a17;
   --primary-foreground: #faf8f3;
