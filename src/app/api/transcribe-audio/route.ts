@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { refuseWhenOverDailyLimit } from "@/lib/ai/daily-limit"
 import { refuseUnlessTeacher } from "@/lib/auth/api-access"
 import { normalizeInferenceTranscript, serializeTranscriptSegments } from "@/lib/audio-transcript"
 
@@ -50,6 +51,9 @@ export async function POST(request: Request) {
   if (!audioUrl || !isHttpUrl(audioUrl)) {
     return NextResponse.json({ error: "A valid audioUrl is required." }, { status: 400 })
   }
+
+  const overLimit = await refuseWhenOverDailyLimit("authoring")
+  if (overLimit) return overLimit
 
   let audioResponse: Response
   try {
