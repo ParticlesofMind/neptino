@@ -49,6 +49,11 @@ e2e/.tmp-*.spec.ts
 # env files (can opt-in for committing if needed)
 .env*
 
+# cloudflare
+/.open-next/
+/.wrangler/
+.dev.vars*
+
 # vercel
 .vercel
 
