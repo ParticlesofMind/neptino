@@ -35,6 +35,13 @@ struct API {
         ])
     }
 
+    func programs(of institutions: [String]) async throws -> Data {
+        try await database("programs", query: [
+            "select": "id,name,description,duration_label,program_courses(course_id)",
+            "institution_id": "in.(\(institutions.joined(separator: ",")))", "order": "created_at.desc", "limit": "200",
+        ])
+    }
+
     func classReview(_ course: String) async throws -> Data { try await site("/api/app/courses/\(course)/class") }
 
     func review(_ work: String, comment: String, giveBack: Bool) async throws {
@@ -78,6 +85,26 @@ struct API {
                                   body: ["first_name": first, "last_name": last], headers: ["Prefer": "return=representation"])
         // Row level security answers a refused change with no rows, not with an error.
         guard try JSONDecoder().decode([[String: String]].self, from: rows).isEmpty == false else { throw Problem.message("Your name could not be saved.") }
+    }
+
+    // MARK: Atlas
+
+    /// One turn with Atlas from a native screen: what is pointed at, and the talk so far. The site holds the rules.
+    func askAtlas(selection: String?, messages: [[String: String]]) async throws -> String {
+        var body: [String: Any] = ["messages": messages]
+        if let selection { body["selection"] = ["text": selection, "sentence": selection, "isMine": false] }
+        var request = URLRequest(url: Site.page("/api/atlas/ask"))
+        request.httpMethod = "POST"
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        struct Answer: Decodable { let message: String }
+        return try JSONDecoder().decode(Answer.self, from: try await perform(request)).message
+    }
+
+    /// Whether an AI answers at all, so Atlas is only offered when it can speak.
+    func atlasIsConnected() async -> Bool {
+        struct State: Decodable { let connected: Bool }
+        return (try? JSONDecoder().decode(State.self, from: try await site("/api/atlas/ask")).connected) ?? false
     }
 
     // MARK: Sending

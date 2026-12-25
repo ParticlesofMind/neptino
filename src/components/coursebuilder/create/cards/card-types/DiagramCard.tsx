@@ -5,6 +5,8 @@ import { memo, useMemo } from "react"
 import {
   Background,
   Controls,
+  Handle,
+  Position,
   ReactFlow,
   ReactFlowProvider,
   type Node,
@@ -34,6 +36,8 @@ const ShapeNode = memo(function ShapeNode({ data, selected }: NodeProps<Node<Dia
         selected ? "border-primary/40 ring-2 ring-[#dbe8f6]" : "border-neutral-300",
       ].join(" ")}
     >
+      <Handle type="target" position={Position.Left} isConnectable={false} className="opacity-0" />
+      <Handle type="source" position={Position.Right} isConnectable={false} className="opacity-0" />
       <PretextText
         text={data.label || "Node"}
         className={isDiamond ? "inline-block -rotate-45" : ""}

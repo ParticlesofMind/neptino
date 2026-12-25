@@ -6,7 +6,9 @@ import {
   addEdge,
   Background,
   Controls,
+  Handle,
   MiniMap,
+  Position,
   ReactFlow,
   ReactFlowProvider,
   useEdgesState,
@@ -53,7 +55,9 @@ const ShapeNode = memo(function ShapeNode({ data, selected }: NodeProps<Node<Dia
         selected ? "border-primary/40 ring-2 ring-[#dbe8f6]" : "border-neutral-300",
       ].join(" ")}
     >
+      <Handle type="target" position={Position.Left} />
       <span className={isDiamond ? "inline-block -rotate-45" : ""}>{data.label || "Node"}</span>
+      <Handle type="source" position={Position.Right} />
     </div>
   )
 })
@@ -117,10 +121,11 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
       {
         id,
         type: "shapeNode",
-        position: { x: 80 + (idx % 4) * 170, y: 60 + Math.floor(idx / 4) * 110 },
+        position: { x: 80 + (idx % 4) * 240, y: 60 + Math.floor(idx / 4) * 110 },
         data: { label: `Node ${idx + 1}`, shape: "rect" },
       },
     ])
+    setSelectedNodeId(id)
   }
 
   const removeSelected = () => {
@@ -136,6 +141,12 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
 
   const applyLayout = (mode: "auto" | "horizontal" | "vertical" | "circular") => {
     setNodes((prev) => applySimpleLayout(prev, mode))
+  }
+
+  /** Joins two nodes without dragging a line between them. */
+  const connect = (target: string) => {
+    if (!selectedNodeId || !target) return
+    setEdges((prev) => addEdge({ source: selectedNodeId, target, sourceHandle: null, targetHandle: null }, prev))
   }
 
   const selectedNode = nodes.find((node) => node.id === selectedNodeId)
@@ -213,6 +224,18 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
                 Selected node
               </p>
 
+              {nodes.length > 0 && (
+                <select
+                  aria-label="Node to change"
+                  value={selectedNodeId ?? ""}
+                  onChange={(event) => setSelectedNodeId(event.target.value || null)}
+                  className="mt-3 min-h-10 w-full rounded-md border border-neutral-200 bg-white px-3 py-2.5 text-[13px] text-neutral-700 outline-none"
+                >
+                  <option value="">Choose a node</option>
+                  {nodes.map((node) => <option key={node.id} value={node.id}>{node.data.label || "Node"}</option>)}
+                </select>
+              )}
+
               {selectedNode ? (
                 <div className="mt-3 grid grid-cols-1 gap-2">
                   <input
@@ -232,10 +255,39 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
                     <option value="oval">Oval</option>
                     <option value="hex">Hex</option>
                   </select>
+                  {nodes.length > 1 && (
+                    <select
+                      aria-label="Connect to another node"
+                      value=""
+                      onChange={(event) => connect(event.target.value)}
+                      className="min-h-10 rounded-md border border-neutral-200 bg-white px-3 py-2.5 text-[13px] text-neutral-700 outline-none"
+                    >
+                      <option value="">Connect to…</option>
+                      {nodes
+                        .filter((node) => node.id !== selectedNode.id && !edges.some((edge) => edge.source === selectedNode.id && edge.target === node.id))
+                        .map((node) => <option key={node.id} value={node.id}>{node.data.label || "Node"}</option>)}
+                    </select>
+                  )}
+                  {edges.filter((edge) => edge.source === selectedNode.id).map((edge) => {
+                    const target = nodes.find((node) => node.id === edge.target)?.data.label || "Node"
+                    return (
+                      <div key={edge.id} className="flex min-h-11 items-center justify-between gap-2 text-[13px] text-neutral-700">
+                        <span className="min-w-0 truncate">To {target}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove the connection to ${target}`}
+                          onClick={() => setEdges((prev) => prev.filter((each) => each.id !== edge.id))}
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-neutral-100"
+                        >
+                          <Trash2 size={16} aria-hidden />
+                        </button>
+                      </div>
+                    )
+                  })}
                 </div>
               ) : (
                 <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-                  Select a node in the preview card to rename it or change its shape.
+                  Choose a node to rename it, change its shape or connect it.
                 </p>
               )}
             </div>

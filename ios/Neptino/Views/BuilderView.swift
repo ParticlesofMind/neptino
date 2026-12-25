@@ -52,6 +52,11 @@ private struct Builder: View {
                 }
             }
             .toolbar {
+                if page.hasAtlas {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button("Atlas") { Task { await page.askAtlas() } }.accessibilityHint("Answers questions about this course")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     switch page.builder?.save {
                     case .saving: ProgressView().accessibilityLabel("Saving")
@@ -65,6 +70,11 @@ private struct Builder: View {
             .onChange(of: page.address) { _, address in
                 if let address, Site.owns(address), address.path == "/teacher/courses" { dismiss() }
             }
-            .onDisappear { Task { await account.classroom.refresh() } }
+            .onDisappear {
+                Task {
+                    await page.finishSaving()
+                    await account.classroom.refresh()
+                }
+            }
     }
 }

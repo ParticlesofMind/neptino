@@ -6,6 +6,7 @@ import Observation
 final class Classroom {
     private(set) var courses: [TaughtCourse]
     private(set) var classes: [String: ClassReview] = [:]
+    private(set) var programs: [Program] = []
     private(set) var hasLoaded: Bool
     private(set) var problem: Problem?
 
@@ -17,6 +18,7 @@ final class Classroom {
         (self.api, self.shelf, self.userId) = (api, shelf, userId)
         let saved = shelf.read("taught", as: [TaughtCourse].self)
         courses = saved ?? []
+        programs = shelf.read("programs", as: [Program].self) ?? []
         hasLoaded = saved != nil
         for course in courses { classes[course.id] = shelf.read("class-\(course.id)", as: ClassReview.self) }
     }
@@ -33,11 +35,18 @@ final class Classroom {
     }
     var waiting: Int { classes.values.reduce(0) { $0 + $1.waiting + $1.pending.count } }
 
-    func refresh() async {
+    func refresh(schools: [String] = []) async {
         do {
-            let data = try await api.taughtCourses(userId)
+            async let taught = api.taughtCourses(userId)
+            async let programs = schools.isEmpty ? Data("[]".utf8) : api.programs(of: schools)
+            let (data, programData) = try await (taught, programs)
             courses = try API.decoder.decode([TaughtCourse].self, from: data)
             shelf.write(data, "taught")
+            // Programs belong to a school, so someone teaching on their own has none.
+            if let programs = try? API.decoder.decode([Program].self, from: programData) {
+                self.programs = programs
+                shelf.write(programData, "programs")
+            }
             hasLoaded = true
             // A few at a time: each one reads a whole class.
             var waiting = courses.map(\.id)[...]

@@ -192,6 +192,13 @@ final class WebPage: NSObject {
         throw Problem.offline
     }
 
+    /// Keeps a closed page alive until its last change has reached the site.
+    func finishSaving() async {
+        // The site waits a moment after the last change before it starts to save.
+        try? await Task.sleep(for: .milliseconds(1500))
+        for _ in 0..<20 where builder?.save == .saving { try? await Task.sleep(for: .milliseconds(500)) }
+    }
+
     func fail(_ error: Error) {
         let error = error as NSError
         // A newer navigation, or one that became a download, replaced this one.
@@ -220,6 +227,7 @@ final class WebPage: NSObject {
             phase = .ready
         case "builder":
             let state: BuilderState = try decode(message)
+            if builder == nil { Task { await lookForAtlas() } }
             if state != builder { builder = state }
         case "atlas": isAtlasOpen = message["open"] as? Bool ?? false
         case "listen":

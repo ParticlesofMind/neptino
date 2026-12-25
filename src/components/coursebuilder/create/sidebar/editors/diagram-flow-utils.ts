@@ -83,7 +83,7 @@ export function applySimpleLayout(nodes: Node<DiagramNodeData>[], mode: "auto" |
   if (nodes.length === 0) return nodes
 
   if (mode === "horizontal") {
-    return nodes.map((node, i) => ({ ...node, position: { x: 80 + i * 180, y: 120 } }))
+    return nodes.map((node, i) => ({ ...node, position: { x: 80 + i * 240, y: 120 } }))
   }
 
   if (mode === "vertical") {
@@ -108,7 +108,7 @@ export function applySimpleLayout(nodes: Node<DiagramNodeData>[], mode: "auto" |
   return nodes.map((node, i) => ({
     ...node,
     position: {
-      x: 60 + (i % cols) * 180,
+      x: 60 + (i % cols) * 240,
       y: 60 + Math.floor(i / cols) * 110,
     },
   }))

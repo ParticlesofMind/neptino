@@ -139,7 +139,7 @@ export function ProgramSetupClient({
 
   return (
     <div className="flex h-[100dvh] min-h-[100dvh] flex-col overflow-hidden bg-muted/20 text-foreground">
-      <div className="shrink-0 border-b border-border bg-background">
+      <div className="in-app:hidden shrink-0 border-b border-border bg-background">
         <div className="hidden h-11 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3 sm:grid md:px-4">
           <Link
             href="/teacher/courses"
@@ -226,7 +226,22 @@ export function ProgramSetupClient({
 
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-background">
           <main className="min-h-0 min-w-0 flex-1 overflow-hidden">
-            <SetupSection title={active.label} description={active.description}>
+            <SetupSection
+              title={active.label}
+              description={active.description}
+              className={programCreated ? "in-app:max-md:[&_h2]:hidden" : ""}
+              headerActions={programCreated && (
+                // The list of sections beside the form has no room on a phone.
+                <select
+                  aria-label="Program section"
+                  value={activeSection}
+                  onChange={(event) => setActiveSection(event.target.value as ProgramSectionId)}
+                  className="h-11 rounded-md border border-border bg-background px-3 text-base text-foreground md:hidden"
+                >
+                  {PROGRAM_SECTIONS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+                </select>
+              )}
+            >
               <SetupPanelLayout>
                 <SetupColumn className="space-y-5">
                   <VisibilitySection sectionId="essentials" activeSection={activeSection}>

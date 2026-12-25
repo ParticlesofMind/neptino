@@ -25,7 +25,7 @@ import {
 import type { DragStartEvent, DragEndEvent } from "@dnd-kit/core"
 import { ChevronLeft } from "lucide-react"
 import { PhoneCanvas } from "@/components/coursebuilder/create/phone/phone-canvas"
-import { useIsMobile } from "@/components/coursebuilder/create/hooks/useIsMobile"
+import { useIsMobile, useIsTouch } from "@/components/coursebuilder/create/hooks/useIsMobile"
 
 import { CanvasCardEditor } from "@/components/coursebuilder/create/sidebar/editors/placed-card-editor"
 import { MakePanel }         from "@/components/coursebuilder/create/sidebar/MakePanel"
@@ -86,7 +86,9 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
   const mode = useCreateModeStore((s) => s.mode)
 
   // Below this width the side panels leave no room for the page between them.
-  const isCompact = useIsMobile(1024)
+  const isNarrow = useIsMobile(1024)
+  const isTouch = useIsTouch()
+  const isCompact = isNarrow || isTouch
 
   const [cardsPanelWidth, setCardsPanelWidth] = useState(CARDS_PANEL_DEFAULT_WIDTH)
   const cardsPanelWidthRef = useRef(cardsPanelWidth)
@@ -281,10 +283,11 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
   )
 }
 
+/** In the app a card being made has its own way back, so this row steps aside for it. */
 function BackToLesson() {
   const setMode = useCreateModeStore((s) => s.setMode)
   return (
-    <div className="flex h-14 shrink-0 items-center border-b border-border bg-background px-2">
+    <div className="flex h-14 shrink-0 items-center border-b border-border bg-background px-2 in-app:[body:has([data-card-editor])_&]:hidden">
       <button
         type="button"
         onClick={() => setMode("curate")}

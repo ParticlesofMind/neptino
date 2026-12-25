@@ -50,6 +50,20 @@ final class Route {
     var joining: Joining?
     /// The course someone is inside of. It covers everything else.
     var visit: Visit?
+    /// Atlas, summoned over whatever screen is open. Nil when it has gone away again.
+    var atlas: Summons?
+
+    struct Summons: Identifiable {
+        let id = UUID()
+        /// What was pointed at, such as an entry's name.
+        var about: String?
+        /// The summons was spoken, so the answer is spoken too.
+        var spoken = false
+    }
+
+    func summonAtlas(about: String? = nil, spoken: Bool = false) {
+        atlas = Summons(about: about, spoken: spoken)
+    }
 
     struct Joining: Identifiable { let id: String }
 

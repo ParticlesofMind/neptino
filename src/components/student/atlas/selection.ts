@@ -32,7 +32,7 @@ export function readSelection(selection: Selection | null = document.getSelectio
   const range = selection.getRangeAt(0)
   const text = tidy(selection.toString()).slice(0, TEXT_LIMIT)
   const element = elementOf(range.startContainer)
-  if (!/[\p{L}\p{N}]/u.test(text) || !element?.closest("main") || element.closest("[data-atlas], input, textarea")) return null
+  if (!/[\p{L}\p{N}]/u.test(text) || !element?.closest("main, [data-maker]") || element.closest("[data-atlas], input, textarea")) return null
   return {
     text,
     sentence: sentenceAround(element.closest(PASSAGE)?.textContent ?? "", text),

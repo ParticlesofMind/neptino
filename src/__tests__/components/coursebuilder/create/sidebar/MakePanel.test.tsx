@@ -91,12 +91,11 @@ describe("MakePanel integration", () => {
     useCourseStore.setState({ sessions, activeSessionId: "session-1" as SessionId })
     render(<MakePanel />)
 
-    expect(screen.queryByTestId("make-card-type-interactive")).not.toBeInTheDocument()
-
-    fireEvent.change(screen.getByLabelText("Template"), { target: { value: "assessment" } })
     fireEvent.click(screen.getByRole("button", { name: "Compositions" }))
 
-    expect(screen.queryByTestId("make-card-type-interactive")).not.toBeInTheDocument()
+    for (const type of ["interactive", "form", "voice-recorder", "sorter", "games", "chat", "text-editor", "code-editor", "whiteboard", "slides"]) {
+      expect(screen.getByTestId(`make-card-type-${type}`)).toBeInTheDocument()
+    }
     expect(screen.getByTestId("make-composition-preset-practice-check")).toBeInTheDocument()
   })
 

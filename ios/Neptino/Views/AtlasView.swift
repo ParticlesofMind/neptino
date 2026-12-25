@@ -4,6 +4,7 @@ import SwiftUI
 /// a larger point is connected to more, and a line is a connection.
 struct AtlasView: View {
     @Environment(Account.self) private var account
+    @Environment(Route.self) private var route
     @Environment(\.accessibilityReduceMotion) private var isStill
     @State private var chart = AtlasChart(entries: [])
     @State private var camera = AtlasCamera(x: AtlasChart.size.width / 2, y: AtlasChart.size.height / 2, scale: 0.4)
@@ -13,6 +14,7 @@ struct AtlasView: View {
     @State private var text = ""
     @State private var reading: AtlasEntry?
     @State private var showsSources = false
+    @State private var showsReview = false
     @State private var dragStart: AtlasCamera?
     @State private var pinchStart: AtlasCamera?
     @FocusState private var isSearching: Bool
@@ -39,6 +41,7 @@ struct AtlasView: View {
             .safeAreaInset(edge: .bottom, spacing: 0) { if !atlas.entries.isEmpty { foot } }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $showsSources) { SourcesView() }
+            .navigationDestination(isPresented: $showsReview) { SourceReviewView() }
         }
         .sheet(item: $reading) { entry in EntryView(entry: entry) { other in reading = nil; choose(other) } }
         .task { await atlas.refresh() }
@@ -106,7 +109,10 @@ struct AtlasView: View {
                     .padding(.leading, 8).frame(minHeight: 44)
                     .onSubmit { if let first = found.first { choose(first) } }
                 if isSearching { Button("Close") { isSearching = false; text = "" }.frame(minHeight: 44) }
-                else { IconButton("Bring in material", systemImage: "plus") { showsSources = true } }
+                else {
+                    IconButton("Review sources", systemImage: "checklist") { showsReview = true }
+                    IconButton("Bring in material", systemImage: "plus") { showsSources = true }
+                }
             }
         }
         .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 4)
@@ -146,6 +152,10 @@ struct AtlasView: View {
                 .foregroundStyle(Color.ink).multilineTextAlignment(.leading).padding(.top, 12).padding(.trailing, 8).contentShape(.rect)
             }
             .buttonStyle(Pressable()).accessibilityHint("Opens the whole entry")
+            if account.atlasAnswers {
+                Button("Ask Atlas about \(entry.title)") { route.summonAtlas(about: entry.title) }
+                    .buttonStyle(Pressable()).foregroundStyle(Color.here).frame(minHeight: 44)
+            }
             let others = atlas.neighbours(of: entry)
             if !others.isEmpty {
                 ScrollView(.horizontal) {
@@ -503,6 +513,17 @@ private struct EntryView: View {
         }
         .multilineTextAlignment(.leading).padding(.vertical, 10).frame(minHeight: 44).contentShape(.rect)
         .overlay(alignment: .bottom) { Color.line.frame(height: 1) }
+    }
+}
+
+/// The site's source review: what was brought in, waiting to be checked and let into the Atlas.
+private struct SourceReviewView: View {
+    var body: some View {
+        PageHost(url: Site.page("/teacher/atlas/repository")) { page in
+            WebPageView(page: page, bottomSpace: 96).ignoresSafeArea(edges: .bottom).overlay { PageCover(page: page) }
+        }
+        .navigationTitle("Source review").navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(Color.paper, for: .navigationBar)
     }
 }
 

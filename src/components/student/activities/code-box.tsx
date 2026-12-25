@@ -36,7 +36,7 @@ export default function CodeBox({ code, language, readOnly, onChange }: {
     return load ? [...BASE, load()] : BASE
   }, [language])
   return (
-    <div className="overflow-hidden rounded-xl border border-input focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/20">
+    <div className="overflow-hidden rounded-xl border border-input text-neutral-900 focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/20">
       <CodeMirror
         value={code}
         minHeight="14rem"
