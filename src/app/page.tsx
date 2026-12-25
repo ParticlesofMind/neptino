@@ -22,8 +22,8 @@ const WORKS_TODAY = [
     body: "Put text, images, video, maps, timelines, whiteboards and code editors on the page your class will work from.",
   },
   {
-    title: "Invite by link",
-    body: "Share a link or QR code and see who has joined.",
+    title: "Teach with it",
+    body: "Students join with a link or QR code and do the lesson on a phone or a computer. You read their work, comment, and hand it back.",
   },
 ]
 
@@ -31,10 +31,6 @@ const BEING_BUILT = [
   {
     title: "The tutor",
     body: "It reads the course, the lesson and the page, then guides with questions instead of answers.",
-  },
-  {
-    title: "The student side",
-    body: "Opening a joined course, working through its lessons and keeping the work.",
   },
 ]
 

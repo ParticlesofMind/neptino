@@ -16,7 +16,8 @@ function isActivePath(pathname: string, href: string) {
     return true
   }
 
-  if (href !== "/" && pathname.startsWith(`${href}/`)) {
+  // A dashboard's home would otherwise count as open on every page under it.
+  if (href.lastIndexOf("/") > 0 && pathname.startsWith(`${href}/`)) {
     return true
   }
 

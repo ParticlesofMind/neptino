@@ -190,12 +190,10 @@ function CourseBuilderPageInner() {
           </div>
         ) : (
           <div className={VIEW_SURFACE_CLASS}>
-            <div className="no-scrollbar flex min-w-0 flex-1 overflow-y-auto bg-muted/20 p-4 md:p-5">
-              <div className="no-scrollbar flex min-h-full flex-1 overflow-y-auto rounded-xl border border-border bg-background shadow-sm">
-                <Suspense fallback={<SectionSkeleton />}>
-                  <LaunchView courseId={courseId} />
-                </Suspense>
-              </div>
+            <div className="min-w-0 flex-1 overflow-y-auto bg-background">
+              <Suspense fallback={<SectionSkeleton />}>
+                <LaunchView courseId={courseId} />
+              </Suspense>
             </div>
           </div>
         )}

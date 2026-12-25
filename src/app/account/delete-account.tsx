@@ -61,9 +61,13 @@ export function DeleteAccount({ email }: { email: string }) {
     }
 
     // Files first: once the account is gone, nobody is allowed to remove them.
-    for (let i = 0; i < latest.files.length; i += 100) {
-      const { error: fileError } = await supabase.storage.from("courses").remove(latest.files.slice(i, i + 100))
-      if (fileError) return fail(FAILED)
+    const { data: recordings, error: recordingsError } = await supabase.rpc("list_my_recordings")
+    if (recordingsError) return fail(FAILED)
+    for (const [bucket, files] of [["courses", latest.files], ["student-recordings", recordings as string[]]] as const) {
+      for (let i = 0; i < files.length; i += 100) {
+        const { error: fileError } = await supabase.storage.from(bucket).remove(files.slice(i, i + 100))
+        if (fileError) return fail(FAILED)
+      }
     }
 
     const { error: deleteError } = await supabase.rpc("delete_my_account")

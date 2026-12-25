@@ -10,7 +10,7 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 
 /** What deleting the account does, one sentence per consequence. */
 export function describeDeletion(preview: AccountDeletionPreview): string[] {
-  const lines = ["Your profile, memberships and course sign-ups are deleted."]
+  const lines = ["Your profile, memberships, course sign-ups and all the work you did in courses are deleted."]
 
   if (preview.courses_deleted > 0) {
     const students = preview.students_losing_access > 0

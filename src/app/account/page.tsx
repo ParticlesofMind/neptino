@@ -26,7 +26,7 @@ export default async function AccountPage() {
         <section className="mt-10 border-t border-border pt-8">
           <h2 className="text-xl font-semibold text-foreground">Download your data</h2>
           <p className="mt-2 leading-relaxed text-muted-foreground">
-            Get a file with your account details, memberships, the courses you joined, and the courses you teach with their lessons. If you teach, it includes your student lists, so keep it safe.
+            Get a file with your account details, memberships, the courses you joined, the work you did in them, and the courses you teach with their lessons. If you teach, it includes your student lists, so keep it safe.
           </p>
           <DownloadData />
         </section>
