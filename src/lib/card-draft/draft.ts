@@ -1,0 +1,164 @@
+/**
+ * Drafts a scene or a debate from a passage and a teacher's wish.
+ *
+ * The AI proposes questions and responses. What it writes is checked here: every
+ * quotation must be in the passage, and a part that fails is left out, so a draft
+ * never puts words into a source. The teacher edits the result like any other card.
+ */
+
+import type { AiMessage } from "@/lib/ai/hosts"
+import { isQuotedFrom, readSpeeches, type Speech } from "./passage"
+
+export type DraftKind = "scene" | "debate"
+type Raw = Record<string, unknown>
+
+export interface CardDraft {
+  content: Record<string, unknown>
+  /** Parts the AI wrote that were left out, because their quotation is not in the passage. */
+  leftOut: number
+}
+
+export const PASSAGE_LIMIT = 6_000
+export const WISH_LIMIT = 1_000
+
+const VOICE = `How to write:
+- For students, in plain and lively words. Short sentences. No jargon, no praise, no exclamation marks.
+- Never tell students what the text means as a fact. Show them what the words do and leave them something to decide.
+- Write in the language of the teacher's wish.
+- Every "evidence" or "quote" is copied exactly from the passage, three to twelve words in a row. Never shorten, join, or change it.
+- Reply with one JSON object and nothing else.`
+
+const SCENE_TASK = `You help a teacher turn a dialogue into a scene that students direct. The lines are played on a stage by two figures. Now and then the scene stops and the student, as director, decides how it is played. Then the text answers back.
+
+Choose 2 to 4 places to stop, where the words can honestly be played in different ways. For each, write one question and three options. The options must be about how it is PLAYED (a gesture, a tone, a distance, a silence), not about what it means, and they must lead to clearly different scenes. None of them is the right one.
+For every option write an "answer" of two or three sentences: what in the text supports this choice, and what in the text pushes against it. Use "evidence" from the passage for it.
+"distance" is how close the two stand afterwards: 0 is touching, 100 is as far apart as possible. "hold" is seconds of silence before the next line, 0 to 4. "pace" is "slow", "even" or "quick".
+
+JSON shape:
+{"title": "...", "place": "where and when, in a few words", "stage": "candle" for night or indoors, or "daylight", "distance": 80, "opening": "two or three sentences: who they are and what has just happened", "closing": "one or two sentences: a question to think about next",
+"decisions": [{"after": 1, "question": "...", "options": [{"label": "up to ten words", "distance": 40, "hold": 1, "pace": "slow", "answer": "...", "evidence": "..."}]}]}
+"after" is the number of the speech after which the scene stops.`
+
+const DEBATE_TASK = `You help a teacher make a debate card. A student takes a position. Then the passage itself challenges that position with its strongest evidence against it, and the student has to answer in writing.
+
+Write 2 to 4 positions a thoughtful person could really hold about the teacher's question. They must disagree with each other. For each, find the words in the passage that make it HARDEST to hold. That is its "quote". "challenge" is one or two sentences that turn those words against the position and end in a question. It must argue against the position, not for it.
+
+JSON shape:
+{"title": "...", "prompt": "the question, in one sentence", "task": "one sentence: what to write back", "positions": [{"label": "up to twelve words", "quote": "...", "challenge": "..."}]}`
+
+const numbered = (speeches: Speech[]) => speeches.map(({ name, text }, index) => `[${index + 1}] ${name}: ${text}`).join("\n")
+
+/** Why a passage can't become this card, in words for the teacher. Empty when it can. */
+export function draftProblem(kind: DraftKind, passage: string): string {
+  if (passage.trim().length < 80) return "Paste a longer passage, so there is something to work with."
+  if (kind !== "scene") return ""
+  const speeches = readSpeeches(passage)
+  const names = new Set(speeches.map(({ name }) => name))
+  if (names.size < 2) return "A scene needs two people who talk. Put each name in front of what they say, like \"Romeo: ...\"."
+  if (names.size > 2) return `A scene has two people, and this passage has ${names.size}: ${[...names].join(", ")}. Choose a part where only two talk.`
+  return ""
+}
+
+export function buildDraftMessages(kind: DraftKind, passage: string, wish: string): AiMessage[] {
+  return [
+    { role: "system", content: `${kind === "scene" ? SCENE_TASK : DEBATE_TASK}\n\n${VOICE}` },
+    {
+      role: "user",
+      content: [
+        `What the teacher wants:\n${wish.trim() || "Choose what is most worth arguing about."}`,
+        `The passage:\n${kind === "scene" ? numbered(readSpeeches(passage)) : passage.trim()}`,
+      ].join("\n\n"),
+    },
+  ]
+}
+
+const asRecord = (value: unknown): Raw => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Raw) : {})
+const asRecords = (value: unknown): Raw[] => (Array.isArray(value) ? value.map(asRecord) : [])
+const asText = (value: unknown) => (typeof value === "string" ? value.trim() : "")
+const asNumber = (value: unknown, min: number, max: number, fallback: number) =>
+  typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
+
+/** The JSON object in a reply, with or without a code fence or a sentence around it. */
+function readJson(reply: string): Raw | null {
+  const start = reply.indexOf("{")
+  const end = reply.lastIndexOf("}")
+  if (start === -1 || end <= start) return null
+  try {
+    return asRecord(JSON.parse(reply.slice(start, end + 1)))
+  } catch {
+    return null
+  }
+}
+
+function sceneContent(raw: Raw, passage: string): CardDraft | null {
+  const speeches = readSpeeches(passage)
+  const names = [...new Set(speeches.map(({ name }) => name))]
+  const idOf = (name: string) => `person-${names.indexOf(name) + 1}`
+  const decisions = asRecords(raw.decisions)
+  let leftOut = 0
+
+  const script = speeches.flatMap(({ name, text }, index) => {
+    const line = { say: idOf(name), text }
+    const decision = decisions.find((entry) => Number(entry.after) === index + 1)
+    if (!decision || !asText(decision.question)) return [line]
+    const written = asRecords(decision.options).filter((option) => asText(option.label) && asText(option.answer))
+    const options = written.filter((option) => isQuotedFrom(passage, asText(option.evidence)))
+    leftOut += written.length - options.length
+    if (options.length < 2) return [line]
+    return [line, {
+      ask: `decision-${index + 1}`,
+      question: asText(decision.question),
+      options: options.map((option, place) => ({
+        id: String(place + 1),
+        label: asText(option.label),
+        distance: asNumber(option.distance, 0, 100, 50),
+        hold: asNumber(option.hold, 0, 4, 0),
+        pace: ["slow", "even", "quick"].includes(asText(option.pace)) ? asText(option.pace) : "even",
+        answer: asText(option.answer),
+        evidence: asText(option.evidence),
+      })),
+    }]
+  })
+  if (script.length === speeches.length) return null
+
+  return {
+    leftOut,
+    content: {
+      title: asText(raw.title) || "Direct the scene",
+      stage: raw.stage === "daylight" ? "daylight" : "candle",
+      place: asText(raw.place),
+      distance: asNumber(raw.distance, 0, 100, 80),
+      cast: names.map((name) => ({ id: idOf(name), name })),
+      opening: asText(raw.opening),
+      closing: asText(raw.closing),
+      script,
+    },
+  }
+}
+
+function debateContent(raw: Raw, passage: string): CardDraft | null {
+  const written = asRecords(raw.positions).filter((entry) => asText(entry.label) && asText(entry.challenge))
+  const positions = written.filter((entry) => isQuotedFrom(passage, asText(entry.quote)))
+  if (positions.length < 2) return null
+  return {
+    leftOut: written.length - positions.length,
+    content: {
+      title: asText(raw.title) || "Take a position",
+      prompt: asText(raw.prompt),
+      task: asText(raw.task),
+      positions: positions.map((entry, index) => ({
+        id: String(index + 1),
+        label: asText(entry.label),
+        quote: asText(entry.quote),
+        challenge: asText(entry.challenge),
+      })),
+    },
+  }
+}
+
+/** Null when the reply holds nothing usable. */
+export function readDraft(kind: DraftKind, passage: string, reply: string): CardDraft | null {
+  const raw = readJson(reply)
+  if (!raw) return null
+  return kind === "scene" ? sceneContent(raw, passage) : debateContent(raw, passage)
+}
