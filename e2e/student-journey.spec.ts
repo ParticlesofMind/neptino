@@ -59,6 +59,7 @@ for (const { name, ...size } of SIZES) {
       await test.step("they answer, and work is saved as they go", async () => {
         await page.getByRole("link", { name: /^Start/ }).click()
         await expect(page.getByRole("heading", { name: "Read about the water cycle" })).toBeVisible()
+        await expect(page.getByRole("heading", { name: "Introduction" })).toBeVisible()
         await task(page, "Quick check").getByText("Heat from the sun").click()
         await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible()
         await noSidewaysScroll(page)
@@ -72,8 +73,16 @@ for (const { name, ...size } of SIZES) {
         await handIn(page, "Order the steps")
         await task(page, "Match the words").getByRole("combobox").nth(0).selectOption("Gas")
         await task(page, "Match the words").getByRole("combobox").nth(1).selectOption("Gas")
+        // On a slow connection there is no score until the answers have arrived.
+        let deliver = () => {}
+        const held = new Promise<void>((resolve) => { deliver = resolve })
+        await page.route("**/rpc/get_student_course*", async (route) => { await held; await route.continue() })
         await handIn(page, "Match the words")
+        await expect(task(page, "Match the words").getByRole("status")).toHaveText("Handed in.")
+        await expect(task(page, "Match the words").getByText("Answer:")).toHaveCount(0)
+        deliver()
         await expect(task(page, "Match the words").getByText("1 of 2 correct")).toBeVisible()
+        await page.unroute("**/rpc/get_student_course*")
         await task(page, "Fill in").getByRole("textbox").fill("Condensation ")
         await handIn(page, "Fill in")
         await expect(task(page, "Fill in").getByText("Handed in. Correct.")).toBeVisible()
