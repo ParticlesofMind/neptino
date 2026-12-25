@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { getAiHosts } from "@/lib/ai/hosts"
 
 const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434"
 
@@ -19,7 +20,12 @@ type OllamaTagsResponse = { models?: OllamaTag[] }
 type OllamaPsModel = { name?: string }
 type OllamaPsResponse = { models?: OllamaPsModel[] }
 
+/** Whether any AI can answer: a hosted model if one is configured, else Ollama. */
 export async function GET() {
+  if (getAiHosts().length > 0) {
+    return NextResponse.json({ healthy: true, hosted: true, activeBaseUrl: null, runningModels: [], installedModels: [], highLoad: false })
+  }
+
   for (const baseUrl of buildCandidates(OLLAMA_BASE_URL)) {
     try {
       const [tagsResponse, psResponse] = await Promise.all([
@@ -45,6 +51,7 @@ export async function GET() {
       return NextResponse.json(
         {
           healthy: true,
+          hosted: false,
           activeBaseUrl: baseUrl,
           runningModels,
           installedModels,
@@ -59,6 +66,7 @@ export async function GET() {
   return NextResponse.json(
     {
       healthy: false,
+      hosted: false,
       activeBaseUrl: null,
       runningModels: [],
       installedModels: [],

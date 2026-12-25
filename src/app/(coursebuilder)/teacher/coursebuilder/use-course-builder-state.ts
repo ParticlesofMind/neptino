@@ -64,7 +64,7 @@ export function useCourseBuilderState() {
       setAccessError(null)
       const { data, error } = await selectCourseById<Record<string, unknown>>(
         urlCourseId,
-        "id, course_name, course_subtitle, course_description, course_language, course_type, course_image, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, template_settings, schedule_settings, curriculum_data, course_layout, visibility_settings, integration_settings, communication_settings",
+        "id, course_name, course_subtitle, course_description, course_language, course_type, course_image, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, template_settings, schedule_settings, curriculum_data, course_layout",
       )
       if (!error && data) {
         const ownerId = typeof data.teacher_id === "string" ? data.teacher_id : null
@@ -123,7 +123,7 @@ export function useCourseBuilderState() {
     completionFetchRef.current = { courseId, at: now }
     void selectCourseById<Record<string, unknown>>(
       courseId,
-      "course_name, course_description, course_language, course_type, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, template_settings, schedule_settings, curriculum_data, course_layout, visibility_settings, integration_settings, communication_settings",
+      "course_name, course_description, course_language, course_type, teacher_id, institution_id, institution, generation_settings, classification_data, students_overview, template_settings, schedule_settings, curriculum_data, course_layout",
     ).then(({ data, error }) => {
       if (error || !data) return
       hydrateSectionCompletion(data)

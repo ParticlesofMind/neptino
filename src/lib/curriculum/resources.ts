@@ -9,18 +9,18 @@ export type ResourcePreference = {
 }
 
 export const RESOURCE_PRIORITY_OPTIONS: Array<{ value: ResourcePriority; label: string }> = [
-  { value: "very_high", label: "Very High" },
+  { value: "very_high", label: "Very high" },
   { value: "high", label: "High" },
   { value: "medium", label: "Medium" },
   { value: "low", label: "Low" },
-  { value: "very_low", label: "Very Low" },
+  { value: "very_low", label: "Very low" },
 ]
 
 export const RESOURCE_SOURCES: Array<Omit<ResourcePreference, "priority">> = [
   {
     id: "neptino",
     label: "Neptino",
-    description: "Curated Neptino-approved sources and summaries.",
+    description: "Sources picked and summarised by Neptino.",
     locked: true,
   },
   {
