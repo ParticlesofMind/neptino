@@ -95,6 +95,9 @@ describe("POST /api/atlas/ask", () => {
     expect(asked).toContain("The poet.")
     expect(asked).toContain('My teacher wrote this about it: "Turn it round."')
     expect(asked).toContain("What are they asking me to do?")
+    const rules = sent(bodies)[0]?.content
+    expect(rules).toContain("the lesson around it is not shown to you")
+    expect(rules).not.toContain("can now see the right answers")
   })
 
   it("speaks as to a teacher outside a lesson only to a teacher, also one by membership", async () => {
@@ -153,6 +156,20 @@ describe("POST /api/atlas/ask", () => {
     expect(sent(asRecording)[1]?.content).toContain("not text")
     expect(sent(asRecording)[1]?.content).toContain("Draft a comment.")
     expect(sent(asRecording)[1]?.content).not.toContain("What do you notice")
+  })
+
+  it("never plays a person, whoever asks", async () => {
+    session.role = "teacher"
+    session.ownsCourse = true
+    const card = { title: "Who is insulted?", isTask: true, handedIn: true, answer: "The poet." }
+    for (const asked of [{ card }, { selection: { text: "bodkin" } }, { courseId: "course-1", selection: { text: "bodkin" } }, { courseId: "course-1", isReview: true, card }]) {
+      const bodies = stubModel()
+      await post(asked)
+      const rules = sent(bodies)[0]?.content ?? ""
+      expect(rules).toContain("You are a program")
+      expect(rules).toContain("Never praise people")
+      expect(rules).not.toMatch(/friendly|cheerful|encouraging|as a teacher|standing beside/i)
+    }
   })
 
   it("refuses an empty summons and a reply that ends with the assistant", async () => {
