@@ -5,7 +5,7 @@ import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { readString } from "@/lib/student-work/card-content"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import { ItemList } from "./item-list"
 import { PictureFields } from "./picture-fields"
 import { StudioInput, StudioOptionsPanel, StudioSection, StudioTextarea } from "./studio-primitives"
@@ -39,7 +39,7 @@ export function TimelineEditor({ content, onChange }: TimelineEditorProps) {
           </StudioSection>
         </StudioOptionsPanel>
       )}
-      preview={<GenericEditorPreview cardType="timeline" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="timeline" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

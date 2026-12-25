@@ -7,7 +7,7 @@ import { RichSimEditor, formulaName } from "@/components/coursebuilder/create/si
 import { TimelineEditor } from "@/components/coursebuilder/create/sidebar/editors/TimelineEditor"
 
 vi.mock("@/components/coursebuilder/create/cards/card-types/leaflet-map-view", () => ({ LeafletMapView: () => null }))
-vi.mock("@/components/coursebuilder/create/sidebar/editors/generic-editor-preview", () => ({ GenericEditorPreview: () => null }))
+vi.mock("@/components/coursebuilder/create/sidebar/editors/student-preview", () => ({ StudentPreview: () => null }))
 vi.mock("@/components/lesson-cards", () => ({ SimulationView: () => null }))
 
 type Content = Record<string, unknown>

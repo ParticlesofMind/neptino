@@ -3,7 +3,7 @@ import type { StudioProfile, StudioSection } from "./studio-profile-types"
 export const CHART_PROFILE: StudioProfile = {
   mediaType: "Structured Data",
   productType: "Chart Narrative",
-  defaults: { title: "", chartType: "line", xLabel: "", yLabel: "", source: "" },
+  defaults: { title: "", chartType: "bar" },
   sections: [
     {
       title: "Chart setup",

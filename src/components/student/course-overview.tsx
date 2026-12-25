@@ -67,7 +67,7 @@ export function CourseOverview({ courseId }: { courseId: string }) {
     <main className="w-full pb-16">
       <div className="ink stage" style={next && stageStyle(course.sessions, next.session)}>
         <div className="mx-auto w-full max-w-[72rem] px-4 pb-10 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:px-8 sm:pb-16 sm:pt-6">
-          <Link href={course.isPreview ? `/teacher/coursebuilder?id=${courseId}&view=launch` : "/student"} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-sans text-[15px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
+          <Link target={course.isPreview ? "_top" : undefined} href={course.isPreview ? `/teacher/coursebuilder?id=${courseId}&view=launch` : "/student"} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 font-sans text-[15px] font-medium text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary">
             <ArrowLeft aria-hidden className="h-4 w-4" /> {course.isPreview ? "Back to Launch" : "My courses"}
           </Link>
           {course.isPreview && <p className="mt-4 max-w-[60ch] text-base leading-relaxed">You are looking at your course as a student sees it. Answers you try here are not saved.</p>}
