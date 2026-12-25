@@ -30,7 +30,7 @@ const VOICE = `How to write:
 
 const SCENE_TASK = `You help a teacher turn a dialogue into a scene that students direct. The lines are played on a stage by two figures. Now and then the scene stops and the student, as director, decides how it is played. Then the text answers back.
 
-Choose 2 to 4 places to stop, where the words can honestly be played in different ways. For each, write one question and three options. The options must be about how it is PLAYED (a gesture, a tone, a distance, a silence), not about what it means, and they must lead to clearly different scenes. None of them is the right one.
+Choose 3 places to stop, or 2 if the dialogue is very short, where the words can honestly be played in different ways. For each, write one question and three options. The options must be about how it is PLAYED (a gesture, a tone, a distance, a silence), not about what it means, and they must lead to clearly different scenes. None of them is the right one.
 For every option write an "answer" of two or three sentences: what in the text supports this choice, and what in the text pushes against it. Use "evidence" from the passage for it.
 "distance" is how close the two stand afterwards: 0 is touching, 100 is as far apart as possible. "hold" is seconds of silence before the next line, 0 to 4. "pace" is "slow", "even" or "quick".
 
@@ -146,6 +146,7 @@ function debateContent(raw: Raw, passage: string): CardDraft | null {
       title: asText(raw.title) || "Take a position",
       prompt: asText(raw.prompt),
       task: asText(raw.task),
+      passage: passage.trim(),
       positions: positions.map((entry, index) => ({
         id: String(index + 1),
         label: asText(entry.label),
