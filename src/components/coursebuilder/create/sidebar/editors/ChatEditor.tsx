@@ -102,7 +102,7 @@ export function ChatEditor({ content, onChange }: ChatEditorProps) {
           rows={4}
           placeholder="Describe the knowledge domain the AI should draw from. Be specific — e.g. 'Charles Darwin's theory of natural selection, including the voyage of the Beagle, Galapagos finches, variation, inheritance, and adaptation.'"
           onChange={(e) => onChange("topic", e.target.value)}
-          hint="This becomes the AI's knowledge scope — be precise."
+          hint="Optional. The AI already knows this lesson's topics, tasks and materials. Add anything it should focus on."
         />
           </StudioSection>
 
@@ -123,7 +123,7 @@ export function ChatEditor({ content, onChange }: ChatEditorProps) {
           rows={3}
           placeholder="What should students be able to explain or demonstrate by the end of the conversation?"
           onChange={(e) => onChange("learningObjectives", e.target.value)}
-          hint="The AI uses these to guide and assess the conversation."
+          hint="Optional. The lesson's own objectives are already included."
         />
           </StudioSection>
 

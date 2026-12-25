@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react"
 import { Bot, Loader2, RefreshCw, Send } from "lucide-react"
 import type { CardRenderProps } from "../CardRegistry"
+import { useCourseStore } from "../../store/courseStore"
+import { buildLessonContext } from "@/lib/lesson-chat/lesson-context"
 import { AVAILABLE_MODELS, DEFAULT_MODEL } from "@/lib/ollama/models"
 import { PretextText } from "../../text/PretextText"
 
@@ -11,19 +13,14 @@ interface ChatMessage {
   content: string
 }
 
-function buildSystemPrompt(card: CardRenderProps["card"]): string {
-  const persona = typeof card.content["aiPersona"] === "string" ? card.content["aiPersona"] : "AI Tutor"
-  const topic = typeof card.content["topic"] === "string" ? card.content["topic"] : ""
-  const objectives = typeof card.content["learningObjectives"] === "string" ? card.content["learningObjectives"] : ""
-  const difficulty = typeof card.content["difficulty"] === "string" ? card.content["difficulty"] : "intermediate"
-
-  return [
-    `You are ${persona}.`,
-    `Teach through conversation at a ${difficulty} level.`,
-    topic ? `Stay grounded in this topic context: ${topic}` : "",
-    objectives ? `Prioritize these learning objectives: ${objectives}` : "",
-    "Keep responses concise, clear, and pedagogically useful.",
-  ].filter(Boolean).join("\n")
+function readChatSettings(content: Record<string, unknown>) {
+  return {
+    persona: content["aiPersona"],
+    mode: content["chatMode"],
+    difficulty: content["difficulty"],
+    topic: content["topic"],
+    learningObjectives: content["learningObjectives"],
+  }
 }
 
 export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
@@ -60,12 +57,14 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
     setError(null)
 
     try {
-      const response = await fetch("/api/ollama-chat", {
+      const response = await fetch("/api/lesson-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           model: selectedModel,
-          systemPrompt: buildSystemPrompt(card),
+          settings: readChatSettings(card.content),
+          // Read at send time so the AI sees the lesson as it is now.
+          context: buildLessonContext(useCourseStore.getState().sessions, card.id),
           messages: nextMessages,
         }),
       })

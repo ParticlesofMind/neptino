@@ -1,6 +1,8 @@
-import { render } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { fireEvent, render, screen } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { ChatCard } from "@/components/coursebuilder/create/cards/card-types/ChatCard"
+import { useCourseStore } from "@/components/coursebuilder/create/store/courseStore"
+import { makeLesson } from "@/__tests__/lib/lesson-chat/fixtures"
 import type { CardId, DroppedCard, DroppedCardId, TaskId } from "@/components/coursebuilder/create/types"
 
 function makeChatCard(height: number): DroppedCard {
@@ -23,6 +25,11 @@ function makeChatCard(height: number): DroppedCard {
 }
 
 describe("ChatCard", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    useCourseStore.setState({ sessions: [] })
+  })
+
   it("sizes from its field instead of writing an absolute inline height", () => {
     const { container } = render(<ChatCard card={makeChatCard(320)} fillAvailable />)
     const root = container.firstElementChild as HTMLElement
@@ -30,5 +37,25 @@ describe("ChatCard", () => {
     expect(root.style.height).toBe("")
     expect(root.classList.contains("h-full")).toBe(true)
     expect(root.classList.contains("min-h-[inherit]")).toBe(true)
+  })
+
+  it("sends its mode and the lesson it sits in with each message", async () => {
+    const fetchMock = vi.fn((...args: [string, RequestInit]) =>
+      Promise.resolve(Response.json({ message: "What do you notice?", args: args.length })))
+    vi.stubGlobal("fetch", fetchMock)
+    const card = makeChatCard(320)
+    card.content.chatMode = "socratic"
+    useCourseStore.setState({ sessions: [makeLesson(1, "Balcony scene", [[card]])] })
+
+    render(<ChatCard card={card} />)
+    fireEvent.click(screen.getByText("Where should we begin?"))
+
+    await screen.findByText("What do you notice?")
+    const [url, init] = fetchMock.mock.calls[0]!
+    expect(url).toBe("/api/lesson-chat")
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      settings: { mode: "socratic", persona: "AI Tutor" },
+      context: { lessonTitle: "Balcony scene", current: { objective: "Analyse light imagery" } },
+    })
   })
 })
