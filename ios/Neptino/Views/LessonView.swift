@@ -94,7 +94,7 @@ private struct Reader: View {
         if ears.isListening { return ears.finish() }
         Task {
             let hears = await ears.listen { question in
-                Task { if let answer = await page.askAtlas(question), page.isAtlasOpen { ears.say(answer) } }
+                Task { if let answer = await page.askAtlas(question), !answer.isEmpty, page.isAtlasOpen { ears.say(answer) } }
             }
             // Without ears there is still the keyboard.
             if !hears { await page.askAtlas() }
