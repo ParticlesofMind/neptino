@@ -54,6 +54,8 @@ export const partId = (step: number) => `part-${step + 1}`
 export function LessonPages({ course, session, steps, heading, closing, startAt, onReach, onPick }: LessonPagesProps) {
   const size = pageSize(course.page)
   const blocks = useMemo<Block[]>(() => {
+    // The program already names a lesson's only topic.
+    const hasTopics = steps.some((step) => step.topic !== steps[0]!.topic)
     const list: Block[] = [{ key: "opening", step: -1, wide: false, content: <Opening session={session} steps={steps} heading={heading} onPick={onPick} /> }]
     steps.forEach((step, index) => {
       const newTopic = step.topic !== "" && step.topic !== steps[index - 1]?.topic
@@ -62,7 +64,7 @@ export function LessonPages({ course, session, steps, heading, closing, startAt,
           key: card.id,
           step: index,
           wide: SIDEWAYS.has(card.cardType),
-          content: <Framed card={card} part={order === 0 ? index : null} step={step} topic={order === 0 && newTopic ? step.topic : ""} />,
+          content: <Framed card={card} part={order === 0 ? index : null} step={step} topic={order === 0 && newTopic && hasTopics ? step.topic : ""} />,
         })
       })
     })
@@ -133,8 +135,9 @@ export function LessonPages({ course, session, steps, heading, closing, startAt,
           </div>
         </div>
       ))}
+      {/* The first picture is lower, so that it fits under the program on the opening page. */}
       {blocks.map((block, index) => (
-        <div key={block.key} data-block={block.key} className="absolute inset-x-0 mx-auto" style={{ top: layout.tops[index], width: isMeasured ? inner(block.wide) : undefined }}>
+        <div key={block.key} data-block={block.key} className={`absolute inset-x-0 mx-auto ${index === 1 ? "[--picture-height:13rem]" : ""}`} style={{ top: layout.tops[index], width: isMeasured ? inner(block.wide) : undefined }}>
           {block.content}
         </div>
       ))}
@@ -166,9 +169,9 @@ function Opening({ session, steps, heading, onPick }: Pick<LessonPagesProps, "se
               const objectiveRows = span("objective", index)
               return (
                 <tr key={step.id} className="border-b border-border/70 last:border-b-0">
-                  {topicRows > 0 && <td rowSpan={topicRows} className="w-[26%] px-3 py-2.5 font-semibold">{step.topic}</td>}
-                  {objectiveRows > 0 && <td rowSpan={objectiveRows} className="w-[40%] px-3 py-2.5">{step.objective}</td>}
-                  <td><button type="button" onClick={() => onPick(index)} className="min-h-11 w-full cursor-pointer px-3 py-2.5 text-left text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">{step.title}</button></td>
+                  {topicRows > 0 && <td rowSpan={topicRows} className="w-[26%] px-3 py-2 font-semibold">{step.topic}</td>}
+                  {objectiveRows > 0 && <td rowSpan={objectiveRows} className="w-[40%] px-3 py-2">{step.objective}</td>}
+                  <td><button type="button" onClick={() => onPick(index)} className="min-h-11 w-full cursor-pointer px-3 py-2 text-left text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">{step.title}</button></td>
                 </tr>
               )
             })}
