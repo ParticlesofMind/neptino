@@ -30,7 +30,7 @@ export function WhiteboardEditor({ content, onChange }: EditorProps) {
               value={boardKey}
               placeholder="internet-history-board"
               onChange={(event) => onChange("boardKey", event.target.value)}
-              hint="Controls the tldraw persistence key so a board can be revisited."
+              hint="Drawings are saved on this device. Change the key to start a new board."
             />
           </StudioSection>
 
