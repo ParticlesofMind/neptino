@@ -57,6 +57,8 @@ interface CanvasState {
   debugMountAllCanvases: boolean
   /** Ephemeral editor notice shown in the curate viewport. */
   editorNotice: string | null
+  /** The placed card open in the editor, if any. */
+  editingCard: { taskId: string; cardId: string } | null
 
   // ── Viewport ───────────────────────────────────────────────────────────────
 
@@ -69,6 +71,7 @@ interface CanvasState {
   setDebugMountAllCanvases: (enabled: boolean) => void
   setEditorNotice: (message: string | null) => void
   clearEditorNotice: () => void
+  setEditingCard: (card: CanvasState["editingCard"]) => void
 
   // ── Tool & selection ───────────────────────────────────────────────────────
 
@@ -102,12 +105,14 @@ export const useCanvasStore = create<CanvasState>()((set) => ({
   fitScale: 0,
   debugMountAllCanvases: false,
   editorNotice: null,
+  editingCard: null,
 
   setMode: (mode) => set({ mode }),
   setFitScale: (scale) => set({ fitScale: scale }),
   setDebugMountAllCanvases: (enabled) => set({ debugMountAllCanvases: enabled }),
   setEditorNotice: (message) => set({ editorNotice: message }),
   clearEditorNotice: () => set({ editorNotice: null }),
+  setEditingCard: (card) => set({ editingCard: card }),
 
   setZoom: (zoom) => {
     const next = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, Math.round(zoom)))

@@ -20,7 +20,8 @@ import { cardTypeLabel } from "./card-row"
 import { CardPicker, LayoutPicker } from "./card-picker"
 import { LessonOutline } from "./lesson-outline"
 import { PhonePageView } from "./page-view"
-import { MoveCardDialog, PlacedCardEditor, PlacedCardSheet } from "./placed-card-sheet"
+import { MoveCardDialog, PlacedCardSheet } from "./placed-card-sheet"
+import { PlacedCardEditor } from "../sidebar/editors/placed-card-editor"
 import { useLessonPlacement, type PlacedCard } from "./use-lesson-placement"
 
 type Open =
@@ -166,7 +167,7 @@ export function PhoneCanvas({ sessions }: { sessions: CourseSession[] }) {
         />
       )}
       {open?.type === "edit" && (
-        <PlacedCardEditor placed={open.placed} onSave={(content) => { placement.edit(open.placed, content); close() }} onClose={close} />
+        <PlacedCardEditor card={open.placed.card} onSave={(content) => { placement.edit(open.placed, content); close() }} onClose={close} />
       )}
       {open?.type === "move" && (
         <MoveCardDialog

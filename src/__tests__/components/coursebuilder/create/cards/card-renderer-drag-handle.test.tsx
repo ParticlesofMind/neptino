@@ -1,7 +1,8 @@
 import { DndContext } from "@dnd-kit/core"
-import { render, screen } from "@testing-library/react"
+import { fireEvent, render, screen } from "@testing-library/react"
 import { describe, expect, it, vi } from "vitest"
 import { CardRenderer } from "@/components/coursebuilder/create/cards/CardRenderer"
+import { useCanvasStore } from "@/components/coursebuilder/create/store/canvasStore"
 import type { CardId, DroppedCard, DroppedCardId, TaskId } from "@/components/coursebuilder/create/types"
 
 function makeTextCard(): DroppedCard {
@@ -33,6 +34,8 @@ describe("CardRenderer drag handle", () => {
 
     expect(screen.getByRole("button", { name: "Move card" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Remove card" })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", { name: "Edit card" }))
+    expect(useCanvasStore.getState().editingCard).toEqual({ taskId: "task-1", cardId: "dropped-text-1" })
     expect(screen.getByText("Students should be able to select this text without moving the card.")).toBeInTheDocument()
   })
 
@@ -44,6 +47,7 @@ describe("CardRenderer drag handle", () => {
     )
 
     expect(screen.queryByRole("button", { name: "Move card" })).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Edit card" })).not.toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Remove card" })).not.toBeInTheDocument()
   })
 })

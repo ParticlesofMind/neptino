@@ -14,13 +14,14 @@
  */
 
 import { useDraggable } from "@dnd-kit/core"
-import { GripVertical, X } from "lucide-react"
+import { GripVertical, Pencil, X } from "lucide-react"
 import type { CSSProperties } from "react"
 import type { CanvasRenderMode, DroppedCard, PageDimensions } from "../types"
 import { DEFAULT_PAGE_DIMENSIONS } from "../types"
 import { DEFAULT_CARD_REGISTRY, resolveCardRenderer } from "./CardRegistry"
 import type { CardRenderProps } from "./CardRegistry"
 import { CardTypePreview } from "./CardTypePreview"
+import { cn } from "@/lib/utils"
 import { useCanvasStore } from "../store/canvasStore"
 import type { DragSourceData } from "../hooks/useCardDrop"
 import { ResourceCardFrame } from "./card-types/ResourceCardFrame"
@@ -69,9 +70,12 @@ export function CardRenderer({
   const Component   = resolveCardRenderer(DEFAULT_CARD_REGISTRY, card.cardType, mode)
   const selectId    = useCanvasStore((s) => s.selectId)
   const selectedIds = useCanvasStore((s) => s.selectedIds)
+  const setEditingCard = useCanvasStore((s) => s.setEditingCard)
   const isSelected  = selectedIds.includes(card.id)
 
   const isEditor = mode === "editor"
+  const isLayout = card.cardType.startsWith("layout-")
+  const noun = isLayout ? "layout" : "card"
   const isDraggable = isEditor && (draggable ?? true)
   const showEditorControls = isEditor && (isDraggable || onRemove)
 
@@ -146,13 +150,20 @@ export function CardRenderer({
       onClick={handleClick}
     >
       {showEditorControls && (
-        <div className="absolute right-1.5 top-1.5 z-30 flex items-center gap-1">
+        <div
+          className={cn(
+            "absolute z-30 flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 pointer-coarse:opacity-100 [[data-card-layout-role]:hover>&]:opacity-100",
+            // A layout's controls sit above it: its top corner belongs to the card in that slot.
+            isLayout ? "bottom-full right-0 pb-0.5" : "right-1.5 top-1.5",
+            isSelected && "opacity-100",
+          )}
+        >
           {isDraggable && (
             <button
               ref={setActivatorNodeRef}
               type="button"
-              aria-label="Move card"
-              title="Move card"
+              aria-label={`Move ${noun}`}
+              title={`Move ${noun}`}
               onClick={(event) => event.stopPropagation()}
               className={[
                 "flex h-6 w-6 items-center justify-center rounded-md border border-neutral-200 bg-white/95 text-neutral-500 shadow-sm backdrop-blur-sm",
@@ -166,11 +177,29 @@ export function CardRenderer({
               <GripVertical size={13} strokeWidth={1.75} />
             </button>
           )}
+          {onRemove && !isLayout && (
+            <button
+              type="button"
+              aria-label="Edit card"
+              title="Edit card"
+              onClick={(event) => {
+                event.stopPropagation()
+                setEditingCard({ taskId: card.taskId, cardId: card.id })
+              }}
+              className={[
+                "flex h-6 w-6 items-center justify-center rounded-md border border-neutral-200 bg-white/95 text-neutral-500 shadow-sm backdrop-blur-sm",
+                "transition-colors hover:border-neutral-300 hover:bg-white hover:text-neutral-700",
+                "focus:outline-none focus:ring-[3px] focus:ring-primary/15",
+              ].join(" ")}
+            >
+              <Pencil size={12} strokeWidth={1.8} />
+            </button>
+          )}
           {onRemove && (
             <button
               type="button"
-              aria-label="Remove card"
-              title="Remove card"
+              aria-label={`Remove ${noun}`}
+              title={`Remove ${noun}`}
               onClick={(event) => {
                 event.stopPropagation()
                 onRemove()

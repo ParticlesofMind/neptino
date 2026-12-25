@@ -8,8 +8,6 @@ import { Sheet } from "@/components/ui/sheet"
 import { Select } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
 import { CardRenderer } from "../cards/CardRenderer"
-import { EditorShell } from "../sidebar/editors/EditorShell"
-import { EditorPaneSwitch, hasEditorPanes, type EditorPane } from "../sidebar/editors/editor-pane-switch"
 import type { CourseSession } from "../types"
 import {
   cardTitle,
@@ -75,38 +73,6 @@ function Action({ icon, onClick, destructive, children }: { icon: ReactNode; onC
       <span aria-hidden>{icon}</span>
       {children}
     </button>
-  )
-}
-
-/** Edits a placed card with the same editor that makes new ones. */
-export function PlacedCardEditor({ placed, onSave, onClose }: { placed: PlacedCard; onSave: (content: Record<string, unknown>) => void; onClose: () => void }) {
-  const { card } = placed
-  const [content, setContent] = useState(card.content)
-  const [pane, setPane] = useState<EditorPane>("content")
-  return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={`Edit ${cardTypeLabel(card.cardType).toLowerCase()}`}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
-          <Button onClick={() => onSave(content)}>Save</Button>
-        </>
-      }
-    >
-      <div className="-mx-5 flex h-full min-h-[60dvh] flex-col">
-        {hasEditorPanes(card.cardType) && <EditorPaneSwitch pane={pane} onChange={setPane} />}
-        <div className="min-h-0 flex-1">
-          <EditorShell
-            cardType={card.cardType}
-            content={content}
-            onChange={(key, value) => setContent((current) => ({ ...current, [key]: value }))}
-            phonePane={pane}
-          />
-        </div>
-      </div>
-    </Dialog>
   )
 }
 
