@@ -4,18 +4,21 @@ import { useMemo, useState } from "react"
 import { Scene } from "@/components/student/activities/scene"
 import { Segmented } from "@/components/ui/segmented"
 import { readNumber, readString } from "@/lib/student-work/card-content"
-import { readScene, sceneAsks } from "@/lib/student-work/scene"
+import { readScene, sceneAsks, type Look } from "@/lib/student-work/scene"
 import { useCanvasStore } from "../../store/canvasStore"
 import { useCourseStore } from "../../store/courseStore"
 import type { CourseSession, DroppedCard } from "../../types"
 import { ActivityPreview } from "./activity-preview"
-import { readItems, sceneFromPassage } from "./card-text"
+import { readItems, sceneFromPassage, type Item } from "./card-text"
 import { describeDistance } from "./decision-fields"
 import { EditorSplitLayout } from "./editor-split-layout"
 import { SceneScriptList } from "./scene-script-list"
 import { StartingPoint } from "./starting-point"
 import { StudioFieldGrid, StudioInput, StudioOptionsPanel, StudioSection, StudioSelect, StudioSlider, StudioTextarea } from "./studio-primitives"
 import type { EditorProps } from "./types"
+
+const LOOK_NAMES: Record<Look, string> = { gallant: "Man in a feathered cap", man: "Man", king: "King", woman: "Woman", queen: "Queen" }
+const DEFAULT_LOOKS: Look[] = ["gallant", "woman"]
 
 /** Every scene card in a lesson, also those inside a layout. */
 function scenesIn(session: CourseSession | undefined): DroppedCard[] {
@@ -42,6 +45,8 @@ export function SceneEditor({ content, onChange }: EditorProps) {
   )
   const earlierScene = others.find((card) => card.id === script.basedOn)
   const earlier = useMemo(() => (earlierScene ? sceneAsks(readScene(earlierScene.content)) : []), [earlierScene])
+  const updateCharacter = (index: number, changes: Item) =>
+    onChange("cast", [0, 1].map((at) => ({ id: `character-${at + 1}`, name: "", ...cast[at], ...(at === index ? changes : {}) })))
   const setText = (key: string) => (event: { target: { value: string } }) => onChange(key, event.target.value)
 
   return (
@@ -69,14 +74,20 @@ export function SceneEditor({ content, onChange }: EditorProps) {
           <StudioSection label="Characters">
             <StudioFieldGrid>
               {["On the left", "On the right"].map((label, index) => (
-                <StudioInput
-                  key={label}
-                  label={label}
-                  value={readString(cast[index]?.name)}
-                  onChange={(event) => onChange("cast", [0, 1].map((at) => ({ id: `character-${at + 1}`, name: "", ...cast[at], ...(at === index ? { name: event.target.value } : {}) })))}
-                />
+                <div key={label} className="space-y-3">
+                  <StudioInput label={label} value={readString(cast[index]?.name)} onChange={(event) => updateCharacter(index, { name: event.target.value })} />
+                  <StudioSelect aria-label={`${label}, looks like`} value={script.cast?.[index].look ?? DEFAULT_LOOKS[index]} onChange={(event) => updateCharacter(index, { look: event.target.value })}>
+                    {Object.entries(LOOK_NAMES).map(([look, name]) => <option key={look} value={look}>{name}</option>)}
+                  </StudioSelect>
+                </div>
               ))}
             </StudioFieldGrid>
+            <Segmented
+              label="How they hold their arms"
+              value={script.arms}
+              options={[{ value: "raised", label: "Palms raised" }, { value: "down", label: "Arms down" }]}
+              onChange={(arms) => onChange("arms", arms)}
+            />
           </StudioSection>
           <StudioSection label="Lines and decisions" description="Tap a line to change it, or to put a decision after it.">
             <SceneScriptList steps={steps} cast={cast} earlier={earlier} onChange={(next) => onChange("script", next)} />
