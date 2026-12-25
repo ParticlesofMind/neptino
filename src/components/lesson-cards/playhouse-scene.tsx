@@ -266,8 +266,7 @@ export default function PlayhouseScene({ stops, active, onChoose, handle, label 
       aria-label={label}
       role="img"
     >
-      <color attach="background" args={["#dfe9f3"]} />
-      <fog attach="fog" args={["#dfe9f3", 55, 130]} />
+      {/* No sky of its own: the model stands on the paper, whatever the light. */}
       <hemisphereLight args={["#f4f7ff", "#b79a74", 2.5]} />
       <directionalLight
         position={[16, 30, 14]}
@@ -284,9 +283,10 @@ export default function PlayhouseScene({ stops, active, onChoose, handle, label 
         shadow-camera-far={80}
       />
       <Suspense fallback={null}>
+        {/* The ground is the paper itself; this plane only catches the building's shadow. */}
         <mesh rotation-x={-Math.PI / 2} receiveShadow>
           <circleGeometry args={[90, 48]} />
-          <meshStandardMaterial color="#a9b58a" roughness={1} />
+          <shadowMaterial opacity={0.18} transparent />
         </mesh>
         <mesh rotation-x={-Math.PI / 2} position-y={0.02} receiveShadow>
           <circleGeometry args={[YARD_RADIUS + 0.6, 40]} />
