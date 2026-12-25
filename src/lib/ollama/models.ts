@@ -221,17 +221,3 @@ export function getModelInfo(modelName: string): OllamaModel | undefined {
   const normalized = normalizeOllamaModelName(modelName)
   return AVAILABLE_MODELS.find((m) => m.name === normalized || m.displayName === normalized || getModelBaseName(m.name) === getModelBaseName(normalized))
 }
-
-/**
- * Check if Ollama is running
- */
-export async function checkOllamaHealth(baseUrl: string = "http://127.0.0.1:11434"): Promise<boolean> {
-  for (const url of candidateBaseUrls(baseUrl)) {
-    try {
-      const response = await fetch(`${url}/api/tags`, { signal: AbortSignal.timeout(2000) })
-      if (response.ok) return true
-    } catch {
-    }
-  }
-  return false
-}

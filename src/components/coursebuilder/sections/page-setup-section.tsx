@@ -5,7 +5,7 @@ import { SetupColumn, SetupPanelLayout, SetupSection, useCourseSetting } from "@
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Segmented } from "@/components/ui/segmented"
-import { PAGE_DIMS, computePageConfig, type CanvasPageConfig } from "@/lib/page-config"
+import { PAGE_DIMS } from "@/lib/page-config"
 import {
   formatMargin,
   parseMargin,
@@ -66,14 +66,13 @@ function PagePreview({ page }: { page: PageSettings }) {
   )
 }
 
-export function PageSetupSection({ courseId, onSaved }: { courseId: string | null; onSaved?: (config: CanvasPageConfig) => void }) {
+export function PageSetupSection({ courseId }: { courseId: string | null }) {
   const [pickedUnit, setPickedUnit] = useState<PageUnit | null>(null)
   const { value: page, change } = useCourseSetting({
     courseId,
     column: "generation_settings",
     read: readPageSettings,
     write: writePageSettings,
-    onSaved: (saved) => onSaved?.(computePageConfig(saved.size, saved.orientation, saved.pageCount, saved.margins)),
   })
   const unit = pickedUnit ?? (page?.size === "us-letter" ? "in" : "cm")
 

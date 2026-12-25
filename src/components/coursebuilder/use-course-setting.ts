@@ -16,20 +16,16 @@ export function useCourseSetting<T>({
   column,
   read,
   write,
-  onSaved,
 }: {
   courseId: string | null
   column: string
   read: (saved: Column) => T
   /** Must be stable: defined outside the component or memoised. */
   write: (value: T) => Column
-  onSaved?: (value: T) => void
 }) {
   const [loaded, setLoaded] = useState<T | null>(null)
   const [edited, setEdited] = useState<{ value: T } | null>(null)
   const columnRef = useRef<Column>({})
-  const onSavedRef = useRef(onSaved)
-  onSavedRef.current = onSaved
 
   useCourseRowLoader<Record<string, Column | null>>({
     courseId,
@@ -44,9 +40,7 @@ export function useCourseSetting<T>({
     if (!courseId || !edited) return
     const next = { ...columnRef.current, ...write(edited.value) }
     const { error } = await updateCourseById(courseId, { [column]: next, updated_at: new Date().toISOString() })
-    if (error) return
-    columnRef.current = next
-    onSavedRef.current?.(edited.value)
+    if (!error) columnRef.current = next
   }, [column, courseId, edited, write])
 
   useDebouncedChangeSave(save, 800, Boolean(courseId))

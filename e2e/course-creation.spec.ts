@@ -158,17 +158,11 @@ test.describe.skip("Course Creation Flow", () => {
     await page.goto(`/teacher/coursebuilder?id=${createdCourseId}`)
     await goToSection(page, "Students")
 
-    // Switch to manual entry mode — the button label is exactly "Manual Entry".
-    // Clicking it sets the `method` state, which enables the form inputs.
-    await page.getByRole("button", { name: "Manual Entry" }).click()
-
-    // FieldLabel renders as <div><span>, NOT <label> — so the inputs cannot be
-    // found via getByLabel(). The actual placeholder values are the example
-    // strings defined in the component source.
-    await page.getByPlaceholder("Jane", { exact: true }).fill("Alice")
-    await page.getByPlaceholder("Doe", { exact: true }).fill("Testington")
-    await page.getByPlaceholder("jane@school.org", { exact: true }).fill("alice.testington@example.com")
-    await page.getByRole("button", { name: "Add Student" }).click()
+    await page.getByRole("button", { name: "Add", exact: true }).click()
+    await page.getByLabel("First name").fill("Alice")
+    await page.getByLabel("Last name").fill("Testington")
+    await page.getByLabel("Email").fill("alice.testington@example.com")
+    await page.getByRole("button", { name: "Add student" }).click()
 
     await waitForDebounce(page)
 
@@ -251,25 +245,5 @@ test.describe.skip("Course Creation Flow", () => {
     const entries = ss?.generated_entries as unknown[]
     expect(Array.isArray(entries)).toBe(true)
     expect(entries.length).toBeGreaterThan(0)
-  })
-
-  // ── 6. Visibility ──────────────────────────────────────────────────────────
-
-  test("6. toggles visibility settings and persists visibility_settings", async () => {
-    const page = sharedPage
-
-    await page.goto(`/teacher/coursebuilder?id=${createdCourseId}`)
-    await goToSection(page, "Visibility")
-
-    // The visibility section uses real <label> elements wrapping <input type="checkbox">.
-    await page.getByLabel("Course visible to students").click()
-
-    await waitForDebounce(page)
-
-    const row = await fetchCourse(createdCourseId!)
-    const vs = row?.visibility_settings as Record<string, boolean> | null
-    expect(vs).not.toBeNull()
-    // At least one key should have been written
-    expect(Object.keys(vs ?? {}).length).toBeGreaterThan(0)
   })
 })

@@ -1,5 +1,4 @@
 import { Suspense, lazy, type ComponentType } from "react"
-import type { CanvasPageConfig } from "@/lib/page-config"
 import type { CourseCreatedData } from "@/components/coursebuilder/builder-types"
 import { EssentialsSection } from "@/components/coursebuilder/sections/essentials-section"
 import { type SectionId, Placeholder } from "./page-section-registry"
@@ -65,7 +64,6 @@ export interface SectionContentProps {
   courseCreatedData: CourseCreatedData | null
   initialEssentials: CourseCreatedData | null
   courseId: string | null
-  onPageConfigChange?: (cfg: CanvasPageConfig) => void
 }
 
 function ActiveSection({
@@ -74,7 +72,6 @@ function ActiveSection({
   courseCreatedData,
   initialEssentials,
   courseId,
-  onPageConfigChange,
 }: SectionContentProps) {
   if (id === "essentials") {
     return <EssentialsSection onCourseCreated={onCourseCreated} initialData={initialEssentials} courseId={courseId} />
@@ -83,7 +80,7 @@ function ActiveSection({
     return <ClassificationSection courseCreatedData={courseCreatedData} courseId={courseId} />
   }
   if (id === "page-setup") {
-    return <PageSetupSection courseId={courseId} onSaved={onPageConfigChange} />
+    return <PageSetupSection courseId={courseId} />
   }
   const Section = SECTIONS[id]
   return Section ? <Section courseId={courseId} /> : <Placeholder />

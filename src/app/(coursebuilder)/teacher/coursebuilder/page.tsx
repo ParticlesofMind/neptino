@@ -59,7 +59,6 @@ function CourseBuilderPageInner() {
     courseId,
     courseCreatedData,
     initialEssentials,
-    setPageConfig,
     loadingCourse,
     accessError,
     flashSectionId,
@@ -158,7 +157,6 @@ function CourseBuilderPageInner() {
                     courseCreatedData={courseCreatedData}
                     initialEssentials={initialEssentials}
                     courseId={courseId}
-                    onPageConfigChange={setPageConfig}
                   />
                 )}
               </main>
