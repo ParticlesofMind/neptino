@@ -69,14 +69,16 @@ export function hasActualContent(cardType: CardType, content: Record<string, unk
     case "text":
       return stripHtml(readTrimmedString(content.text)).length > 0
     case "image":
-    case "audio":
     case "video":
     case "animation":
     case "embed":
     case "model-3d":
-    case "document":
     case "media":
       return readTrimmedString(content.url).length > 0
+    case "audio":
+      return readTrimmedString(content.url).length > 0 || readTrimmedString(content.transcript).length > 0
+    case "document":
+      return readTrimmedString(content.url).length > 0 || readTrimmedString(content.excerpt).length > 0 || hasEntriesWithRequiredText(content.sections, ["body"])
     case "rich-sim":
       return readTrimmedString(content.url).length > 0 || (hasNamedEntries(content.variables) && hasNamedEntries(content.results))
     case "village-3d":

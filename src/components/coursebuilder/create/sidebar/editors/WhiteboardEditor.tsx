@@ -6,7 +6,7 @@ import {
   StudioTextarea,
 } from "./studio-primitives"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import type { EditorProps } from "./types"
 
 export function WhiteboardEditor({ content, onChange }: EditorProps) {
@@ -44,7 +44,7 @@ export function WhiteboardEditor({ content, onChange }: EditorProps) {
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="whiteboard" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="whiteboard" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

@@ -11,7 +11,7 @@ import {
   StudioNumberInput,
 } from "./studio-primitives"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 
 interface ChatEditorProps {
   content: Record<string, unknown>
@@ -185,7 +185,7 @@ export function ChatEditor({ content, onChange }: ChatEditorProps) {
           </div>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="chat" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="chat" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

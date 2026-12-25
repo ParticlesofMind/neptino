@@ -9,7 +9,7 @@ import {
   StudioNumberInput,
 } from "./studio-primitives"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import { MAKE_BLUE_INPUT_FOCUS } from "../make-theme"
 
 interface Option {
@@ -253,7 +253,7 @@ export function InteractiveEditor({ content, onChange }: InteractiveEditorProps)
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="interactive" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="interactive" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

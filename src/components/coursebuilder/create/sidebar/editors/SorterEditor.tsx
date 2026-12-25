@@ -2,7 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import { StudioInput, StudioSection, StudioSegment, StudioTextarea, StudioToggle } from "./studio-primitives"
 import { MAKE_BLUE_INPUT_FOCUS } from "../make-theme"
 
@@ -164,7 +164,7 @@ export function SorterEditor({ content, onChange }: SorterEditorProps) {
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="sorter" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="sorter" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }
