@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { draftProblem, readDraft } from "@/lib/card-draft/draft"
+import { readScene } from "@/lib/student-work/scene"
 import { isQuotedFrom, readSpeeches } from "@/lib/card-draft/passage"
 
 const passage = `BEATRICE
@@ -50,6 +51,24 @@ describe("turning a reply into a scene", () => {
     const draft = readDraft("scene", passage, reply([...real, option("C", "I have loved thee long")]))!
     expect(draft.leftOut).toBe(1)
     expect(JSON.stringify(draft.content)).not.toContain("loved thee long")
+  })
+
+  it("makes a scene the student's page can play, with the figures the AI chose", () => {
+    const draft = readDraft("scene", passage, JSON.stringify({
+      looks: { BENEDICK: "man", Beatrice: "dragon" },
+      decisions: [{ after: 2, question: "How?", options: [option("A", "I protest I love thee"), option("B", "no sauce that can be")] }],
+    }))!
+    const scene = readScene(draft.content)
+    expect(scene.cast!.map(({ name }) => name)).toEqual(["Beatrice", "Benedick"])
+    expect(scene.cast![1].look).toBe("man")
+    expect(JSON.stringify(draft.content)).not.toContain("dragon")
+    expect(scene.arms).toBe("down")
+    expect(scene.steps.map(({ kind }) => kind)).toEqual(["line", "line", "ask", "line"])
+  })
+
+  it("moves a stop that quotes the next speech to after that speech", () => {
+    const draft = readDraft("scene", passage, reply([option("A", "Why then, God forgive me"), option("B", "I protest I love thee")]))!
+    expect((draft.content.script as Array<{ text?: string }>).map((step) => step.text ? "line" : "decision")).toEqual(["line", "line", "line", "decision"])
   })
 
   it("gives nothing when no decision survives", () => {

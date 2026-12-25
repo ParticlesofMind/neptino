@@ -43,7 +43,7 @@ export function DraftWithAi({ kind, onDraft }: { kind: DraftKind; onDraft: (cont
       const leftOut = data.leftOut
         ? ` ${data.leftOut === 1 ? "One part was" : `${data.leftOut} parts were`} left out, because the AI didn't quote your passage properly.`
         : ""
-      setNotice({ text: `Your draft is ready. Read it through and change what you like.${leftOut}`, failed: false })
+      setNotice({ text: `Your draft is ready. Read it before your students do: the AI can get things wrong.${leftOut}`, failed: false })
     } catch (error) {
       setNotice({ text: (error instanceof Error && error.message) || "The draft could not be made. Try again in a moment.", failed: true })
     }
