@@ -27,7 +27,7 @@ struct AtlasView: View {
                 let insets = space.safeAreaInsets
                 // The middle of what can be seen, not of what lies under the foot.
                 let middle = CGPoint(x: insets.leading + space.size.width / 2, y: insets.top + space.size.height / 2)
-                AtlasSheet(chart: chart, camera: camera, middle: middle, chosen: chosen, kind: kind, top: insets.top) { choose($0) }
+                ChartSheet(chart: chart, camera: camera, middle: middle, chosen: chosen, kind: kind, top: insets.top) { choose($0) }
                     .contentShape(.rect)
                     .onTapGesture { tap(at: $0, middle) }
                     .gesture(drag).simultaneousGesture(pinch(around: middle))
@@ -325,7 +325,7 @@ struct AtlasChart {
 }
 
 /// Draws the sheet. It is worked out again for every step of a movement, so points and names stay sharp at any size.
-private struct AtlasSheet: View, Animatable {
+private struct ChartSheet: View, Animatable {
     let chart: AtlasChart
     var camera: AtlasCamera
     var middle: CGPoint

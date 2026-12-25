@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js"
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
 import { AI_UNAVAILABLE_ERROR } from "./chat"
@@ -11,9 +12,10 @@ export const AI_DAILY_LIMIT_CODE = "AI_DAILY_LIMIT"
  * Counts one AI request against today's limits, which live in the database.
  * Returns the response to send when the limit is reached, or null to go ahead.
  * If the count cannot be checked, the request is refused, so spending stays bounded.
+ * The iPhone app has no cookies: for its calls, pass the client that carries its sign-in.
  */
-export async function refuseWhenOverDailyLimit(kind: AiAllowance): Promise<NextResponse | null> {
-  const supabase = await createClient()
+export async function refuseWhenOverDailyLimit(kind: AiAllowance, caller?: SupabaseClient): Promise<NextResponse | null> {
+  const supabase = caller ?? await createClient()
   const { data, error } = await supabase.rpc("consume_ai_allowance", { p_kind: kind })
   if (data === "ok") return null
 

@@ -24,7 +24,8 @@ export default function ModelCanvas({ url, view, turning, label }: { url: string
       dpr={[1, 2]}
       frameloop={turning ? "always" : "demand"}
       camera={{ position: DIRECTIONS[view] ?? DIRECTIONS.iso, fov: 40 }}
-      onCreated={({ gl }) => { gl.domElement.style.touchAction = "pan-y" }}
+      // A finger still scrolls the page up and down over the model. The controls ask for every touch, so this has to win.
+      className="**:touch-pan-y! touch-pan-y!"
       role="img"
       aria-label={label}
     >
