@@ -1,9 +1,12 @@
+import { getWorkersAi, workersAiModels, type WorkersAi } from "./workers-ai"
+
 /**
  * Hosted AI models, tried in order.
  *
  * Any host with an OpenAI-compatible API works, so the model and the company
  * running it can be swapped through environment variables alone. The second host
  * should be a different company, so one outage or empty balance does not stop both.
+ * The models Cloudflare runs beside the site come last and need no set-up.
  */
 
 export interface AiHost {
@@ -43,6 +46,31 @@ export function getAiHosts(env: Record<string, string | undefined> = process.env
   ]
 }
 
+export const hasHostedAi = () => getAiHosts().length > 0 || getWorkersAi() !== null
+
+interface ChatCompletion {
+  choices?: Array<{ message?: { content?: string | null } }>
+  error?: { message?: string }
+}
+
+/** Only the reply. A model's own reasoning arrives in a separate field and is never shown. */
+function readReply(data: ChatCompletion): string {
+  if (data.error) throw new Error(data.error.message ?? "returned an error")
+  const content = data.choices?.[0]?.message?.content?.trim()
+  if (!content) throw new Error("returned an empty reply")
+  return content
+}
+
+async function askWorkersAi(ai: WorkersAi, model: string, messages: AiMessage[], options: HostedChatOptions) {
+  const reply = await ai.run(model, {
+    messages,
+    temperature: 0.7,
+    max_completion_tokens: options.maxTokens,
+    chat_template_kwargs: { enable_thinking: false },
+  }, { signal: AbortSignal.timeout(options.timeoutMs) })
+  return readReply(reply as ChatCompletion)
+}
+
 async function askHost(host: AiHost, messages: AiMessage[], options: HostedChatOptions): Promise<string> {
   const response = await fetch(`${host.baseUrl}/chat/completions`, {
     method: "POST",
@@ -58,24 +86,21 @@ async function askHost(host: AiHost, messages: AiMessage[], options: HostedChatO
   })
   if (!response.ok) throw new Error(`returned ${response.status}`)
 
-  const data = (await response.json()) as {
-    choices?: Array<{ message?: { content?: string | null } }>
-    error?: { message?: string }
-  }
-  if (data.error) throw new Error(data.error.message ?? "returned an error")
-
-  const content = data.choices?.[0]?.message?.content?.trim()
-  if (!content) throw new Error("returned an empty reply")
-  return content
+  return readReply((await response.json()) as ChatCompletion)
 }
 
 /** The first good reply, or null when no host is configured or every host failed. */
 export async function askHostedAi(messages: AiMessage[], options: HostedChatOptions): Promise<string | null> {
-  for (const host of getAiHosts()) {
+  const ai = getWorkersAi()
+  const attempts = [
+    ...getAiHosts().map((host) => ({ name: host.name, ask: () => askHost(host, messages, options) })),
+    ...(ai ? workersAiModels().map((model) => ({ name: model, ask: () => askWorkersAi(ai, model, messages, options) })) : []),
+  ]
+  for (const { name, ask } of attempts) {
     try {
-      return await askHost(host, messages, options)
+      return await ask()
     } catch (error) {
-      console.error(`[ai] ${host.name} host failed:`, error instanceof Error ? error.message : error)
+      console.error(`[ai] ${name} failed:`, error instanceof Error ? error.message : error)
     }
   }
   return null
