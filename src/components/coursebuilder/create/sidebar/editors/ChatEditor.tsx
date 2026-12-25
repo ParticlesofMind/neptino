@@ -89,7 +89,7 @@ export function ChatEditor({ content, onChange }: ChatEditorProps) {
           placeholder="Charles Darwin, Amelia Earhart, Science Tutor…"
           onChange={(e) => onChange("aiPersona", e.target.value)}
         />
-        <StudioSelect label="Ollama model" value={model} onChange={(e) => onChange("model", e.target.value)}>
+        <StudioSelect label="Model when running locally" value={model} onChange={(e) => onChange("model", e.target.value)}>
           {AVAILABLE_MODELS.map((entry) => (
             <option key={entry.name} value={entry.name}>{entry.displayName}</option>
           ))}

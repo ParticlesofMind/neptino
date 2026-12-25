@@ -2,6 +2,9 @@ import { DEFAULT_MODEL, candidateBaseUrls, resolveOllamaModel } from "./models"
 
 const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434"
 
+/** Generous, because a model on a laptop can take a while to load and answer. */
+const OLLAMA_TIMEOUT_MS = 120_000
+
 export interface OllamaChatMessage {
   role: string
   content: string
@@ -38,6 +41,7 @@ export async function sendOllamaChat(
           },
           messages,
         }),
+        signal: AbortSignal.timeout(OLLAMA_TIMEOUT_MS),
       })
 
       if (!response.ok) {

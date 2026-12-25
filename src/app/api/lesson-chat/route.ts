@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 import { parseLessonChatRequest } from "@/lib/lesson-chat/request"
 import { buildLessonChatSystemPrompt } from "@/lib/lesson-chat/system-prompt"
-import { sendOllamaChat } from "@/lib/ollama/chat"
+import { AI_UNAVAILABLE_ERROR, sendAiChat } from "@/lib/ai/chat"
+import { refuseUnlessSignedIn } from "@/lib/auth/api-access"
 
 /**
  * POST /api/lesson-chat
@@ -9,6 +10,9 @@ import { sendOllamaChat } from "@/lib/ollama/chat"
  * can describe the lesson but cannot supply or replace the guidance rules.
  */
 export async function POST(request: Request) {
+  const refusal = await refuseUnlessSignedIn()
+  if (refusal) return refusal
+
   const body: unknown = await request.json().catch(() => null)
   const { model, settings, context, messages } = parseLessonChatRequest(body)
 
@@ -16,12 +20,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "At least one student message is required." }, { status: 400 })
   }
 
-  const result = await sendOllamaChat(model, [
+  const message = await sendAiChat([
     { role: "system", content: buildLessonChatSystemPrompt(settings, context) },
     ...messages,
-  ])
+  ], model)
 
-  return result.ok
-    ? NextResponse.json({ message: result.message, model: result.model })
-    : NextResponse.json({ error: result.error }, { status: result.status })
+  return message
+    ? NextResponse.json({ message })
+    : NextResponse.json({ error: AI_UNAVAILABLE_ERROR }, { status: 503 })
 }

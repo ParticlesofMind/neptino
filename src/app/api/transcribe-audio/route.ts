@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server"
+import { refuseUnlessTeacher } from "@/lib/auth/api-access"
 import { normalizeInferenceTranscript, serializeTranscriptSegments } from "@/lib/audio-transcript"
 
 export const maxDuration = 120
@@ -33,6 +34,9 @@ function buildUpstreamError(prefix: string, detail: string): NextResponse {
 }
 
 export async function POST(request: Request) {
+  const refusal = await refuseUnlessTeacher()
+  if (refusal) return refusal
+
   if (!HF_TOKEN) {
     return NextResponse.json(
       { error: "HF_TOKEN is not configured. Set it to enable audio transcription." },

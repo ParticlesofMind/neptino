@@ -22,6 +22,9 @@ const LABEL_LIMIT = 300
 const CARD_TEXT_LIMIT = 2_000
 const MATERIAL_TEXT_LIMIT = 20_000
 const LIST_LIMIT = 100
+/** Bounds what one request can cost. */
+const MESSAGE_LIMIT = 40
+const MESSAGE_TEXT_LIMIT = 4_000
 
 type Raw = Record<string, unknown>
 
@@ -101,8 +104,8 @@ function parseContext(value: unknown): LessonContext | null {
 /** Only student and assistant turns are accepted, so a request cannot add its own system message. */
 function parseMessages(value: unknown): LessonChatMessage[] {
   if (!Array.isArray(value)) return []
-  return value.map(asRecord).flatMap((message): LessonChatMessage[] => {
-    const content = typeof message.content === "string" ? message.content : ""
+  return value.slice(-MESSAGE_LIMIT).map(asRecord).flatMap((message): LessonChatMessage[] => {
+    const content = typeof message.content === "string" ? message.content.slice(0, MESSAGE_TEXT_LIMIT) : ""
     if (!content.trim()) return []
     return message.role === "user" || message.role === "assistant" ? [{ role: message.role, content }] : []
   })

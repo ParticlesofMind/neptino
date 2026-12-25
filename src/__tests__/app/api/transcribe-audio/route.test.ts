@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+vi.mock("@/lib/auth/api-access", () => ({ refuseUnlessTeacher: async () => null }))
+
 describe("POST /api/transcribe-audio", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
