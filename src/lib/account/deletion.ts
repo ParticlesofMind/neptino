@@ -14,7 +14,7 @@ export function describeDeletion(preview: AccountDeletionPreview): string[] {
 
   if (preview.courses_deleted > 0) {
     const students = preview.students_losing_access > 0
-      ? ` ${count(preview.students_losing_access, "student loses", "students lose")} access.`
+      ? ` ${count(preview.students_losing_access, "student loses", "students lose")} access, and their work in ${preview.courses_deleted === 1 ? "it" : "them"} is deleted too.`
       : ""
     lines.push(`${count(preview.courses_deleted, "course is", "courses are")} deleted, with all lessons.${students}`)
   }

@@ -15,6 +15,7 @@ import {
   isSignupIntent,
   type SignupIntent,
 } from '@/lib/institutions/core'
+import { safeNextPath } from '@/lib/safe-next-path'
 import { resolvePostAuthDestination } from '@/lib/institutions/client'
 import { meetsMinimumAge, MINIMUM_AGE, TERMS_VERSION } from '@/lib/legal/config'
 
@@ -130,7 +131,7 @@ export default function SignupPage() {
       const next = params.get('next')
       const requestedIntent = params.get('intent')
       const token = params.get('invite_token') ?? params.get('token')
-      const safeNext = next?.startsWith('/') && !next.startsWith('//') ? next : null
+      const safeNext = safeNextPath(next)
       const joinContext = requestedIntent === 'join_course' || safeNext?.startsWith('/join/') === true || Boolean(token?.trim())
 
       setNextPath(safeNext)

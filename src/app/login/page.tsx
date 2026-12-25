@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useBotCheck } from '@/components/auth/bot-check'
 import { PublicShell } from '@/components/layout/public-shell'
 import { AuthErrorBanner, AuthInput, AuthSubmitButton } from '@/components/ui/auth-primitives'
+import { safeNextPath } from '@/lib/safe-next-path'
 import { resolvePostAuthDestination } from '@/lib/institutions/client'
 
 const EmailIcon = (
@@ -39,7 +40,7 @@ export default function LoginPage() {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const next = new URLSearchParams(window.location.search).get('next')
-      setNextPath(next?.startsWith('/') && !next.startsWith('//') ? next : null)
+      setNextPath(safeNextPath(next))
     }, 0)
     return () => window.clearTimeout(timer)
   }, [])
