@@ -112,6 +112,7 @@ function parseFocus(value: unknown): CardFocus | null {
     title: asText(raw.title),
     task: asText(raw.task, CARD_TEXT_LIMIT),
     answer: asText(raw.answer, FOCUS_ANSWER_LIMIT),
+    answerWithheld: raw.answerWithheld === true,
     handedIn: raw.handedIn === true,
     result: asText(raw.result),
   }

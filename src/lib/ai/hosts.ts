@@ -1,4 +1,4 @@
-import { getWorkersAi, workersAiModels, type WorkersAi } from "./workers-ai"
+import { getWorkersAi, thinkingOff, workersAiModels, type WorkersAi } from "./workers-ai"
 
 /**
  * Hosted AI models, tried in order.
@@ -49,15 +49,19 @@ export function getAiHosts(env: Record<string, string | undefined> = process.env
 export const hasHostedAi = () => getAiHosts().length > 0 || getWorkersAi() !== null
 
 interface ChatCompletion {
-  choices?: Array<{ message?: { content?: string | null } }>
+  choices?: Array<{ finish_reason?: string | null; message?: { content?: string | null } }>
   error?: { message?: string }
 }
 
 /** Only the reply. A model's own reasoning arrives in a separate field and is never shown. */
 function readReply(data: ChatCompletion): string {
   if (data.error) throw new Error(data.error.message ?? "returned an error")
-  const content = data.choices?.[0]?.message?.content?.trim()
+  const choice = data.choices?.[0]
+  const content = choice?.message?.content?.trim()
   if (!content) throw new Error("returned an empty reply")
+  if (choice?.finish_reason === "length") throw new Error("ran out of room before finishing")
+  // Some models leak their internal markers instead of a reply.
+  if (content.includes("<|")) throw new Error("returned a garbled reply")
   return content
 }
 
@@ -66,7 +70,7 @@ async function askWorkersAi(ai: WorkersAi, model: string, messages: AiMessage[],
     messages,
     temperature: 0.7,
     max_completion_tokens: options.maxTokens,
-    chat_template_kwargs: { enable_thinking: false },
+    ...thinkingOff(model),
   }, { signal: AbortSignal.timeout(options.timeoutMs) })
   return readReply(reply as ChatCompletion)
 }

@@ -10,8 +10,15 @@ export interface WorkersAi {
   run: (model: string, input: Record<string, unknown>, options?: { signal?: AbortSignal }) => Promise<unknown>
 }
 
-/** Tried in order. Cloudflare retires models, so one name is never enough. */
-const DEFAULT_MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-20b", "@cf/qwen/qwen3-30b-a3b-fp8"]
+/**
+ * Tried in order. Cloudflare retires models, so one name is never enough. Each was
+ * tested with students asking for the answer; try any new one that way first.
+ */
+const DEFAULT_MODELS = ["@cf/google/gemma-4-26b-a4b-it", "@cf/qwen/qwen3.8-27b", "@cf/mistralai/mistral-small-3.1-24b-instruct"]
+
+/** Turns off the slow, costly thinking step. Mistral has none and refuses the setting. */
+export const thinkingOff = (model: string) =>
+  model.includes("/mistral") ? {} : { chat_template_kwargs: { enable_thinking: false } }
 
 export function getWorkersAi(): WorkersAi | null {
   try {

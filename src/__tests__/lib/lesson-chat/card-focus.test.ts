@@ -20,9 +20,10 @@ describe("the guide inside a task card", () => {
     expect(hasGuide({ cardType: "text", content: {} })).toBe(false)
   })
 
-  it("does not tell the AI which choice is right", () => {
+  it("does not tell the AI what was chosen, or which choice is right", () => {
     const focus = buildCardFocus(quiz, { choice: "Hamlet" }, false, { correct: 0, total: 1 })
-    expect(focus).toMatchObject({ answer: "Hamlet", result: "" })
+    expect(focus).toMatchObject({ answer: "", answerWithheld: true, result: "" })
+    expect(describeWork(focus)).not.toContain("Hamlet")
     const prompt = buildCardGuideSystemPrompt(focus, null)
     expect(prompt).toContain("Who speaks first?")
     expect(prompt).not.toContain("Yes, Bernardo.")

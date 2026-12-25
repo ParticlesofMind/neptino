@@ -37,6 +37,14 @@ describe("models run by Cloudflare", () => {
     expect(await sendAiChat(messages)).toBeNull()
   })
 
+  it.each([
+    ["stops halfway", { choices: [{ finish_reason: "length", message: { content: "Look at the" } }] }],
+    ["leaks its markers", reply("<|start|>")],
+  ])("moves on when a model %s", async (_reason, broken) => {
+    worker.env = { AI: { run: async (model: string) => (model === "@cf/a" ? broken : reply("From b")) } }
+    expect(await sendAiChat(messages)).toBe("From b")
+  })
+
   it("is skipped where the site does not run on Cloudflare", async () => {
     expect(await sendAiChat(messages)).toBeNull()
   })

@@ -2,7 +2,7 @@ import { sendOllamaChat } from "@/lib/ollama/chat"
 import { askHostedAi, type AiMessage } from "./hosts"
 
 const CHAT_MAX_TOKENS = 400
-const CHAT_TIMEOUT_MS = 20_000
+const CHAT_TIMEOUT_MS = 12_000
 
 export const AI_UNAVAILABLE_ERROR = "The AI is not available right now."
 
