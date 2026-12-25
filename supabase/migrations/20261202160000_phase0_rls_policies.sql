@@ -186,9 +186,9 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
 
 DO $rls_check$
 DECLARE
-  teacher_id uuid := gen_random_uuid();
-  student_id uuid := gen_random_uuid();
-  course_id uuid;
+  smoke_teacher_id uuid := gen_random_uuid();
+  smoke_student_id uuid := gen_random_uuid();
+  smoke_course_id uuid;
   visible_count integer;
   lesson_count integer;
   seen_name text;
@@ -199,31 +199,31 @@ BEGIN
 
   INSERT INTO public.users (id, email, role)
   VALUES
-    (teacher_id, teacher_id::text || '@rls-check.invalid', 'teacher'),
-    (student_id, student_id::text || '@rls-check.invalid', 'student');
+    (smoke_teacher_id, smoke_teacher_id::text || '@rls-check.invalid', 'teacher'),
+    (smoke_student_id, smoke_student_id::text || '@rls-check.invalid', 'student');
 
-  PERFORM set_config('request.jwt.claim.sub', teacher_id::text, true);
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', teacher_id)::text, true);
+  PERFORM set_config('request.jwt.claim.sub', smoke_teacher_id::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', smoke_teacher_id)::text, true);
   SET LOCAL ROLE authenticated;
   SET LOCAL row_security = on;
 
   INSERT INTO public.courses (course_name, teacher_id, visibility_settings)
   VALUES (
     'RLS smoke course',
-    teacher_id,
+    smoke_teacher_id,
     '{"visible": false, "enrollment": false}'::jsonb
   )
-  RETURNING id INTO course_id;
+  RETURNING id INTO smoke_course_id;
 
   UPDATE public.courses
   SET course_description = 'teacher update'
-  WHERE id = course_id;
+  WHERE id = smoke_course_id;
 
   INSERT INTO public.lessons (course_id, lesson_number, title, payload)
-  VALUES (course_id, 1, 'Smoke lesson', '{}'::jsonb);
+  VALUES (smoke_course_id, 1, 'Smoke lesson', '{}'::jsonb);
 
   IF NOT EXISTS (
-    SELECT 1 FROM public.courses WHERE id = course_id AND course_description = 'teacher update'
+    SELECT 1 FROM public.courses WHERE id = smoke_course_id AND course_description = 'teacher update'
   ) THEN
     RAISE EXCEPTION 'teacher could not read back the course they created';
   END IF;
@@ -234,42 +234,42 @@ BEGIN
   SET LOCAL ROLE anon;
   SET LOCAL row_security = on;
 
-  SELECT count(*) INTO visible_count FROM public.courses WHERE id = course_id;
+  SELECT count(*) INTO visible_count FROM public.courses WHERE id = smoke_course_id;
   IF visible_count <> 0 THEN
     RAISE EXCEPTION 'anon read a course that is not open for joining';
   END IF;
 
   RESET ROLE;
-  PERFORM set_config('request.jwt.claim.sub', teacher_id::text, true);
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', teacher_id)::text, true);
+  PERFORM set_config('request.jwt.claim.sub', smoke_teacher_id::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', smoke_teacher_id)::text, true);
   SET LOCAL ROLE authenticated;
   SET LOCAL row_security = on;
 
   UPDATE public.courses
   SET visibility_settings = '{"visible": true, "enrollment": true}'::jsonb
-  WHERE id = course_id;
+  WHERE id = smoke_course_id;
 
   RESET ROLE;
-  PERFORM set_config('request.jwt.claim.sub', student_id::text, true);
-  PERFORM set_config('request.jwt.claims', json_build_object('sub', student_id)::text, true);
+  PERFORM set_config('request.jwt.claim.sub', smoke_student_id::text, true);
+  PERFORM set_config('request.jwt.claims', json_build_object('sub', smoke_student_id)::text, true);
   SET LOCAL ROLE authenticated;
   SET LOCAL row_security = on;
 
-  SELECT count(*) INTO visible_count FROM public.courses WHERE id = course_id;
+  SELECT count(*) INTO visible_count FROM public.courses WHERE id = smoke_course_id;
   IF visible_count <> 1 THEN
     RAISE EXCEPTION 'student could not read a launched course before joining';
   END IF;
 
   INSERT INTO public.enrollments (student_id, course_id, status)
-  VALUES (student_id, course_id, 'active');
+  VALUES (smoke_student_id, smoke_course_id, 'active');
 
-  SELECT count(*) INTO lesson_count FROM public.lessons WHERE course_id = course_id;
+  SELECT count(*) INTO lesson_count FROM public.lessons WHERE course_id = smoke_course_id;
   IF lesson_count <> 1 THEN
     RAISE EXCEPTION 'enrolled student could not read the lesson';
   END IF;
 
   BEGIN
-    UPDATE public.courses SET course_name = 'hacked' WHERE id = course_id;
+    UPDATE public.courses SET course_name = 'hacked' WHERE id = smoke_course_id;
   EXCEPTION
     WHEN insufficient_privilege THEN
       NULL;
@@ -279,17 +279,17 @@ BEGIN
       END IF;
   END;
 
-  SELECT c.course_name INTO seen_name FROM public.courses c WHERE c.id = course_id;
+  SELECT c.course_name INTO seen_name FROM public.courses c WHERE c.id = smoke_course_id;
   IF seen_name IS DISTINCT FROM 'RLS smoke course' THEN
     RAISE EXCEPTION 'student changed a course they do not teach (name=%)', seen_name;
   END IF;
 
   RESET ROLE;
 
-  DELETE FROM public.enrollments WHERE course_id = course_id;
-  DELETE FROM public.lessons WHERE course_id = course_id;
-  DELETE FROM public.courses WHERE id = course_id;
-  DELETE FROM public.users WHERE id IN (teacher_id, student_id);
+  DELETE FROM public.enrollments WHERE course_id = smoke_course_id;
+  DELETE FROM public.lessons WHERE course_id = smoke_course_id;
+  DELETE FROM public.courses WHERE id = smoke_course_id;
+  DELETE FROM public.users WHERE id IN (smoke_teacher_id, smoke_student_id);
 
   ELSE
     RAISE NOTICE 'Skipping course RLS smoke check; auth.uid(), anon, or authenticated is unavailable.';

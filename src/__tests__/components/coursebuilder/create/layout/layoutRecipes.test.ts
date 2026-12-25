@@ -5,14 +5,14 @@ import {
 } from "@/components/coursebuilder/create/layout/layoutRecipes"
 import { computePageZones } from "@/components/coursebuilder/create/layout/pageZones"
 import { DEFAULT_PAGE_DIMENSIONS } from "@/components/coursebuilder/create/types"
-import type { CardType, DroppedCard } from "@/components/coursebuilder/create/types"
+import type { CardId, CardType, DroppedCard, DroppedCardId, TaskId } from "@/components/coursebuilder/create/types"
 
 function card(cardType: CardType, order: number): DroppedCard {
   return {
-    id: `${cardType}-${order}`,
-    cardId: `source-${cardType}-${order}`,
+    id: `${cardType}-${order}` as DroppedCardId,
+    cardId: `source-${cardType}-${order}` as CardId,
     cardType,
-    taskId: "task",
+    taskId: "task" as TaskId,
     areaKind: "instruction",
     position: { x: 0, y: 0 },
     dimensions: { width: 320, height: 180 },
