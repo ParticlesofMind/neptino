@@ -2,6 +2,7 @@ import type { IscedDomain } from "@/components/coursebuilder/section-row-mappers
 
 type ClassificationSerializeArgs = {
   classYear: string
+  framework: string
   domain: string
   subject: string
   topic: string
@@ -39,6 +40,7 @@ function mapDisplayToIscedItem(
 
 export function buildClassificationUpdatePayload({
   classYear,
+  framework,
   domain,
   subject,
   topic,
@@ -69,6 +71,7 @@ export function buildClassificationUpdatePayload({
   return {
     classification_data: {
       class_year: classYear,
+      curricular_framework: framework,
       classification_source: "isced_2011",
       domain: domainValue,
       domain_label: domainItem?.label ?? null,

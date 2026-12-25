@@ -294,15 +294,12 @@ export function getSampleCardContent(
         title,
         chatMode: "qa",
         model: "gemma3:4b",
-        topic: "Educational topic",
+        // Left empty: the chat takes its topic and objectives from the lesson.
+        topic: "",
         aiPersona: "AI Tutor",
         openingMessage: "Hello! I'm here to help you learn. What would you like to explore?",
-        learningObjectives: "Understand key concepts through conversation",
-        conversationStarters: [
-          "What is the water cycle?",
-          "How does photosynthesis work?",
-          "Explain cell division",
-        ],
+        learningObjectives: "",
+        conversationStarters: [],
         maxTurns: 20,
         difficulty: "intermediate",
       }

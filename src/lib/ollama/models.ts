@@ -120,7 +120,7 @@ const MODEL_ALIASES: Record<string, string> = {
   "qwen3:latest": "qwen3-instruct",
 }
 
-function candidateBaseUrls(baseUrl: string): string[] {
+export function candidateBaseUrls(baseUrl: string): string[] {
   const normalized = baseUrl.replace(/\/$/, "")
   const urls = [normalized]
   if (normalized.includes("localhost")) {

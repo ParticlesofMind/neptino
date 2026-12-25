@@ -110,6 +110,7 @@ function applyLoadedCourseData(data: Record<string, unknown>, s: CurriculumLoade
   if (cd.subject || cd.domain || cd.topic) {
     s.setClassificationData({
       classYear: (cd.class_year as string) ?? "",
+      framework: (cd.curricular_framework as string) ?? "",
       domain: (cd.domain_label as string) ?? (cd.domain as string) ?? "",
       subject: (cd.subject_label as string) ?? (cd.subject as string) ?? "",
       topic: (cd.topic_label as string) ?? (cd.topic as string) ?? "",
