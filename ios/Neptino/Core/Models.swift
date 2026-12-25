@@ -108,6 +108,18 @@ struct FurtherReading: Codable, Identifiable, Hashable {
     let lessons: [Int]
 }
 
+/// A card as Atlas may see it. The site decides what is in it, for example no answer while a task with a key is open again.
+struct CardFocus: Codable, Hashable {
+    let title: String
+    let text: String
+    let isTask: Bool
+    let isClosed: Bool
+    let answer: String
+    let answerWithheld: Bool
+    let handedIn: Bool
+    let result: String
+}
+
 struct TeacherComment: Codable, Identifiable, Hashable {
     let id: String
     let lesson: Int
@@ -117,6 +129,8 @@ struct TeacherComment: Codable, Identifiable, Hashable {
     let comment: String
     let at: String?
     let givenBack: Bool
+    /// Missing in courses that were kept on the iPhone by an earlier version.
+    let card: CardFocus?
 
     /// Changes when the teacher writes again, so a new comment on the same task counts as new.
     var stamp: String { "\(id) \(at ?? "")" }

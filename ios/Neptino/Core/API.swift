@@ -95,7 +95,8 @@ struct API {
         if let about = summons.about { body["selection"] = ["text": about] }
         if let comment = summons.comment?.comment {
             body["selection"] = ["text": comment.comment, "isComment": true]
-            body["card"] = ["title": comment.task, "answer": comment.answer, "isTask": true, "handedIn": !comment.givenBack] as [String: Any]
+            body["card"] = try comment.card.map { try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) }
+                ?? ["title": comment.task, "answer": comment.answer, "isTask": true, "handedIn": !comment.givenBack] as [String: Any]
         }
         // The student is not named: Atlas needs the work, not whose it is.
         if let item = summons.work {
