@@ -48,6 +48,8 @@ export function Timeline({ content }: ViewerProps) {
 
   if (!event) return null
   const year = yearOf(event.date)
+  /** Names of moments, such as "Before the war", need more room than a year does. One size for the whole line. */
+  const isWords = events.some(({ date }) => yearOf(date) === null && date.length > 5)
   const passed = index > 0 && year !== null ? year - (yearOf(events[index - 1]!.date) ?? year) : 0
   // Wide enough that two dots can always be told apart, and close dates share a little of the space.
   const width = Math.max(100, events.length * 12)
@@ -64,7 +66,7 @@ export function Timeline({ content }: ViewerProps) {
           <div key={index} aria-live="polite" className={`animate-fade-up ${event.image ? "" : "@3xl:grid @3xl:grid-cols-2 @3xl:items-end @3xl:gap-10"}`}>
             <div>
             <p className="font-sans text-sm font-medium text-muted-foreground">{passed > 1 ? `${passed} years later` : " "}</p>
-            <p className="mt-1 text-[clamp(3.75rem,19cqi,12rem)] font-bold leading-[0.85] tracking-[-0.045em] tabular-nums">{year === null ? event.date : year < 0 ? `${-year} BC` : year}</p>
+            <p className={`mt-1 font-bold tracking-[-0.045em] tabular-nums ${isWords ? "text-[clamp(2.5rem,8cqi,5rem)] leading-[0.95] [overflow-wrap:anywhere]" : "text-[clamp(3.75rem,19cqi,12rem)] leading-[0.85]"}`}>{year === null ? event.date : year < 0 ? `${-year} BC` : year}</p>
             </div>
             <div>
             <p className="mt-4 max-w-[24ch] text-2xl font-semibold leading-tight [overflow-wrap:anywhere] @2xl:text-[1.75rem]">{event.label}</p>

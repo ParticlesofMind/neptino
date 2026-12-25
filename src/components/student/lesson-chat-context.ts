@@ -1,6 +1,7 @@
 import type { CourseSession } from "@/components/coursebuilder/create/types"
 import type { LessonContext } from "@/lib/lesson-chat/lesson-context"
-import { describeResponse, hasKey } from "@/lib/student-work/response"
+import { describeForAi } from "@/lib/lesson-chat/card-focus"
+import { hasKey } from "@/lib/student-work/response"
 import type { CardWork } from "@/lib/student-work/work-store"
 import { lessonSteps, stepCards } from "./lesson-steps"
 
@@ -17,7 +18,7 @@ export function withStudentAnswers(
   const step = sessions.flatMap(lessonSteps).find((entry) => stepCards(entry).some((card) => card.id === chatCardId))
   const answers = (step ? stepCards(step) : []).flatMap((card) => {
     const held = work[card.id]
-    const answer = held ? describeResponse(card, held.response).slice(0, ANSWER_LIMIT) : ""
+    const answer = held ? describeForAi(card, held.response).slice(0, ANSWER_LIMIT) : ""
     // An AI that knows an unfinished quiz answer hints whether it is right.
     const text = answer && hasKey(card) && held.status !== "handed_in" ? "Answered, not handed in. You can't see the answer." : answer
     const title = typeof card.content.title === "string" ? card.content.title : ""

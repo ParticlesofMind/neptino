@@ -46,4 +46,12 @@ describe("the guide inside a task card", () => {
     expect(isWorthNoticing(quiz, { choice: "Hamlet" }, "")).toBe(true)
     expect(isWorthNoticing(quiz, { choice: "Hamlet" }, "Hamlet")).toBe(false)
   })
+
+  it("hears how far a student is with the beat, but not which syllables they marked", () => {
+    const card = { cardType: "verse" as const, content: { lines: [{ text: "But soft", beat: "but SOFT" }, { text: "What light", beat: "what LIGHT" }] } }
+    const focus = buildCardFocus(card, { found: [0], beats: { 0: "01", 1: "10" } }, false, null)
+    expect(focus.answer).toBe('The beat of "But soft" is right.\nI am still working out the beat of "What light".')
+    expect(focus.task).toContain("never say it")
+    expect(JSON.stringify(focus)).not.toMatch(/SOFT|LIGHT/)
+  })
 })

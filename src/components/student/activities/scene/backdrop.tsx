@@ -1,9 +1,11 @@
+import type { StageName } from "@/lib/student-work/scene"
+
 const ARCHES = [-60, 100, 260, 420, 580]
 const CANDLES = [20, 180, 340, 500, 660]
 const GUESTS = [[60, 0.9], [96, 1.02], [210, 0.95], [238, 0.86], [392, 1], [430, 0.9], [540, 1.04], [574, 0.92]] as const
 
 /** A hall at night: arches, candles, and guests too far away to matter. */
-function Hall() {
+function Hall({ hasGuests }: { hasGuests: boolean }) {
   return (
     <svg viewBox="0 0 680 420" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
       <defs>
@@ -16,7 +18,7 @@ function Hall() {
       <rect width="680" height="420" fill="url(#hall-room)" />
       <g filter="url(#hall-far)">
         {ARCHES.map((x) => <path key={x} d={`M${x} 372 V190 C${x} 110 ${x + 136} 110 ${x + 136} 190 V372 Z`} fill="#a4642e" opacity="0.32" />)}
-        {GUESTS.map(([x, size], index) => (
+        {hasGuests && GUESTS.map(([x, size], index) => (
           <g key={x} fill="#1a0f08" opacity="0.75" transform={`translate(${x} 372) scale(${size})`}>
             <circle cx="0" cy="-106" r="9" />
             <path d={index % 2 ? "M-10 -96 H10 L13 -50 L9 0 H-9 L-13 -50 Z" : "M-9 -96 H9 L8 -62 L24 0 H-24 L-8 -62 Z"} />
@@ -37,6 +39,32 @@ function Hall() {
 }
 
 const HEADS = Array.from({ length: 30 }, (_, index) => ({ x: index * 24 - 8 + ((index * 7) % 5) * 2, y: ((index * 5) % 4) * 4, size: 13 + ((index * 3) % 4) * 1.4 }))
+
+const TREES = [[-10, 1.1], [58, 0.8], [128, 0.62], [206, 0.7], [470, 0.66], [540, 0.78], [610, 0.95], [690, 1.15]] as const
+
+/** A wood by moonlight, open in the middle where the light falls. */
+function Forest() {
+  return (
+    <svg viewBox="0 0 680 420" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+      <defs>
+        <radialGradient id="wood-night" cx="50%" cy="42%" r="75%"><stop offset="0" stopColor="#5f7f90" /><stop offset="0.45" stopColor="#263d4a" /><stop offset="1" stopColor="#0c151b" /></radialGradient>
+        <radialGradient id="wood-moon"><stop offset="0.3" stopColor="#f4f3e4" /><stop offset="0.34" stopColor="#dfe8e4" stopOpacity="0.45" /><stop offset="1" stopColor="#dfe8e4" stopOpacity="0" /></radialGradient>
+        <filter id="wood-far"><feGaussianBlur stdDeviation="1.6" /></filter>
+      </defs>
+      <rect width="680" height="420" fill="url(#wood-night)" />
+      <circle cx="340" cy="150" r="92" fill="url(#wood-moon)" />
+      <g filter="url(#wood-far)" fill="#101d22">
+        {TREES.map(([x, size]) => (
+          <g key={x} transform={`translate(${x} 384) scale(${size})`} opacity={0.55 + size * 0.35}>
+            <path d="M-13 0 C-8 -90 -12 -190 -20 -290 L-54 -350 L-14 -312 L-6 -420 H8 L14 -318 L58 -372 L22 -288 C12 -190 12 -90 17 0 Z" />
+            <path d="M-96 -330 C-110 -392 -58 -440 -14 -424 C22 -462 92 -436 98 -384 C128 -352 96 -302 54 -314 C24 -284 -26 -290 -40 -312 C-60 -296 -88 -304 -96 -330 Z" />
+          </g>
+        ))}
+      </g>
+      <path d="M0 366 C120 354 240 378 340 370 C460 360 560 380 680 364 V420 H0 Z" fill="#0b1417" />
+    </svg>
+  )
+}
 
 /** An open-air playhouse in the afternoon, seen from behind the people in the yard. */
 function Playhouse() {
@@ -75,4 +103,7 @@ export function Crowd() {
   )
 }
 
-export const Backdrop = ({ stage }: { stage: "candle" | "daylight" }) => (stage === "candle" ? <Hall /> : <Playhouse />)
+export function Backdrop({ stage, hasGuests }: { stage: StageName; hasGuests: boolean }) {
+  if (stage === "forest") return <Forest />
+  return stage === "candle" ? <Hall hasGuests={hasGuests} /> : <Playhouse />
+}

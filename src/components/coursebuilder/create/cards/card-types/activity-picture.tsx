@@ -15,7 +15,7 @@ function ScenePicture({ content }: { content: Content }) {
   const script = readScene(content)
   const asks = sceneAsks(script).length
   const first = script.steps.find((step) => step.kind === "line")
-  const isNight = script.stage === "candle"
+  const isNight = script.stage !== "daylight"
   return (
     <div className="relative h-full min-h-56 overflow-hidden bg-[#0d0907]">
       <Stage script={script} distance={Math.min(script.distance, 30)} speaker="" isSilent={false} />
@@ -31,12 +31,12 @@ function VersePicture({ content }: { content: Content }) {
   const { lines } = readVerse(content)
   return (
     <ol className="space-y-1 px-4 py-3 text-[13px] leading-snug">
-      {lines.map(({ text, rhyme }, index) => {
+      {lines.map(({ text, rhyme, beat }, index) => {
         const { before, word, after } = lastWord(text)
         return (
           <li key={index} className="flex justify-between gap-4">
             <span className="min-w-0 [overflow-wrap:anywhere]">{before}<span className={rhyme ? "font-semibold" : ""}>{word}</span>{after}</span>
-            <span className="shrink-0 text-muted-foreground">{rhyme}</span>
+            <span className="shrink-0 text-muted-foreground">{beat.length > 0 ? count(beat.filter(({ isStrong }) => isStrong).length, "beat") : rhyme}</span>
           </li>
         )
       })}
