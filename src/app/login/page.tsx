@@ -4,6 +4,7 @@ import { createClient, getSupabaseClientConfigError } from '@/lib/supabase/clien
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { useBotCheck } from '@/components/auth/bot-check'
 import { PublicShell } from '@/components/layout/public-shell'
 import { AuthErrorBanner, AuthInput, AuthSubmitButton } from '@/components/ui/auth-primitives'
 import { resolvePostAuthDestination } from '@/lib/institutions/client'
@@ -32,12 +33,13 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [nextPath, setNextPath] = useState<string | null>(null)
   const router = useRouter()
+  const botCheck = useBotCheck()
   const configError = getSupabaseClientConfigError()
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
       const next = new URLSearchParams(window.location.search).get('next')
-      setNextPath(next?.startsWith('/') ? next : null)
+      setNextPath(next?.startsWith('/') && !next.startsWith('//') ? next : null)
     }, 0)
     return () => window.clearTimeout(timer)
   }, [])
@@ -55,7 +57,12 @@ export default function LoginPage() {
 
     const supabase = createClient()
 
-    const { data: authData, error } = await supabase.auth.signInWithPassword({ email, password })
+    const { data: authData, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+      options: { captchaToken: botCheck.captchaToken },
+    })
+    botCheck.reset()
 
     if (error) {
       setError(error.message)
@@ -123,7 +130,9 @@ export default function LoginPage() {
                 </Link>
               </div>
 
-              <AuthSubmitButton loading={loading} loadingLabel="Signing in…">
+              {botCheck.widget}
+
+              <AuthSubmitButton loading={loading} loadingLabel="Signing in…" disabled={!botCheck.ready}>
                 Sign In
               </AuthSubmitButton>
             </form>

@@ -1,0 +1,85 @@
+import type { Metadata } from "next"
+import { Fact, LegalPage, LegalSection } from "@/components/legal/legal-page"
+import { MINIMUM_AGE } from "@/lib/legal/config"
+
+export const metadata: Metadata = { title: "Privacy policy | Neptino" }
+
+export default function PrivacyPage() {
+  return (
+    <LegalPage
+      title="Privacy policy"
+      intro="Neptino stores what it needs to run your courses. It shows no advertising, does not sell personal data and uses no analytics trackers."
+    >
+      <LegalSection id="contact" title="Who is responsible">
+        <p>
+          <Fact name="operatorName" label="name of the person or company" />, <Fact name="operatorAddress" label="postal address" />. For questions and requests about your data, write to <Fact name="contactEmail" label="contact email" />.
+        </p>
+        <p>
+          When a school or teacher adds information about students, they decide why it is needed. Neptino then processes it on their behalf, and questions should go to them first.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="What is stored, and why">
+        <ul>
+          <li><strong>Your account:</strong> name, email address, password in protected form, language, and when you accepted the terms. It is needed to give you an account.</li>
+          <li><strong>Your memberships:</strong> which institutions and courses you belong to and your role there. It decides what you can see.</li>
+          <li><strong>Course content:</strong> what teachers create, including uploaded files.</li>
+          <li><strong>Student lists:</strong> the names and email addresses teachers enter, and any learning needs or support arrangements they choose to add. Teachers should only enter what the course needs.</li>
+          <li><strong>AI use:</strong> how many requests you make per day, to keep within the daily limit. These counts are deleted after about a month.</li>
+          <li><strong>Technical records:</strong> sign-in times, IP addresses and error logs, kept to protect the service.</li>
+        </ul>
+        <p>
+          Your date of birth is used once, on your own device, to check that you are at least {MINIMUM_AGE}. It is not sent or stored.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="The AI helper">
+        <p>
+          When you write to the AI in a lesson, your message, the conversation and the lesson’s content are sent to an AI provider so it can answer: <Fact name="aiHosts" label="AI providers and their countries" />. Neptino does not add your name or email address. The conversation is not saved in Neptino’s database.
+        </p>
+        <p>When a teacher asks for a recording to be transcribed, the recording is sent to Hugging Face.</p>
+      </LegalSection>
+
+      <LegalSection title="Who else handles data">
+        <ul>
+          <li>Supabase stores the database, files and accounts, in Ireland.</li>
+          <li>Hosting of the website: <Fact name="hosting" label="hosting provider" />.</li>
+          <li>Cloudflare Turnstile checks that a person, not a program, is signing up or signing in. It receives your IP address and technical details about your browser.</li>
+          <li>Sending account emails: <Fact name="emailProvider" label="email provider" />.</li>
+          <li>Some lesson material, such as maps, videos and pictures, loads from other websites. Those sites then receive your IP address.</li>
+        </ul>
+        <p>Some of these companies may process data outside your country, including in the United States.</p>
+      </LegalSection>
+
+      <LegalSection title="Who can see your data in Neptino">
+        <p>
+          Teachers see the students in their own courses. An institution’s admins see its members and courses, and its teachers can view each other’s courses, including the student lists in them. Students do not see the student list.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="How long data is kept">
+        <p>
+          Your data is kept while you have an account. After deletion it can remain in backups for a limited time. Accounts that are not used are deleted after <Fact name="inactiveAccountPeriod" label="period" />.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Children and young people">
+        <p>
+          You must be at least {MINIMUM_AGE} to create an account. If you believe a younger child has one, please write to us and it will be removed.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Your rights">
+        <p>
+          Depending on where you live, you can ask to see your data, correct it, receive a copy, have it deleted, or object to how it is used. Write to the address above. You can also complain to your country’s data protection authority.
+        </p>
+      </LegalSection>
+
+      <LegalSection title="Cookies and storage on your device">
+        <p>
+          Neptino uses cookies to keep you signed in and remember which workspace you chose, and stores display and editor settings in your browser. None of them are used for advertising.
+        </p>
+      </LegalSection>
+    </LegalPage>
+  )
+}

@@ -44,7 +44,7 @@ npx supabase status     # show local service URLs and keys
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=         # Supabase project URL
-NEXT_PUBLIC_SUPABASE_ANON_KEY=    # Supabase anon/public key
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=  # Supabase publishable key (sb_publishable_...)
 ```
 
 ### Also used (dev/test tooling)

@@ -23,8 +23,8 @@ const CARD_TEXT_LIMIT = 2_000
 const MATERIAL_TEXT_LIMIT = 20_000
 const LIST_LIMIT = 100
 /** Bounds what one request can cost. */
-const MESSAGE_LIMIT = 40
-const MESSAGE_TEXT_LIMIT = 4_000
+const MESSAGE_LIMIT = 20
+const MESSAGE_TEXT_LIMIT = 2_000
 
 type Raw = Record<string, unknown>
 

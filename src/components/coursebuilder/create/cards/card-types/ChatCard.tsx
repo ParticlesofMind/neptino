@@ -4,7 +4,7 @@ import { useMemo, useState } from "react"
 import { Bot, Loader2, RefreshCw, Send } from "lucide-react"
 import type { CardRenderProps } from "../CardRegistry"
 import { useCourseStore } from "../../store/courseStore"
-import { buildRestingNotice } from "@/lib/lesson-chat/resting-notice"
+import { buildRestingNotice, type RestingReason } from "@/lib/lesson-chat/resting-notice"
 import { buildLessonContext } from "@/lib/lesson-chat/lesson-context"
 import { DEFAULT_MODEL } from "@/lib/ollama/models"
 import { PretextText } from "../../text/PretextText"
@@ -58,6 +58,7 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
     // Read at send time so the AI sees the lesson as it is now.
     const context = buildLessonContext(useCourseStore.getState().sessions, card.id)
 
+    let restingReason: RestingReason = "unavailable"
     try {
       const response = await fetch("/api/lesson-chat", {
         method: "POST",
@@ -71,6 +72,7 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
         }),
       })
 
+      if (response.status === 429) restingReason = "daily-limit"
       const data = await response.json() as { message?: string }
       const reply = data.message
       if (!response.ok || !reply) throw new Error("No reply")
@@ -80,7 +82,7 @@ export function ChatCard({ card, onRemove, fillAvailable }: CardRenderProps) {
       // Give the question back, so nothing is lost and no turn is used up.
       setMessages(messages)
       setInput(content)
-      setRestingNotice(buildRestingNotice(context))
+      setRestingNotice(buildRestingNotice(context, restingReason))
     } finally {
       setPending(false)
     }

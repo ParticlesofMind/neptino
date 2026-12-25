@@ -11,6 +11,7 @@ import {
 } from "./generation-route-utils"
 import type { GeneratedSession, GeneratedModule } from "./generation-route-utils"
 import { AI_UNAVAILABLE_ERROR } from "@/lib/ai/chat"
+import { refuseWhenOverDailyLimit } from "@/lib/ai/daily-limit"
 import { askHostedAi, getAiHosts } from "@/lib/ai/hosts"
 import { refuseUnlessTeacher } from "@/lib/auth/api-access"
 import { DEFAULT_MODEL, normalizeOllamaModelName, resolveOllamaModel } from "@/lib/ollama/models"
@@ -24,6 +25,8 @@ const OLLAMA_LOW_POWER_MODEL = process.env.OLLAMA_LOW_POWER_MODEL || DEFAULT_MOD
 const GENERATION_COOLDOWN_MS = 10_000
 
 const HOSTED_TIMEOUT_MS = 180_000
+/** Bounds what one request can cost. */
+const PROMPT_LIMIT = 60_000
 
 let activeGenerationLock: { startedAt: number } | null = null
 let lastGenerationFinishedAt = 0
@@ -135,6 +138,13 @@ export async function POST(request: NextRequest) {
         { status: 400 },
       )
     }
+
+    if (prompt.length > PROMPT_LIMIT) {
+      return NextResponse.json({ error: "The course description is too long for the AI. Please shorten it." }, { status: 400 })
+    }
+
+    const overLimit = await refuseWhenOverDailyLimit("authoring")
+    if (overLimit) return overLimit
 
     // Use provided model or fall back to default
     let selectedModel = normalizeOllamaModelName(model ?? OLLAMA_MODEL_DEFAULT)

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+vi.mock("@/lib/ai/daily-limit", () => ({ refuseWhenOverDailyLimit: async () => null }))
 vi.mock("@/lib/auth/api-access", () => ({ refuseUnlessTeacher: async () => null }))
 
 describe("POST /api/transcribe-audio", () => {

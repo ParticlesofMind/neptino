@@ -1060,7 +1060,7 @@ export function CardTypePreview({ cardType, content, hideTitle, onTitleChange }:
       return (
         <div className="overflow-hidden rounded-xl border border-border bg-[linear-gradient(180deg,#ffffff_0%,#f8fafc_100%)] shadow-sm">
           <div className="flex items-center justify-between border-b border-border bg-white/80 px-3 py-2">
-            <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">tldraw</span>
+            <span className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Whiteboard</span>
             <span className="text-[10px] text-muted-foreground">Infinite canvas</span>
           </div>
           <div className="relative h-40 overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.08),transparent_35%),linear-gradient(rgba(148,163,184,0.15)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.15)_1px,transparent_1px)] bg-[length:auto,24px_24px,24px_24px]">

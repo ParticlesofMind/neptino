@@ -21,7 +21,7 @@ function loadTimelineJs(): Promise<void> {
   if (!window.__timelineJsCssLoaded) {
     const link = document.createElement("link")
     link.rel = "stylesheet"
-    link.href = "https://cdn.knightlab.com/libs/timeline3/latest/css/timeline.css"
+    link.href = "/vendor/timeline/css/timeline.css"
     document.head.appendChild(link)
     window.__timelineJsCssLoaded = true
   }
@@ -33,7 +33,7 @@ function loadTimelineJs(): Promise<void> {
   if (!window.__timelineJsPromise) {
     window.__timelineJsPromise = new Promise<void>((resolve, reject) => {
       const script = document.createElement("script")
-      script.src = "https://cdn.knightlab.com/libs/timeline3/latest/js/timeline.js"
+      script.src = "/vendor/timeline/js/timeline.js"
       script.async = true
       script.onload = () => resolve()
       script.onerror = () => reject(new Error("Failed to load TimelineJS"))
@@ -82,6 +82,8 @@ export function TimelineJsCard({ itemId, events }: TimelineJsCardProps) {
         timenav_height_percentage: 100,
         start_at_slide: 0,
         hash_bookmark: false,
+        // An empty font stops TimelineJS fetching a stylesheet from its CDN.
+        font: "",
         initial_zoom: 1,
         scale_factor: 1,
         optimal_tick_width: 80,

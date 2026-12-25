@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { POST as postTeacherText } from "@/app/api/ollama-chat/route"
 import { POST } from "@/app/api/lesson-chat/route"
 
-const session = vi.hoisted(() => ({ user: null as { id: string } | null, role: "student" }))
+const session = vi.hoisted(() => ({ user: null as { id: string } | null, role: "student", allowance: "ok" as string | null }))
 
 vi.mock("@/lib/supabase/server", () => ({
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: session.user } }) },
+    rpc: async () => ({ data: session.allowance, error: session.allowance ? null : { message: "db down" } }),
     from: () => ({ select: () => ({ eq: () => ({ single: async () => ({ data: { role: session.role }, error: null }) }) }) }),
   }),
 }))
@@ -29,6 +30,7 @@ describe("POST /api/lesson-chat", () => {
   beforeEach(() => {
     session.user = { id: "student-1" }
     session.role = "student"
+    session.allowance = "ok"
   })
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -64,6 +66,18 @@ describe("POST /api/lesson-chat", () => {
     session.user = null
     const chatBodies = stubOllama()
     expect((await post({ messages: [{ role: "user", content: "Hi" }] })).status).toBe(401)
+    expect(chatBodies).toHaveLength(0)
+  })
+
+  it.each([
+    ["the person's daily limit is reached", "person_limit", 429],
+    ["everyone's daily limit is reached", "everyone_limit", 503],
+    ["the limit cannot be checked", null, 503],
+  ])("does not call any AI when %s", async (_reason, allowance, status) => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    session.allowance = allowance
+    const chatBodies = stubOllama()
+    expect((await post({ messages: [{ role: "user", content: "Hi" }] })).status).toBe(status)
     expect(chatBodies).toHaveLength(0)
   })
 

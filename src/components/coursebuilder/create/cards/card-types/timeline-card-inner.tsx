@@ -127,6 +127,8 @@ export default function TimelineCardInner({ content }: Props) {
           timenav_position: "top",
           is_embed: true,
           hash_bookmark: false,
+          // An empty font stops TimelineJS fetching a stylesheet from its CDN.
+          font: "",
         })
         // Suppress the story/text panel — show only the horizontal nav strip.
         const styleId = `tl-style-${containerId}`
