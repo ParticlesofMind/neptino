@@ -276,6 +276,10 @@ export async function callGenerationAPI(
       }
       const errorMsg = errorBody.error ?? `HTTP ${res.status}`
 
+      if (errorBody.code === "AI_DAILY_LIMIT") {
+        return { success: false, message: errorMsg, error: errorMsg }
+      }
+
       if (res.status === 429) {
         const retryAfterHeader = Number(res.headers.get("Retry-After") ?? "")
         const retryAfter = Number.isFinite(retryAfterHeader) && retryAfterHeader > 0
