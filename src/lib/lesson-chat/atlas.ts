@@ -128,4 +128,5 @@ export function buildAtlasMessages(request: AtlasRequest, library: LibraryEntry[
 
 /** Models slip into markdown however they are asked. Atlas is plain text, and may be read aloud. */
 export const plainReply = (message: string) =>
-  message.replace(/\*\*?([^*\n]+)\*\*?/g, "$1").replace(/^#+\s*/gm, "").replace(/^\s*[-*]\s+/gm, "").trim()
+  // Only paired bold marks and list bullets: a lone "*" can be the times sign in a formula.
+  message.replace(/\*\*([^*\n]+)\*\*/g, "$1").replace(/^#+\s*/gm, "").replace(/^\s*[-*]\s+/gm, "").trim()

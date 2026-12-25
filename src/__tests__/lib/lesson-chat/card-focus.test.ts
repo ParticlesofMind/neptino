@@ -89,5 +89,6 @@ describe("how Atlas is summoned", () => {
 
   it("strips the markdown models slip into", () => {
     expect(plainReply("**Bodkin** means a dagger.\n- It is short.")).toBe("Bodkin means a dagger.\nIt is short.")
+    expect(plainReply("The takings are yard + 2 * gallery + 3 * cushion.")).toBe("The takings are yard + 2 * gallery + 3 * cushion.")
   })
 })
