@@ -5,19 +5,7 @@ import { useEffect, useRef, type CSSProperties, type SyntheticEvent } from "reac
 import L from "leaflet"
 import { LocateFixed, Minus, Plus } from "lucide-react"
 import type { Feature, FeatureCollection, GeoJsonObject, Geometry, GeometryCollection } from "geojson"
-import type { OverlayLayer, TerritoryLayer } from "../../sidebar/editors/map-editor-config"
-
-interface DemoPoint {
-  label: string
-  lat: number
-  lng: number
-}
-
-interface DemoCell {
-  id: string | number
-  bounds: [number, number, number, number]
-  score: number
-}
+import type { MapCell, MapPlace, OverlayLayer, TerritoryLayer } from "../../sidebar/editors/map-editor-config"
 
 interface LeafletMapViewProps {
   lat: number
@@ -26,8 +14,10 @@ interface LeafletMapViewProps {
   tileUrl: string
   tileAttribution: string
   layers: OverlayLayer[]
-  points: DemoPoint[]
-  cells: DemoCell[]
+  points: MapPlace[]
+  /** Joins the places in order. */
+  route?: boolean
+  cells: MapCell[]
   territories?: TerritoryLayer[]
   className?: string
   style?: CSSProperties
@@ -38,6 +28,8 @@ interface LeafletMapViewProps {
   mapControls?: boolean
   onViewportChange?: (lat: number, lng: number, zoom: number) => void
   choroplethColor?: (score: number) => string
+  /** Called where someone taps the map itself. */
+  onPick?: (lat: number, lng: number) => void
 }
 
 type LeafletContainer = HTMLDivElement & {
@@ -138,27 +130,34 @@ export function LeafletMapView({
   tileAttribution,
   layers,
   points,
+  route = false,
   cells,
   territories = [],
   className,
   style,
   interactive = false,
   zoomControl = false,
-  attributionControl = false,
+  attributionControl = true,
   fitToTerritories = false,
   mapControls = true,
   onViewportChange,
   choroplethColor,
+  onPick,
 }: LeafletMapViewProps) {
   const containerRef = useRef<LeafletContainer | null>(null)
   const mapRef = useRef<L.Map | null>(null)
   const tileRef = useRef<L.TileLayer | null>(null)
   const overlaysRef = useRef<L.LayerGroup | null>(null)
   const onViewportChangeRef = useRef(onViewportChange)
+  const onPickRef = useRef(onPick)
 
   useEffect(() => {
     onViewportChangeRef.current = onViewportChange
   }, [onViewportChange])
+
+  useEffect(() => {
+    onPickRef.current = onPick
+  }, [onPick])
 
   useEffect(() => {
     const container = containerRef.current
@@ -195,6 +194,10 @@ export function LeafletMapView({
       )
     }
     map.on("moveend", onMoveEnd)
+    map.on("click", (event) => {
+      const { lat: pickedLat, lng: pickedLng } = event.latlng.wrap()
+      onPickRef.current?.(Number(pickedLat.toFixed(4)), Number(pickedLng.toFixed(4)))
+    })
 
     const frame = window.requestAnimationFrame(() => {
       map.invalidateSize()
@@ -308,51 +311,26 @@ export function LeafletMapView({
       }
     }
 
-    if (layers.includes("Points")) {
-      points.forEach((point) => {
-        const marker = L.circleMarker([point.lat, point.lng], {
-          color: "#1f5f8f",
-          fillColor: "#2563eb",
-          fillOpacity: 0.54,
-          opacity: 0.72,
-          radius: 4,
-          weight: 1,
-        }).addTo(overlays)
-
-        if (layers.includes("Labels")) {
-          marker.bindTooltip(point.label, {
-            direction: "top",
-            offset: [0, -8],
-            opacity: 0.9,
-            permanent: false,
-            sticky: true,
-          })
-        }
-      })
-      return
+    if (route && points.length > 1) {
+      L.polyline(points.map((point): [number, number] => [point.lat, point.lng]), { color: "#2467d4", weight: 3, opacity: 0.8, dashArray: "2 8" }).addTo(overlays)
     }
 
-    if (layers.includes("Labels")) {
-      points.forEach((point) => {
-        L.circleMarker([point.lat, point.lng], {
-          color: "#1f5f8f",
-          fillColor: "#2563eb",
-          fillOpacity: 0.46,
-          opacity: 0.62,
-          radius: 3.5,
-          weight: 1,
-        })
-          .bindTooltip(point.label, {
-            direction: "top",
-            offset: [0, -8],
-            opacity: 0.9,
-            permanent: false,
-            sticky: true,
-          })
-          .addTo(overlays)
-      })
-    }
-  }, [cells, choroplethColor, fitToTerritories, layers, points, territories])
+    points.forEach((point, index) => {
+      const marker = L.marker([point.lat, point.lng], {
+        title: point.label,
+        icon: L.divIcon({
+          className: "",
+          iconSize: [30, 30],
+          html: `<span class="flex h-[30px] w-[30px] items-center justify-center rounded-full border-2 border-white bg-primary font-sans text-[13px] font-semibold text-white shadow-md">${index + 1}</span>`,
+        }),
+      }).addTo(overlays)
+      if (point.label) {
+        const label = document.createElement("span")
+        label.textContent = point.label
+        marker.bindTooltip(label, { direction: "top", offset: [0, -14] })
+      }
+    })
+  }, [cells, choroplethColor, fitToTerritories, layers, points, route, territories])
 
   const refocusMap = () => {
     const map = mapRef.current
@@ -390,7 +368,7 @@ export function LeafletMapView({
             type="button"
             aria-label="Zoom in"
             title="Zoom in"
-            className="flex h-7 w-7 items-center justify-center border-b border-neutral-200 text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
+            className="flex h-9 w-9 items-center justify-center pointer-coarse:h-11 pointer-coarse:w-11 border-b border-neutral-200 text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
             onClick={() => mapRef.current?.zoomIn()}
           >
             <Plus size={14} strokeWidth={1.9} />
@@ -399,7 +377,7 @@ export function LeafletMapView({
             type="button"
             aria-label="Zoom out"
             title="Zoom out"
-            className="flex h-7 w-7 items-center justify-center border-b border-neutral-200 text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
+            className="flex h-9 w-9 items-center justify-center pointer-coarse:h-11 pointer-coarse:w-11 border-b border-neutral-200 text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
             onClick={() => mapRef.current?.zoomOut()}
           >
             <Minus size={14} strokeWidth={1.9} />
@@ -408,7 +386,7 @@ export function LeafletMapView({
             type="button"
             aria-label="Refocus map"
             title="Refocus map"
-            className="flex h-7 w-7 items-center justify-center text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
+            className="flex h-9 w-9 items-center justify-center pointer-coarse:h-11 pointer-coarse:w-11 text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-900 focus:outline-none focus:ring-[3px] focus:ring-primary/15"
             onClick={refocusMap}
           >
             <LocateFixed size={14} strokeWidth={1.9} />

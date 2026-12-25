@@ -2,9 +2,8 @@
 
 import type { CardType } from "../../types"
 import { normalizeSourceProvenance, type AtlasContentReviewStatus } from "@/lib/atlas/source-provenance"
-import { CardTypePreview } from "../../cards/CardTypePreview"
-import { EditorPreviewFrame } from "./editor-preview-frame"
 import { EditorSplitLayout } from "./editor-split-layout"
+import { StudentPreview } from "./student-preview"
 import {
   StudioFieldGrid,
   StudioInput,
@@ -222,26 +221,14 @@ export function SourcePrimitiveEditor({ cardType, content, onChange }: SourcePri
   return (
     <EditorSplitLayout
       sidebarWidthClassName="md:w-[30rem] md:flex-none xl:w-[34rem]"
-      previewClassName="bg-[#f5f7fb]"
+      previewClassName="bg-surface"
       sidebar={(
         <div className="h-full min-h-0 overflow-y-auto bg-white">
           <SpecificFields cardType={cardType} content={content} onChange={onChange} />
           <SourceFields content={content} onChange={onChange} />
         </div>
       )}
-      preview={(
-        <div className="flex h-full min-h-0 items-center justify-center px-6 py-6 md:px-8">
-          <EditorPreviewFrame
-            cardType={cardType}
-            title={stringValue(content.title)}
-            onTitleChange={(next) => onChange("title", next)}
-            className="w-full max-w-3xl"
-            bodyClassName="p-5"
-          >
-            <CardTypePreview cardType={cardType} content={content} hideTitle />
-          </EditorPreviewFrame>
-        </div>
-      )}
+      preview={<StudentPreview cardType={cardType} content={content} onTitleChange={(title) => onChange("title", title)} />}
     />
   )
 }

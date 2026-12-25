@@ -12,7 +12,7 @@ import {
   StudioToggle,
 } from "./studio-primitives"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import { MAKE_BLUE_BADGE, MAKE_BLUE_INPUT_FOCUS } from "../make-theme"
 
 interface GamesEditorProps {
@@ -61,12 +61,12 @@ function WordMatchEditor({ pairs, onChange }: { pairs: Pair[]; onChange: (p: Pai
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Term — Definition pairs</p>
+        <p className="text-[13px] font-medium text-muted-foreground">Term — Definition pairs</p>
         <button
           type="button"
           onClick={addPair}
           disabled={pairs.length >= 16}
-          className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[10px] font-medium text-neutral-600 transition-colors hover:border-[#9eb9da] hover:bg-[#dbe8f6]/45 hover:text-[#3a6ea0] disabled:opacity-40"
+          className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-medium text-neutral-600 transition-colors hover:border-primary/40 hover:bg-accent/45 hover:text-accent-foreground disabled:opacity-40"
         >
           <Plus size={10} /> Add pair
         </button>
@@ -75,13 +75,13 @@ function WordMatchEditor({ pairs, onChange }: { pairs: Pair[]; onChange: (p: Pai
       <div className="space-y-2">
         {pairs.map((pair, i) => (
           <div key={i} className="flex items-center gap-2">
-            <span className="shrink-0 w-5 text-center text-[10px] font-mono text-neutral-400">{i + 1}</span>
+            <span className="shrink-0 w-5 text-center text-[13px] font-mono text-muted-foreground">{i + 1}</span>
             <input
               type="text"
               value={pair.term}
               onChange={(e) => updatePair(i, "term", e.target.value)}
               placeholder="Term"
-              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
+              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
             />
             <span className="text-neutral-300">↔</span>
             <input
@@ -89,9 +89,9 @@ function WordMatchEditor({ pairs, onChange }: { pairs: Pair[]; onChange: (p: Pai
               value={pair.match}
               onChange={(e) => updatePair(i, "match", e.target.value)}
               placeholder="Definition / match"
-              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
+              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
             />
-            <button type="button" onClick={() => removePair(i)} disabled={pairs.length <= 1} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
+            <button type="button" onClick={() => removePair(i)} disabled={pairs.length <= 1} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
               <Trash2 size={13} />
             </button>
           </div>
@@ -104,7 +104,7 @@ function WordMatchEditor({ pairs, onChange }: { pairs: Pair[]; onChange: (p: Pai
 function FillBlankEditor({ text, onChange }: { text: string; onChange: (t: string) => void }) {
   return (
     <div className="space-y-3">
-      <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Text with blanks</p>
+      <p className="text-[13px] font-medium text-muted-foreground">Text with blanks</p>
       <textarea
         value={text}
         rows={6}
@@ -112,7 +112,7 @@ function FillBlankEditor({ text, onChange }: { text: string; onChange: (t: strin
         onChange={(e) => onChange(e.target.value)}
         className={`w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[13px] text-neutral-700 leading-relaxed outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
       />
-      <p className={["rounded-lg border px-3 py-2 text-[11px]", MAKE_BLUE_BADGE].join(" ")}>
+      <p className={["rounded-lg border px-3 py-2 text-[13px]", MAKE_BLUE_BADGE].join(" ")}>
         Wrap blank words in <span className="font-mono font-bold">[square brackets]</span> — students will fill them in.
       </p>
     </div>
@@ -137,12 +137,12 @@ function DragOrderEditor({ items, onChange }: { items: string[]; onChange: (item
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">Items in correct order</p>
+        <p className="text-[13px] font-medium text-muted-foreground">Items in correct order</p>
         <button
           type="button"
           onClick={addItem}
           disabled={items.length >= 12}
-          className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[10px] font-medium text-neutral-600 transition-colors hover:border-[#9eb9da] hover:bg-[#dbe8f6]/45 hover:text-[#3a6ea0] disabled:opacity-40"
+          className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-medium text-neutral-600 transition-colors hover:border-primary/40 hover:bg-accent/45 hover:text-accent-foreground disabled:opacity-40"
         >
           <Plus size={10} /> Add
         </button>
@@ -150,22 +150,22 @@ function DragOrderEditor({ items, onChange }: { items: string[]; onChange: (item
       <div className="space-y-2">
         {items.map((item, i) => (
           <div key={i} className="flex items-center gap-2">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[10px] font-semibold text-neutral-500">{i + 1}</span>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-[13px] font-semibold text-muted-foreground">{i + 1}</span>
             <MousePointer size={12} className="shrink-0 text-neutral-300" />
             <input
               type="text"
               value={item}
               onChange={(e) => updateItem(i, e.target.value)}
               placeholder={`Step ${i + 1}`}
-              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-[12px] text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
+              className={`min-h-10 flex-1 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2.5 text-sm text-neutral-700 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
             />
-            <button type="button" onClick={() => removeItem(i)} disabled={items.length <= 2} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
+            <button type="button" onClick={() => removeItem(i)} disabled={items.length <= 2} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
               <Trash2 size={13} />
             </button>
           </div>
         ))}
       </div>
-      <p className="text-[10px] text-neutral-400">Students drag items into the correct sequence. The order you define here is the correct answer.</p>
+      <p className="text-[13px] text-muted-foreground">Students drag items into the correct sequence. The order you define here is the correct answer.</p>
     </div>
   )
 }
@@ -250,7 +250,7 @@ export function GamesEditor({ cardType = "games", content, onChange }: GamesEdit
           </div>
         </div>
       )}
-      preview={<GenericEditorPreview cardType={cardType} content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType={cardType} content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

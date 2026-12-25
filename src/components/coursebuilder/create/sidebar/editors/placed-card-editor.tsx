@@ -6,6 +6,7 @@ import { Dialog } from "@/components/ui/dialog"
 import { cardTypeLabel } from "../../phone/card-row"
 import { useCanvasStore } from "../../store/canvasStore"
 import { useCourseStore } from "../../store/courseStore"
+import { GuideSwitch } from "./guide-switch"
 import type { DroppedCard } from "../../types"
 import { findPlacedCard } from "../../utils/lesson-placement"
 import { EditorShell } from "./EditorShell"
@@ -30,6 +31,7 @@ export function PlacedCardEditor({ card, onSave, onClose }: { card: DroppedCard;
     >
       <div className="-mx-5 flex h-full min-h-[60dvh] flex-col lg:h-[calc(90dvh-9rem)]">
         {hasEditorPanes(card.cardType) && <EditorPaneSwitch pane={pane} onChange={setPane} />}
+        <GuideSwitch cardType={card.cardType} content={content} onChange={(aiGuide) => setContent((current) => ({ ...current, aiGuide }))} />
         <div className="min-h-0 flex-1">
           <EditorShell
             cardType={card.cardType}

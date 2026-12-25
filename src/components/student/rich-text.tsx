@@ -3,7 +3,7 @@
 import { createElement, Fragment, useMemo, type ReactNode } from "react"
 
 export const RICH_TEXT_CLASS =
-  "text-[17px] leading-relaxed [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline [&_blockquote]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-border [&_blockquote]:pl-4 [&_h1]:mb-3 [&_h1]:mt-6 [&_h1]:text-2xl [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:text-xl [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:text-lg [&_h4]:mb-2 [&_h4]:mt-4 [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
+  "text-[1.1875rem] leading-[1.65] [text-wrap:pretty] [overflow-wrap:anywhere] [&_a]:text-primary [&_a]:underline [&_blockquote]:my-6 [&_blockquote]:font-voice [&_blockquote]:text-[1.45em] [&_blockquote]:leading-[1.3] [&_h1]:mb-3 [&_h1]:mt-8 [&_h1]:text-3xl [&_h2]:mb-3 [&_h2]:mt-8 [&_h2]:text-2xl [&_h3]:mb-2 [&_h3]:mt-6 [&_h3]:text-xl [&_h4]:mb-2 [&_h4]:mt-5 [&_li]:my-2 [&_li]:pl-1 [&_ol]:my-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-4 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-muted [&_pre]:p-3 [&_ul]:my-4 [&_ul]:list-disc [&_ul]:pl-6 [&>:first-child]:mt-0 [&>:last-child]:mb-0"
 
 const TAGS = new Set(["p", "h1", "h2", "h3", "h4", "ul", "ol", "li", "strong", "b", "em", "i", "u", "s", "br", "blockquote", "code", "pre", "sub", "sup", "hr"])
 const DROPPED = new Set(["script", "style", "template", "iframe", "object", "svg", "math"])

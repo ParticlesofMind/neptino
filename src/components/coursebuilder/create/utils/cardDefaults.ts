@@ -5,6 +5,7 @@
  * Used when dragging cards from the Files Browser onto the canvas.
  */
 
+import { SAMPLE_SIMULATION } from "@/components/lesson-cards/sample-simulation"
 import type { CardType } from "../types"
 import { getPreferredCardDimensions } from "../cards/cardLayoutPolicies"
 import type { CardDimensions } from "../cards/cardSizing"
@@ -129,18 +130,13 @@ export function getSampleCardContent(
         lat: 20.0,
         lng: 10.0,
         zoom: 2,
-        layers: ["choropleth", "city labels"],
-        attribution: "Natural Earth",
+        points: [],
       }
 
     case "chart":
       return {
         title,
-        chartType: "line",
-        xLabel: "Time",
-        yLabel: "Value",
-        source: "Sample data",
-        dataPoints: 24,
+        chartType: "bar",
       }
 
     case "diagram":
@@ -223,20 +219,10 @@ export function getSampleCardContent(
       }
 
     case "rich-sim":
-      return {
-        title,
-        simType: "physics",
-        controls: ["play", "pause", "reset"],
-        interactive: true,
-      }
+      return { ...SAMPLE_SIMULATION, title }
 
     case "village-3d":
-      return {
-        title,
-        sceneType: "exploration",
-        interactiveElements: 8,
-        cameraMode: "first-person",
-      }
+      return { title, scene: "playhouse" }
 
     case "interactive":
       return {

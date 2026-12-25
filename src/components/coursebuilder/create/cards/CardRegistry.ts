@@ -18,7 +18,7 @@ import type { CanvasRenderMode, DroppedCard, CardType, PageDimensions } from "..
 import { TextCard }  from "./card-types/TextCard"
 import { ImageCard } from "./card-types/ImageCard"
 import { VideoCard } from "./card-types/VideoCard"
-import { RichCard }  from "./card-types/RichCard"
+import { ExperienceCard } from "./card-types/ExperienceCard"
 import { LayoutCard } from "./card-types/LayoutCard"
 import { TimelineCard } from "./card-types/TimelineCard"
 import { MapCard } from "./card-types/MapCard"
@@ -88,10 +88,12 @@ export const DEFAULT_CARD_REGISTRY: CardRegistry = {
   whiteboard: { Editor: WhiteboardCard, Preview: WhiteboardPreviewCard },
   // audio / document / table use the generic fallback in CardRenderer
 
-  // ── Canvas-backed types ────────────────────────────────────────────────────
-  // Simulation/3D experiences share RichCard as the host.
-  "rich-sim":   { Editor: RichCard },
-  "village-3d": { Editor: RichCard },
+  // ── Things students explore, still on the page ─────────────────────────────
+  scene:        { Editor: ExperienceCard },
+  verse:        { Editor: ExperienceCard },
+  debate:       { Editor: ExperienceCard },
+  "rich-sim":   { Editor: ExperienceCard },
+  "village-3d": { Editor: ExperienceCard },
   // ── Layout containers ─────────────────────────────────────────
   "layout-split":     { Editor: LayoutCard },
   "layout-stack":     { Editor: LayoutCard },

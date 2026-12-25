@@ -191,7 +191,7 @@ function CompositionInjectionOptions({
               value={injectionQuery}
               onChange={(event) => onInjectionQueryChange(event.target.value)}
               placeholder="Search Atlas entities..."
-              className="h-10 w-full rounded-lg border border-neutral-200 bg-white pl-9 pr-9 text-[12px] font-medium text-neutral-800 outline-none transition-colors placeholder:text-neutral-400 focus:border-[#9eb9da]"
+              className="h-10 w-full rounded-lg border border-neutral-200 bg-white pl-9 pr-9 text-[12px] font-medium text-neutral-800 outline-none transition-colors placeholder:text-neutral-400 focus:border-primary/40"
             />
             {isInjectionSearchLoading && (
               <Loader2 size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-neutral-400" />
@@ -414,8 +414,9 @@ export function MakePanel() {
   const visibleSpecs = useMemo<MakePanelSidebarItem[]>(() => {
     if (activeGroup !== "compositions") return templateFilteredSpecs
 
+    // The other composition cards are reached through a preset that contains them.
     const customCompositionSpecs = templateFilteredSpecs.filter((spec) => (
-      spec.group === "compositions" && spec.subgroup === "layout-templates"
+      spec.group === "compositions" && (spec.subgroup === "layout-templates" || spec.subgroup === "simulation")
     ))
     const compatiblePresetSpecs = compositionPresetSpecs.filter((spec) => isCompatibleWithTemplate(spec, templateContext))
     return [...compatiblePresetSpecs, ...customCompositionSpecs]

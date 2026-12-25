@@ -29,6 +29,7 @@ import {
   ScrollText,
   Timer,
 } from "lucide-react"
+import { ModelView, SceneView, SimulationView } from "@/components/lesson-cards"
 import type { CardType } from "../types"
 import { CARD_TYPE_META } from "./card-type-registry"
 import {
@@ -37,16 +38,12 @@ import {
   ChartPreview,
   DiagramPreview,
   LegendPreview,
-  MapPreview,
-  RichSimPlaceholder,
   VideoPreview,
 } from "./card-type-preview-subviews"
+import { ActivityPicture } from "./card-types/activity-picture"
 import { PretextText, type PretextTextTone } from "../text/PretextText"
 
-const Model3DViewer = dynamic(
-  () => import("@/components/coursebuilder/model-3d-viewer").then((m) => m.Model3DViewer),
-  { ssr: false },
-)
+const MapView = dynamic(() => import("./card-types/map-card-inner"), { ssr: false })
 
 const TimelineJSPreview = dynamic(
   () => import("./card-types/timeline-preview-inner"),
@@ -204,13 +201,12 @@ export function CardTypePreview({ cardType, content, hideTitle, onTitleChange }:
       return <AnimationPreview format={format} duration={duration} fps={fps} url={animUrl} />
     }
 
-    case "map": {
-      const lat    = typeof content["lat"]    === "number" ? content["lat"]    : 20
-      const lng    = typeof content["lng"]    === "number" ? content["lng"]    : 10
-      const zoom   = typeof content["zoom"]   === "number" ? content["zoom"]   : 2
-      const layers = Array.isArray(content["layers"]) ? content["layers"] as string[] : []
-      return <MapPreview lat={lat} lng={lng} zoom={zoom} layers={layers} />
-    }
+    case "map":
+      return (
+        <div className="h-64 overflow-hidden rounded-lg">
+          <MapView content={content} />
+        </div>
+      )
 
     case "chart": {
       const chartType   = typeof content["chartType"]   === "string" ? content["chartType"]   : "line"
@@ -244,7 +240,7 @@ export function CardTypePreview({ cardType, content, hideTitle, onTitleChange }:
     }
 
     case "model-3d":
-      return <Model3DViewer content={content} />
+      return <ModelView content={content} />
 
     case "table": {
       const rawCols = content["columns"]
@@ -810,26 +806,12 @@ export function CardTypePreview({ cardType, content, hideTitle, onTitleChange }:
     }
 
     // ─── Simulation ─────────────────────────────────────────────────────────────
-    case "rich-sim": {
-      const url = typeof content["url"] === "string" ? content["url"] : ""
-      if (url) return (
-        <div className="rounded-lg overflow-hidden border border-border" style={{ height: 200 }}>
-          <iframe src={url} className="w-full h-full border-0" title="Simulation preview" sandbox="allow-scripts allow-same-origin" />
-        </div>
-      )
-      return <RichSimPlaceholder />
-    }
+    case "rich-sim":
+      return <SimulationView content={content} />
 
-    // ─── 3D Scene ────────────────────────────────────────────────────────────────
-    case "village-3d": {
-      const env = typeof content["environment"] === "string" ? content["environment"] : "village"
-      return (
-        <div className="flex flex-col items-center justify-center rounded-xl bg-muted/30 border border-border h-40 gap-2">
-          <Box className="h-8 w-8 text-muted-foreground/40" />
-          <span className="text-[12px] text-muted-foreground capitalize">{env} scene</span>
-        </div>
-      )
-    }
+    // ─── 3D place ────────────────────────────────────────────────────────────────
+    case "village-3d":
+      return <SceneView content={content} />
 
     // ─── Dataset ─────────────────────────────────────────────────────────────────
     case "dataset": {
@@ -932,6 +914,11 @@ export function CardTypePreview({ cardType, content, hideTitle, onTitleChange }:
       )
     }
 
+    case "scene":
+    case "verse":
+    case "debate":
+      return <div className="overflow-hidden rounded-xl border border-border"><ActivityPicture cardType={cardType} content={content} /></div>
+
     // ─── AI Chat ──────────────────────────────────────────────────────────────────
     case "chat": {
       const aiPersona = typeof content["aiPersona"] === "string" ? content["aiPersona"] : "AI Tutor"
@@ -998,7 +985,7 @@ export function CardTypePreview({ cardType, content, hideTitle, onTitleChange }:
             <span className="ml-2 text-[10px] font-medium text-muted-foreground">TipTap workspace</span>
           </div>
           <div className="space-y-2 px-4 py-3">
-            <div className="h-3 w-24 rounded bg-[#dbe8f6]" />
+            <div className="h-3 w-24 rounded bg-accent" />
             <PreviewText
               text={plain}
               emptyText="A barebones rich-text writing area for notes, drafting, and guided responses."
@@ -1064,7 +1051,7 @@ export function CardTypePreview({ cardType, content, hideTitle, onTitleChange }:
             <span className="text-[10px] text-muted-foreground">Infinite canvas</span>
           </div>
           <div className="relative h-40 overflow-hidden bg-[radial-gradient(circle_at_top_left,rgba(14,165,233,0.08),transparent_35%),linear-gradient(rgba(148,163,184,0.15)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.15)_1px,transparent_1px)] bg-[length:auto,24px_24px,24px_24px]">
-            <div className="absolute left-6 top-6 rounded-lg border border-[#dbe8f6] bg-[#dbe8f6]/80 px-3 py-2 text-[11px] text-[#3a6ea0] shadow-sm">Main idea</div>
+            <div className="absolute left-6 top-6 rounded-lg border border-[#dbe8f6] bg-accent/80 px-3 py-2 text-[11px] text-accent-foreground shadow-sm">Main idea</div>
             <div className="absolute right-8 top-10 rounded-full border border-[#d6ede3] bg-[#d6ede3]/80 px-3 py-2 text-[11px] text-[#2e6b4a] shadow-sm">Sketch</div>
             <div className="absolute bottom-6 left-1/3 rounded-lg border border-[#f0e8cc] bg-[#f0e8cc]/80 px-3 py-2 text-[11px] text-[#7a6010] shadow-sm">Notes</div>
           </div>

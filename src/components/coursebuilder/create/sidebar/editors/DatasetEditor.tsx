@@ -1,7 +1,7 @@
 "use client"
 
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import {
   StudioInput,
   StudioNumberInput,
@@ -97,7 +97,7 @@ export function DatasetEditor({ content, onChange }: DatasetEditorProps) {
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="dataset" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="dataset" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

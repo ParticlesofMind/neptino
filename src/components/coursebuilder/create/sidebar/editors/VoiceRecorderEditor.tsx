@@ -2,7 +2,7 @@
 
 import { Mic } from "lucide-react"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import { StudioInput, StudioNumberInput, StudioSection, StudioSelect, StudioTextarea } from "./studio-primitives"
 
 interface VoiceRecorderEditorProps {
@@ -69,7 +69,7 @@ export function VoiceRecorderEditor({ content, onChange }: VoiceRecorderEditorPr
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="voice-recorder" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="voice-recorder" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

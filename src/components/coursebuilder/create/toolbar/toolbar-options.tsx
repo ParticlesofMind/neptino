@@ -26,7 +26,7 @@ function OptionPill({ label, active, onClick }: { label: string; active?: boolea
       className={[
         "px-2 py-0.5 text-[10px] rounded transition-colors border",
         active
-            ? "bg-[#dbe8f6] text-[#3a6ea0] shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] border-[#9eb9da]"
+            ? "bg-accent text-accent-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.72)] border-primary/40"
           : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-400",
       ].join(" ")}
     >

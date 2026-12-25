@@ -11,7 +11,7 @@ import {
   StudioNumberInput,
 } from "./studio-primitives"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 
 interface ChatEditorProps {
   content: Record<string, unknown>
@@ -134,14 +134,14 @@ export function ChatEditor({ content, onChange }: ChatEditorProps) {
             type="button"
             onClick={addStarter}
             disabled={starters.length >= 8}
-            className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[10px] font-semibold text-neutral-600 transition-all hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-40"
+            className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-semibold text-neutral-600 transition-all hover:border-neutral-300 hover:bg-neutral-50 disabled:opacity-40"
           >
             <Plus size={10} /> Add
           </button>
         }
       >
         {starters.length === 0 && (
-          <p className="text-[11px] italic text-neutral-400">No starters — students will open with a free message.</p>
+          <p className="text-[13px] italic text-muted-foreground">No starters — students will open with a free message.</p>
         )}
         <div className="space-y-1.5">
           {starters.map((s, i) => (
@@ -151,9 +151,9 @@ export function ChatEditor({ content, onChange }: ChatEditorProps) {
                 value={s}
                 onChange={(e) => updateStarter(i, e.target.value)}
                 placeholder={`Starter ${i + 1}`}
-                className="min-h-10 min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-[12px] text-neutral-800 placeholder:text-neutral-400 outline-none transition-all focus:border-[#00ccb3]/60 focus:bg-white"
+                className="min-h-10 min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-sm text-neutral-800 placeholder:text-muted-foreground/80 outline-none transition-all focus:border-[#00ccb3]/60 focus:bg-white"
               />
-              <button type="button" onClick={() => removeStarter(i)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-destructive/10 hover:text-destructive">
+              <button type="button" onClick={() => removeStarter(i)} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive">
                 <Trash2 size={13} />
               </button>
             </div>
@@ -185,7 +185,7 @@ export function ChatEditor({ content, onChange }: ChatEditorProps) {
           </div>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="chat" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="chat" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

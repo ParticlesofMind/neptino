@@ -79,7 +79,7 @@ export function AssessmentCard({ card, onRemove, fillAvailable }: CardRenderProp
                       ? option.correct
                         ? "border-[#5c9970] bg-[#d6ede3]/55 text-[#2e6b4a]"
                         : "border-[#b87070] bg-[#f0d8d8]/55 text-[#8a3030]"
-                      : "border-neutral-200 bg-white text-neutral-700 hover:border-[#9eb9da] hover:bg-[#dbe8f6]/35",
+                      : "border-neutral-200 bg-white text-neutral-700 hover:border-primary/40 hover:bg-accent/35",
                   ].join(" ")}
                 >
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-current text-[10px] font-semibold">
@@ -144,7 +144,7 @@ export function AssessmentCard({ card, onRemove, fillAvailable }: CardRenderProp
               onChange={(event) => setShortAnswer(event.target.value)}
               rows={4}
               placeholder="Type a short response..."
-              className="w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[12px] leading-relaxed outline-none focus:border-[#9eb9da] focus:bg-white"
+              className="w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[12px] leading-relaxed outline-none focus:border-primary/40 focus:bg-white"
             />
             <button
               type="button"
@@ -231,13 +231,13 @@ export function FormActivityCard({ card, onRemove, fillAvailable }: CardRenderPr
                 value={values[field.id] ?? ""}
                 onChange={(event) => setValues((current) => ({ ...current, [field.id]: event.target.value }))}
                 rows={3}
-                className="w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[12px] outline-none focus:border-[#9eb9da] focus:bg-white"
+                className="w-full resize-none rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[12px] outline-none focus:border-primary/40 focus:bg-white"
               />
             ) : field.type === "select" ? (
               <select
                 value={values[field.id] ?? ""}
                 onChange={(event) => setValues((current) => ({ ...current, [field.id]: event.target.value }))}
-                className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[12px] outline-none focus:border-[#9eb9da] focus:bg-white"
+                className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[12px] outline-none focus:border-primary/40 focus:bg-white"
               >
                 <option value="">Choose...</option>
                 {field.options?.map((option) => <option key={option} value={option}>{option}</option>)}
@@ -247,7 +247,7 @@ export function FormActivityCard({ card, onRemove, fillAvailable }: CardRenderPr
                 type={field.type === "number" ? "number" : "text"}
                 value={values[field.id] ?? ""}
                 onChange={(event) => setValues((current) => ({ ...current, [field.id]: event.target.value }))}
-                className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[12px] outline-none focus:border-[#9eb9da] focus:bg-white"
+                className="min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[12px] outline-none focus:border-primary/40 focus:bg-white"
               />
             )}
           </label>
@@ -415,7 +415,7 @@ function MatchActivity({ pairs }: { pairs: Pair[] }) {
               value={value}
               onChange={(event) => setAnswers((current) => ({ ...current, [pair.term]: event.target.value }))}
               className={[
-                "min-h-8 rounded-md border bg-neutral-50 px-2 py-1 text-[12px] outline-none focus:border-[#9eb9da]",
+                "min-h-8 rounded-md border bg-neutral-50 px-2 py-1 text-[12px] outline-none focus:border-primary/40",
                 checked ? correct ? "border-[#5c9970]" : "border-[#b87070]" : "border-neutral-200",
               ].join(" ")}
             >
@@ -491,7 +491,7 @@ function FillBlankActivity({ text }: { text: string }) {
           value={answers[index] ?? ""}
           onChange={(event) => setAnswers((current) => current.map((answer, answerIndex) => answerIndex === index ? event.target.value : answer))}
           placeholder={`Blank ${index + 1}`}
-          className="min-h-9 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-[12px] outline-none focus:border-[#9eb9da]"
+          className="min-h-9 w-full rounded-md border border-neutral-200 bg-white px-3 py-2 text-[12px] outline-none focus:border-primary/40"
         />
       ))}
       <button type="button" onClick={() => setChecked(true)} className="inline-flex min-h-9 items-center gap-2 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[12px] font-semibold text-neutral-700 hover:bg-neutral-50">

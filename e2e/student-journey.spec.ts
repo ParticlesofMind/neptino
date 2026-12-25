@@ -22,6 +22,9 @@ async function handIn(page: Page, title: string) {
   await page.getByRole("dialog").getByRole("button", { name: "Hand in" }).click()
   await expect(task(page, title).getByText("Handed in")).toBeVisible()
 }
+/** Tasks that mark themselves need no confirmation. */
+const check = (page: Page, title: string) => task(page, title).getByRole("button", { name: "Check my answer" }).click()
+const nextStep = (page: Page) => page.getByRole("button", { name: /^Next: / }).click()
 
 for (const { name, ...size } of SIZES) {
   test(`a course from invitation to feedback on a ${name}`, async ({ browser }, info) => {
@@ -51,7 +54,7 @@ for (const { name, ...size } of SIZES) {
         await page.getByRole("button", { name: "Join" }).click()
         await page.getByRole("link", { name: "Open the course" }).click()
         await expect(page.getByRole("heading", { name: "The water cycle" })).toBeVisible()
-        await expect(page.getByText("0 of 10 tasks handed in")).toBeVisible()
+        await expect(page.getByText("10 tasks", { exact: true })).toBeVisible()
         await noSidewaysScroll(page)
         await shoot(page, "course")
       })
@@ -59,28 +62,42 @@ for (const { name, ...size } of SIZES) {
       await test.step("they answer, and work is saved as they go", async () => {
         await page.getByRole("link", { name: /^Start/ }).click()
         await expect(page.getByRole("heading", { name: "Read about the water cycle" })).toBeVisible()
+        await expect(page.getByRole("heading", { name: "Introduction" })).toBeVisible()
         await task(page, "Quick check").getByText("Heat from the sun").click()
         await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible()
         await noSidewaysScroll(page)
         await shoot(page, "lesson")
         await page.reload()
         await expect(task(page, "Quick check").getByRole("radio", { name: "Heat from the sun" })).toBeChecked()
-        await handIn(page, "Quick check")
-        await expect(task(page, "Quick check").getByText("Handed in. Correct.")).toBeVisible()
+        await check(page, "Quick check")
+        await expect(task(page, "Quick check").getByRole("status")).toHaveText("Correct")
 
-        await page.getByRole("button", { name: "Next", exact: true }).click()
-        await handIn(page, "Order the steps")
-        await task(page, "Match the words").getByRole("combobox").nth(0).selectOption("Gas")
-        await task(page, "Match the words").getByRole("combobox").nth(1).selectOption("Gas")
-        await handIn(page, "Match the words")
+        await nextStep(page)
+        const order = task(page, "Order the steps")
+        await expect(order.getByRole("button", { name: "Check my answer" })).toBeDisabled()
+        for (const item of ["Condensation", "Evaporation"]) await order.getByRole("button", { name: item, exact: true }).click()
+        for (const item of ["Condensation", "Evaporation"]) await order.getByRole("button", { name: `Take back ${item}` }).click()
+        for (const item of ["Evaporation", "Condensation", "Rain", "Rivers"]) await order.getByRole("button", { name: item, exact: true }).click()
+        await check(page, "Order the steps")
+        await expect(order.getByRole("status")).toHaveText("4 of 4 correct")
+        for (let term = 0; term < 2; term += 1) await task(page, "Match the words").getByRole("button", { name: "Gas", exact: true }).click()
+        // On a slow connection there is no score until the answers have arrived.
+        let deliver = () => {}
+        const held = new Promise<void>((resolve) => { deliver = resolve })
+        await page.route("**/rpc/get_student_course*", async (route) => { await held; await route.continue() })
+        await check(page, "Match the words")
+        await expect(task(page, "Match the words").getByRole("status")).toHaveText("Handed in")
+        await expect(task(page, "Match the words").getByText("Answer:")).toHaveCount(0)
+        deliver()
         await expect(task(page, "Match the words").getByText("1 of 2 correct")).toBeVisible()
+        await page.unroute("**/rpc/get_student_course*")
         await task(page, "Fill in").getByRole("textbox").fill("Condensation ")
-        await handIn(page, "Fill in")
-        await expect(task(page, "Fill in").getByText("Handed in. Correct.")).toBeVisible()
+        await check(page, "Fill in")
+        await expect(task(page, "Fill in").getByRole("status")).toHaveText("Correct")
         await noSidewaysScroll(page)
         await shoot(page, "arrange")
 
-        await page.getByRole("button", { name: "Next", exact: true }).click()
+        await nextStep(page)
         await task(page, "In your words").getByRole("textbox").fill("Because clouds get heavy.")
         await handIn(page, "In your words")
         await task(page, "Write a paragraph").getByRole("textbox").fill("The drop left the sea.")
@@ -92,7 +109,7 @@ for (const { name, ...size } of SIZES) {
         await chat.scrollIntoViewIfNeeded()
         await shoot(page, "chat")
 
-        await page.getByRole("button", { name: "Next", exact: true }).click()
+        await nextStep(page)
         await expect.poll(async () => (await saved(student.id, CARDS.writing))?.response?.html).toContain("The drop left the sea.")
         const canvas = task(page, "Draw the cycle").locator("canvas").last()
         await expect(canvas).toBeVisible({ timeout: 30_000 })
@@ -108,6 +125,14 @@ for (const { name, ...size } of SIZES) {
         await expect.poll(async () => (await saved(student.id, CARDS.board))?.response?.scene?.elements?.length).toBe(1)
         await noSidewaysScroll(page)
         await shoot(page, "create")
+
+        // What went wrong comes back once at the end, as practice that changes nothing saved.
+        const again = page.getByRole("region", { name: "Try again" })
+        await again.getByRole("button", { name: "Gas", exact: true }).click()
+        await again.getByRole("button", { name: "Solid", exact: true }).click()
+        await again.getByRole("button", { name: "Check", exact: true }).click()
+        await expect(again.getByText("Yes, that's it")).toBeVisible()
+        expect((await saved(student.id, CARDS.match))?.response?.matches).toEqual({ Vapour: "Gas", Ice: "Gas" })
       })
 
       await test.step("the teacher reads the work and gives it back", async () => {

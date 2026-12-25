@@ -8,6 +8,7 @@ import { ChartEditor } from "./ChartEditor"
 import { ChatEditor } from "./ChatEditor"
 import { CodeProductEditor } from "./CodeProductEditor"
 import { DatasetEditor } from "./DatasetEditor"
+import { DebateEditor } from "./DebateEditor"
 import { DiagramEditor } from "./DiagramEditor"
 import { DocumentEditor } from "./DocumentEditor"
 import { FormEditor } from "./FormEditor"
@@ -17,7 +18,9 @@ import { InteractiveEditor } from "./InteractiveEditor"
 import { LegendEditor } from "./LegendEditor"
 import { MapEditor } from "./MapEditor"
 import { Model3DEditor } from "./Model3DEditor"
+import { PlaceEditor } from "./PlaceEditor"
 import { RichSimEditor } from "./RichSimEditor"
+import { SceneEditor } from "./SceneEditor"
 import { SorterEditor } from "./SorterEditor"
 import { SourcePrimitiveEditor } from "./SourcePrimitiveEditor"
 import { SlidesEditor } from "./SlidesEditor"
@@ -25,6 +28,7 @@ import { TableEditor } from "./TableEditor"
 import { TextEditor } from "./TextEditor"
 import { TextProductEditor } from "./TextProductEditor"
 import { TimelineEditor } from "./TimelineEditor"
+import { VerseEditor } from "./VerseEditor"
 import { VideoEditor } from "./VideoEditor"
 import { VoiceRecorderEditor } from "./VoiceRecorderEditor"
 import { WhiteboardEditor } from "./WhiteboardEditor"
@@ -63,8 +67,11 @@ const EDITOR_RENDERERS: Partial<Record<CardType, EditorRenderer>> = {
   "voice-recorder": ({ content, onChange }) => <VoiceRecorderEditor content={content} onChange={onChange} />,
   sorter: ({ content, onChange }) => <SorterEditor content={content} onChange={onChange} />,
   dataset: ({ content, onChange }) => <DatasetEditor content={content} onChange={onChange} />,
-  "rich-sim": ({ content, onChange }) => <RichSimEditor content={content} onChange={onChange} variant="rich-sim" />,
-  "village-3d": ({ content, onChange }) => <RichSimEditor content={content} onChange={onChange} variant="village-3d" />,
+  "rich-sim": ({ content, onChange }) => <RichSimEditor content={content} onChange={onChange} />,
+  "village-3d": ({ content, onChange }) => <PlaceEditor content={content} onChange={onChange} />,
+  scene: ({ content, onChange }) => <SceneEditor content={content} onChange={onChange} />,
+  verse: ({ content, onChange }) => <VerseEditor content={content} onChange={onChange} />,
+  debate: ({ content, onChange }) => <DebateEditor content={content} onChange={onChange} />,
   games: ({ cardType, content, onChange }) => <GamesEditor cardType={cardType} content={content} onChange={onChange} />,
   chat: ({ content, onChange }) => <ChatEditor content={content} onChange={onChange} />,
   "text-editor": ({ content, onChange }) => <TextProductEditor content={content} onChange={onChange} />,

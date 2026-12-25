@@ -103,6 +103,43 @@
   --ring: #2f7de0;
 }
 
+/* Newsreader: the voice of a source, never Neptino's own */
+@utility font-voice {
+  font-family: var(--font-newsreader), Georgia, serif;
+}
+
+/* The dark stage that pictures, maps and quotations sit on inside a light page.
+ * It sets the resolved --color-* values, because those are what the utilities read. */
+.ink {
+  color-scheme: dark;
+  --color-background: #0e1116;
+  --color-foreground: #f3f2ee;
+  --color-surface: #171b22;
+  --color-muted: #1f242c;
+  --color-muted-foreground: #a9b0bb;
+  --color-accent: #1d2c45;
+  --color-accent-foreground: #cfe0ff;
+  --color-primary: #8db6ff;
+  --color-primary-foreground: #0e1116;
+  --color-border: #2c323c;
+  --color-input: #3a424e;
+  --color-destructive: #f0a0a0;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+}
+
+/* Each module of a course has its own deep colour, set in --stage by the page. */
+.stage {
+  --color-background: var(--stage, #0e1116);
+  --color-surface: rgb(255 255 255 / 0.07);
+  --color-muted: rgb(255 255 255 / 0.12);
+  --color-muted-foreground: rgb(255 255 255 / 0.74);
+  --color-border: rgb(255 255 255 / 0.2);
+  --color-input: rgb(255 255 255 / 0.32);
+  --color-primary: #ffffff;
+  --color-primary-foreground: var(--stage, #0e1116);
+}
+
 html {
   /* Stop iOS from resizing text on rotation, and remove the grey tap flash */
   -webkit-text-size-adjust: 100%;
@@ -213,6 +250,17 @@ body {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* A lesson card arriving as the student reaches it */
+@keyframes card-arrive {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes rise-in {
+  from { transform: translateY(105%); }
+  to   { transform: none; }
 }
 
 @keyframes fade-in {

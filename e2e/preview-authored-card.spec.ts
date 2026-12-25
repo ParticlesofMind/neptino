@@ -117,6 +117,8 @@ test("a card visible in create stays visible in preview", async ({ page }) => {
     await expectCardInsideCanvas(page)
 
     await page.goto(`/teacher/coursebuilder?id=${courseId}&view=preview`)
+    await expect(page.frameLocator("iframe").getByText("Preview Card Lesson").first()).toBeVisible({ timeout: 15_000 })
+    await page.getByRole("radio", { name: "Pages" }).click()
     await expectCardInsideCanvas(page)
   } finally {
     await deleteCourse(courseId)

@@ -9,7 +9,7 @@ import {
   StudioNumberInput,
 } from "./studio-primitives"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import { MAKE_BLUE_INPUT_FOCUS } from "../make-theme"
 
 interface Option {
@@ -106,8 +106,8 @@ export function InteractiveEditor({ content, onChange }: InteractiveEditorProps)
           <StudioSection label="Question">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[9px] font-bold uppercase tracking-widest text-neutral-400">Prompt</span>
-            <span className={`text-[10px] font-mono ${promptCharCount > promptMax * 0.9 ? "text-[#a89450]" : "text-neutral-400"}`}>
+            <span className="text-[13px] font-medium text-muted-foreground">Prompt</span>
+            <span className={`text-[13px] font-mono ${promptCharCount > promptMax * 0.9 ? "text-[#a89450]" : "text-muted-foreground"}`}>
               {promptCharCount}/{promptMax}
             </span>
           </div>
@@ -117,7 +117,7 @@ export function InteractiveEditor({ content, onChange }: InteractiveEditorProps)
             maxLength={promptMax}
             placeholder="Enter your question here…"
             onChange={(e) => onChange("prompt", e.target.value)}
-            className={`w-full resize-none rounded-md border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-[12px] leading-relaxed text-neutral-800 placeholder:text-neutral-400 outline-none transition-all ${MAKE_BLUE_INPUT_FOCUS}`}
+            className={`w-full resize-none rounded-md border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-sm leading-relaxed text-neutral-800 placeholder:text-muted-foreground/80 outline-none transition-all ${MAKE_BLUE_INPUT_FOCUS}`}
           />
         </div>
           </StudioSection>
@@ -131,7 +131,7 @@ export function InteractiveEditor({ content, onChange }: InteractiveEditorProps)
               type="button"
               onClick={addOption}
               disabled={options.length >= 8}
-              className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[10px] font-semibold text-neutral-600 transition-all hover:bg-neutral-50 disabled:opacity-40"
+              className="flex min-h-9 items-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-semibold text-neutral-600 transition-all hover:bg-neutral-50 disabled:opacity-40"
             >
               <Plus size={10} /> Add
             </button>
@@ -161,15 +161,15 @@ export function InteractiveEditor({ content, onChange }: InteractiveEditorProps)
                     value={opt.text}
                     onChange={(e) => updateOption(i, "text", e.target.value)}
                     placeholder={`Option ${String.fromCharCode(65 + i)}`}
-                    className={`min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-[12px] text-neutral-800 placeholder:text-neutral-400 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
+                    className={`min-w-0 flex-1 rounded-md border border-neutral-200 bg-neutral-50/80 px-3 py-2.5 text-sm text-neutral-800 placeholder:text-muted-foreground/80 outline-none ${MAKE_BLUE_INPUT_FOCUS}`}
                   />
-                  <button type="button" onClick={() => moveOption(i, -1)} className="flex h-9 w-9 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700">
+                  <button type="button" onClick={() => moveOption(i, -1)} className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-neutral-100 hover:text-neutral-700">
                     <ChevronUp size={13} />
                   </button>
-                  <button type="button" onClick={() => moveOption(i, 1)} className="flex h-9 w-9 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-700">
+                  <button type="button" onClick={() => moveOption(i, 1)} className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-neutral-100 hover:text-neutral-700">
                     <ChevronDown size={13} />
                   </button>
-                  <button type="button" onClick={() => removeOption(i)} disabled={options.length <= 1} className="flex h-9 w-9 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
+                  <button type="button" onClick={() => removeOption(i)} disabled={options.length <= 1} className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-30">
                     <Trash2 size={13} />
                   </button>
                 </div>
@@ -179,7 +179,7 @@ export function InteractiveEditor({ content, onChange }: InteractiveEditorProps)
                     value={opt.feedback}
                     onChange={(e) => updateOption(i, "feedback", e.target.value)}
                     placeholder={`Feedback when student picks ${String.fromCharCode(65 + i)}…`}
-                    className="ml-11 w-[calc(100%-2.75rem)] rounded-md border border-dashed border-neutral-200 bg-white px-3 py-2 text-[11px] italic text-neutral-500 outline-none focus:border-neutral-400"
+                    className="ml-11 w-[calc(100%-2.75rem)] rounded-md border border-dashed border-neutral-200 bg-white px-3 py-2 text-[13px] italic text-muted-foreground outline-none focus:border-neutral-400"
                   />
                 )}
               </div>
@@ -198,7 +198,7 @@ export function InteractiveEditor({ content, onChange }: InteractiveEditorProps)
                 type="button"
                 onClick={() => onChange("tfCorrect", val)}
                 className={[
-                  "flex-1 rounded-md border py-2.5 text-[12px] font-bold transition-all",
+                  "flex-1 rounded-md border py-2.5 text-sm font-bold transition-all",
                   tfCorrect === val
                     ? val
                       ? "border-[#5c9970] bg-[#5c9970] text-white shadow-sm"
@@ -253,7 +253,7 @@ export function InteractiveEditor({ content, onChange }: InteractiveEditorProps)
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="interactive" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="interactive" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

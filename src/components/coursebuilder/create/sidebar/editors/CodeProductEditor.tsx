@@ -7,7 +7,7 @@ import {
   StudioTextarea,
 } from "./studio-primitives"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import type { EditorProps } from "./types"
 import type { CardType } from "../../types"
 
@@ -65,7 +65,7 @@ export function CodeProductEditor({ cardType = "code-editor", content, onChange 
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType={cardType} content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType={cardType} content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

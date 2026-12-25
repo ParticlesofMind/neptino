@@ -46,6 +46,9 @@ export type CardType =
   | "sorter"
   | "games"       // game-based learning card
   | "chat"        // AI-powered student chat card
+  | "scene"       // a scene the student directs
+  | "verse"       // a passage to take apart by its rhymes
+  | "debate"      // take a position and answer the evidence against it
   | "text-editor" // embedded writing workspace product
   | "code-editor" // embedded code workspace product
   | "whiteboard"  // embedded whiteboard product

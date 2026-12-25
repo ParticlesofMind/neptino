@@ -11,8 +11,8 @@ const PANES: Array<{ value: EditorPane; label: string }> = [
   { value: "settings", label: "Details" },
 ]
 
-/** Maps and layouts have a single-pane editor, so there is nothing to switch. */
-export const hasEditorPanes = (type: CardType) => type !== "map" && !type.startsWith("layout-")
+/** Layouts have a single-pane editor, so there is nothing to switch. */
+export const hasEditorPanes = (type: CardType) => !type.startsWith("layout-")
 
 export function EditorPaneSwitch({ pane, onChange }: { pane: EditorPane; onChange: (pane: EditorPane) => void }) {
   return (

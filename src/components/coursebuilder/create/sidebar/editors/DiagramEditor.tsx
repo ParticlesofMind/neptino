@@ -48,9 +48,9 @@ const ShapeNode = memo(function ShapeNode({ data, selected }: NodeProps<Node<Dia
   return (
     <div
       className={[
-        "min-w-[120px] border bg-white px-3 py-2 text-center text-[12px] font-medium text-neutral-700 shadow-sm",
+        "min-w-[120px] border bg-white px-3 py-2 text-center text-sm font-medium text-neutral-700 shadow-sm",
         shapeClasses[shape],
-        selected ? "border-[#9eb9da] ring-2 ring-[#dbe8f6]" : "border-neutral-300",
+        selected ? "border-primary/40 ring-2 ring-[#dbe8f6]" : "border-neutral-300",
       ].join(" ")}
     >
       <span className={isDiamond ? "inline-block -rotate-45" : ""}>{data.label || "Node"}</span>
@@ -155,13 +155,13 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
         <div className="flex h-full flex-col overflow-auto bg-white">
           <div className="space-y-3 border-b border-neutral-100 px-4 py-4">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
+              <p className="text-[13px] font-medium text-muted-foreground">
                 Diagram setup
               </p>
               <select
                 value={diagramType}
                 onChange={(e) => onChange("diagramType", e.target.value)}
-                className="min-h-9 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[11px] text-neutral-700 outline-none"
+                className="min-h-9 rounded-md border border-neutral-200 bg-neutral-50 px-3 py-2 text-[13px] text-neutral-700 outline-none"
               >
                 <option value="flowchart">Flowchart</option>
                 <option value="concept-map">Concept Map</option>
@@ -173,7 +173,7 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
               <button
                 type="button"
                 onClick={addNode}
-                className="inline-flex min-h-10 items-center justify-center gap-1 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-700 transition-colors hover:bg-neutral-50"
+                className="inline-flex min-h-10 items-center justify-center gap-1 rounded-md border border-neutral-200 bg-white px-3 py-2 text-[13px] font-medium text-neutral-700 transition-colors hover:bg-neutral-50"
               >
                 <Plus size={10} /> Add node
               </button>
@@ -182,7 +182,7 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
                 type="button"
                 onClick={removeSelected}
                 disabled={!selectedNodeId}
-                className="inline-flex min-h-10 items-center justify-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
+                className="inline-flex min-h-10 items-center justify-center gap-1 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
               >
                 <Trash2 size={10} /> Remove
               </button>
@@ -190,7 +190,7 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
           </div>
 
           <div className="space-y-2 border-b border-neutral-100 px-4 py-4">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
+            <p className="text-[13px] font-medium text-muted-foreground">
               Layout
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -199,7 +199,7 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
                   key={mode}
                   type="button"
                   onClick={() => applyLayout(mode)}
-                  className="min-h-10 rounded-md border border-neutral-200 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-600 hover:bg-neutral-50"
+                  className="min-h-10 rounded-md border border-neutral-200 px-3 py-2 text-[13px] font-medium text-neutral-600 hover:bg-neutral-50"
                 >
                   {mode}
                 </button>
@@ -209,7 +209,7 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
 
           <div className="flex-1 px-4 py-4">
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
+              <p className="text-[13px] font-medium text-muted-foreground">
                 Selected node
               </p>
 
@@ -219,13 +219,13 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
                     type="text"
                     value={selectedNode.data.label}
                     onChange={(e) => updateSelectedNode({ label: e.target.value })}
-                    className="min-h-10 rounded-md border border-neutral-200 bg-white px-3 py-2.5 text-[11px] text-neutral-700 outline-none focus:border-neutral-400"
+                    className="min-h-10 rounded-md border border-neutral-200 bg-white px-3 py-2.5 text-[13px] text-neutral-700 outline-none focus:border-neutral-400"
                     placeholder="Node label"
                   />
                   <select
                     value={selectedNode.data.shape}
                     onChange={(e) => updateSelectedNode({ shape: e.target.value as DiagramShape })}
-                    className="min-h-10 rounded-md border border-neutral-200 bg-white px-3 py-2.5 text-[11px] text-neutral-700 outline-none"
+                    className="min-h-10 rounded-md border border-neutral-200 bg-white px-3 py-2.5 text-[13px] text-neutral-700 outline-none"
                   >
                     <option value="rect">Rect</option>
                     <option value="diamond">Diamond</option>
@@ -234,7 +234,7 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
                   </select>
                 </div>
               ) : (
-                <p className="mt-3 text-[11px] leading-relaxed text-neutral-400">
+                <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
                   Select a node in the preview card to rename it or change its shape.
                 </p>
               )}
@@ -252,7 +252,7 @@ function DiagramEditorInner({ content, onChange }: DiagramEditorProps) {
             bodyClassName="overflow-hidden"
           >
             <div className="border-b border-neutral-100 px-5 py-3">
-              <div className="flex items-center justify-between gap-3 text-[10px] text-neutral-400">
+              <div className="flex items-center justify-between gap-3 text-[13px] text-muted-foreground">
                 <span>{nodes.length} nodes</span>
                 <span>{edges.length} connections</span>
               </div>
