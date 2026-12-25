@@ -158,6 +158,8 @@
   --font-geist-sans: -apple-system, system-ui, sans-serif;
 }
 :root[data-look="paper"] {
+  /* The iPhone's text size setting reaches the page: every rem follows it. */
+  font: -apple-system-body;
   scroll-snap-type: y mandatory;
 }
 /* The page must not move under someone who is writing. */
