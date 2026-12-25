@@ -1,125 +1,39 @@
 "use client"
 
-import { Plus, Trash2 } from "lucide-react"
-
-import { CardTypePreview } from "../../cards/CardTypePreview"
+import { readRecords } from "@/components/lesson-cards/model"
+import { readString } from "@/lib/student-work/card-content"
 import { EditorSplitLayout } from "./editor-split-layout"
+import { ItemList } from "./item-list"
+import { StudentPreview } from "./student-preview"
+import { StudioInput, StudioOptionsPanel, StudioSection, StudioTextarea } from "./studio-primitives"
+import type { EditorProps } from "./types"
 
-interface SlideDraft {
-  title: string
-  body: string
-  notes: string
-}
-
-interface SlidesEditorProps {
-  content: Record<string, unknown>
-  onChange: (key: string, value: unknown) => void
-}
-
-function readSlides(raw: unknown): SlideDraft[] {
-  if (!Array.isArray(raw)) {
-    return [{ title: "Opening", body: "Introduce the topic and orient the audience.", notes: "" }]
-  }
-
-  return raw.map((slide) => {
-    const entry = slide && typeof slide === "object" ? slide as Record<string, unknown> : {}
-    return {
-      title: typeof entry.title === "string" ? entry.title : "",
-      body: typeof entry.body === "string" ? entry.body : "",
-      notes: typeof entry.notes === "string" ? entry.notes : "",
-    }
-  })
-}
-
-export function SlidesEditor({ content, onChange }: SlidesEditorProps) {
-  const title = typeof content.title === "string" ? content.title : ""
-  const slides = readSlides(content.slides)
-
-  const updateSlide = (index: number, key: keyof SlideDraft, value: string) => {
-    onChange("slides", slides.map((slide, slideIndex) => (
-      slideIndex === index ? { ...slide, [key]: value } : slide
-    )))
-  }
-
-  const addSlide = () => {
-    onChange("slides", [...slides, { title: "New slide", body: "", notes: "" }])
-  }
-
-  const removeSlide = (index: number) => {
-    onChange("slides", slides.filter((_, slideIndex) => slideIndex !== index))
-  }
-
+/** Slides students step through, each with a heading, a few words and a picture. */
+export function SlidesEditor({ content, onChange }: EditorProps) {
   return (
     <EditorSplitLayout
-      previewContentClassName="overflow-auto"
       sidebar={(
-        <div className="space-y-4 px-4 py-4">
-          <label className="block">
-            <span className="mb-1 block text-[13px] font-semibold text-neutral-600">Deck title</span>
-            <input
-              type="text"
-              value={title}
-              onChange={(event) => onChange("title", event.target.value)}
-              placeholder="Presentation title"
-              className="min-h-10 w-full rounded-md border border-neutral-200 bg-white px-3 text-sm text-neutral-700 outline-none focus:border-primary/40"
-            />
-          </label>
-
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-muted-foreground">Slides</p>
-              <button
-                type="button"
-                onClick={addSlide}
-                className="inline-flex h-7 items-center gap-1 rounded-md border border-neutral-200 bg-white px-2 text-[13px] font-semibold text-neutral-600 hover:bg-neutral-50"
-              >
-                <Plus size={12} />
-                Add
-              </button>
-            </div>
-
-            {slides.map((slide, index) => (
-              <div key={index} className="rounded-lg border border-neutral-200 bg-white p-3">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="text-[13px] font-medium text-muted-foreground">Slide {index + 1}</p>
-                  {slides.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removeSlide(index)}
-                      className="rounded p-1 text-muted-foreground hover:bg-red-50 hover:text-red-600"
-                      aria-label="Remove slide"
-                    >
-                      <Trash2 size={12} />
-                    </button>
-                  )}
-                </div>
-                <input
-                  type="text"
-                  value={slide.title}
-                  onChange={(event) => updateSlide(index, "title", event.target.value)}
-                  placeholder="Slide title"
-                  className="mb-2 min-h-9 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-sm text-neutral-700 outline-none focus:border-primary/40"
-                />
-                <textarea
-                  value={slide.body}
-                  onChange={(event) => updateSlide(index, "body", event.target.value)}
-                  placeholder="Slide body"
-                  rows={3}
-                  className="mb-2 w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-sm text-neutral-700 outline-none focus:border-primary/40"
-                />
-                <textarea
-                  value={slide.notes}
-                  onChange={(event) => updateSlide(index, "notes", event.target.value)}
-                  placeholder="Speaker notes"
-                  rows={2}
-                  className="w-full rounded-md border border-neutral-200 bg-neutral-50 px-2 text-sm text-neutral-700 outline-none focus:border-primary/40"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
+        <StudioOptionsPanel>
+          <StudioSection label="Slides" noBorder>
+            <ItemList noun="slide" items={readRecords(content.slides)} create={() => ({ title: "", body: "" })} onChange={(slides) => onChange("slides", slides)} empty="Add the first slide.">
+              {(slide, update) => {
+                const imageKey = readString(slide.imageUrl) && !readString(slide.image) ? "imageUrl" : "image"
+                const image = readString(slide[imageKey])
+                return (
+                  <>
+                    <StudioInput label="Heading" value={readString(slide.title)} onChange={(event) => update({ title: event.target.value })} />
+                    <StudioTextarea label="Text" rows={3} value={readString(slide.body)} onChange={(event) => update({ body: event.target.value })} />
+                    <StudioInput label="Picture" type="url" placeholder="https://" value={image} onChange={(event) => update({ [imageKey]: event.target.value })} />
+                    {image && <StudioInput label="What the picture shows" value={readString(slide.alt)} onChange={(event) => update({ alt: event.target.value })} />}
+                    <StudioTextarea label="Your notes" hint="Students don't see these." rows={2} value={readString(slide.notes)} onChange={(event) => update({ notes: event.target.value })} />
+                  </>
+                )
+              }}
+            </ItemList>
+          </StudioSection>
+        </StudioOptionsPanel>
       )}
-      preview={<CardTypePreview cardType="slides" content={{ ...content, slides }} />}
+      preview={<StudentPreview cardType="slides" content={content} onTitleChange={(title) => onChange("title", title)} />}
     />
   )
 }

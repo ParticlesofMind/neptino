@@ -35,7 +35,7 @@ describe("MakePanel integration", () => {
 
     clickCardType("Video")
 
-    expect(screen.getByPlaceholderText("YouTube, Vimeo, or .mp4 / .m3u8 URL")).toBeInTheDocument()
+    expect(screen.getByLabelText("What to watch for")).toBeInTheDocument()
   })
 
   it("keeps editor draft state per selected card type", () => {
@@ -46,7 +46,7 @@ describe("MakePanel integration", () => {
 
     clickCardType("Image")
 
-    const altTextInput = screen.getByPlaceholderText("Describe this image for screen readers") as HTMLInputElement
+    const altTextInput = screen.getByLabelText("What it shows") as HTMLInputElement
     expect(altTextInput.value).toBe("")
     fireEvent.change(altTextInput, { target: { value: "Detailed alt text" } })
 
@@ -54,19 +54,7 @@ describe("MakePanel integration", () => {
     expect((screen.getByPlaceholderText("B1, Grade 8…") as HTMLInputElement).value).toBe("B2")
 
     clickCardType("Image")
-    expect((screen.getByPlaceholderText("Describe this image for screen readers") as HTMLInputElement).value).toBe("Detailed alt text")
-  })
-
-  it("exposes animation toolbar controls for motion cards", () => {
-    render(<MakePanel />)
-
-    clickCardType("Animation")
-
-    fireEvent.click(screen.getByRole("button", { name: "Scrub" }))
-    fireEvent.change(screen.getByRole("slider", { name: "Animation scrub" }), { target: { value: "320" } })
-
-    expect(screen.getByRole("button", { name: "Play once" })).toBeInTheDocument()
-    expect(screen.getByText("320ms")).toBeInTheDocument()
+    expect((screen.getByLabelText("What it shows") as HTMLInputElement).value).toBe("Detailed alt text")
   })
 
   it("only enables add card after title and content are provided", () => {

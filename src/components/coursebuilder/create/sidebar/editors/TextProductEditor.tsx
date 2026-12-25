@@ -2,7 +2,7 @@
 
 import { FileText } from "lucide-react"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import {
   StudioInput,
   StudioSection,
@@ -54,7 +54,7 @@ export function TextProductEditor({ content, onChange }: EditorProps) {
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="text-editor" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="text-editor" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }

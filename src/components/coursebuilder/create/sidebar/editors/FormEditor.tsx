@@ -2,7 +2,7 @@
 
 import { Plus, Trash2 } from "lucide-react"
 import { EditorSplitLayout } from "./editor-split-layout"
-import { GenericEditorPreview } from "./generic-editor-preview"
+import { StudentPreview } from "./student-preview"
 import { StudioInput, StudioSection, StudioSelect, StudioTextarea, StudioToggle } from "./studio-primitives"
 
 interface FormEditorProps {
@@ -123,7 +123,7 @@ export function FormEditor({ content, onChange }: FormEditorProps) {
           </StudioSection>
         </div>
       )}
-      preview={<GenericEditorPreview cardType="form" content={content} onTitleChange={(next) => onChange("title", next)} />}
+      preview={<StudentPreview cardType="form" content={content} onTitleChange={(next) => onChange("title", next)} />}
     />
   )
 }
