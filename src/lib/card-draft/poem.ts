@@ -3,7 +3,7 @@
 import type { VerseLine } from "@/lib/student-work/verse"
 import { readSpeeches } from "./passage"
 
-export function readPoem(poem: string): { lines: Array<Omit<VerseLine, "rhyme">>; stanzas: number[] } {
+export function readPoem(poem: string): { lines: Array<Pick<VerseLine, "by" | "text">>; stanzas: number[] } {
   const speeches = readSpeeches(poem)
   if (speeches.length > 0) {
     return { lines: speeches.flatMap(({ name, text }) => text.split("\n").map((row) => ({ by: name, text: row.trim() }))), stanzas: [] }

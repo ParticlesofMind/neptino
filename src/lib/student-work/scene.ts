@@ -31,6 +31,9 @@ export interface Ask {
   recall: { ask: string; notes: Record<string, string> } | null
 }
 
+const STAGES = ["candle", "forest", "daylight"] as const
+export type StageName = (typeof STAGES)[number]
+
 const LOOKS = ["gallant", "man", "king", "woman", "queen"] as const
 export type Look = (typeof LOOKS)[number]
 
@@ -41,7 +44,9 @@ export interface Character {
 }
 
 export interface SceneScript {
-  stage: "candle" | "daylight"
+  stage: StageName
+  /** Other people in the background of a hall. */
+  hasGuests: boolean
   place: string
   opening: string
   closing: string
@@ -101,7 +106,8 @@ export function readScene(content: Content): SceneScript {
     }]
   })
   return {
-    stage: content.stage === "daylight" ? "daylight" : "candle",
+    stage: STAGES.find((stage) => stage === content.stage) ?? "candle",
+    hasGuests: content.guests !== false,
     place: readString(content.place),
     opening: readString(content.opening),
     closing: readString(content.closing),

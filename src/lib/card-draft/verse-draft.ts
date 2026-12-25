@@ -12,8 +12,10 @@ import { isQuotedFrom } from "./passage"
 import { asRecord, asRecords, asText, readJson } from "./reply"
 import { doRhyme, endWord, type RhymeBook } from "./rhymes"
 
+type RhymedLine = Pick<VerseLine, "by" | "text" | "rhyme">
+
 export interface Poem {
-  lines: VerseLine[]
+  lines: RhymedLine[]
   /** How many lines each part has, when the teacher has already divided the poem. */
   parts: number[]
 }
@@ -115,7 +117,7 @@ export function readVerseDraft(poem: Poem, reply: string): CardDraft | null {
 }
 
 /** Keeps one new line that rhymes and one that doesn't, each only when the rhyme list agrees. */
-export function checkSwap(draft: CardDraft, lines: VerseLine[], book: RhymeBook | null): CardDraft {
+export function checkSwap(draft: CardDraft, lines: RhymedLine[], book: RhymeBook | null): CardDraft {
   const swap = asRecord(draft.content.swap)
   const at = Number(swap.line)
   const original = lines[at]

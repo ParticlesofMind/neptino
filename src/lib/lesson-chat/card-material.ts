@@ -172,6 +172,9 @@ function describeContent(cardType: CardType, content: CardContent): string {
     case "verse":
       return joinParts([
         readText(content, "prompt"),
+        readRecords(content.lines).some((line) => readText(line, "beat"))
+          ? "The student marks the strong syllables in each line. Which ones they are is for the student to hear, so never say it."
+          : "",
         ...readRecords(content.lines).map((line) => joinParts([readText(line, "by"), readText(line, "text")], ": ")),
       ])
     case "debate":

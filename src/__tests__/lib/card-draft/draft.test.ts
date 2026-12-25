@@ -55,7 +55,7 @@ describe("turning a reply into a scene", () => {
 
   it("makes a scene the student's page can play, with the figures the AI chose", () => {
     const draft = readDraft("scene", passage, JSON.stringify({
-      looks: { BENEDICK: "man", Beatrice: "dragon" },
+      looks: { BENEDICK: "man", Beatrice: "dragon" }, stage: "forest",
       decisions: [{ after: 2, question: "How?", options: [option("A", "I protest I love thee"), option("B", "no sauce that can be")] }],
     }))!
     const scene = readScene(draft.content)
@@ -63,6 +63,7 @@ describe("turning a reply into a scene", () => {
     expect(scene.cast![1].look).toBe("man")
     expect(JSON.stringify(draft.content)).not.toContain("dragon")
     expect(scene.arms).toBe("down")
+    expect([scene.stage, scene.hasGuests]).toEqual(["forest", false])
     expect(scene.steps.map(({ kind }) => kind)).toEqual(["line", "line", "ask", "line"])
   })
 
