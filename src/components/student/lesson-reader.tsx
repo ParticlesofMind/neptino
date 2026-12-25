@@ -245,8 +245,8 @@ function Opening({ session, picture, heading, title }: { session: CourseSession;
         <p className="animate-fade-in font-sans text-base sm:text-lg">Lesson {session.order}{session.moduleName ? `, ${session.moduleName}` : ""}</p>
         <h1 ref={heading} tabIndex={-1} aria-label={title} className={`mt-3 font-bold leading-[0.92] tracking-[-0.05em] outline-none sm:-ml-1 ${size}`}>
           {words.map((word, index) => (
-            <span key={index} aria-hidden className="mr-[0.22em] inline-block overflow-hidden pb-[0.12em] -mb-[0.12em]">
-              <span className="inline-block animate-[rise-in_0.9s_cubic-bezier(0.16,1,0.3,1)_both]" style={{ animationDelay: `${index * 80}ms` }}>{word}</span>
+            <span key={index} aria-hidden className="mr-[0.22em] inline-block overflow-hidden -mb-[0.25em]">
+              <span className="inline-block pb-[0.25em] animate-[rise-in_0.9s_cubic-bezier(0.16,1,0.3,1)_both]" style={{ animationDelay: `${index * 80}ms` }}>{word}</span>
             </span>
           ))}
         </h1>
