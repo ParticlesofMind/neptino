@@ -100,17 +100,23 @@ function sceneContent(raw: Raw, passage: string): CardDraft | null {
   const speeches = readSpeeches(passage)
   const names = [...new Set(speeches.map(({ name }) => name))]
   const idOf = (name: string) => `person-${names.indexOf(name) + 1}`
-  const decisions = asRecords(raw.decisions)
+  const heardBy = (stop: number) => speeches.slice(0, stop).map(({ text }) => text).join("\n")
+  // The AI sometimes counts one speech short and quotes the next one. The stop belongs after the words it is about.
+  const decisions = asRecords(raw.decisions).map((entry) => {
+    const after = Number(entry.after)
+    const quotes = asRecords(entry.options).map((option) => asText(option.evidence))
+    const oneLate = quotes.some((quote) => !isQuotedFrom(heardBy(after), quote) && isQuotedFrom(heardBy(after + 1), quote))
+    return { ...entry, after: oneLate ? after + 1 : after } as Raw
+  })
   let leftOut = 0
 
   const script = speeches.flatMap(({ name, text }, index) => {
     const line = { say: idOf(name), text }
-    const decision = decisions.find((entry) => Number(entry.after) === index + 1)
+    const decision = decisions.find((entry) => entry.after === index + 1)
     if (!decision || !asText(decision.question)) return [line]
     const written = asRecords(decision.options).filter((option) => asText(option.label) && asText(option.answer))
     // A quotation from later in the scene would give away lines the student has not heard.
-    const heard = speeches.slice(0, index + 1).map((speech) => speech.text).join("\n")
-    const options = written.filter((option) => isQuotedFrom(heard, asText(option.evidence)))
+    const options = written.filter((option) => isQuotedFrom(heardBy(index + 1), asText(option.evidence)))
     leftOut += written.length - options.length
     if (options.length < 2) return [line]
     return [line, {

@@ -52,6 +52,11 @@ describe("turning a reply into a scene", () => {
     expect(JSON.stringify(draft.content)).not.toContain("loved thee long")
   })
 
+  it("moves a stop that quotes the next speech to after that speech", () => {
+    const draft = readDraft("scene", passage, reply([option("A", "Why then, God forgive me"), option("B", "I protest I love thee")]))!
+    expect((draft.content.script as Array<{ text?: string }>).map((step) => step.text ? "line" : "decision")).toEqual(["line", "line", "line", "decision"])
+  })
+
   it("gives nothing when no decision survives", () => {
     expect(readDraft("scene", passage, reply([option("A", "made up words here")]))).toBeNull()
     expect(readDraft("scene", passage, "Sorry, I can't.")).toBeNull()
