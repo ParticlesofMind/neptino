@@ -12,15 +12,15 @@ export const metadata: Metadata = {
 const MORE = [
   {
     title: "Cards for every kind of material",
-    body: "Text, images, audio, video, slides, tables, charts, maps, timelines, whiteboards, code and quizzes. Arrange them in ready-made layouts.",
+    body: "Text, images, audio, video, slides, charts, maps, timelines, simulations, 3D places, whiteboards, code and quizzes. Arrange them in ready-made layouts.",
   },
   {
     title: "A draft to argue with",
-    body: "Connect an AI model and it drafts topics, objectives and tasks from your setup. Nothing is final until you say so.",
+    body: "Neptino drafts topics, objectives and tasks from your setup. Nothing is final until you say so.",
   },
   {
     title: "Preview and print",
-    body: "See each lesson as its real A4 pages before your class does.",
+    body: "See each lesson as your students will, or as its A4 pages, before your class does.",
   },
   {
     title: "Share by link or QR code",
@@ -29,6 +29,14 @@ const MORE = [
   {
     title: "Lessons students can do",
     body: "Students go through a lesson one task at a time, on a phone or a computer. Their answers save as they go.",
+  },
+  {
+    title: "A tutor that asks",
+    body: "It knows the lesson it sits in, and answers with a question or a hint. It is told never to do the student's work.",
+  },
+  {
+    title: "Scenes, verse and debates",
+    body: "Paste a play, a poem or a source, and turn it into something students step through, decide on and argue about.",
   },
   {
     title: "Their work, in one place",
@@ -45,7 +53,7 @@ const MORE = [
 ]
 
 const NOT_YET = [
-  "The tutor that guides students inside a lesson is still being built and tested.",
+  "The tutor is a first version. It can be wrong, and it has a daily limit.",
   "There are no grades, progress reports or messages between teachers and students.",
 ]
 

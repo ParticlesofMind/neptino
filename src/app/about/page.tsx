@@ -30,7 +30,7 @@ export default function AboutPage() {
         <h2 className="mt-14 text-2xl font-semibold sm:text-3xl">Where we are</h2>
         <div className="mt-4 space-y-6 text-lg leading-relaxed">
           <p>
-            Teachers can build a course today, and students can join it and do its lessons, on a computer and on a phone. The tutor is still being built. We would rather say so than show you a picture of something that isn&apos;t there.
+            Teachers can build a course today, and students can join it and do its lessons, on a computer and on a phone. The tutor is in its first version: it asks and hints inside each lesson, and it will make mistakes. Grades and progress reports don&apos;t exist yet, and we would rather say so.
           </p>
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
