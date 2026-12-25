@@ -1,14 +1,50 @@
 import SwiftUI
 
-/// Neptino starts from a blank sheet. Ink says something, grey says it more quietly,
-/// and the one colour has one meaning: this is where you are.
+/// Folio, Neptino's design system: warm paper and ink, by day and by night, with the values of the site's `globals.css`.
+/// Ink says something, grey says it more quietly, and the one colour has one meaning: this is where you are.
 extension Color {
-    static let paper = Color.white
-    static let ink = Color(hex: "#111111")
-    static let quiet = Color(hex: "#6b6b6b")
-    static let line = Color(hex: "#dcdcdc")
-    static let panel = Color(hex: "#f3f3f3")
-    static let here = Color(hex: "#2467d4")
+    static let paper = Color(day: "#faf8f3", night: "#151412")
+    static let ink = Color(day: "#1c1a17", night: "#e9e4d8")
+    static let quiet = Color(day: "#746e64", night: "#948c7f")
+    static let line = Color(day: "#d9d4ca", night: "#322f2a")
+    static let panel = Color(day: "#f2eee6", night: "#1b1a17")
+    /// The night's blue is lighter, or it could not be read on dark paper.
+    static let here = Color(day: "#2467d4", night: "#7da9f0")
+    static let wrong = Color(day: "#a33a2a", night: "#e08a7a")
+
+    init(day: String, night: String) {
+        let (day, night) = (UIColor(Color(hex: day)), UIColor(Color(hex: night)))
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? night : day })
+    }
+}
+
+extension Text {
+    /// What a field is for, while it is empty. The system's own grey is too faint on this paper.
+    static func prompt(_ words: String) -> Text { Text(words).foregroundStyle(Color.quiet) }
+}
+
+extension CGFloat {
+    /// Fields and quiet grounds are almost square, as on the site.
+    static let corner: CGFloat = 4
+}
+
+extension View {
+    /// What a person reads is set in the serif. Labels and controls stay in the sans.
+    func reads() -> some View { fontDesign(.serif) }
+
+    /// For the whole of a list: its rows are the paper too, not the system's black or white.
+    func onPaper() -> some View { listRowBackground(Color.paper).listRowSeparatorTint(Color.line).foregroundStyle(Color.ink) }
+
+    /// One thing after another down a page: a rule and space keep them apart, not a box.
+    func ruled() -> some View {
+        padding(.top, 14).padding(.bottom, 18).frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .top) { Color.line.frame(height: 1) }.contentShape(.rect)
+    }
+
+    /// Says what the words under it are, and no more: small, in capitals, grey.
+    func label() -> some View {
+        font(.caption).fontDesign(.default).fontWeight(.regular).textCase(.uppercase).tracking(0.9).foregroundStyle(Color.quiet)
+    }
 }
 
 /// Where a piece of content is: lesson 2, part 1 is 2.1.
@@ -27,9 +63,9 @@ struct SolidButton: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline).foregroundStyle(Color.paper)
+            .font(.body).fontDesign(.default).foregroundStyle(Color.paper)
             .padding(.horizontal, 20).padding(.vertical, 6).frame(minHeight: 48)
-            .background(Color.ink.opacity(!isEnabled ? 0.3 : configuration.isPressed ? 0.7 : 1), in: .rect(cornerRadius: 10))
+            .background(Color.ink.opacity(!isEnabled ? 0.3 : configuration.isPressed ? 0.7 : 1), in: .capsule)
     }
 }
 
@@ -39,9 +75,9 @@ struct OutlineButton: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.headline).foregroundStyle(Color.ink)
+            .font(.body).fontDesign(.default).foregroundStyle(Color.ink)
             .padding(.horizontal, 20).padding(.vertical, 6).frame(minHeight: 48)
-            .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.ink, lineWidth: 1) }
+            .overlay { Capsule().strokeBorder(Color.ink, lineWidth: 1) }
             .contentShape(.rect).opacity(!isEnabled ? 0.3 : configuration.isPressed ? 0.5 : 1)
     }
 }
@@ -98,7 +134,7 @@ struct Anatomy: View {
     }
 }
 
-/// A course as a box: what it is called, how it is built, and one line on where things stand.
+/// A course under its rule: what it is called, how it is built, and one line on where things stand.
 struct CourseBox<Foot: View>: View {
     let name: String
     let lessons: [Lesson]
@@ -107,14 +143,14 @@ struct CourseBox<Foot: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(name).font(.title2.weight(.semibold)).foregroundStyle(Color.ink)
+            Text(name).font(.title.weight(.semibold)).reads().foregroundStyle(Color.ink)
             Anatomy(lessons: lessons, next: next).padding(.top, 20).padding(.bottom, 24)
             foot.font(.body)
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(20)
-        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.ink, lineWidth: 1) }
+        .padding(.top, 16).padding(.bottom, 24)
+        .overlay(alignment: .top) { Color.ink.frame(height: 1) }
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }

@@ -139,7 +139,7 @@ private struct Contents: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         ForEach(outline.modules) { module in
                             if !module.name.isEmpty {
-                                Text(module.name).font(.subheadline).foregroundStyle(Color.quiet).padding(.leading, 48).padding(.top, 24).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
+                                Text(module.name).label().padding(.leading, 48).padding(.top, 24).padding(.bottom, 4).accessibilityAddTraits(.isHeader)
                             }
                             ForEach(module.lessons) { lesson in VStack(spacing: 0) { row(lesson) }.id(lesson.order) }
                         }
@@ -158,7 +158,7 @@ private struct Contents: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             HStack(spacing: 0) {
                 IconButton("Leave the course", systemImage: "xmark", action: leave)
-                Text(outline?.name ?? "").font(.headline).lineLimit(2).minimumScaleFactor(0.6).padding(.leading, 16).frame(maxWidth: .infinity, alignment: .leading)
+                Text(outline?.name ?? "").font(.headline).reads().lineLimit(2).minimumScaleFactor(0.6).padding(.leading, 16).frame(maxWidth: .infinity, alignment: .leading)
                 if let outline, !outline.isPreview { KeepButton(outline: outline) }
             }
             .padding(.horizontal, 4).background(Color.paper)
@@ -173,7 +173,7 @@ private struct Contents: View {
         Button { withAnimation(.smooth(duration: 0.25)) { open = isOpen ? nil : lesson.order } } label: {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 Text("\(lesson.order)").monospacedDigit().foregroundStyle(here?.order == lesson.order ? Color.here : .quiet).frame(minWidth: min(column, 78), alignment: .leading)
-                Text(lesson.title).fontWeight(isOpen ? .semibold : .regular).frame(maxWidth: .infinity, alignment: .leading)
+                Text(lesson.title).reads().fontWeight(isOpen ? .semibold : .regular).frame(maxWidth: .infinity, alignment: .leading)
                 if !isOpen { HStack(spacing: 4) { ForEach(lesson.parts.indices, id: \.self) { PartDot(part: lesson.parts[$0], size: 7) } }.padding(.leading, 12) }
             }
             .multilineTextAlignment(.leading).frame(minHeight: 44).contentShape(.rect)
@@ -200,7 +200,7 @@ private struct Contents: View {
     /// What the lessons name, for whoever wants to know more. It waits after the last lesson, closed.
     @ViewBuilder private func further(_ reading: [FurtherReading]) -> some View {
         Button { withAnimation(.smooth(duration: 0.25)) { showsReading.toggle() } } label: {
-            Text("Further reading").fontWeight(showsReading ? .semibold : .regular).padding(.leading, 48).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
+            Text("Further reading").reads().fontWeight(showsReading ? .semibold : .regular).padding(.leading, 48).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(.rect)
         }
         .buttonStyle(Pressable()).padding(.top, 24).accessibilityHint(showsReading ? "Hides the list" : "Shows the list")
         if showsReading {
@@ -208,10 +208,10 @@ private struct Contents: View {
                 Button { withAnimation(.smooth(duration: 0.25)) { entry = entry == item.id ? nil : item.id } } label: {
                     VStack(alignment: .leading, spacing: 4) {
                         HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(item.title).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(item.title).reads().frame(maxWidth: .infinity, alignment: .leading)
                             Text(item.era).font(.subheadline).foregroundStyle(Color.quiet)
                         }
-                        if entry == item.id, !item.summary.isEmpty { Text(item.summary).font(.subheadline).foregroundStyle(Color.quiet).padding(.bottom, 8) }
+                        if entry == item.id, !item.summary.isEmpty { Text(item.summary).font(.subheadline).reads().foregroundStyle(Color.quiet).padding(.bottom, 8) }
                     }
                     .multilineTextAlignment(.leading).padding(.leading, 48).padding(.vertical, 8).frame(minHeight: 44).contentShape(.rect)
                 }
@@ -222,7 +222,7 @@ private struct Contents: View {
 
     @ViewBuilder private func about(_ outline: CourseOutline) -> some View {
         let text = [outline.description, outline.teacherName.isEmpty ? "" : "With \(outline.teacherName)"].filter { !$0.isEmpty }.joined(separator: "\n\n")
-        if !text.isEmpty { Text(text).font(.subheadline).foregroundStyle(Color.quiet).padding(.leading, 48).padding(.top, 32) }
+        if !text.isEmpty { Text(text).font(.subheadline).reads().foregroundStyle(Color.quiet).padding(.leading, 48).padding(.top, 32) }
     }
 }
 

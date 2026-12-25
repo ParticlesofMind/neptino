@@ -48,25 +48,24 @@ private struct CommentCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(item.comment.task).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Text(item.comment.task).label()
                 Spacer()
                 if isNew { Text("New").font(.caption.bold()).foregroundStyle(Color.paper).padding(.horizontal, 10).padding(.vertical, 4).background(Color.here, in: .capsule) }
             }
-            Text(item.comment.comment).font(.body)
+            Text(item.comment.comment).font(.body).reads()
             if !item.comment.answer.isEmpty {
                 HStack(spacing: 12) {
-                    Capsule().fill(Color(.separator)).frame(width: 3)
-                    Text(item.comment.answer).font(.callout).foregroundStyle(.secondary).lineLimit(4)
+                    Color.line.frame(width: 1)
+                    Text(item.comment.answer).font(.callout).reads().foregroundStyle(Color.quiet).lineLimit(4)
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
             if item.comment.givenBack { Label("Given back, so you can change your answer", systemImage: "arrow.uturn.backward").font(.subheadline.weight(.medium)).foregroundStyle(Color.ink) }
-            Text([item.lesson, When.ago(item.comment.at)].compactMap { $0 }.joined(separator: ", ")).font(.footnote).foregroundStyle(.secondary)
+            Text([item.lesson, When.ago(item.comment.at)].compactMap { $0 }.joined(separator: ", ")).font(.footnote).foregroundStyle(Color.quiet)
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
+        .ruled()
         .accessibilityElement(children: .combine)
         .contextMenu {
             if account.atlasAnswers {
@@ -97,7 +96,7 @@ struct AlertsCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(14)
-            .background(Color.panel, in: .rect(cornerRadius: 10))
+            .background(Color.panel, in: .rect(cornerRadius: .corner))
         }
     }
 }

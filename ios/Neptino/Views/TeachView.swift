@@ -37,12 +37,12 @@ struct TeachView: View {
     /// Programs: courses of a school in an order. The site's page makes and changes them; the app lists them.
     private var programs: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Programs").font(.headline).foregroundStyle(Color.ink).padding(.top, 20).padding(.bottom, 6)
+            Text("Programs").label().padding(.top, 20).padding(.bottom, 6)
             ForEach(classroom.programs) { each in
                 Button { program = ProgramPage(id: each.id, title: each.name) } label: {
                     Row(spacing: 8) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(each.name).foregroundStyle(Color.ink)
+                            Text(each.name).reads().foregroundStyle(Color.ink)
                             Text(each.courseCount == 1 ? "1 course" : "\(each.courseCount) courses").font(.subheadline).foregroundStyle(Color.quiet)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -109,7 +109,7 @@ struct TaughtCourseView: View {
     private var review: ClassReview? { account.classroom.classes[id] }
 
     var body: some View {
-        List {
+        List { Group {
             Section { stages; visit }
             if let pending = review?.pending, !pending.isEmpty {
                 Section("Want to join") { ForEach(pending) { PendingRow(course: id, student: $0, problem: $problem) } }
@@ -123,7 +123,7 @@ struct TaughtCourseView: View {
                                 Text(student.name).font(.headline)
                                 if review.tasks > 0 {
                                     ProgressView(value: Double(min(student.handedIn, review.tasks)), total: Double(review.tasks))
-                                    Text("\(student.handedIn) of \(review.tasks) tasks").font(.subheadline).foregroundStyle(.secondary)
+                                    Text("\(student.handedIn) of \(review.tasks) tasks").font(.subheadline).foregroundStyle(Color.quiet)
                                 }
                             }
                             if student.waiting > 0 { Text("\(student.waiting) to review").font(.subheadline).foregroundStyle(Color.here) }
@@ -131,8 +131,8 @@ struct TaughtCourseView: View {
                         .padding(.vertical, 4)
                     }
                 } else { ProgressView() }
-            } header: { Text("Students") } footer: { if let problem { Text(problem).foregroundStyle(.red) } }
-        }
+            } header: { Text("Students") } footer: { if let problem { Text(problem).foregroundStyle(Color.wrong) } }
+        }.onPaper() }
         .listStyle(.plain).listSectionSpacing(.compact)
         .contentMargins(.top, 0, for: .scrollContent)
         .scrollContentBackground(.hidden).background(Color.paper)
@@ -174,10 +174,10 @@ struct TaughtCourseView: View {
 
     @ViewBuilder private var nobody: some View {
         if course?.takesStudents == true {
-            Text("Nobody has joined yet. Show your class the code, or send them the link.").foregroundStyle(.secondary)
+            Text("Nobody has joined yet. Show your class the code, or send them the link.").foregroundStyle(Color.quiet)
             Button("Show the class code", systemImage: "qrcode") { showsCode = true }
             ShareLink(item: Site.joinLink(id)) { Label("Send the class link", systemImage: "square.and.arrow.up") }
-        } else { Text("Open the course in Launch to let students join.").foregroundStyle(.secondary) }
+        } else { Text("Open the course in Launch to let students join.").foregroundStyle(Color.quiet) }
     }
 }
 
@@ -190,7 +190,7 @@ private struct PendingRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(student.name).font(.headline)
-            if !student.email.isEmpty, student.email != student.name { Text(student.email).font(.subheadline).foregroundStyle(.secondary) }
+            if !student.email.isEmpty, student.email != student.name { Text(student.email).font(.subheadline).foregroundStyle(Color.quiet) }
             HStack {
                 ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: true) }, problem: $problem) { Text("Let in") }.buttonStyle(SolidButton())
                 ActionButton(action: { try await account.classroom.decide(course, student: student.id, accept: false) }, problem: $problem) { Text("Decline") }.sideButton()
@@ -209,9 +209,9 @@ private struct ClassCode: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                Text(name).font(.title2.bold()).multilineTextAlignment(.center)
-                if let code { Image(uiImage: code).interpolation(.none).resizable().scaledToFit().frame(maxWidth: 420).accessibilityLabel("Class code") }
-                Text("Scan to join").font(.title3).foregroundStyle(.secondary)
+                Text(name).font(.title2.weight(.semibold)).reads().multilineTextAlignment(.center)
+                if let code { Image(uiImage: code).interpolation(.none).resizable().scaledToFit().padding(12).background(.white).frame(maxWidth: 420).accessibilityLabel("Class code") }
+                Text("Scan to join").font(.title3).foregroundStyle(Color.quiet)
             }
             .padding(32).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.paper)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }

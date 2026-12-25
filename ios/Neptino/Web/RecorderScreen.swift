@@ -46,15 +46,16 @@ struct RecorderScreen: View {
                     .disabled(recorder.stage != .made)
             }
             Text(title.isEmpty ? "Your answer" : title)
-                .font(.title2.bold()).multilineTextAlignment(.center).lineLimit(2)
+                .font(.title2.weight(.semibold)).reads().multilineTextAlignment(.center).lineLimit(2)
             Waveform(levels: recorder.levels, isLive: recorder.stage == .recording)
                 .frame(maxHeight: .infinity)
             Text("\(clock(recorder.seconds)) of \(clock(recorder.limit))")
-                .font(.body.monospacedDigit()).foregroundStyle(.secondary)
-            if let problem = recorder.problem { Text(problem).font(.callout).foregroundStyle(.red).multilineTextAlignment(.center) }
+                .font(.body.monospacedDigit()).foregroundStyle(Color.quiet)
+            if let problem = recorder.problem { Text(problem).font(.callout).foregroundStyle(Color.wrong).multilineTextAlignment(.center) }
             controls
         }
-        .padding(20)
+        .padding(20).foregroundStyle(Color.ink).tint(Color.ink)
+        .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.paper)
         .sensoryFeedback(.impact, trigger: recorder.stage)
         .onDisappear { recorder.discard() }
     }
@@ -64,11 +65,11 @@ struct RecorderScreen: View {
             if recorder.stage == .made {
                 Button { recorder.togglePlaying() } label: { round(recorder.isPlaying ? "pause.fill" : "play.fill", Color.ink) }
                     .accessibilityLabel(recorder.isPlaying ? "Pause" : "Listen")
-                Button { recorder.record() } label: { round("arrow.counterclockwise", .secondary) }
+                Button { recorder.record() } label: { round("arrow.counterclockwise", Color.quiet) }
                     .accessibilityLabel("Record again")
             } else {
                 Button { recorder.stage == .recording ? recorder.stop() : recorder.record() } label: {
-                    round(recorder.stage == .recording ? "stop.fill" : "mic.fill", .red)
+                    round(recorder.stage == .recording ? "stop.fill" : "mic.fill", Color.wrong)
                 }
                 .accessibilityLabel(recorder.stage == .recording ? "Stop" : "Record")
             }
@@ -76,7 +77,7 @@ struct RecorderScreen: View {
     }
 
     private func round(_ symbol: String, _ colour: Color) -> some View {
-        Image(systemName: symbol).font(.title).foregroundStyle(.white)
+        Image(systemName: symbol).font(.title).foregroundStyle(Color.paper)
             .frame(width: 72, height: 72).background(colour, in: .circle)
             .contentTransition(.symbolEffect(.replace))
     }
@@ -94,7 +95,7 @@ private struct Waveform: View {
             let shown = Array(repeating: Float(0), count: max(0, count - levels.count)) + levels.suffix(count)
             HStack(spacing: 3) {
                 ForEach(shown.indices, id: \.self) { index in
-                    Capsule().fill(isLive ? Color.red : Color.ink)
+                    Capsule().fill(isLive ? Color.wrong : Color.ink)
                         .frame(width: 3, height: max(3, CGFloat(shown[index]) * space.size.height))
                 }
             }

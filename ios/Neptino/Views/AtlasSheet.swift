@@ -21,7 +21,10 @@ struct AtlasSheet: View {
             .background(Color.paper)
             .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.paper, for: .navigationBar)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { leave() } } }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Close") { leave() } }
+                ToolbarItem(placement: .principal) { Text(title).font(.headline).foregroundStyle(Color.ink).lineLimit(1) }
+            }
         }
         .presentationDetents([.medium, .large]).presentationDragIndicator(.visible)
         .presentationBackground(Color.paper)
@@ -67,12 +70,12 @@ struct AtlasSheet: View {
                     }
                     if let problem = talk.problem {
                         Text(problem).foregroundStyle(Color.quiet)
-                        Button("Ask again") { Task { await talk.askAgain() } }.buttonStyle(Pressable()).foregroundStyle(Color.ink).frame(minHeight: 44)
+                        Button("Ask again") { Task { await talk.askAgain() } }.fontDesign(.default).buttonStyle(Pressable()).foregroundStyle(Color.ink).frame(minHeight: 44)
                     }
                     if ears.isListening, !ears.words.isEmpty { Text(ears.words).foregroundStyle(Color.quiet).italic() }
                     Color.clear.frame(height: 1).id("end")
                 }
-                .padding(.horizontal, 16).padding(.vertical, 12)
+                .reads().padding(.horizontal, 16).padding(.vertical, 12)
             }
             .onChange(of: talk.turns) { withAnimation { reader.scrollTo("end") } }
             .onChange(of: talk.isThinking) { withAnimation { reader.scrollTo("end") } }
@@ -83,7 +86,7 @@ struct AtlasSheet: View {
         VStack(spacing: 0) {
             Divider().overlay(Color.line)
             HStack(alignment: .bottom, spacing: 8) {
-                TextField("Ask", text: $text, axis: .vertical)
+                TextField("Ask", text: $text, prompt: .prompt("Ask"), axis: .vertical)
                     .lineLimit(1...5).focused($isTyping).submitLabel(.send)
                     .onSubmit { Task { await send() } }
                     .frame(minHeight: 44)

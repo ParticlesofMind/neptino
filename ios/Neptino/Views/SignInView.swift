@@ -16,9 +16,9 @@ struct SignInView: View {
             VStack(alignment: .leading, spacing: 20) {
                 Image("Octopus").resizable().scaledToFit().frame(width: 56, height: 56).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Neptino").font(.title.weight(.semibold))
+                    Text("Neptino").font(.title.weight(.semibold)).reads().foregroundStyle(Color.ink)
                     Text(route.joining == nil ? "Sign in to go on with your courses." : "Sign in to join the class.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color.quiet)
                 }
                 if session.config?.botCheck == true {
                     Button { page = .signIn } label: { wide("Sign in") }.mainButton()
@@ -49,11 +49,11 @@ struct SignInView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: 12) {
-            field { TextField("Email", text: $email).keyboardType(.emailAddress).textContentType(.username) }
+            field { TextField("Email", text: $email, prompt: .prompt("Email")).keyboardType(.emailAddress).textContentType(.username) }
                 .focused($focus, equals: .email).submitLabel(.next).onSubmit { focus = .password }
-            field { SecureField("Password", text: $password).textContentType(.password) }
+            field { SecureField("Password", text: $password, prompt: .prompt("Password")).textContentType(.password) }
                 .focused($focus, equals: .password).submitLabel(.go).onSubmit { Task { await signIn() } }
-            if let problem { Text(problem).font(.callout).foregroundStyle(.red).accessibilityAddTraits(.updatesFrequently) }
+            if let problem { Text(problem).font(.callout).foregroundStyle(Color.wrong).accessibilityAddTraits(.updatesFrequently) }
             ActionButton(action: { try await session.signIn(email: email.trimmingCharacters(in: .whitespaces), password: password) }, problem: $problem) { wide("Sign in") }
                 .mainButton()
                 .disabled(email.isEmpty || password.isEmpty)
@@ -72,11 +72,11 @@ struct SignInView: View {
 
     private func field(@ViewBuilder _ content: () -> some View) -> some View {
         content().font(.body).padding(.horizontal, 16).frame(minHeight: 54)
-            .background(Color.panel, in: .rect(cornerRadius: 10))
+            .background(Color.panel, in: .rect(cornerRadius: .corner))
     }
 
     private func wide(_ text: String) -> some View {
-        Text(text).font(.headline).frame(maxWidth: .infinity, minHeight: 38)
+        Text(text).frame(maxWidth: .infinity, minHeight: 38)
     }
 
     private enum SitePage: String, Identifiable {
@@ -131,6 +131,7 @@ struct PageHost<Content: View>: View {
             Color.paper
             if let page { content(page) }
         }
+        .background(Color.paper.ignoresSafeArea())
         .onAppear { if page == nil { page = WebPage(url) } }
     }
 }
@@ -142,7 +143,7 @@ struct PageCover: View {
     var body: some View {
         switch page.phase {
         case .ready: EmptyView()
-        case .loading: Color.paper.overlay { ProgressView().controlSize(.large).tint(.white) }.ignoresSafeArea(edges: .bottom)
+        case .loading: Color.paper.overlay { ProgressView().controlSize(.large).tint(Color.ink) }.ignoresSafeArea(edges: .bottom)
         case .failed(let offline):
             ProblemView(problem: offline ? .offline : .message("Something went wrong on the way. Try again in a moment.")) { page.retry() }
                 .background(Color.paper)

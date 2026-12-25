@@ -101,6 +101,7 @@ private struct AtlasFront: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .foregroundStyle(Color.ink)
             .sheet(item: Binding { route.fronts.last == id ? route.atlas : nil } set: { if route.fronts.last == id { route.atlas = $0 } }) { AtlasSheet(summons: $0) }
             .onAppear { if !route.fronts.contains(id) { route.fronts.append(id) } }
             .onDisappear { route.fronts.removeAll { $0 == id } }

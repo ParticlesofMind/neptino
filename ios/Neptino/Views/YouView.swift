@@ -20,13 +20,13 @@ struct YouView: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            List { Group {
                 Section {
                     Button { isRenaming = true } label: {
                         Row(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(name).font(.headline).foregroundStyle(Color.primary)
-                                Text(account.person?.email ?? "").font(.subheadline).foregroundStyle(.secondary)
+                                Text(name).font(.headline).foregroundStyle(Color.ink)
+                                Text(account.person?.email ?? "").font(.subheadline).foregroundStyle(Color.quiet)
                             }
                             Spacer()
                             Text("Edit").foregroundStyle(Color.ink)
@@ -45,11 +45,11 @@ struct YouView: View {
                     link(.terms)
                 }
                 Section {
-                    Button("Sign out", role: .destructive) { isLeaving = true }
+                    Button("Sign out", role: .destructive) { isLeaving = true }.foregroundStyle(Color.wrong)
                 } footer: {
                     note("Neptino \(Site.version)")
                 }
-            }
+            }.onPaper() }
             .listStyle(.plain).contentMargins(.top, 8, for: .scrollContent)
             .scrollContentBackground(.hidden).background(Color.paper)
             .startsAtTop(background: Color.paper)
@@ -73,7 +73,7 @@ struct YouView: View {
                     if let url = URL(string: UIApplication.openNotificationSettingsURLString) { UIApplication.shared.open(url) }
                 }
             } else {
-                Toggle("Alerts", isOn: Binding { account.alerts.isOn } set: { on in Task { await account.alerts.turn(on: on) } })
+                Toggle("Alerts", isOn: Binding { account.alerts.isOn } set: { on in Task { await account.alerts.turn(on: on) } }).tint(Color.quiet)
             }
         } footer: {
             note(account.teaches == true
@@ -85,7 +85,7 @@ struct YouView: View {
     /// Off until someone asks for it: a microphone that waits is theirs to switch on.
     private func name(said: String) -> some View {
         Section {
-            Toggle("“\(said)”", isOn: $hearsName)
+            Toggle("“\(said)”", isOn: $hearsName).tint(Color.quiet)
         } footer: {
             note("Say it on any screen, then ask. Your iPhone listens for the name itself. Nothing is kept or sent until you ask.")
         }
@@ -124,13 +124,14 @@ private struct NameSheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section {
-                    TextField("First name", text: $first).textContentType(.givenName)
-                    TextField("Last name", text: $last).textContentType(.familyName)
+                Group { Section {
+                    TextField("First name", text: $first, prompt: .prompt("First name")).textContentType(.givenName)
+                    TextField("Last name", text: $last, prompt: .prompt("Last name")).textContentType(.familyName)
                 } footer: {
-                    if let problem { Text(problem).foregroundStyle(.red) } else { Text("This is the name others in your courses see.") }
-                }
+                    if let problem { Text(problem).foregroundStyle(Color.wrong) } else { Text("This is the name others in your courses see.").foregroundStyle(Color.quiet) }
+                } }.listRowBackground(Color.panel).listRowSeparatorTint(Color.line)
             }
+            .scrollContentBackground(.hidden).background(Color.paper)
             .navigationTitle("Your name").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }

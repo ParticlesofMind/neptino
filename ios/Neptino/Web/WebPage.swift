@@ -93,7 +93,7 @@ final class WebPage: NSObject {
         view.uiDelegate = self
         view.scrollView.contentInsetAdjustmentBehavior = .never
         view.isOpaque = false
-        view.backgroundColor = .white
+        view.backgroundColor = UIColor(Color.paper)
         #if DEBUG
         view.isInspectable = true
         #endif
