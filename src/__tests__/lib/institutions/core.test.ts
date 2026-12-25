@@ -69,13 +69,18 @@ describe("institution membership helpers", () => {
       institutionName: "Alex Studio",
       roles: ["admin", "teacher"],
       primaryRole: "admin",
-      dashboardPath: "/admin",
+      dashboardPath: "/teacher",
     })
     expect(contexts[1]).toMatchObject({
       institutionId: "inst-b",
       roles: ["student"],
       dashboardPath: "/student",
     })
+  })
+
+  it("sends people who only run a school to its people, not to courses", () => {
+    const [context] = groupMembershipRows([row("a", "North Academy", "owner"), row("a", "North Academy", "admin")])
+    expect(context.dashboardPath).toBe("/admin")
   })
 
   it("resolves active institution from cookie value with priority fallback", () => {

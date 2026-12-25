@@ -74,12 +74,12 @@ export function AtlasFilterBar(props: Props) {
             background: "var(--atlas-bg-elevated)",
             border: "1px solid var(--atlas-border)",
             borderRadius: 8, padding: "9px 14px", transition: "border-radius 0.12s",
-            flexWrap: "nowrap", overflowX: "auto",
+            flexWrap: "wrap",
           }}>
 
             {/* Search */}
             <form
-              style={{ display: "flex", flex: "0 0 auto" }}
+              className="w-full sm:w-auto"
               onSubmit={e => { e.preventDefault(); navigate({}) }}
             >
               <div style={{ position: "relative" }}>
@@ -91,7 +91,8 @@ export function AtlasFilterBar(props: Props) {
                 </svg>
                 <input
                   type="text" value={q} onChange={e => setQ(e.target.value)} placeholder="Search…"
-                  style={{ width: 260, borderRadius: 6, border: "1px solid var(--atlas-border)", background: "var(--atlas-bg)", padding: "6px 12px 6px 32px", fontSize: 13, color: "var(--atlas-text)", outline: "none", transition: "border-color 0.12s" }}
+                  className="h-11 w-full text-base sm:h-9 sm:w-[260px] sm:text-[13px]"
+                  style={{ borderRadius: 6, border: "1px solid var(--atlas-border)", background: "var(--atlas-bg)", padding: "6px 12px 6px 32px", color: "var(--atlas-text)", outline: "none", transition: "border-color 0.12s" }}
                   onFocus={e  => { e.currentTarget.style.borderColor = "var(--primary)" }}
                   onBlur={e   => { e.currentTarget.style.borderColor = "var(--atlas-border)" }}
                 />

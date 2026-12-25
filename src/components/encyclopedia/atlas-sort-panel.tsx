@@ -63,7 +63,7 @@ export function AtlasSortPanel({
             <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 8, color: hoveredTop ? cat.color : "var(--atlas-text-dim)", letterSpacing: "0.1em", textTransform: "uppercase" }}>{hoveredTop ?? "—"}</span>
           </div>
           {subItems.length === 0
-            ? <div style={{ padding: 14, fontSize: 11, color: "var(--atlas-text-dim)", opacity: 0.5, fontStyle: "italic", fontFamily: "Georgia, serif" }}>hover a type</div>
+            ? <div style={{ padding: 14, fontSize: 11, color: "var(--atlas-text-dim)", opacity: 0.5, fontStyle: "italic", fontFamily: "Georgia, serif" }}>Choose a type</div>
             : subItems.map(sub => {
                 const sel = selectedSubtype === sub
                 return (

@@ -86,6 +86,11 @@ export function getDashboardPathForRole(role: InstitutionRole): string {
   return "/student"
 }
 
+/** Anyone who teaches starts at their courses, also when they own or run the school. */
+export function getDashboardPathForRoles(roles: InstitutionRole[]): string {
+  return roles.includes("teacher") ? "/teacher" : getDashboardPathForRole(getPrimaryInstitutionRole(roles))
+}
+
 export function getLegacyRoleForMemberships(roles: InstitutionRole[]): LegacyUserRole {
   if (roles.some((role) => role === "owner" || role === "admin")) return "admin"
   if (roles.includes("teacher")) return "teacher"
@@ -150,7 +155,7 @@ export function groupMembershipRows(rows: MembershipRow[]): InstitutionContext[]
     if (existing) {
       existing.roles = sortInstitutionRoles([...existing.roles, row.role])
       existing.primaryRole = getPrimaryInstitutionRole(existing.roles)
-      existing.dashboardPath = getDashboardPathForRole(existing.primaryRole)
+      existing.dashboardPath = getDashboardPathForRoles(existing.roles)
       continue
     }
 
@@ -163,7 +168,7 @@ export function groupMembershipRows(rows: MembershipRow[]): InstitutionContext[]
       institutionType: institution.institution_type,
       roles,
       primaryRole,
-      dashboardPath: getDashboardPathForRole(primaryRole),
+      dashboardPath: getDashboardPathForRoles(roles),
     })
   }
 

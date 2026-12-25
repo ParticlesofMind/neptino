@@ -26,7 +26,7 @@ export function AtlasIscedPanel({
     : items
 
   return (
-    <div className="afb-mini-panel" style={{ minWidth: which === "broad" ? 220 : 280, top: anchor?.top, left: anchor?.left }}>
+    <div className="afb-mini-panel" style={{ minWidth: which === "broad" ? 220 : 280, top: anchor?.top, left: anchor && `max(8px, min(${anchor.left}px, calc(100vw - 348px)))`, maxWidth: "calc(100vw - 16px)" }}>
       <div style={{ padding: "7px 10px 6px", borderBottom: "1px solid var(--atlas-border)" }}>
         <input
           autoFocus

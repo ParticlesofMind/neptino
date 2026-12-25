@@ -3,7 +3,8 @@ import { createClient, getSupabaseClientConfigError } from '@/lib/supabase/clien
 import { useRouter } from 'next/navigation'
 import { LogOut } from 'lucide-react'
 
-export function SignOutButton() {
+/** Shows only the icon on a phone, where it shares the top bar, unless `labelled`. */
+export function SignOutButton({ labelled = false }: { labelled?: boolean }) {
   const router = useRouter()
 
   const handleSignOut = async () => {
@@ -22,11 +23,13 @@ export function SignOutButton() {
 
   return (
     <button
+      type="button"
       onClick={handleSignOut}
-      className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:border-primary/30 hover:bg-muted/50 hover:text-foreground transition-all cursor-pointer"
+      aria-label="Sign out"
+      className="flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11"
     >
       <LogOut className="h-3.5 w-3.5" />
-      <span className="hidden sm:inline">Sign out</span>
+      <span className={labelled ? undefined : "hidden sm:inline"}>Sign out</span>
     </button>
   )
 }

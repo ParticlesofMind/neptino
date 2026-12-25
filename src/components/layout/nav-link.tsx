@@ -8,7 +8,7 @@ type NavLinkProps = {
   href: string
   label: string
   icon?: ReactNode
-  variant: "header" | "sidebar"
+  variant: "header" | "sidebar" | "tab"
 }
 
 function isActivePath(pathname: string, href: string) {
@@ -27,10 +27,26 @@ export function NavLink({ href, label, icon, variant }: NavLinkProps) {
   const pathname = usePathname()
   const active = isActivePath(pathname, href)
 
+  if (variant === "tab") {
+    return (
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className={`flex h-14 flex-1 flex-col items-center justify-center gap-1 font-sans text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary [&>svg]:h-[22px] [&>svg]:w-[22px] ${
+          active ? "text-primary" : "text-muted-foreground"
+        }`}
+      >
+        {icon}
+        {label}
+      </Link>
+    )
+  }
+
   if (variant === "header") {
     return (
       <Link
         href={href}
+        aria-current={active ? "page" : undefined}
         className={`rounded-md px-2.5 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60 ${
           active
             ? "text-foreground bg-muted/60"

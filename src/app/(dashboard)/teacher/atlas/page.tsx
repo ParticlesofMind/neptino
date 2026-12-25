@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { ChevronDown } from "lucide-react"
 import { AtlasFilterBar } from "@/components/encyclopedia/atlas-filter-bar"
 import { fetchAtlasPageData } from "./atlas-page-data"
 import { AtlasPanelItem } from "./atlas-panel-item"
@@ -32,11 +33,19 @@ export default async function TeacherAtlasPage({
           selectedEra={d.selectedEra} eraOptions={d.eraOptions} selectedOrder={d.selectedOrder}
         />
 
-        <AtlasRetrievalPanel
-          overview={d.overview}
-          sourceStatuses={d.sourceStatuses}
-          initialQuery={d.queryText}
-        />
+        <details className="group rounded-lg border border-[var(--atlas-border)] bg-[var(--atlas-bg)]">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 text-[15px] font-medium text-[var(--atlas-text)] focus-visible:outline-2 focus-visible:outline-[var(--primary)] [&::-webkit-details-marker]:hidden">
+            Bring in material from outside sources
+            <ChevronDown size={18} aria-hidden className="shrink-0 transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="px-3 pb-3">
+            <AtlasRetrievalPanel
+              overview={d.overview}
+              sourceStatuses={d.sourceStatuses}
+              initialQuery={d.queryText}
+            />
+          </div>
+        </details>
 
         {/* Status bar */}
         <div className="rounded-lg border border-[var(--atlas-border)]/50 bg-[var(--atlas-bg-elevated)]/20 px-3 py-2 backdrop-blur-sm">

@@ -25,7 +25,7 @@ export type InviteRow = {
 }
 
 const FIELD_CLASS =
-  "rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
+  "rounded-md border border-border bg-muted px-3 py-2 text-sm pointer-coarse:min-h-11 pointer-coarse:text-base text-foreground placeholder:text-muted-foreground focus:border-primary/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/20"
 
 function formatDate(value: string | null) {
   // Fixed locale and zone so server and browser render the same text.
