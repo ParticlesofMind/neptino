@@ -3,8 +3,6 @@ import { PublicShell } from "@/components/layout/public-shell"
 import { Badge } from "@/components/ui/badge"
 import { buttonVariants } from "@/components/ui/button"
 
-const brands = ["Paraswap", "Superfluid", "Cobo", "CowSwap", "DODO", "Steelwallet", "AlphaWallet", "Frontier"]
-
 const previewFeatures = [
   {
     title: "Plan stellar lessons",
@@ -99,20 +97,6 @@ export default function Home() {
               <div className="h-full w-1/3 rounded-full bg-primary" />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ── Trusted by ────────────────────────────────────────────────── */}
-      <section className="border-t border-muted bg-background">
-        <div className="mx-auto max-w-7xl px-5 lg:px-8 py-14 flex flex-col sm:flex-row items-center gap-6">
-          <span className="shrink-0 font-sans text-xs font-semibold uppercase tracking-widest text-muted-foreground">Used by</span>
-          <ul className="flex flex-wrap items-center gap-x-7 gap-y-2">
-            {brands.map((b) => (
-              <li key={b} className="font-sans text-sm font-medium text-muted-foreground hover:text-foreground transition-colors duration-150 cursor-default">
-                {b}
-              </li>
-            ))}
-          </ul>
         </div>
       </section>
 
