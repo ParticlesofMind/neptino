@@ -155,6 +155,18 @@ export function findTask(session: CourseSession | undefined, taskId: TaskId): Ta
   return undefined
 }
 
+/** Finds a placed card, also inside a layout, and the lesson it belongs to. */
+export function findPlacedCard(sessions: CourseSession[], taskId: string, cardId: string) {
+  for (const session of sessions) {
+    for (const placed of findTask(session, taskId as TaskId)?.droppedCards ?? []) {
+      const inside = Object.values((placed.content.slots ?? {}) as Record<string, DroppedCard[]>).flat()
+      const card = [placed, ...inside].find((entry) => entry.id === cardId)
+      if (card) return { sessionId: session.id, taskId: taskId as TaskId, card }
+    }
+  }
+  return null
+}
+
 /** The lesson as a list: blocks, their tasks, and the areas that hold cards. Matches what the pages show. */
 export function outlineLesson(session: CourseSession): LessonBlock[] {
   const type = ALL_TEMPLATE_TYPES.includes(session.templateType as TemplateType)

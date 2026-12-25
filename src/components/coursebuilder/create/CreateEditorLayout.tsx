@@ -27,6 +27,7 @@ import { ChevronLeft } from "lucide-react"
 import { PhoneCanvas } from "@/components/coursebuilder/create/phone/phone-canvas"
 import { useIsMobile } from "@/components/coursebuilder/create/hooks/useIsMobile"
 
+import { CanvasCardEditor } from "@/components/coursebuilder/create/sidebar/editors/placed-card-editor"
 import { MakePanel }         from "@/components/coursebuilder/create/sidebar/MakePanel"
 import { CanvasVirtualizer } from "@/components/coursebuilder/create/canvas/CanvasVirtualizer"
 import { PageNavStrip } from "@/components/coursebuilder/create/canvas/CanvasPageNavStrip"
@@ -271,6 +272,8 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
       <DragOverlay dropAnimation={null}>
         {activeDragData && <DragOverlayCard data={activeDragData} />}
       </DragOverlay>
+
+      {!isCompact && mode === "curate" && <CanvasCardEditor />}
 
       {/* Dev debug panel — opt-in with ?debugCanvas=1. */}
       {showCanvasDebug && <CanvasDebugPanel />}
