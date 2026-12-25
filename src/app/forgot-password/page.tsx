@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { useBotCheck } from '@/components/auth/bot-check'
 import { PublicShell } from '@/components/layout/public-shell'
+import { describeAuthError } from '@/lib/auth-errors'
 import { AuthErrorBanner, AuthInput, AuthSubmitButton } from '@/components/ui/auth-primitives'
 
 const EmailIcon = (
@@ -44,7 +45,7 @@ export default function ForgotPasswordPage() {
 
     setLoading(false)
     if (error) {
-      setError(error.message)
+      setError(describeAuthError(error))
     } else {
       setSubmitted(true)
     }
