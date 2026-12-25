@@ -60,8 +60,8 @@ final class WebViewController: UIViewController {
         }
         NSLayoutConstraint.activate([
             webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            webView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            webView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            webView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             // The page pads itself above the home indicator.
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             cover.topAnchor.constraint(equalTo: view.topAnchor),
