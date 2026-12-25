@@ -30,7 +30,7 @@ export function ModelView({ content }: { content: Record<string, unknown> }) {
 
   return (
     <figure>
-      <div ref={frame} className="relative isolate h-[min(60dvh,24rem)] overflow-hidden rounded-2xl paper:-mx-4 paper:h-[68dvh]! paper:rounded-none paper:landscape:mx-[calc(-1*max(1rem,env(safe-area-inset-left,0px)))]! paper:landscape:h-dvh! paper:landscape:snap-start bg-surface sm:h-[28rem]">
+      <div ref={frame} className="relative isolate h-[min(60dvh,24rem)] overflow-hidden rounded-2xl paper:-mx-4 paper:h-[68dvh]! paper:rounded-none paper:landscape:mx-[calc(-1*max(1rem,env(safe-area-inset-left,0px)))]! paper:landscape:h-[calc(100dvh-8rem)]! bg-surface sm:h-[28rem]">
         {drawable ? (
           <DrawingBoundary key={url} fallback={unavailable}>
             {near && <ModelCanvas url={url} view={readString(content.cameraPreset, "iso")} turning={turning} label={title} />}
@@ -38,7 +38,7 @@ export function ModelView({ content }: { content: Record<string, unknown> }) {
               type="button"
               aria-label={turning ? "Stop turning" : "Turn the model"}
               onClick={() => setTurning(!turning)}
-              className="absolute bottom-3 paper:landscape:bottom-20 right-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-background/90 shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-primary"
+              className="absolute bottom-3 right-3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-background/90 shadow-sm transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-primary"
             >
               {turning ? <Pause aria-hidden className="h-5 w-5" /> : <Play aria-hidden className="h-5 w-5" />}
             </button>
