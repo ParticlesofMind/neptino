@@ -3,14 +3,20 @@
 import { useMemo, useState } from "react"
 import { Button } from "@/components/ui/button"
 import type { StudentResponse } from "@/lib/student-work/response"
-import { allFound, lastWord, nextPair, readVerse } from "@/lib/student-work/verse"
+import { allFound, hasBeats, lastWord, nextPair, readVerse } from "@/lib/student-work/verse"
 import type { ActivityProps } from "./activity-props"
+import { Beats } from "./beats"
 
 /** One quiet colour for each rhyme, dark enough to read as text. */
 const COLOURS = ["#2f6690", "#9a4f3f", "#3f7355", "#7a5c99", "#8a6a1f", "#a3466b", "#3d7680", "#5d6470"]
 
-/** A passage to take apart: find the lines that rhyme, see the shape they make, then change a line and see it break. */
-export function Verse({ card, response, onChange, readOnly }: ActivityProps) {
+/** A passage to take apart, by its beat or by its rhymes. */
+export function Verse(props: ActivityProps) {
+  return hasBeats(readVerse(props.card.content)) ? <Beats {...props} /> : <Rhymes {...props} />
+}
+
+/** Find the lines that rhyme, see the shape they make, then change a line and see it break. */
+function Rhymes({ card, response, onChange, readOnly }: ActivityProps) {
   const verse = useMemo(() => readVerse(card.content), [card.content])
   const found = response.found ?? []
   const isFound = allFound(verse, response)

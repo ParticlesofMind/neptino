@@ -42,6 +42,8 @@ export interface StudentResponse {
   /** Lines of verse whose rhyme the student has found. */
   found?: number[]
   swap?: string
+  /** The strong beats a student marked in each line of verse, as 1 and 0 for each syllable. */
+  beats?: Record<string, string>
   /** Whether the student still holds the position they took in a debate. */
   verdict?: Verdict
 }

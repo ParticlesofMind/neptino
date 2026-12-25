@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { quotedWords } from "@/lib/student-work/debate"
 import { canHandIn, isComplete } from "@/lib/student-work/response"
 import { isDirected, readScene, sceneAsks, stageAt } from "@/lib/student-work/scene"
-import { allFound, lastWord, nextPair, readVerse } from "@/lib/student-work/verse"
+import { allFound, beatKey, hasBeats, lastWord, nextPair, readBeat, readVerse } from "@/lib/student-work/verse"
 
 const scene = readScene({
   distance: 80,
@@ -33,6 +33,11 @@ describe("scene", () => {
     expect(readScene({ cast: [{ id: "a", look: "king" }, { id: "b", look: "dragon" }] }).cast?.map(({ look }) => look)).toEqual(["king", "woman"])
   })
 
+  it("keeps the hall and its guests for a stage it does not know", () => {
+    expect(readScene({ stage: "moon" })).toMatchObject({ stage: "candle", hasGuests: true })
+    expect(readScene({ stage: "forest", guests: false })).toMatchObject({ stage: "forest", hasGuests: false })
+  })
+
   it("survives a card with nothing in it", () => {
     expect(readScene({}).steps).toEqual([])
   })
@@ -49,6 +54,23 @@ describe("verse", () => {
     expect(nextPair(verse, [])).toEqual([0, 2])
     expect(allFound(verse, { found: [0] })).toBe(false)
     expect(allFound(verse, { found: [0, 2] })).toBe(true)
+  })
+})
+
+describe("beats", () => {
+  it("reads capitals as strong and hyphens as breaks inside a word", () => {
+    expect(readBeat("i SEE YON-der")).toEqual([
+      { text: "I", isStrong: false, endsWord: true },
+      { text: "see", isStrong: true, endsWord: true },
+      { text: "yon", isStrong: true, endsWord: false },
+      { text: "der", isStrong: false, endsWord: true },
+    ])
+    expect(beatKey(readBeat("but SOFT what LIGHT"))).toBe("0101")
+  })
+
+  it("only turns a card into beats when a line has them", () => {
+    expect(hasBeats(readVerse({ lines: [{ text: "a line", rhyme: "A" }] }))).toBe(false)
+    expect(hasBeats(readVerse({ lines: [{ text: "a line", beat: "a LINE" }] }))).toBe(true)
   })
 })
 
