@@ -134,6 +134,36 @@ function PagesPreview({ courseId }: { courseId: string | null }) {
   )
 }
 
+/** A lesson becomes pages from 1024px, so a narrower window shows this width, made smaller. */
+const COMPUTER_WIDTH = 1180
+
+function ComputerFrame({ src }: { src: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [scale, setScale] = useState(1)
+
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const { width } = entry.contentRect
+      setScale(width < 1024 ? width / COMPUTER_WIDTH : 1)
+    })
+    observer.observe(box.current!)
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <div ref={box} className="min-h-0 flex-1 overflow-hidden">
+      <iframe
+        src={src}
+        title={FRAME_TITLE}
+        className="origin-top-left bg-background"
+        style={{ width: `${100 / scale}%`, height: `${100 / scale}%`, transform: scale === 1 ? undefined : `scale(${scale})` }}
+      />
+    </div>
+  )
+}
+
+const FRAME_TITLE = "The course as students see it"
+
 type Look = "computer" | "phone" | "pages"
 const LOOKS = [{ value: "computer", label: "Computer" }, { value: "phone", label: "Phone" }, { value: "pages", label: "Pages" }] as const
 /** On a phone the lesson already has a phone's width. */
@@ -155,11 +185,14 @@ export function PreviewView({ courseId }: { courseId: string | null; courseData?
           <ExternalLink aria-hidden className="h-4 w-4" /> <span className="max-sm:sr-only">Open on its own</span>
         </a>
       </div>
-      {shown === "pages" ? <PagesPreview courseId={courseId} /> : (
-        <div className={shown === "phone" ? "flex min-h-0 flex-1 justify-center bg-surface p-6" : "flex min-h-0 flex-1"}>
-          <iframe src={lesson} title="The course as students see it" className={shown === "phone" ? "h-full max-h-[844px] w-[390px] rounded-[2rem] border border-border bg-background shadow-lg" : "h-full w-full bg-background"} />
-        </div>
-      )}
+      {shown === "pages" ? <PagesPreview courseId={courseId} />
+        : isMobile ? <iframe src={lesson} title={FRAME_TITLE} className="min-h-0 w-full flex-1 bg-background" />
+        : shown === "computer" ? <ComputerFrame src={lesson} />
+        : (
+          <div className="flex min-h-0 flex-1 justify-center bg-surface p-6">
+            <iframe src={lesson} title={FRAME_TITLE} className="h-full max-h-[844px] w-[390px] rounded-[2rem] border border-border bg-background shadow-lg" />
+          </div>
+        )}
     </div>
   )
 }
