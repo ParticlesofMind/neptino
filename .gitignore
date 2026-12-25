@@ -66,3 +66,7 @@ supabase/migrations/20260304000001_enable_rls_templates.sql
 # copied from node_modules by scripts/copy-vendor-assets.mjs
 /public/vendor/pdfjs/
 /public/vendor/excalidraw/
+
+# xcode
+xcuserdata/
+/ios/build/
