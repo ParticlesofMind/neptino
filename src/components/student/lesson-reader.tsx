@@ -17,6 +17,7 @@ import { Atlas, useAtlasConnected, type AtlasSight } from "./atlas"
 import { LessonCard, LessonWorkProvider, type LessonWork } from "./lesson-card"
 import { LessonMenu } from "./lesson-menu"
 import { LessonPages, partId } from "./lesson-pages"
+import { PaperFrame } from "./paper-frame"
 import { withStudentAnswers } from "./lesson-chat-context"
 import { stageStyle } from "./stage-colour"
 import { lessonSteps, stepCards, stepTasks, type LessonStep } from "./lesson-steps"
@@ -228,6 +229,7 @@ function Reader({ course, session, store, studentId, refresh }: {
       </div>
       </div>
 
+      {onPaper && <PaperFrame />}
       {hasAtlas && <Atlas look={look} />}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen} title="Lessons">
         <div className="px-2">{menu}</div>

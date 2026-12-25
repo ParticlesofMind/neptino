@@ -358,7 +358,7 @@ private struct AtlasSheet: View, Animatable {
     }
 
     /// Where each name stands, seen from its point. The chosen one comes first, then those of the
-    /// chosen kind, then the best connected, under its point or else beside or above it. A name that would cover another name or a point is left out.
+    /// chosen kind, then the best connected, under its point or else beside, above or at a corner of it. A name that would cover another name or a point is left out.
     private var names: [String: CGSize] {
         let places = chart.points.mapValues { camera.onScreen($0, .zero) }
         // Points of the other kinds are faint, so a name may cross them.
@@ -371,7 +371,8 @@ private struct AtlasSheet: View, Animatable {
             guard let place = places[entry.id], let length = chart.lengths[entry.id] else { continue }
             let width = min(124, length), height: CGFloat = length > 124 ? 34 : 18
             let down = dot(entry) / 2 + 3 + height / 2, across = dot(entry) / 2 + 5 + width / 2
-            for away in [CGSize(width: 0, height: down), CGSize(width: across, height: 0), CGSize(width: -across, height: 0), CGSize(width: 0, height: -down)] {
+            for away in [CGSize(width: 0, height: down), CGSize(width: across, height: 0), CGSize(width: -across, height: 0), CGSize(width: 0, height: -down),
+                         CGSize(width: across, height: down), CGSize(width: -across, height: down), CGSize(width: across, height: -down), CGSize(width: -across, height: -down)] {
                 let name = CGRect(x: place.x + away.width - width / 2, y: place.y + away.height - height / 2, width: width, height: height)
                 // Seen whole, a name also stays inside the screen. Closer up it may run off, as the sheet itself does.
                 guard camera.scale > 0.3 || abs(place.x + away.width) + width / 2 < middle.x - 4 || entry.id == chosen?.id else { continue }

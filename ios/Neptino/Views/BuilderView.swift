@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// The four stages of making a course, named as on the site.
+/// The stages of making a course, named as on the site. The app has no page for Preview: there the teacher goes inside.
 enum Stage: String, CaseIterable, Identifiable {
     case setup, create, preview, launch
 
     struct Place: Hashable { let course: String?; let stage: Stage }
+
+    /// What there is to make. Seeing it as a student is a visit, not a page.
+    static let toMake: [Stage] = [.setup, .create, .launch]
 
     var id: Self { self }
     var title: String { switch self { case .setup: "Setup"; case .create: "Canvas"; case .preview: "Preview"; case .launch: "Launch" } }
@@ -45,7 +48,7 @@ private struct Builder: View {
             .navigationTitle(stage.title).navigationBarTitleDisplayMode(.inline)
             .toolbarTitleMenu {
                 Picker("Stage", selection: Binding { stage } set: { page.setStage($0.rawValue) }) {
-                    ForEach(Stage.allCases) { Label($0.title, systemImage: $0.symbol).tag($0) }
+                    ForEach(Stage.toMake) { Label($0.title, systemImage: $0.symbol).tag($0) }
                 }
             }
             .toolbar {

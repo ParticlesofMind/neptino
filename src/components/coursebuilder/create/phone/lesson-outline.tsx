@@ -53,7 +53,7 @@ export function LessonOutline({ session, ...actions }: { session: CourseSession 
         return (
           <section key={task.id} className="mb-7" aria-label={task.label || block.label}>
             {newTopic && <h2 className="mb-3 text-xl font-semibold leading-tight">{task.topic}</h2>}
-            {newObjective && <p className="mb-1 text-[13px] leading-snug text-muted-foreground">{task.objective}</p>}
+            {newObjective && <p className="mb-1 text-[13px] leading-snug text-muted-foreground in-app:mb-5">{task.objective}</p>}
             {task.label && <h3 className="mb-2.5 text-[17px] font-semibold leading-snug">{task.label}</h3>}
             <div className="space-y-3">
               {task.areas.map((area) => <Area key={area.target.areaKind} area={area} task={task.label} {...actions} />)}
@@ -68,8 +68,8 @@ export function LessonOutline({ session, ...actions }: { session: CourseSession 
 function Area({ area, task, onAdd, onOpen }: { area: LessonArea; task: string } & OutlineActions) {
   return (
     <div>
-      <p className="mb-1.5 px-1 text-[13px] font-medium text-muted-foreground">{area.label}</p>
-      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-background">
+      <p className="mb-1.5 px-1 text-[13px] in-app:px-0 font-medium text-muted-foreground">{area.label}</p>
+      <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-background in-app:rounded-none in-app:border-x-0">
         {area.cards.map((card) => (
           <Placed key={card.id} placed={{ card, at: area.target }} onAdd={onAdd} onOpen={onOpen} />
         ))}
