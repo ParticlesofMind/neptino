@@ -31,9 +31,13 @@ export interface Ask {
   recall: { ask: string; notes: Record<string, string> } | null
 }
 
+const LOOKS = ["gallant", "man", "king", "woman", "queen"] as const
+export type Look = (typeof LOOKS)[number]
+
 export interface Character {
   id: string
   name: string
+  look: Look
 }
 
 export interface SceneScript {
@@ -43,6 +47,8 @@ export interface SceneScript {
   closing: string
   distance: number
   cast: [Character, Character] | null
+  /** Palms raised towards each other, or arms at their sides. */
+  arms: "raised" | "down"
   steps: Array<Line | Ask>
   basedOn: string
 }
@@ -76,7 +82,11 @@ function readRecall(value: unknown): Ask["recall"] {
 }
 
 export function readScene(content: Content): SceneScript {
-  const cast = records(content.cast).map((entry) => ({ id: readString(entry.id), name: readString(entry.name) }))
+  const cast = records(content.cast).map((entry, index) => ({
+    id: readString(entry.id),
+    name: readString(entry.name),
+    look: LOOKS.find((look) => look === entry.look) ?? (index === 0 ? "gallant" : "woman"),
+  }))
   const steps = records(content.script).flatMap((entry, index): Array<Line | Ask> => {
     const text = readString(entry.text)
     if (text) return [{ kind: "line", by: readString(entry.say), text }]
@@ -97,6 +107,7 @@ export function readScene(content: Content): SceneScript {
     closing: readString(content.closing),
     distance: Math.min(100, Math.max(0, readNumber(content.distance, 80))),
     cast: cast[0] && cast[1] ? [cast[0], cast[1]] : null,
+    arms: content.arms === "down" ? "down" : "raised",
     steps,
     basedOn: readString(content.basedOn),
   }
