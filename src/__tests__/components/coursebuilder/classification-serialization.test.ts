@@ -31,6 +31,7 @@ describe("classification serialization", () => {
   it("stores machine values and human labels for ISCED selections", () => {
     const payload = buildClassificationUpdatePayload({
       classYear: "Grade 9",
+      framework: "Germany — Bavaria: LehrplanPLUS",
       domain: "05 — Natural sciences, mathematics and statistics",
       subject: "054 — Mathematics and statistics",
       topic: "0541 — Mathematics",
@@ -72,5 +73,27 @@ describe("classification serialization", () => {
     expect(state?.subject).toBe("999 — Legacy Subject")
     expect(state?.topic).toBe("9999 — Legacy Topic")
     expect(state?.subtopic).toBe("Legacy Subtopic")
+  })
+
+  it("saves and reloads the curricular framework, including names no longer in the list", () => {
+    for (const framework of ["Germany — Bavaria: LehrplanPLUS", "German Abitur"]) {
+      const payload = buildClassificationUpdatePayload({
+        classYear: "",
+        framework,
+        domain: "",
+        subject: "",
+        topic: "",
+        subtopic: "",
+        priorKnowledge: "",
+        keyTerms: [],
+        mandatoryTopics: [],
+        applicationContext: "",
+        currentCourseTitle: null,
+        domains,
+        updatedAt: "2026-05-25T00:00:00.000Z",
+      })
+      const stored = payload.classification_data as Parameters<typeof mapClassificationDataToState>[0]
+      expect(mapClassificationDataToState(stored, domains)?.framework).toBe(framework)
+    }
   })
 })
