@@ -118,7 +118,7 @@ struct AtlasView: View {
             if chosen == nil, !isSearching { kinds }
             HStack(spacing: 4) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Color.quiet).accessibilityHidden(true)
-                TextField("Find in the Atlas", text: $text).focused($isSearching).submitLabel(.search).autocorrectionDisabled()
+                TextField("Find in the Atlas", text: $text, prompt: .prompt("Find in the Atlas")).focused($isSearching).submitLabel(.search).autocorrectionDisabled()
                     .padding(.leading, 8).frame(minHeight: 44)
                     .onSubmit { if let first = found.first { choose(first) } }
                 if isSearching { Button("Close") { isSearching = false; text = "" }.frame(minHeight: 44) }
@@ -156,11 +156,11 @@ struct AtlasView: View {
             Button { reading = entry } label: {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(entry.title).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                        Text(entry.title).font(.headline).reads().frame(maxWidth: .infinity, alignment: .leading)
                         Image(systemName: "arrow.up").foregroundStyle(Color.ink)
                     }
                     Text([entry.kind.name, entry.eraLabel].compactMap { $0 }.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.quiet)
-                    if let summary = entry.summary { Text(summary).lineLimit(3) }
+                    if let summary = entry.summary { Text(summary).reads().lineLimit(3) }
                 }
                 .foregroundStyle(Color.ink).multilineTextAlignment(.leading).padding(.top, 12).padding(.trailing, 8).contentShape(.rect)
             }
@@ -177,7 +177,7 @@ struct AtlasView: View {
                             Button { choose(other) } label: {
                                 VStack(alignment: .leading, spacing: 0) {
                                     if let relationship { Text(relationship).font(.footnote).foregroundStyle(Color.quiet) }
-                                    Text(other.title).font(.subheadline).foregroundStyle(Color.here)
+                                    Text(other.title).font(.subheadline).reads().foregroundStyle(Color.here)
                                 }
                                 .frame(minHeight: 44).contentShape(.rect)
                             }
@@ -297,7 +297,8 @@ struct AtlasChart {
         }
         for entry in entries { for link in entry.connections { if let other = byTitle[link.title.lowercased()] { join(entry.id, other) } } }
 
-        let hand = [NSAttributedString.Key.font: UIFont.systemFont(ofSize: 13, weight: .semibold)]
+        let sans = UIFont.systemFont(ofSize: 13)
+        let hand = [NSAttributedString.Key.font: sans.fontDescriptor.withDesign(.serif).map { UIFont(descriptor: $0, size: 13) } ?? sans]
         for entry in entries { lengths[entry.id] = ceil((entry.title as NSString).size(withAttributes: hand).width) }
         ranked = entries.sorted { (links[$0.id] ?? 0, $1.id) > (links[$1.id] ?? 0, $0.id) }
 
@@ -395,8 +396,11 @@ private struct ChartSheet: View, Animatable {
         let ends = near.filter { $0 != chosen?.id }.compactMap { places[$0] }
         var taken: [CGRect] = [], names: [String: CGSize] = [:]
         for (rank, entry) in ((chosen.map { [$0] } ?? []) + ranked).enumerated() {
-            guard let place = places[entry.id], let length = chart.lengths[entry.id] else { continue }
-            let width = length > 124 ? min(124, length * 0.66) : length, height: CGFloat = length > 124 ? 34 : 18
+            guard let place = places[entry.id], var length = chart.lengths[entry.id] else { continue }
+            // The chosen one is written bolder, and so a little wider.
+            if entry.id == chosen?.id { length *= 1.08 }
+            let widest = widest(entry)
+            let width = length > widest ? min(widest, length * 0.66) : length, height: CGFloat = length > widest ? 34 : 18
             let ring: CGFloat = entry.id == chosen?.id ? 5 : 0
             let down = dot(entry) / 2 + ring + 3 + height / 2, across = dot(entry) / 2 + ring + 5 + width / 2
             var best: (away: CGSize, name: CGRect, crossed: Int, lines: Int)?
@@ -418,6 +422,9 @@ private struct ChartSheet: View, Animatable {
         }
         return names
     }
+
+    /// How wide a name may be before it takes a second line. The chosen one is bolder and is never cut short.
+    private func widest(_ entry: AtlasEntry) -> CGFloat { entry.id == chosen?.id ? 156 : 124 }
 
     private func dot(_ entry: AtlasEntry) -> CGFloat {
         (9 + CGFloat(min(chart.links[entry.id] ?? 0, 8)) * 1.8) * min(1.3, max(0.6, camera.scale))
@@ -464,8 +471,8 @@ private struct ChartSheet: View, Animatable {
             .frame(width: 44, height: 44).contentShape(.rect)
             .overlay {
                 if let name {
-                    Text(entry.title).font(.system(size: 13, weight: isChosen ? .semibold : .regular)).foregroundStyle(Color.ink)
-                        .lineLimit(2).multilineTextAlignment(.center).frame(width: 124).fixedSize(horizontal: false, vertical: true)
+                    Text(entry.title).font(.system(size: 13, weight: isChosen ? .semibold : .regular, design: .serif)).foregroundStyle(Color.ink)
+                        .lineLimit(2).multilineTextAlignment(.center).frame(width: widest(entry)).fixedSize(horizontal: false, vertical: true)
                         .offset(name)
                 }
             }
@@ -506,7 +513,7 @@ private struct EntryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(entry.title).font(.title2.weight(.semibold)).padding(.trailing, 44)
+                    Text(entry.title).font(.title2.weight(.semibold)).reads().padding(.trailing, 44)
                     Text([entry.kind.name, entry.eraLabel, entry.domain].compactMap { $0 }.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.quiet)
                 }
                 if let picture = account.atlas.pictures[entry.id].flatMap(URL.init(string:)) {
@@ -514,7 +521,7 @@ private struct EntryView: View {
                     AsyncImage(url: picture) { $0.resizable().scaledToFit() } placeholder: { Color.panel.aspectRatio(1.4, contentMode: .fit) }
                         .frame(maxHeight: 420).frame(maxWidth: .infinity).padding(.horizontal, -16).accessibilityLabel("Picture of \(entry.title)")
                 }
-                if let summary = entry.summary { Text(summary).lineSpacing(4).textSelection(.enabled) }
+                if let summary = entry.summary { Text(summary).reads().lineSpacing(4).textSelection(.enabled) }
                 let others = account.atlas.neighbours(of: entry)
                 if !others.isEmpty {
                     VStack(alignment: .leading, spacing: 0) {
@@ -538,7 +545,7 @@ private struct EntryView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(detail).font(.footnote).foregroundStyle(Color.quiet)
-                Text(title).foregroundStyle(Color.ink)
+                Text(title).reads().foregroundStyle(Color.ink)
             }
             Spacer(minLength: 12)
             Image(systemName: symbol).foregroundStyle(Color.quiet)

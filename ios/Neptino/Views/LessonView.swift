@@ -82,11 +82,11 @@ private struct Reader: View {
         GeometryReader { space in
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 12) {
-                    Text(here.text).monospacedDigit().foregroundStyle(Color.ink)
-                    Text(lesson?.title ?? "").foregroundStyle(Color.quiet)
+                    Text(here.text).monospacedDigit()
+                    Text(lesson?.title ?? "")
                 }
-                .font(.system(size: 16))
-                Text(parts.indices.contains(here.part) ? parts[here.part].title : "").font(.system(size: 28, weight: .semibold)).foregroundStyle(Color.ink)
+                .label().padding(.bottom, 4)
+                Text(parts.indices.contains(here.part) ? parts[here.part].title : "").font(.system(size: 28, weight: .semibold)).reads().foregroundStyle(Color.ink)
             }
             .padding(.horizontal, 16).padding(.top, max(space.safeAreaInsets.top, UIApplication.topInset) + 20)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -112,7 +112,7 @@ private struct Reader: View {
 
     private var listening: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(ears.words.isEmpty ? "Ask Atlas" : ears.words).foregroundStyle(ears.words.isEmpty ? Color.quiet : .ink)
+            Text(ears.words.isEmpty ? "Ask Atlas" : ears.words).fontDesign(ears.words.isEmpty ? .default : .serif).foregroundStyle(ears.words.isEmpty ? Color.quiet : .ink)
                 .frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.updatesFrequently)
             Button("Type") { ears.stop(); Task { await page.askAtlas() } }.frame(minHeight: 52)
             Button("Stop") { ears.stop() }.frame(minHeight: 52)
@@ -132,7 +132,7 @@ private struct Reader: View {
                 .padding(.horizontal, 16).frame(minHeight: 52).contentShape(.rect)
             }
             .accessibilityLabel("Contents. You are at \(here.text)")
-            if page.lesson?.save == .failed { Text("Not saved").foregroundStyle(.red).fixedSize() }
+            if page.lesson?.save == .failed { Text("Not saved").foregroundStyle(Color.wrong).fixedSize() }
             if page.hasAtlas { Button("Atlas", action: summon).foregroundStyle(ears.isWatching ? Color.here : .ink).padding(.horizontal, 12).frame(minHeight: 52).accessibilityHint("Listens to a question about this") }
             Button(action: forward) {
                 HStack(spacing: 10) {

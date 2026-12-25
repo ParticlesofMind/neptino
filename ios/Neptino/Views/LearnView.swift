@@ -10,7 +10,7 @@ struct LearnView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
+            LazyVStack(alignment: .leading, spacing: 20) {
                 ForEach(library.courses) { course in
                     let outline = library.outlines[course.id]
                     if course.isOpen {
@@ -43,7 +43,7 @@ struct LearnView: View {
             ProblemView(problem: problem) { await library.refresh() }
         } else if library.hasLoaded {
             VStack(alignment: .leading, spacing: 8) {
-                Text("No course yet").font(.title2.weight(.semibold))
+                Text("No course yet").font(.title2.weight(.semibold)).reads()
                 Text("Scan the code your teacher shows, or paste the link they sent you.").foregroundStyle(Color.quiet)
                 Button("Join a class") { isJoining = true }.buttonStyle(SolidButton()).padding(.top, 12)
             }
@@ -65,7 +65,7 @@ struct AddressLine: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(address.text).monospacedDigit().foregroundStyle(isHere ? Color.here : .quiet).frame(minWidth: min(column, 78), alignment: .leading)
-            Text(title).foregroundStyle(Color.ink).frame(maxWidth: .infinity, alignment: .leading)
+            Text(title).reads().foregroundStyle(Color.ink).frame(maxWidth: .infinity, alignment: .leading)
             if let symbol { Image(systemName: symbol).foregroundStyle(Color.ink) }
         }
         .multilineTextAlignment(.leading)

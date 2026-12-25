@@ -51,9 +51,9 @@ struct ReviewView: View {
         return HStack {
             Label(count == 1 ? "1 student wants to join" : "\(count) students want to join", systemImage: "person.badge.plus").font(.headline)
             Spacer()
-            Text(course.name).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
+            Text(course.name).font(.subheadline).foregroundStyle(Color.quiet).lineLimit(1)
         }
-        .padding(14).background(Color.panel, in: .rect(cornerRadius: 10))
+        .padding(14).background(Color.panel, in: .rect(cornerRadius: .corner))
     }
 }
 
@@ -64,19 +64,19 @@ private struct WorkCard: View {
         VStack(alignment: .leading, spacing: 6) {
             Row {
                 Text(item.work.student).font(.headline).frame(maxWidth: .infinity, alignment: .leading)
-                if let ago = When.ago(item.work.handedInAt) { Text(ago).font(.footnote).foregroundStyle(.secondary) }
+                if let ago = When.ago(item.work.handedInAt) { Text(ago).font(.footnote).foregroundStyle(Color.quiet) }
             }
             Text(item.work.task).font(.subheadline.weight(.medium))
-            if item.work.recording != nil { Label("Spoken answer", systemImage: "waveform").foregroundStyle(.secondary) }
-            else if !item.work.answer.isEmpty { Text(item.work.answer).font(.body).foregroundStyle(.secondary).lineLimit(3) }
+            if item.work.recording != nil { Label("Spoken answer", systemImage: "waveform").foregroundStyle(Color.quiet) }
+            else if !item.work.answer.isEmpty { Text(item.work.answer).font(.body).reads().foregroundStyle(Color.quiet).lineLimit(3) }
             HStack {
-                Text("\(item.course.name), \(item.work.lesson)").font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                Text("\(item.course.name), \(item.work.lesson)").font(.footnote).foregroundStyle(Color.quiet).lineLimit(1)
                 Spacer()
-                if let correct = item.work.correct, let total = item.work.total { Text("\(correct) of \(total)").font(.footnote.bold()).foregroundStyle(correct == total ? .green : .orange) }
+                if let correct = item.work.correct, let total = item.work.total { Text("\(correct) of \(total)").font(.footnote.bold()).foregroundStyle(Color.ink) }
             }
         }
         .multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
+        .ruled()
         .accessibilityElement(children: .combine)
     }
 }
@@ -98,9 +98,9 @@ private struct WorkView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(item.work.student).font(.headline)
-                    Text("\(item.work.task), \(item.work.lesson)").font(.subheadline).foregroundStyle(.secondary)
+                    Text("\(item.work.task), \(item.work.lesson)").font(.subheadline).foregroundStyle(Color.quiet)
                 }
-                if !item.work.prompt.isEmpty { Text(item.work.prompt).font(.callout).padding(16).frame(maxWidth: .infinity, alignment: .leading).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect) }
+                if !item.work.prompt.isEmpty { Text(item.work.prompt).font(.callout).reads().ruled() }
                 answer
                 if account.atlasAnswers {
                     Button("Ask Atlas about this work") { route.summonAtlas(over: item) }
@@ -108,14 +108,14 @@ private struct WorkView: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Your comment").font(.headline)
-                    TextField("What did they do well, and what next?", text: $comment, axis: .vertical).lineLimit(4...12).focused($isWriting)
-                        .padding(16).overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
-                    if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
-                    ActionButton(action: { try await send(giveBack: false) }, problem: $problem) { Text("Send comment").font(.headline).frame(maxWidth: .infinity, minHeight: 38) }
+                    TextField("What did they do well, and what next?", text: $comment, prompt: .prompt("What did they do well, and what next?"), axis: .vertical).reads().lineLimit(4...12).focused($isWriting)
+                        .padding(16).overlay { RoundedRectangle(cornerRadius: .corner).strokeBorder(Color.line, lineWidth: 1) }.contentShape(.rect)
+                    if let problem { Text(problem).font(.callout).foregroundStyle(Color.wrong) }
+                    ActionButton(action: { try await send(giveBack: false) }, problem: $problem) { Text("Send comment").frame(maxWidth: .infinity, minHeight: 38) }
                         .mainButton().disabled(isUnchanged)
-                    ActionButton(action: { try await send(giveBack: true) }, problem: $problem) { Text("Give back to change").font(.headline).frame(maxWidth: .infinity, minHeight: 38) }
+                    ActionButton(action: { try await send(giveBack: true) }, problem: $problem) { Text("Give back to change").frame(maxWidth: .infinity, minHeight: 38) }
                         .sideButton()
-                    Text("Giving it back lets \(item.work.student) change the answer and hand it in again.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Giving it back lets \(item.work.student) change the answer and hand it in again.").font(.footnote).foregroundStyle(Color.quiet)
                 }
                 .id("comment")
             }
@@ -125,7 +125,7 @@ private struct WorkView: View {
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
             if isWriting { withAnimation { reader.scrollTo("comment", anchor: .bottom) } }
         } }
-        .scrollDismissesKeyboard(.interactively)
+        .scrollDismissesKeyboard(.interactively).background(Color.paper)
         .slimBar(item.work.student)
         .toolbar(.hidden, for: .tabBar)
         .onAppear { if comment.isEmpty { comment = item.work.comment }; route.reviewing = item }
@@ -137,12 +137,12 @@ private struct WorkView: View {
         VStack(alignment: .leading, spacing: 12) {
             if let path = item.work.recording { RecordingPlayer(path: path) }
             if !item.work.answer.isEmpty {
-                Text(item.work.answer).font(item.work.kind == "code" ? .body.monospaced() : .title3).textSelection(.enabled)
+                Text(item.work.answer).font(item.work.kind == "code" ? .body.monospaced() : .title3).fontDesign(item.work.kind == "code" ? .monospaced : .serif).textSelection(.enabled)
             } else if item.work.recording == nil {
                 NavigationLink(value: Stage.Place(course: item.course.id, stage: .launch)) { Label("Open this answer in Launch", systemImage: "arrow.up.forward.square") }
             }
             if let correct = item.work.correct, let total = item.work.total {
-                Label("\(correct) of \(total) correct", systemImage: correct == total ? "checkmark.circle.fill" : "circle.lefthalf.filled").font(.headline).foregroundStyle(correct == total ? .green : .orange)
+                Label("\(correct) of \(total) correct", systemImage: correct == total ? "checkmark.circle.fill" : "circle.lefthalf.filled").font(.headline).foregroundStyle(Color.ink)
             }
         }
     }
@@ -167,7 +167,7 @@ private struct RecordingPlayer: View {
                 Label(isPlaying ? "Pause" : "Listen to the answer", systemImage: isPlaying ? "pause.fill" : "play.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 44)
             }
             .sideButton()
-            if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
+            if let problem { Text(problem).font(.callout).foregroundStyle(Color.wrong) }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVPlayerItem.didPlayToEndTimeNotification)) { note in
             guard note.object as? AVPlayerItem === player?.currentItem else { return }

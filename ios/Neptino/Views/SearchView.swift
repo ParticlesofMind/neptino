@@ -53,7 +53,8 @@ struct SearchView: View {
             .background(Color.paper)
             .overlay { if hits.isEmpty, !text.isEmpty, !account.atlasAnswers { ContentUnavailableView.search(text: text) } }
             .searchable(text: $text, prompt: "Anything in your lessons")
-            .slimBar("Search")
+            .slimBar("Search").toolbarBackground(Color.paper, for: .navigationBar).toolbarBackground(.visible, for: .navigationBar)
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Color.paper, ignoresSafeAreaEdges: .top) }
         }
     }
 }

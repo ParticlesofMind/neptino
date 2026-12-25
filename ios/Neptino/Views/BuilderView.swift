@@ -60,8 +60,8 @@ private struct Builder: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     switch page.builder?.save {
                     case .saving: ProgressView().accessibilityLabel("Saving")
-                    case .saved: Image(systemName: "checkmark.icloud").foregroundStyle(.secondary).accessibilityLabel("Saved")
-                    case .failed: Image(systemName: "exclamationmark.icloud.fill").foregroundStyle(.red).accessibilityLabel("Not saved")
+                    case .saved: Image(systemName: "checkmark.icloud").foregroundStyle(Color.quiet).accessibilityLabel("Saved")
+                    case .failed: Image(systemName: "exclamationmark.icloud.fill").foregroundStyle(Color.wrong).accessibilityLabel("Not saved")
                     default: EmptyView()
                     }
                 }

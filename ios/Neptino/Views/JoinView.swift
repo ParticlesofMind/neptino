@@ -23,7 +23,7 @@ struct JoinView: View {
                 }
                 else { ask }
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.paper)
             .navigationTitle("Join a class").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } } }
         }
@@ -43,10 +43,10 @@ struct JoinView: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 Text(DataScannerViewController.isSupported ? "Or use the link they sent you" : "Use the link your teacher sent you").font(.headline)
-                TextField("Paste the class link", text: $link)
+                TextField("Paste the class link", text: $link, prompt: .prompt("Paste the class link"))
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                    .padding(.horizontal, 16).frame(minHeight: 54).background(Color.panel, in: .rect(cornerRadius: 16))
-                if !link.isEmpty, Site.courseToJoin(in: link) == nil { Text("That isn't a Neptino class link.").font(.callout).foregroundStyle(.secondary) }
+                    .padding(.horizontal, 16).frame(minHeight: 54).background(Color.panel, in: .rect(cornerRadius: .corner))
+                if !link.isEmpty, Site.courseToJoin(in: link) == nil { Text("That isn't a Neptino class link.").font(.callout).foregroundStyle(Color.quiet) }
             }
             if !DataScannerViewController.isSupported { Spacer() }
         }
@@ -57,15 +57,15 @@ struct JoinView: View {
     private func confirm(_ found: JoinCourse) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             Spacer()
-            Text(found.courseName).font(.title.bold())
-            if let text = found.courseDescription, !text.isEmpty { Text(text).font(.title3).foregroundStyle(.secondary) }
+            Text(found.courseName).font(.title.weight(.semibold)).reads()
+            if let text = found.courseDescription, !text.isEmpty { Text(text).font(.title3).reads().foregroundStyle(Color.quiet) }
             Spacer()
-            if let problem { Text(problem).font(.callout).foregroundStyle(.red) }
+            if let problem { Text(problem).font(.callout).foregroundStyle(Color.wrong) }
             if found.isTeacher {
-                Text("This is your own course. Your students join with this link.").foregroundStyle(.secondary)
+                Text("This is your own course. Your students join with this link.").foregroundStyle(Color.quiet)
             } else {
-                Text("Your teacher sees your name, and the work you hand in.").font(.callout).foregroundStyle(.secondary)
-                ActionButton(action: { try await join(found.id) }, problem: $problem) { Text("Join this class").font(.headline).frame(maxWidth: .infinity, minHeight: 38) }
+                Text("Your teacher sees your name, and the work you hand in.").font(.callout).foregroundStyle(Color.quiet)
+                ActionButton(action: { try await join(found.id) }, problem: $problem) { Text("Join this class").frame(maxWidth: .infinity, minHeight: 38) }
                     .mainButton()
             }
         }
