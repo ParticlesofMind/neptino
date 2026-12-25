@@ -16,7 +16,7 @@ Checked on 25 December 2026 against a local copy of the site with test accounts.
 | Canvas: add, edit, remove cards | Yes | Yes | App. Lists the cards of a lesson; a tap replaces dragging. |
 | Canvas: move cards | Yes | Yes | App. A card is moved by choosing its new place from a list. |
 | Canvas: free page view with zoom | Partly | Partly | "Pages" shows the pages. Cards can't be dragged on them on a phone. |
-| Canvas: Atlas beside the page | Partly | Yes | Atlas is a tab when adding a card, not a panel beside the page. |
+| Canvas: Atlas beside the page | Partly | Yes | Its entries are a tab when adding a card, not a panel beside the page. |
 | Draft with AI in the editors | Yes | Not tried | The local copy has no AI. |
 | Preview | Partly | Yes | "Go inside as a student" replaces it. The page strip is missing. |
 | Launch, class link, class code | Yes | Yes | App. |
@@ -34,9 +34,10 @@ Every card below was made, added to a lesson, and was still there after reloadin
 | Audio, Video, 3D model | Yes | Yes | Shows. |
 | Animation | Yes | Partly | The test address was not a real animation, so playing was not seen. |
 | Chart, Table | Yes | Yes | App: a number changed on the phone shows for the student. |
-| Dataset | Yes | Partly | Only a link shows, not the data. |
+| Dataset | Yes | Yes | App: the data shows and sorts by a tap on a column. It is pasted from a spreadsheet or read from a file. |
 | Map, 3D place, Timeline | Yes | Yes | Shows. |
-| GIS layer, Legend | Yes | Partly | Only a short summary shows, not a map. |
+| GIS layer | Yes | Yes | App: shapes from a GeoJSON file show on the map. |
+| Legend | Yes | Yes | App: each colour with its name and meaning. |
 | Diagram | Yes | Yes | Boxes are now joined by tapping. A wide diagram scrolls sideways. |
 | Simulation, Slides | Yes | Yes | Shows. |
 | Scene | Yes | Partly | Opens. Not played to the end in this round. |
@@ -46,7 +47,8 @@ Every card below was made, added to a lesson, and was still there after reloadin
 | Assessment, Sorter, Game | Yes | Yes | Answers are checked, at phone size. |
 | Voice recorder | Yes | Not tried | Shows, but the simulator has no microphone. |
 | Character (chat) | Yes | Not tried | Shows, but the local copy has no AI to answer. |
-| Layouts and ready-made sets | Yes | Partly | Split, Practice check and Slide presentation were added. The others were only opened. |
+| Ready-made sets | Yes | Yes | All seven added and shown to a student, at phone size. A set brings empty cards; until the teacher fills them, students see only their titles. |
+| Layouts | Yes | Partly | Shown one card after another on a phone. Not every layout was tried on its own. |
 
 Voice recorder, Game, Character, Whiteboard and Code editor could not be made anywhere before, on the desktop either.
 
@@ -60,8 +62,8 @@ Voice recorder, Game, Character, Whiteboard and Code editor could not be made an
 | Atlas chart, entries, search | Yes | Yes | App. |
 | Atlas: review sources, import | Yes | Yes | App. One import from Wikidata tried; promoting it was not. |
 | Atlas called up in a lesson | Yes | Partly | Only with a stand-in answer. Speaking and "Hey Atlas" were not tried. |
-| Atlas called up while making a course | No | No | Missing. |
-| School: people and invitations | Yes | Partly | App: opens and lists members. Inviting and removing were not tried. |
+| Atlas called up while making a course | Yes | Partly | App: a button in the course builder. It sees the open lesson and speaks as to a teacher. Only with a stand-in answer. |
+| School: people and invitations | Yes | Yes | App: opens and lists members. Inviting, joining and removing at phone size. |
 | Account and settings | Yes | Yes | App and phone size. |
 | Admin: courses, messages, settings, tutorials | No | No | On the desktop these are empty shells with invented data, not working tools. |
-| iPad | Partly | Not tried | Not tried in the app. At iPad size in a browser, the side panels cover part of the canvas page in landscape. Portrait shows the phone canvas. |
+| iPad | Partly | Not tried | Not tried in the app. At iPad size in a browser with touch, the canvas works by tapping. The free canvas with dragging stays on computers. |
