@@ -1,11 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { loadServerMembershipContexts } from '@/lib/institutions/server'
+import { safeNextPath } from '@/lib/safe-next-path'
 import { resolveActiveInstitutionContext, type LegacyUserRole } from '@/lib/institutions/core'
-
-function safeNextPath(next: string) {
-  return next.startsWith('/') && !next.startsWith('//') ? next : '/'
-}
 
 function legacyDashboardPath(role: LegacyUserRole | null | undefined) {
   if (role === 'admin') return '/admin'
@@ -17,7 +14,7 @@ export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   // if "next" is in param, use it as the redirect URL
-  const next = safeNextPath(searchParams.get('next') ?? '/')
+  const next = safeNextPath(searchParams.get('next')) ?? '/'
 
   if (code) {
     const supabase = await createClient()
