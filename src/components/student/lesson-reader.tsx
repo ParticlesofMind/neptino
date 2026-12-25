@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react"
 import { useStore, type StoreApi } from "zustand"
-import { ArrowLeft, ArrowRight, CheckCircle2, ChevronDown } from "lucide-react"
+import { ArrowLeft, ArrowRight, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import type { CourseSession, DroppedCard } from "@/components/coursebuilder/create/types"
 import { Button } from "@/components/ui/button"
 import { Sheet } from "@/components/ui/sheet"
@@ -12,6 +12,7 @@ import { buildLessonContext } from "@/lib/lesson-chat/lesson-context"
 import type { StudentCourse } from "@/lib/student-work/api"
 import { createWorkStore, type WorkStore } from "@/lib/student-work/work-store"
 import { LessonCard, LessonWorkProvider, type LessonWork } from "./lesson-card"
+import { LessonMenu } from "./lesson-menu"
 import { withStudentAnswers } from "./lesson-chat-context"
 import { stageStyle } from "./stage-colour"
 import { lessonSteps, stepTasks, type LessonStep } from "./lesson-steps"
@@ -49,31 +50,16 @@ function SaveState({ store, isPreview }: { store: StoreApi<WorkStore>; isPreview
   return <p role="status" className={`shrink-0 font-sans text-sm ${state === "Not saved" ? "font-semibold text-destructive" : "text-muted-foreground"}`}>{isPreview ? "Preview" : state}</p>
 }
 
-function StepList({ steps, current, store, onPick }: { steps: LessonStep[]; current: number; store: StoreApi<WorkStore>; onPick: (index: number) => void }) {
-  const cards = useStore(store, (state) => state.cards)
-  return (
-    <ol className="space-y-1">
-      {steps.map((step, index) => {
-        const tasks = stepTasks(step)
-        const done = tasks.length > 0 && tasks.every((card) => cards[card.id]?.status === "handed_in")
-        const newTopic = step.topic && step.topic !== steps[index - 1]?.topic
-        return (
-          <li key={step.id}>
-            {newTopic && <p className="px-3 pb-1 pt-3 font-sans text-sm font-semibold text-muted-foreground">{step.topic}</p>}
-            <button
-              type="button"
-              aria-current={index === current ? "step" : undefined}
-              onClick={() => onPick(index)}
-              className={`flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-left text-[15px] leading-snug focus-visible:outline-2 focus-visible:outline-primary ${index === current ? "bg-accent font-semibold text-accent-foreground" : "hover:bg-muted"}`}
-            >
-              <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">{step.title}{step.block && <span className="font-normal text-muted-foreground"> ({step.block})</span>}</span>
-              {done && <CheckCircle2 aria-label="Handed in" className="h-5 w-5 shrink-0 text-[#2e6b4a]" />}
-            </button>
-          </li>
-        )
-      })}
-    </ol>
-  )
+const MENU_KEY = "neptino:lesson-menu"
+
+/** Whether the menu stands beside the lesson. The choice stays on this device. */
+function useMenuShown() {
+  const [shown, setShown] = useState(() => localStorage.getItem(MENU_KEY) !== "hidden")
+  const toggle = () => {
+    localStorage.setItem(MENU_KEY, shown ? "hidden" : "shown")
+    setShown(!shown)
+  }
+  return [shown, toggle] as const
 }
 
 function Reader({ course, session, store, studentId, refresh }: {
@@ -85,7 +71,8 @@ function Reader({ course, session, store, studentId, refresh }: {
 }) {
   const router = useRouter()
   const params = useSearchParams()
-  const [listOpen, setListOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [menuShown, toggleMenu] = useMenuShown()
   const heading = useRef<HTMLHeadingElement>(null)
   const steps = useMemo(() => lessonSteps(session), [session])
   const current = Math.min(Math.max(0, Number(params.get("step") ?? 1) - 1 || 0), Math.max(0, steps.length - 1))
@@ -107,7 +94,7 @@ function Reader({ course, session, store, studentId, refresh }: {
 
   const go = useCallback((index: number) => {
     store.getState().saveNow()
-    setListOpen(false)
+    setSheetOpen(false)
     router.replace(`?step=${index + 1}`, { scroll: false })
     window.scrollTo({ top: 0 })
     heading.current?.focus({ preventScroll: true })
@@ -127,20 +114,25 @@ function Reader({ course, session, store, studentId, refresh }: {
   const opening = current === 0 ? openingPicture(steps) : null
   const nextHref = nextLesson ? `${courseHref}/lessons/${nextLesson.order}` : courseHref
 
+  const menu = <LessonMenu course={course} session={session} steps={steps} current={current} store={store} onPick={go} />
+
   return (
     <LessonWorkProvider value={value}>
-      <div className="contents" style={stageStyle(course.sessions, session)}>
+      <div className="flex min-h-dvh" style={stageStyle(course.sessions, session)}>
+      {menuShown && (
+        <aside id="lesson-menu" className="sticky top-0 hidden h-dvh w-72 shrink-0 animate-fade-in overflow-y-auto overscroll-contain border-r border-border bg-background p-2 lg:block">
+          {menu}
+        </aside>
+      )}
+      <div className="@container/lesson flex min-w-0 flex-1 flex-col">
       <header className="sticky top-0 z-30 border-b border-border bg-background pt-[env(safe-area-inset-top,0px)]">
-        <div className="flex h-14 items-center gap-2 px-2 sm:px-4">
-          <Link href={courseHref} aria-label={`Back to ${course.name}`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
-            <ArrowLeft aria-hidden className="h-5 w-5" />
-          </Link>
-          <button type="button" onClick={() => setListOpen(true)} className="flex min-h-11 min-w-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-left hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
-            <span className="truncate text-base font-semibold">{session.title}</span>
-            <ChevronDown aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
-            <span className="sr-only">, {current + 1} of {steps.length}. Show everything in this lesson</span>
+        <div className="flex h-14 items-center gap-1 px-2 sm:px-3">
+          <button type="button" aria-label="Open the menu" onClick={() => setSheetOpen(true)} className={`${MENU_BUTTON} flex lg:hidden`}><Menu aria-hidden className="h-5 w-5" /></button>
+          <button type="button" aria-label={menuShown ? "Hide the menu" : "Show the menu"} aria-expanded={menuShown} aria-controls="lesson-menu" onClick={toggleMenu} className={`${MENU_BUTTON} hidden lg:flex`}>
+            {menuShown ? <PanelLeftClose aria-hidden className="h-5 w-5" /> : <PanelLeftOpen aria-hidden className="h-5 w-5" />}
           </button>
-          <div className="ml-auto pr-2"><SaveState store={store} isPreview={course.isPreview} /></div>
+          <p className="min-w-0 truncate px-1 text-base font-semibold">{session.title}<span className="sr-only">, part {current + 1} of {steps.length}</span></p>
+          <div className="ml-auto pl-2 pr-2"><SaveState store={store} isPreview={course.isPreview} /></div>
         </div>
         <Track steps={steps} current={current} store={store} />
       </header>
@@ -176,16 +168,17 @@ function Reader({ course, session, store, studentId, refresh }: {
           </nav>
         </div>
       </main>
-
+      </div>
       </div>
 
-      <Sheet open={listOpen} onOpenChange={setListOpen} title="In this lesson">
-        <div className="px-2"><StepList steps={steps} current={current} store={store} onPick={go} /></div>
+      <Sheet open={sheetOpen} onOpenChange={setSheetOpen} title="Lessons">
+        <div className="px-2">{menu}</div>
       </Sheet>
     </LessonWorkProvider>
   )
 }
 
+const MENU_BUTTON = "h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary"
 const FORWARD_CLASS = "ink stage group flex min-h-32 flex-1 cursor-pointer items-end justify-between gap-6 rounded-2xl px-5 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#2467d4] sm:min-h-44 sm:px-9 sm:py-8"
 
 function ForwardLabel({ hint, title }: { hint: string; title: string }) {
@@ -201,7 +194,7 @@ function ForwardLabel({ hint, title }: { hint: string; title: string }) {
 }
 
 function StepTitle({ ref, level: Level, children }: { ref?: RefObject<HTMLHeadingElement | null>; level: "h1" | "h2"; children: string }) {
-  return <Level ref={ref} tabIndex={-1} className="max-w-[18ch] text-[clamp(2.25rem,6.2vw,4.75rem)] font-bold leading-[1] tracking-[-0.04em] outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
+  return <Level ref={ref} tabIndex={-1} className="max-w-[18ch] text-[clamp(2.25rem,6.2cqi,4.75rem)] font-bold leading-[1] tracking-[-0.04em] outline-none [text-wrap:balance] [overflow-wrap:anywhere]">{children}</Level>
 }
 
 /** One segment for each part of the lesson, filled as its tasks are handed in. */
@@ -231,7 +224,7 @@ function openingPicture(steps: LessonStep[]) {
 function Opening({ session, picture, heading, title }: { session: CourseSession; picture: DroppedCard | null; heading: RefObject<HTMLHeadingElement | null>; title: string }) {
   const text = (key: string) => (typeof picture?.content[key] === "string" ? picture.content[key] : "")
   const words = title.split(/\s+/)
-  const size = title.length > 34 ? "text-[clamp(2.75rem,9vw,8rem)]" : "text-[clamp(3.5rem,13vw,12rem)]"
+  const size = title.length > 34 ? "text-[clamp(2.75rem,9cqi,8rem)]" : "text-[clamp(3.5rem,13cqi,12rem)]"
   return (
     <div className={`ink ${picture ? "" : "stage"} relative flex flex-col justify-end overflow-hidden ${picture ? "min-h-[88dvh]" : "min-h-[62dvh]"}`}>
       {picture && (

@@ -67,6 +67,15 @@ for (const { name, ...size } of SIZES) {
         await expect(page.getByRole("status").filter({ hasText: /^Saved$/ })).toBeVisible()
         await noSidewaysScroll(page)
         await shoot(page, "lesson")
+        if (size.isMobile) {
+          await page.getByRole("button", { name: "Open the menu" }).click()
+          await page.getByRole("dialog").getByRole("button", { name: "Read about the water cycle" }).click()
+        } else {
+          const menu = page.getByRole("navigation", { name: "Lessons" })
+          await expect(menu.getByRole("button", { name: "Read about the water cycle" })).toHaveAttribute("aria-current", "step")
+          await page.getByRole("button", { name: "Hide the menu" }).click()
+          await expect(menu).toBeHidden()
+        }
         await page.reload()
         await expect(task(page, "Quick check").getByRole("radio", { name: "Heat from the sun" })).toBeChecked()
         await check(page, "Quick check")
