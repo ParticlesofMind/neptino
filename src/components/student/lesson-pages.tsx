@@ -181,6 +181,10 @@ function Opening({ session, steps, heading, onPick }: Pick<LessonPagesProps, "se
   )
 }
 
+/**
+ * One card in its box on a page. The card that opens a part carries the part's name once, as a chapter heading;
+ * the objective and topic are in the program at the start of the lesson and in the menu, not on the cards.
+ */
 export function Framed({ card, part, step, topic }: { card: DroppedCard; part: number | null; step: LessonStep; topic: string }) {
   return (
     <>
@@ -188,8 +192,7 @@ export function Framed({ card, part, step, topic }: { card: DroppedCard; part: n
       <div id={part === null ? undefined : partId(part)} className="scroll-mt-24 overflow-hidden rounded-lg border border-border bg-white">
         {part !== null && (
           <div className="border-b border-border bg-muted/40 px-5 py-3">
-            {step.objective && <p className="font-sans text-sm leading-snug text-muted-foreground">{step.objective}</p>}
-            <h2 className="mt-0.5 text-xl font-bold leading-snug tracking-[-0.01em] [overflow-wrap:anywhere]">{step.title}</h2>
+            <h2 className="text-xl font-bold leading-snug tracking-[-0.01em] [overflow-wrap:anywhere]">{step.title}</h2>
           </div>
         )}
         <div className="px-5 py-4"><LessonCard card={card} /></div>
