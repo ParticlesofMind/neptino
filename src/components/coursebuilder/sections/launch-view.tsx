@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { AccessControl, useCourseAccess } from "./launch/access"
 import { Invite } from "./launch/invite"
+import { JoinRequests } from "./launch/join-requests"
 import { StudentWork } from "./launch/student-work"
 import { useClassWork } from "./launch/use-class-work"
 
@@ -12,7 +13,8 @@ const noSubscription = () => () => undefined
 
 export function LaunchView({ courseId }: { courseId: string | null }) {
   const origin = useSyncExternalStore(noSubscription, () => window.location.origin, () => "")
-  const { access, setAccess, failed } = useCourseAccess(courseId)
+  const courseAccess = useCourseAccess(courseId)
+  const { access, approval } = courseAccess
   const classWork = useClassWork(courseId)
 
   if (!courseId) return <p className="p-6 text-base text-muted-foreground">Create the course first. Then you can open it to students here.</p>
@@ -24,8 +26,9 @@ export function LaunchView({ courseId }: { courseId: string | null }) {
         <h2 className="text-2xl">Launch</h2>
         <Link href={`/student/courses/${courseId}`} className={buttonVariants({ variant: "outline" })}>See it as a student</Link>
       </div>
-      <AccessControl access={access} failed={failed} onChange={(next) => void setAccess(next)} />
-      {access && <Invite link={`${origin}/join/${courseId}?source=launch`} canJoin={access === "open"} />}
+      <AccessControl {...courseAccess} />
+      {classWork.data && <JoinRequests courseId={courseId} classWork={classWork.data} onDecided={() => classWork.refetch()} />}
+      {access && <Invite link={`${origin}/join/${courseId}?source=launch`} canJoin={access === "open"} approval={approval} />}
       <section aria-labelledby="launch-students">
         <h3 id="launch-students" className="mb-3 text-lg">Students{count > 0 && ` (${count})`}</h3>
         {classWork.isPending && <div role="status" aria-label="Loading students" className="h-28 rounded-2xl bg-muted" />}

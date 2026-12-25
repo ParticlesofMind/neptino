@@ -7,7 +7,7 @@ import { PublicShell } from "@/components/layout/public-shell"
 import { buttonVariants } from "@/components/ui/button"
 import { createClient, getSupabaseClientConfigError } from "@/lib/supabase/client"
 
-type JoinStatus = "checking" | "joining" | "joined" | "teacher" | "unavailable" | "signed-out" | "error"
+type JoinStatus = "checking" | "joining" | "joined" | "pending" | "declined" | "teacher" | "unavailable" | "signed-out" | "error"
 
 type CourseJoinRow = {
   id: string
@@ -88,7 +88,7 @@ export default function JoinCoursePage({ params }: { params: Promise<{ courseId:
 
       setStatus("joining")
 
-      const { error: enrollmentError } = await supabase.rpc("join_course", {
+      const { data: outcome, error: enrollmentError } = await supabase.rpc("join_course", {
         p_course_id: loadedCourse.id,
         p_source: new URLSearchParams(window.location.search).get("source") || "link",
       })
@@ -101,7 +101,7 @@ export default function JoinCoursePage({ params }: { params: Promise<{ courseId:
         return
       }
 
-      setStatus("joined")
+      setStatus(outcome === "pending" || outcome === "declined" ? outcome : "joined")
     }
 
     void loadAndJoin()
@@ -144,6 +144,20 @@ export default function JoinCoursePage({ params }: { params: Promise<{ courseId:
                 Open the course
               </Link>
             </div>
+          ) : status === "pending" ? (
+            <div className="space-y-5">
+              <div className="rounded-lg border border-border bg-muted/20 px-4 py-4">
+                <p className="text-base font-semibold text-foreground">Your teacher has your request.</p>
+                <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">You can open the course as soon as they let you in. It will be in your courses.</p>
+              </div>
+              <Link href="/student" className={buttonVariants({ variant: "primary", size: "md", className: "w-full" })}>
+                Go to my courses
+              </Link>
+            </div>
+          ) : status === "declined" ? (
+            <p className="rounded-lg border border-border bg-muted/20 px-4 py-4 text-base leading-relaxed text-foreground">
+              Your teacher hasn&apos;t given you access to this course. Talk to them if you think that is a mistake.
+            </p>
           ) : status === "teacher" ? (
             <div className="space-y-5">
               <p className="rounded-lg border border-border bg-muted/20 px-4 py-4 text-sm text-foreground">

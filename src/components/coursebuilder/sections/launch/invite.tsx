@@ -6,7 +6,7 @@ import { QRCodeSVG } from "qrcode.react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
-export function Invite({ link, canJoin }: { link: string; canJoin: boolean }) {
+export function Invite({ link, canJoin, approval }: { link: string; canJoin: boolean; approval: boolean }) {
   const [copied, setCopied] = useState(false)
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function"
 
@@ -22,7 +22,7 @@ export function Invite({ link, canJoin }: { link: string; canJoin: boolean }) {
   return (
     <section aria-labelledby="launch-invite" className="rounded-2xl bg-surface p-5">
       <h3 id="launch-invite" className="text-lg">Invite students</h3>
-      <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">They sign in or make an account, and join as soon as they open the link.</p>
+      <p className="mt-1 text-[15px] leading-relaxed text-muted-foreground">They sign in or make an account, and {approval ? "ask to join when they open the link." : "join as soon as they open the link."}</p>
       <div className="mt-4 flex flex-col gap-5 sm:flex-row sm:items-center">
         <div className="w-fit self-center rounded-xl bg-white p-3"><QRCodeSVG value={link} size={176} marginSize={1} title="QR code to join this course" /></div>
         <div className="min-w-0 flex-1 space-y-3">

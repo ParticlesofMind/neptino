@@ -58,7 +58,18 @@ test("work is private to the student and the course's teachers", async () => {
 
   const rows = async (person: TestPerson) => (await person.client.from("student_work").select("id").eq("id", mine.data.id)).data?.length
   expect(await rows(ana)).toBe(1)
-  expect(await rows(teacher)).toBe(1)
+  const seenByTeacher = async (cardId: string) =>
+    (await teacher.client.rpc("list_class_work", { p_course_id: courseId }).eq("student_id", ana.id).eq("card_id", cardId)).data?.[0]
+  expect(await rows(teacher)).toBe(0)
+  expect(await seenByTeacher(CARDS.short)).toMatchObject({ status: "draft", response: {} })
+  expect((await teacher.client.rpc("review_student_work", { p_work_id: mine.data.id, p_feedback: "Hi" })).error?.code).toBe("42501")
+  await save(ana, CARDS.chat, { messages: [{ role: "user", content: "Hello" }] })
+  expect((await seenByTeacher(CARDS.chat)).response.messages).toHaveLength(1)
+  await save(ana, CARDS.short, { text: "Clouds get heavy" }, mine.data.revision, true)
+  expect((await seenByTeacher(CARDS.short)).response.text).toBe("Clouds get heavy")
+  for (const person of [ana, bo, otherTeacher]) {
+    expect((await person.client.rpc("list_class_work", { p_course_id: courseId })).error?.code).toBe("42501")
+  }
   expect(await rows(bo)).toBe(0)
   expect(await rows(otherTeacher)).toBe(0)
   expect((await otherTeacher.client.from("courses").select("id").eq("id", courseId)).data).toHaveLength(1)
@@ -99,11 +110,22 @@ test("recordings are private and only for recording tasks", async () => {
   expect((await upload(ana, path)).error).toBeNull()
   expect((await upload(ana, `${courseId}/${ana.id}/${CARDS.short}`)).error).not.toBeNull()
   expect((await upload(bo, path)).error).not.toBeNull()
-  expect((await bucket(teacher).download(path)).error).toBeNull()
+  expect((await bucket(teacher).download(path)).error).not.toBeNull()
   for (const person of [bo, otherTeacher]) expect((await bucket(person).download(path)).error).not.toBeNull()
 
   await save(ana, CARDS.voice, { recording: { path, seconds: 1, recordedAt: "now" } }, 0, true)
   expect((await upload(ana, path)).error).not.toBeNull()
+  expect((await bucket(teacher).download(path)).error).toBeNull()
+
+  // Bo's stays a draft: the teacher cannot listen, but can remove it with the course.
+  const draft = `${courseId}/${bo.id}/${CARDS.voice}`
+  expect((await upload(bo, draft)).error).toBeNull()
+  expect((await bucket(teacher).createSignedUrl(draft, 60)).error).not.toBeNull()
+  expect((await otherTeacher.client.rpc("list_recordings_to_remove", { p_course_id: courseId })).data).toEqual([])
+  const toRemove = (await teacher.client.rpc("list_recordings_to_remove", { p_course_id: courseId })).data as string[]
+  expect([...toRemove].sort()).toEqual([path, draft].sort())
+  expect((await bucket(otherTeacher).remove(toRemove)).data).toEqual([])
+  expect((await bucket(teacher).remove(toRemove)).data).toHaveLength(2)
 })
 
 test("closing the course or leaving it stops access but keeps the work", async () => {
@@ -113,7 +135,7 @@ test("closing the course or leaving it stops access but keeps the work", async (
   await open(false)
   expect(await readCourse(ana)).toBeNull()
   expect((await ana.client.rpc("list_student_courses")).data).toMatchObject([{ id: courseId, is_open: false }])
-  expect((await teacher.client.from("student_work").select("id").eq("student_id", ana.id)).data?.length).toBeGreaterThan(0)
+  expect((await teacher.client.rpc("list_class_work", { p_course_id: courseId }).eq("student_id", ana.id)).data?.length).toBeGreaterThan(0)
   await open(true)
   await teacher.client.from("enrollments").update({ status: "dropped" }).eq("course_id", courseId).eq("student_id", ana.id)
   expect(await readCourse(ana)).toBeNull()
@@ -134,4 +156,52 @@ test("deleting an account takes the work and recordings with it, and the downloa
   expect((await bucket.remove([path])).data).toHaveLength(1)
   expect((await cara.client.rpc("delete_my_account")).error).toBeNull()
   expect((await createAdminClient().from("student_work").select("id").eq("student_id", cara.id)).data).toEqual([])
+})
+
+test("with approval on, a request opens nothing until the teacher accepts it", async () => {
+  const dina = await createPerson("student", "Dina")
+  const join = async () => (await dina.client.rpc("join_course", { p_course_id: courseId, p_source: "e2e" })).data
+  const decide = (person: TestPerson, accept: boolean) =>
+    person.client.rpc("decide_enrollments", { p_course_id: courseId, p_student_ids: [dina.id], p_accept: accept })
+  const memberships = async () => (await createAdminClient().from("institution_memberships").select("id").eq("user_id", dina.id)).data
+  const setApproval = (approval: boolean) =>
+    teacher.client.from("courses").update({ visibility_settings: { visible: true, enrollment: true, approval } }).eq("id", courseId)
+  try {
+    await setApproval(true)
+    expect(await join()).toBe("pending")
+    expect(await join()).toBe("pending")
+    expect(await readCourse(dina)).toBeNull()
+    expect((await save(dina, CARDS.short, { text: "x" })).error?.code).toBe("42501")
+    expect(await memberships()).toEqual([])
+    expect((await dina.client.rpc("list_student_courses")).data).toMatchObject([{ is_pending: true, is_open: false }])
+
+    for (const person of [dina, otherTeacher]) expect((await decide(person, true)).error?.code).toBe("42501")
+    expect((await dina.client.from("enrollments").update({ status: "active" }).eq("student_id", dina.id).select()).data ?? []).toEqual([])
+
+    expect((await decide(teacher, false)).data).toBe(1)
+    expect(await join()).toBe("declined")
+    await setApproval(false)
+    expect(await join()).toBe("declined")
+
+    expect((await decide(teacher, true)).data).toBe(1)
+    expect(await readCourse(dina)).not.toBeNull()
+    expect(await memberships()).toHaveLength(1)
+    await setApproval(true)
+    expect(await join()).toBe("active")
+
+    await save(dina, CARDS.short, { text: "kept" })
+    expect((await decide(teacher, false)).data).toBe(1)
+    expect(await readCourse(dina)).toBeNull()
+    expect((await teacher.client.rpc("list_class_work", { p_course_id: courseId }).eq("student_id", dina.id)).data).toHaveLength(1)
+  } finally {
+    await setApproval(false)
+    await remove([], [dina])
+  }
+})
+
+test("a teacher can delete a course that students joined", async () => {
+  const doomed = await createWaterCourse(teacher.id)
+  await ana.client.rpc("join_course", { p_course_id: doomed })
+  expect((await teacher.client.from("courses").delete().eq("id", doomed).select("id")).data).toHaveLength(1)
+  expect((await ana.client.from("enrollments").select("id").eq("course_id", doomed)).data).toEqual([])
 })
