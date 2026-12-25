@@ -27,16 +27,16 @@ Every line of the poem has a number and a rhyme letter. Lines with the same lett
 
 "parts": the parts the poem falls into, in order, from the first line to the last with none left out. "label" says what happens in that part, in two to six words, not "Quatrain 1". If the poem is shown with stanzas, use those.
 "foundTitle": the discovery in a few words, like "You've found a sonnet." Name a form only if the line count and the letters really fit it.
-"foundText": two or three short sentences. Say what the shape is, then point to one exact word or pair of words that is easy to miss, and leave the student with it. Use only what is in the poem: no dates, no facts about the poet.
+"foundText": two or three short sentences. Say what the shape is, then point to one exact word or pair of words that is easy to miss, say what is odd or clever about it, and end on a question about it. Never just say "look closely at". Use only what is in the poem: no dates, no facts about the poet.
 "swap": one line to change, where a change matters most. It must have a letter. "partner" is the last word of the line it rhymes with.
 "rhyming": two new versions of that line. Each says something different from the original, in the poem's own style and rhythm, and ends on a common word that rhymes perfectly with "partner". Choose the last word first, and say it aloud next to "partner".
 "breaking": two new versions that also say something different and end on a word that clearly does not rhyme.
-A new version never ends on the original's last word. "note" is one or two sentences to the student on what this change does: what the speaker now means, and what the ear hears. "original" is the same kind of note about the line as the poet wrote it.
+A new version never ends on the original's last word. "note" is one or two sentences to the student on what this change does: what the speaker now means, and what the ear hears. "poetNote" is the same kind of note about the poet's own line: what would be lost without it. Don't copy the line into it.
 "prompt" inside "swap" is one short sentence that invites the change, and does not say which version is better.
 
 JSON shape:
 {"title": "...", "prompt": "one sentence: what to listen for, without naming a rhyme", "parts": [{"from": 1, "to": 4, "label": "..."}], "foundTitle": "...", "foundText": "...",
-"swap": {"line": 10, "partner": "...", "prompt": "...", "original": "...", "rhyming": [{"text": "...", "note": "..."}, {"text": "...", "note": "..."}], "breaking": [{"text": "...", "note": "..."}, {"text": "...", "note": "..."}]}}`
+"swap": {"line": 10, "partner": "...", "prompt": "...", "poetNote": "...", "rhyming": [{"text": "...", "note": "..."}, {"text": "...", "note": "..."}], "breaking": [{"text": "...", "note": "..."}, {"text": "...", "note": "..."}]}}`
 
 /** The poem in a request, or null when it isn't one. */
 export function readPoemRequest(body: Record<string, unknown> | null): Poem | null {
@@ -92,6 +92,7 @@ export function readVerseDraft(poem: Poem, reply: string): CardDraft | null {
     asRecords(written).map((version) => ({ text: asText(version.text), keepsRhyme, note: asText(version.note) })).filter(({ text }) => text)
   const options = [...versions(swap.rhyming, true), ...versions(swap.breaking, false)]
   const foundText = asText(raw.foundText)
+  const poetNote = asText(swap.poetNote)
   if (!changed || !hasPartner || options.length === 0 || !foundText) return null
 
   const isWrong = isMisquoted(foundText, poem.lines.map(({ text }) => text).join("\n"))
@@ -106,7 +107,7 @@ export function readVerseDraft(poem: Poem, reply: string): CardDraft | null {
       swap: {
         line: at,
         prompt: asText(swap.prompt),
-        options: [...options, { text: changed.text, keepsRhyme: true, note: asText(swap.original) || asText(asRecord(swap.original).note) }]
+        options: [...options, { text: changed.text, keepsRhyme: true, note: isQuotedFrom(poetNote, changed.text) ? "" : poetNote }]
           .map((option, index) => ({ id: String(index + 1), ...option })),
       },
     },
@@ -121,7 +122,8 @@ export function checkSwap(draft: CardDraft, lines: VerseLine[], book: RhymeBook 
   if (!original) return draft
   const partners = lines.filter((line, index) => index !== at && line.rhyme === original.rhyme)
   const isTrue = (text: string, keepsRhyme: boolean) => {
-    if (endWord(text) === endWord(original.text)) return false
+    // Ending on a word that is already there is an echo, not a rhyme.
+    if ([original, ...partners].some((line) => endWord(line.text) === endWord(text))) return false
     const heard = partners.map((partner) => (book ? doRhyme(book, partner.text, text) : null))
     return keepsRhyme ? heard.includes(true) : heard.every((rhymes) => rhymes === false)
   }

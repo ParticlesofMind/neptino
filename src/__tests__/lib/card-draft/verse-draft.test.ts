@@ -13,8 +13,8 @@ const good = {
   foundTitle: "Every other line.",
   foundText: "Look at 'folded'. It’s the only thing we learn about the letter.",
   swap: {
-    line: 3, partner: "stand", prompt: "Change it.", original: { note: "We never learn what it says." },
-    rhyming: [{ text: "My pockets full of bloom,", note: "Wrong." }, { text: "My pockets full of silver sand,", note: "Now it is a game." }],
+    line: 3, partner: "stand", prompt: "Change it.", poetNote: "We never learn what it says.",
+    rhyming: [{ text: "My pockets full of bloom,", note: "Wrong." }, { text: "The hat still on the stand,", note: "Wrong." }, { text: "My pockets full of silver sand,", note: "Now it is a game." }],
     breaking: [{ text: "A letter from a distant land,", note: "Wrong." }, { text: "A letter folded in my coat,", note: "The stand waits for an echo." }],
   },
 }
