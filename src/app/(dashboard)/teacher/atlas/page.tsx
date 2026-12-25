@@ -21,7 +21,11 @@ export default async function TeacherAtlasPage({
 
   // The iPhone app has its own list of entries, and opens only this part of the page.
   if (params.bring) {
-    return <AtlasRetrievalPanel overview={d.overview} sourceStatuses={d.sourceStatuses} initialQuery={d.queryText} />
+    return (
+      <div className="atlas-scope">
+        <AtlasRetrievalPanel overview={d.overview} sourceStatuses={d.sourceStatuses} initialQuery={d.queryText} />
+      </div>
+    )
   }
 
   return (
