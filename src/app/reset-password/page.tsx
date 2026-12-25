@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { PublicShell } from '@/components/layout/public-shell'
+import { describeAuthError } from '@/lib/auth-errors'
 import { AuthErrorBanner, AuthSubmitButton } from '@/components/ui/auth-primitives'
 
 const LockIcon = (
@@ -104,7 +105,7 @@ export default function ResetPasswordPage() {
 
     setLoading(false)
     if (error) {
-      setError(error.message)
+      setError(describeAuthError(error))
     } else {
       setDone(true)
       setTimeout(() => router.push('/login'), 2500)

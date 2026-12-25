@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useBotCheck } from '@/components/auth/bot-check'
 import { PublicShell } from '@/components/layout/public-shell'
+import { describeAuthError } from '@/lib/auth-errors'
 import { AuthErrorBanner, AuthInput, AuthSelect, AuthSubmitButton } from '@/components/ui/auth-primitives'
 import { buttonVariants } from '@/components/ui/button'
 import {
@@ -215,7 +216,7 @@ export default function SignupPage() {
 
       botCheck.reset()
       if (error) {
-        setError(error.message)
+        setError(describeAuthError(error))
         setLoading(false)
       } else if (data.session) {
         const destination = await resolvePostAuthDestination({

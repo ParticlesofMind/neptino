@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useBotCheck } from '@/components/auth/bot-check'
 import { PublicShell } from '@/components/layout/public-shell'
+import { describeAuthError } from '@/lib/auth-errors'
 import { AuthErrorBanner, AuthInput, AuthSubmitButton } from '@/components/ui/auth-primitives'
 import { safeNextPath } from '@/lib/safe-next-path'
 import { resolvePostAuthDestination } from '@/lib/institutions/client'
@@ -66,7 +67,7 @@ export default function LoginPage() {
     botCheck.reset()
 
     if (error) {
-      setError(error.message)
+      setError(describeAuthError(error))
       setLoading(false)
       return
     }
