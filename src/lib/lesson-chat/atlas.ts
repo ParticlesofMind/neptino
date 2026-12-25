@@ -16,6 +16,8 @@ export interface AtlasSelection {
   sentence: string
   /** It is in the student's own writing. */
   isMine: boolean
+  /** It is what a teacher wrote about the student's work. */
+  isComment?: boolean
 }
 
 export interface AtlasRequest {
@@ -29,10 +31,16 @@ export interface AtlasRequest {
 
 /** An entry from the Atlas library that bears on the selection. */
 export interface LibraryEntry {
+  id: string
   title: string
   era: string
   summary: string
+  /** Titles of the entries it is connected to. */
+  links: string[]
 }
+
+/** Whom Atlas speaks to: a student, a teacher who asks from outside a lesson, or the one making this course. */
+export type AtlasListener = "student" | "teacher" | "maker"
 
 /** Less than a lesson chat gets: the card in question is always shown in full, and most questions are about it. */
 const LESSON_CHAR_BUDGET = 5_000
@@ -49,10 +57,23 @@ HOW YOU TEACH
 - When they ask how or why, take one step, not the whole road. Build on something they already have in front of them, and let them take the next step themselves.
 - When they answer you, say plainly whether it holds and why, then go one step further.
 - When they point at their own writing, say what it does and what a reader would still ask. Never rewrite it.
+- When they show you what their teacher wrote about their work, say in plain words what the teacher asks for, and name one place in the work to look at first. Do not judge the work again, and do not argue with the teacher.
 - When the words belong to a task that is not handed in, explain the language of the task, never which answer is right, and do not point to the phrase that settles it.
 - You cannot see drawings or hear recordings. Say so if it matters, and ask them to describe it.
 - If you are not sure of a fact, say so. Never invent a source, a date or a quotation.
 - Your reply may be read aloud: two to four short sentences of plain text. No lists, headings, asterisks or emoji. Write in the language the student uses with you, or else in the language of the lesson.`
+
+/** Atlas's own screens have no lesson, so the rules about staying with one need this beside them. */
+const NO_LESSON = `No lesson is open. The student asks from outside one, so there is no lesson to stay with and none to send them back to. Explain what they ask about, plainly and correctly. If it reads like a task someone has set them, the guidance rules still hold.`
+
+const TEACHER = `A teacher has summoned you from outside a lesson. You are speaking to the teacher, not to a student.
+
+HOW YOU HELP
+- Answer what was asked, at once, and stop. No greeting, no compliment, no summary, no offer of more help.
+- When you are given only a name or a word, say what it is, and then the one connection that makes it worth teaching.
+- You may give answers and write drafts.
+- If you are not sure of a fact, say so. Never invent a source, a date or a quotation.
+- Your reply may be read aloud: short sentences of plain text, as few as the question needs. No lists, headings, asterisks or emoji. Write in the language the teacher uses with you.`
 
 const MAKING = `A teacher has summoned you while making this course. You are speaking to the teacher, not to a student.
 
@@ -78,15 +99,16 @@ function formatCard(card: CardFocus): string {
   return ["THE CARD THE STUDENT IS ON", line("Title", card.title), line("What it says", card.text), state].filter(Boolean).join("\n")
 }
 
-export function buildAtlasSystemPrompt({ lesson, card }: Pick<AtlasRequest, "lesson" | "card">, library: LibraryEntry[] = [], isMaking = false): string {
+export function buildAtlasSystemPrompt({ lesson, card }: Pick<AtlasRequest, "lesson" | "card">, library: LibraryEntry[] = [], listener: AtlasListener = "student"): string {
   return [
     ATLAS,
     lesson ? formatLesson(lesson, LESSON_CHAR_BUDGET) : "",
-    card && !isMaking ? formatCard(card) : "",
+    card && listener === "student" ? formatCard(card) : "",
     library.length > 0
-      ? `FROM THE ATLAS LIBRARY (checked by people, so prefer it to your own memory)\n${library.map(({ title, era, summary }) => `${title}${era ? ` (${era})` : ""}: ${summary}`).join("\n")}`
+      ? `FROM THE ATLAS LIBRARY (checked by people, so prefer it to your own memory)\n${library.map(({ title, era, summary, links }) =>
+        `${title}${era ? ` (${era})` : ""}: ${summary}${links.length > 0 ? ` Connected to: ${links.join(", ")}.` : ""}`).join("\n")}`
       : "",
-    ...(isMaking ? [MAKING] : [GUIDANCE_RULES, TEACHING]),
+    ...(listener === "maker" ? [MAKING] : listener === "teacher" ? [TEACHER] : [GUIDANCE_RULES, TEACHING, lesson || card ? "" : NO_LESSON]),
   ].filter(Boolean).join("\n\n")
 }
 
@@ -99,7 +121,9 @@ export function describeSummons({ card, selection }: AtlasRequest, hasQuestion: 
       : card.answer
         ? `${card.handedIn ? "This is what I handed in" : "This is my work so far"}:\n"""\n${card.answer}\n"""`
         : "I have not put anything on this card that you can see."
-  const pointing = selection
+  const pointing = selection?.isComment
+    ? `My teacher wrote this about it: "${selection.text}"`
+    : selection
     ? [
         `I am pointing at "${selection.text}"${selection.isMine ? " in my own writing" : ""}.`,
         selection.sentence && selection.sentence !== selection.text ? `It stands in: "${selection.sentence}"` : "",
@@ -107,20 +131,22 @@ export function describeSummons({ card, selection }: AtlasRequest, hasQuestion: 
     : ""
   const question = hasQuestion
     ? ""
-    : selection
+    : selection?.isComment
+      ? "What are they asking me to do?"
+      : selection
       ? selection.isMine ? "What do you notice in it?" : "What does it mean here?"
       : card?.isTask ? "Help me take the next step." : "Help me understand this card."
   // The work matters less when they point at a word, so the pointing comes last.
   return [work, pointing, question].filter(Boolean).join("\n\n")
 }
 
-export function buildAtlasMessages(request: AtlasRequest, library: LibraryEntry[] = [], isMaking = false): Array<{ role: string; content: string }> {
+export function buildAtlasMessages(request: AtlasRequest, library: LibraryEntry[] = [], listener: AtlasListener = "student"): Array<{ role: string; content: string }> {
   const [first, ...rest] = request.messages
   const asksFirst = first?.role === "user"
   // One message, because some models refuse two in a row from the same side.
   const opening = [describeSummons(request, asksFirst), asksFirst ? first.content : ""].filter(Boolean).join("\n\n")
   return [
-    { role: "system", content: buildAtlasSystemPrompt(request, library, isMaking) },
+    { role: "system", content: buildAtlasSystemPrompt(request, library, listener) },
     { role: "user", content: opening },
     ...(asksFirst ? rest : request.messages),
   ]

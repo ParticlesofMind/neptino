@@ -143,11 +143,12 @@ export function parseLessonChatRequest(body: unknown): LessonChatRequest {
 export function parseAtlasRequest(body: unknown): AtlasRequest {
   const raw = asRecord(body)
   const selection = asRecord(raw.selection)
-  const text = asText(selection.text, SELECTION_LIMIT)
+  const isComment = selection.isComment === true
+  const text = asText(selection.text, isComment ? CARD_TEXT_LIMIT : SELECTION_LIMIT)
   return {
     lesson: parseContext(raw.lesson),
     card: parseCard(raw.card),
-    selection: text ? { text, sentence: asText(selection.sentence, SELECTION_LIMIT), isMine: selection.isMine === true } : null,
+    selection: text ? { text, sentence: asText(selection.sentence, SELECTION_LIMIT), isMine: selection.isMine === true, isComment } : null,
     messages: parseMessages(raw.messages),
     courseId: asText(raw.courseId),
   }
