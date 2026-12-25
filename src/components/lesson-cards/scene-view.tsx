@@ -67,7 +67,7 @@ export function SceneView({ content }: { content: Record<string, unknown> }) {
       {drawable ? (
         <DrawingBoundary fallback={list}>
           <div className="paper:-mx-4">
-            <div ref={frame} className="relative isolate h-[min(62dvh,26rem)] overflow-hidden rounded-[2px] paper:h-[68dvh]! paper:rounded-none bg-[#dfe9f3] bg-[url(/lesson-cards/playhouse.webp)] bg-cover bg-center sm:h-[min(70dvh,34rem)]">
+            <div ref={frame} className="relative isolate h-[min(62dvh,26rem)] overflow-hidden rounded-[2px] bg-surface paper:h-[68dvh]! paper:rounded-none sm:h-[min(70dvh,34rem)]">
               {near && <PlayhouseScene stops={stops} active={active} onChoose={setActive} handle={handle} label={title} />}
               <div className="absolute bottom-3 right-3 z-30 flex gap-2">
                 <button type="button" aria-label="Turn left" className={CONTROL_CLASS} onClick={() => handle.current?.turn(-30)}><ArrowLeft aria-hidden className="h-5 w-5" /></button>
