@@ -1,5 +1,6 @@
 import { readSpeeches } from "@/lib/card-draft/passage"
-import { readPoem, suggestRhymes } from "@/lib/card-draft/poem"
+import { readPoem } from "@/lib/card-draft/poem"
+import { suggestRhymes, type RhymeBook } from "@/lib/card-draft/rhymes"
 import { readString } from "@/lib/student-work/card-content"
 
 export type Item = Record<string, unknown>
@@ -36,9 +37,9 @@ export function sceneFromPassage(passage: string, cast: Item[]): { cast: Item[];
 }
 
 /** Turns a pasted poem into lines with suggested rhymes. Empty rows between stanzas become its parts. */
-export function verseFromPoem(poem: string): { lines: Item[]; parts: Item[] } {
+export function verseFromPoem(poem: string, book: RhymeBook | null = null): { lines: Item[]; parts: Item[] } {
   const { lines, stanzas } = readPoem(poem)
-  const rhymes = suggestRhymes(lines.map(({ text }) => text))
+  const rhymes = suggestRhymes(lines.map(({ text }) => text), book)
   return {
     lines: lines.map((line, index) => ({ ...line, rhyme: rhymes[index] })),
     parts: stanzas.map((count) => ({ lines: count, label: "" })),

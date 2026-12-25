@@ -3,10 +3,12 @@
 import { useMemo, useState } from "react"
 import { Verse } from "@/components/student/activities/verse"
 import { Button } from "@/components/ui/button"
+import { loadRhymeBook } from "@/lib/card-draft/rhymes"
 import { readNumber, readString } from "@/lib/student-work/card-content"
 import { readVerse } from "@/lib/student-work/verse"
 import { ActivityPreview } from "./activity-preview"
 import { newId, readItems, verseFromPoem, type Item } from "./card-text"
+import { DraftVerse } from "./draft-verse"
 import { EditorSplitLayout } from "./editor-split-layout"
 import { ItemList } from "./item-list"
 import { StartingPoint } from "./starting-point"
@@ -44,12 +46,14 @@ export function VerseEditor({ content, onChange }: EditorProps) {
             content={content}
             onChange={onChange}
             hasContent={lines.length > 0}
-            draftKind="verse"
             paste={{
               label: "Paste the poem",
               placeholder: "One line per row, with an empty row between parts",
               button: "Make the lines",
-              read: (text) => ({ changes: { ...verseFromPoem(text), swap: null }, note: "The rhyme letters are a guess from the spelling. Read the lines aloud and correct them." }),
+              read: async (text) => ({
+                changes: { ...verseFromPoem(text, await loadRhymeBook()), swap: null },
+                note: "The rhyme letters are a guess. Read the lines aloud and correct them.",
+              }),
             }}
           />
           {lines.length > 0 && (
@@ -59,6 +63,9 @@ export function VerseEditor({ content, onChange }: EditorProps) {
                 {removed && (
                   <Button variant="ghost" onClick={() => { onChange("lines", removed.lines); onChange("swap", removed.swap); setRemoved(null) }}>Undo remove</Button>
                 )}
+              </StudioSection>
+              <StudioSection label="Write the rest with AI" description="Check the letters first. The AI relies on them.">
+                <DraftVerse content={content} lines={verse.lines} parts={verse.parts} onChange={onChange} />
               </StudioSection>
               <StudioSection label="Parts" description="The poem opens up into these when every rhyme is found.">
                 <ItemList noun="part" items={parts} onChange={(next) => onChange("parts", next)} create={() => ({ lines: Math.max(1, lines.length - inParts), label: "" })}>

@@ -18,11 +18,6 @@ const WORDS: Record<DraftKind, { card: string; passage: string; wish: string }> 
     passage: "Paste the text that students will argue about",
     wish: "Was it right to remove the dam? For age 13",
   },
-  verse: {
-    card: "poem card",
-    passage: "Tyger Tyger, burning bright,\nIn the forests of the night…",
-    wish: "Students should hear that the last pair doesn’t quite rhyme",
-  },
 }
 
 /** A passage and one sentence become a draft card. The editor around it decides what to do with the draft. */
@@ -48,7 +43,7 @@ export function DraftWithAi({ kind, onDraft }: { kind: DraftKind; onDraft: (cont
       const leftOut = data.leftOut
         ? ` ${data.leftOut === 1 ? "One part was" : `${data.leftOut} parts were`} left out, because ${data.leftOut === 1 ? "it" : "they"} didn’t match your text.`
         : ""
-      setNotice({ text: `Your draft is ready. Read it before your students do: the AI can get things wrong.${kind === "verse" ? " Say the rhymes aloud and correct the letters: students are told they are wrong when a letter is." : ""}${leftOut}`, failed: false })
+      setNotice({ text: `Your draft is ready. Read it before your students do: the AI can get things wrong.${leftOut}`, failed: false })
     } catch (error) {
       setNotice({ text: (error instanceof Error && error.message) || "The draft could not be made. Try again in a moment.", failed: true })
     }

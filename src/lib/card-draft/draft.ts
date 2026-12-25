@@ -1,5 +1,5 @@
 /**
- * Drafts a scene, a debate or a poem to take apart, from a passage and a teacher's wish.
+ * Drafts a scene or a debate from a passage and a teacher's wish.
  *
  * The AI proposes questions and responses. What it writes is checked here: every
  * quotation must be in the passage, and a part that fails is left out, so a draft
@@ -9,11 +9,9 @@
 import type { AiMessage } from "@/lib/ai/hosts"
 import type { Look } from "@/lib/student-work/scene"
 import { isQuotedFrom, readSpeeches, saidBy, type Speech } from "./passage"
-import { readPoem } from "./poem"
 import { asNumber, asRecord, asRecords, asText, readJson, type Raw } from "./reply"
-import { verseContent, VERSE_TASK, versePrompt } from "./verse-draft"
 
-export type DraftKind = "scene" | "debate" | "verse"
+export type DraftKind = "scene" | "debate"
 
 export interface CardDraft {
   content: Record<string, unknown>
@@ -23,9 +21,8 @@ export interface CardDraft {
 
 export const PASSAGE_LIMIT = 6_000
 export const WISH_LIMIT = 1_000
-const LINE_LIMIT = 32
 
-const VOICE = `How to write:
+export const VOICE = `How to write:
 - For students, in plain and lively words. Short sentences. No jargon, no praise, no exclamation marks.
 - Never tell students what the text means as a fact. Show them what the words do and leave them something to decide.
 - Write in the language of the teacher's wish.
@@ -64,10 +61,6 @@ const LOOKS = new Set<string>(["gallant", "man", "king", "woman", "queen"] satis
 /** Why a passage can't become this card, in words for the teacher. Empty when it can. */
 export function draftProblem(kind: DraftKind, passage: string): string {
   if (passage.trim().length < 80) return "Paste a longer passage, so there is something to work with."
-  if (kind === "verse") {
-    const count = readPoem(passage).lines.length
-    return count < 4 ? "Paste at least four lines, each on its own row." : count > LINE_LIMIT ? `This has ${count} lines. Choose a part of up to ${LINE_LIMIT}, so students can hear all the rhymes.` : ""
-  }
   if (kind !== "scene") return ""
   const speeches = readSpeeches(passage)
   const names = new Set(speeches.map(({ name }) => name))
@@ -77,15 +70,13 @@ export function draftProblem(kind: DraftKind, passage: string): string {
 }
 
 export function buildDraftMessages(kind: DraftKind, passage: string, wish: string): AiMessage[] {
-  const task = { scene: SCENE_TASK, debate: DEBATE_TASK, verse: VERSE_TASK }[kind]
-  const shown = { scene: () => numbered(readSpeeches(passage)), debate: () => passage.trim(), verse: () => versePrompt(passage) }[kind]()
   return [
-    { role: "system", content: `${task}\n\n${VOICE}` },
+    { role: "system", content: `${kind === "scene" ? SCENE_TASK : DEBATE_TASK}\n\n${VOICE}` },
     {
       role: "user",
       content: [
         `What the teacher wants:\n${wish.trim() || "Choose what is most worth arguing about."}`,
-        `The passage:\n${shown}`,
+        `The passage:\n${kind === "scene" ? numbered(readSpeeches(passage)) : passage.trim()}`,
       ].join("\n\n"),
     },
   ]
@@ -180,6 +171,5 @@ function debateContent(raw: Raw, passage: string): CardDraft | null {
 export function readDraft(kind: DraftKind, passage: string, reply: string): CardDraft | null {
   const raw = readJson(reply)
   if (!raw) return null
-  if (kind === "verse") return verseContent(raw, passage)
   return kind === "scene" ? sceneContent(raw, passage) : debateContent(raw, passage)
 }

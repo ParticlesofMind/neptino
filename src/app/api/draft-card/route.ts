@@ -10,7 +10,7 @@ import { readJson } from "@/lib/card-draft/reply"
 const DRAFT_MAX_TOKENS = 3_500
 const DRAFT_TIMEOUT_MS = 60_000
 const CHECK_TIMEOUT_MS = 30_000
-const KINDS: DraftKind[] = ["scene", "debate", "verse"]
+const KINDS: DraftKind[] = ["scene", "debate"]
 
 /** A drafted scene is read a second time. When that fails, the teacher still gets the draft. */
 async function checkScene(passage: string, draft: CardDraft): Promise<CardDraft | null> {
@@ -20,7 +20,7 @@ async function checkScene(passage: string, draft: CardDraft): Promise<CardDraft 
 
 /**
  * POST /api/draft-card
- * A teacher's passage and wish become the content of a scene, debate or verse card.
+ * A teacher's passage and wish become the content of a scene or debate card.
  */
 export async function POST(request: Request) {
   const refusal = await refuseUnlessTeacher()
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   const kind = KINDS.find((entry) => entry === body?.kind)
   const passage = typeof body?.passage === "string" ? body.passage : ""
   const wish = typeof body?.wish === "string" ? body.wish.slice(0, WISH_LIMIT) : ""
-  if (!kind) return NextResponse.json({ error: "Choose a scene, a debate or a poem." }, { status: 400 })
+  if (!kind) return NextResponse.json({ error: "Choose a scene or a debate." }, { status: 400 })
 
   const problem = passage.length > PASSAGE_LIMIT
     ? `This passage is too long. Use up to ${PASSAGE_LIMIT.toLocaleString("en")} characters.`
