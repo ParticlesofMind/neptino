@@ -76,13 +76,13 @@ function Rhymes({ card, response, onChange, readOnly }: ActivityProps) {
                 disabled={readOnly || isFound}
                 aria-pressed={picked === index}
                 onClick={() => pick(index)}
-                className={`block w-full rounded-r-lg border-l-4 px-3 py-2 text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-primary ${
+                className={`block w-full rounded-r-lg border-l-4 px-3 py-2 pages:py-0.5! text-left transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-primary ${
                   picked === index ? "bg-accent" : isFound || readOnly ? "" : "cursor-pointer hover:bg-muted"
                 } ${isSwapped ? "bg-accent" : ""}`}
                 style={{ borderColor: shown ? colourOf(index) : "transparent" }}
               >
                 {saysName && <span className="block font-sans text-[13px] font-semibold text-muted-foreground">{line.by}</span>}
-                <span className="font-voice text-[1.2rem] leading-relaxed sm:text-[1.4rem]">
+                <span className="font-voice text-[1.2rem] leading-relaxed sm:text-[1.4rem] pages:text-xl! pages:leading-normal!">
                   {before}
                   <span
                     className={`transition-colors duration-500 ${shown ? "font-bold" : isLoose ? "font-bold underline decoration-dashed decoration-2 underline-offset-4" : ""}`}

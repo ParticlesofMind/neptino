@@ -21,7 +21,7 @@ export function Choice({ card, response, onChange, readOnly, marks }: ActivityPr
 
   return (
     <div>
-      <div className={isTrueFalse ? "grid grid-cols-2 gap-2.5" : `grid gap-2.5 ${options.length % 2 === 0 && options.every(({ text }) => text.length < 60) ? "@3xl:grid-cols-2" : ""}`} role="radiogroup" aria-label="Answers">
+      <div className={isTrueFalse ? "grid grid-cols-2 gap-2.5" : `grid gap-2.5 pages:gap-2! ${options.length % 2 === 0 && options.every(({ text }) => text.length < 60) ? "@3xl:grid-cols-2 pages:grid-cols-2!" : ""}`} role="radiogroup" aria-label="Answers">
         {options.map((option, index) => {
           const isChosen = option.text === chosen
           const look = marks
@@ -31,7 +31,7 @@ export function Choice({ card, response, onChange, readOnly, marks }: ActivityPr
             <label
               key={`${option.text}-${index}`}
               className={`flex items-center gap-4 rounded-xl border-2 px-4 leading-snug transition-[background-color,border-color,color,transform] duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary @2xl:px-6 ${
-                isTrueFalse ? "min-h-28 justify-center text-2xl font-semibold" : "min-h-16 py-4 text-lg @2xl:text-xl"
+                isTrueFalse ? "min-h-28 justify-center text-2xl font-semibold pages:min-h-14! pages:text-lg!" : "min-h-16 py-4 text-lg @2xl:text-xl pages:min-h-11! pages:py-2! pages:text-base!"
               } ${look} ${readOnly ? "" : `cursor-pointer active:scale-[0.99] ${isChosen ? "" : "hover:border-foreground/40"}`}`}
             >
               <input

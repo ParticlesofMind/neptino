@@ -104,6 +104,9 @@
 }
 
 /* Newsreader: the voice of a source, never Neptino's own */
+/* A card set on a page of the lesson, where it is as compact as print. */
+@custom-variant pages (&:where([data-format="pages"] *));
+
 @utility font-voice {
   font-family: var(--font-newsreader), Georgia, serif;
 }
@@ -252,10 +255,10 @@ body {
   }
 }
 
-/* A lesson card arriving as the student reaches it */
+/* A lesson card arriving as the student reaches it. It never moves, or a quick tap would miss. */
 @keyframes card-arrive {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 @keyframes rise-in {

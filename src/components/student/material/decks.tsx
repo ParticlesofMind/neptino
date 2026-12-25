@@ -13,7 +13,7 @@ export function Slides({ content }: ViewerProps) {
   const image = readString(slide.image) || readString(slide.imageUrl)
   return (
     <div className="@container ink stage flex flex-col">
-      <div key={index} aria-live="polite" className={`grid min-h-[19rem] animate-fade-in items-stretch @2xl:min-h-[30rem] ${image ? "@3xl:grid-cols-2" : ""}`}>
+      <div key={index} aria-live="polite" className={`grid min-h-[19rem] animate-fade-in items-stretch @2xl:min-h-[30rem] pages:min-h-60! ${image ? "@3xl:grid-cols-2" : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {image && <img src={image} alt={readString(slide.alt)} className="h-full max-h-[34rem] w-full object-cover" />}
         <div className="flex flex-col justify-center px-5 py-8 @2xl:px-12">
@@ -50,13 +50,13 @@ export function Flashcards({ content }: ViewerProps) {
   }
   const face = "absolute inset-0 flex flex-col justify-between overflow-y-auto rounded-2xl p-6 text-left backface-hidden @2xl:p-10"
   return (
-    <div className="@container bg-surface px-4 py-6 @2xl:px-10 @2xl:py-10">
+    <div className="@container bg-surface px-4 py-6 @2xl:px-10 @2xl:py-10 pages:p-4!">
       <div className="mx-auto max-w-2xl">
         <button
           key={turns}
           type="button"
           onClick={() => setTurned(!turned)}
-          className="relative block h-72 w-full animate-fade-up cursor-pointer rounded-2xl perspective-[1600px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary @2xl:h-80"
+          className="relative block h-72 pages:h-48! w-full animate-fade-up cursor-pointer rounded-2xl perspective-[1600px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary @2xl:h-80"
         >
           <span className="absolute inset-0 transition-transform duration-600 ease-[cubic-bezier(0.22,1,0.36,1)] transform-3d" style={{ transform: turned ? "rotateX(180deg)" : "none" }}>
             <span aria-hidden={turned} className={`${face} border border-border bg-background`}>

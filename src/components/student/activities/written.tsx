@@ -11,7 +11,7 @@ const WritingEditor = dynamic(() => import("./writing-editor"), { ssr: false, lo
 const CodeBox = dynamic(() => import("./code-box"), { ssr: false, loading: () => <div className="h-72 rounded-xl border border-border bg-muted" /> })
 
 const READ_CLASS = "min-h-12 max-w-[60ch] whitespace-pre-wrap text-xl leading-relaxed [overflow-wrap:anywhere]"
-const WRITE_CLASS = "min-h-40 rounded-xl border-2 px-4 py-3.5 text-lg leading-relaxed [field-sizing:content]"
+const WRITE_CLASS = "min-h-40 pages:min-h-28! pages:text-base! rounded-xl border-2 px-4 py-3.5 text-lg leading-relaxed [field-sizing:content]"
 
 export function ShortAnswer({ card, response, onChange, readOnly }: ActivityProps) {
   const sample = readString(card.content.sampleAnswer)

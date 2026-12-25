@@ -78,7 +78,7 @@ export function Picture({ content }: ViewerProps) {
           <div
             ref={frame}
             className={`relative overflow-hidden ${zoomed ? "touch-none cursor-grab active:cursor-grabbing" : "touch-pan-y"}`}
-            style={{ aspectRatio: ratio, width: `min(100%, calc(82dvh * ${ratio}))` }}
+            style={{ aspectRatio: ratio, width: `min(100%, calc(var(--picture-height, 82dvh) * ${ratio}))` }}
             onPointerDown={(event) => {
               if ((event.target as Element).closest("button")) return
               pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })

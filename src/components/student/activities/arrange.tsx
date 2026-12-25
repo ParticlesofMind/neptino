@@ -108,7 +108,7 @@ export function Match({ card, response, onChange, readOnly, marks }: ActivityPro
       {term !== undefined && (
         <div>
           <p className="font-sans text-[15px] tabular-nums text-muted-foreground">{current + 1} of {terms.length}</p>
-          <p key={term} aria-live="polite" className="mt-1.5 flex min-h-24 max-w-[26ch] animate-fade-up items-center text-[clamp(1.5rem,5.4cqi,2.25rem)] font-bold leading-[1.15] tracking-[-0.02em] [overflow-wrap:anywhere]">{term}</p>
+          <p key={term} aria-live="polite" className="mt-1.5 flex min-h-24 pages:min-h-0! pages:py-3! pages:text-2xl! max-w-[26ch] animate-fade-up items-center text-[clamp(1.5rem,5.4cqi,2.25rem)] font-bold leading-[1.15] tracking-[-0.02em] [overflow-wrap:anywhere]">{term}</p>
           <div role="group" aria-label={`Where does "${term}" belong?`} className={`mt-4 grid gap-2.5 ${isSorting && choices.length <= 3 ? choices.length === 2 ? "grid-cols-2" : "@2xl:grid-cols-3" : "@2xl:grid-cols-2"}`}>
             {choices.map((choice) => (
               <button key={choice} type="button" aria-pressed={given(term) === choice} onClick={() => place(choice)} className={`${TILE} ${isSorting && choices.length <= 3 ? "min-h-20 text-center font-semibold" : ""} ${given(term) === choice ? "border-foreground" : ""} ${taken.has(choice) ? "text-muted-foreground opacity-55" : ""}`}>{choice}</button>
@@ -139,7 +139,7 @@ export function Blanks({ card, response, onChange, readOnly, marks }: ActivityPr
     onChange({ blanks: parts.slice(1).map((_, position) => (position === index ? value : response.blanks?.[position] ?? "")) })
 
   return (
-    <p className="max-w-[46ch] text-[clamp(1.25rem,4.4cqi,1.75rem)] leading-[1.95]">
+    <p className="max-w-[46ch] text-[clamp(1.25rem,4.4cqi,1.75rem)] leading-[1.95] pages:text-lg!">
       {parts.map((part, index) => (
         <span key={index} className="whitespace-pre-wrap">
           {index > 0 && (

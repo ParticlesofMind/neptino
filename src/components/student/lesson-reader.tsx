@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type RefObject } from "react"
 import { useStore, type StoreApi } from "zustand"
 import { ArrowLeft, ArrowRight, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 import type { CourseSession, DroppedCard } from "@/components/coursebuilder/create/types"
@@ -13,10 +13,11 @@ import type { StudentCourse } from "@/lib/student-work/api"
 import { createWorkStore, type WorkStore } from "@/lib/student-work/work-store"
 import { LessonCard, LessonWorkProvider, type LessonWork } from "./lesson-card"
 import { LessonMenu } from "./lesson-menu"
+import { LessonPages, partId } from "./lesson-pages"
 import { withStudentAnswers } from "./lesson-chat-context"
 import { stageStyle } from "./stage-colour"
 import { lessonSteps, stepTasks, type LessonStep } from "./lesson-steps"
-import { PracticeAgain } from "./practice-again"
+import { PracticeAgain, useMissed } from "./practice-again"
 import { CourseClosed, LoadFailed, PageMessage, PageSkeleton } from "./page-states"
 import { useStudentCourse } from "./use-student-course"
 
@@ -52,6 +53,15 @@ function SaveState({ store, isPreview }: { store: StoreApi<WorkStore>; isPreview
 
 const MENU_KEY = "neptino:lesson-menu"
 
+const PAGES_QUERY = "(min-width: 1024px)"
+const watchWidth = (onChange: () => void) => {
+  const query = window.matchMedia(PAGES_QUERY)
+  query.addEventListener("change", onChange)
+  return () => query.removeEventListener("change", onChange)
+}
+/** On a computer a lesson is a set of pages. On a phone it is one part at a time, as wide as the screen. */
+const usePages = () => useSyncExternalStore(watchWidth, () => window.matchMedia(PAGES_QUERY).matches, () => false)
+
 /** Whether the menu stands beside the lesson. The choice stays on this device. */
 function useMenuShown() {
   const [shown, setShown] = useState(() => localStorage.getItem(MENU_KEY) !== "hidden")
@@ -77,6 +87,8 @@ function Reader({ course, session, store, studentId, refresh }: {
   const steps = useMemo(() => lessonSteps(session), [session])
   const current = Math.min(Math.max(0, Number(params.get("step") ?? 1) - 1 || 0), Math.max(0, steps.length - 1))
   const step = steps[current]
+  const tasks = useMemo(() => steps.flatMap(stepTasks), [steps])
+  const hasMissed = useMissed(tasks, store).length > 0 && !course.isPreview
   const nextLesson = course.sessions.find((entry) => entry.order > session.order && lessonSteps(entry).length > 0)
   const courseHref = `/student/courses/${course.id}`
 
@@ -92,13 +104,24 @@ function Reader({ course, session, store, studentId, refresh }: {
     }
   }, [store])
 
+  const asPages = usePages()
+  const [reached, setReached] = useState(current)
+  const reach = useCallback((index: number) => {
+    setReached(index)
+    // Keeps the address on the part being read, for a reload or a narrower window.
+    if (params.get("step") !== String(index + 1)) window.history.replaceState(null, "", `?step=${index + 1}`)
+  }, [params])
   const go = useCallback((index: number) => {
     store.getState().saveNow()
     setSheetOpen(false)
+    if (asPages) {
+      document.getElementById(partId(index))?.scrollIntoView({ behavior: "smooth", block: "start" })
+      return
+    }
     router.replace(`?step=${index + 1}`, { scroll: false })
     window.scrollTo({ top: 0 })
     heading.current?.focus({ preventScroll: true })
-  }, [router, store])
+  }, [asPages, router, store])
 
   const value = useMemo<LessonWork>(() => ({
     courseId: course.id,
@@ -109,12 +132,14 @@ function Reader({ course, session, store, studentId, refresh }: {
     refresh,
   }), [course, refresh, store, studentId])
 
+  const closing = useMemo(() => (hasMissed ? <PracticeAgain courseId={course.id} cards={tasks} store={store} /> : null), [course.id, hasMissed, store, tasks])
+
   if (!step) return <PageMessage title={session.title}>Your teacher hasn&apos;t added anything to this lesson yet.</PageMessage>
 
   const opening = current === 0 ? openingPicture(steps) : null
   const nextHref = nextLesson ? `${courseHref}/lessons/${nextLesson.order}` : courseHref
 
-  const menu = <LessonMenu course={course} session={session} steps={steps} current={current} store={store} onPick={go} />
+  const menu = <LessonMenu course={course} session={session} steps={steps} current={asPages ? reached : current} store={store} onPick={go} />
 
   return (
     <LessonWorkProvider value={value}>
@@ -134,9 +159,19 @@ function Reader({ course, session, store, studentId, refresh }: {
           <p className="min-w-0 truncate px-1 text-base font-semibold">{session.title}<span className="sr-only">, part {current + 1} of {steps.length}</span></p>
           <div className="ml-auto pl-2 pr-2"><SaveState store={store} isPreview={course.isPreview} /></div>
         </div>
-        <Track steps={steps} current={current} store={store} />
+        <Track steps={steps} current={asPages ? reached : current} store={store} />
       </header>
 
+      {asPages ? (
+        <main className="w-full flex-1 bg-neutral-200/70 px-4 py-8">
+          <LessonPages course={course} session={session} steps={steps} heading={heading} startAt={current} onReach={reach} onPick={go} closing={closing} />
+          <nav aria-label="Through the lesson" className="mx-auto mt-8 flex max-w-[794px]">
+            <Link href={nextHref} aria-label={nextLesson ? `Next lesson: ${nextLesson.title}` : "Finish"} className={FORWARD_CLASS} style={nextLesson && stageStyle(course.sessions, nextLesson)}>
+              <ForwardLabel hint={nextLesson ? "Next lesson" : "That was the last lesson"} title={nextLesson ? nextLesson.title : "Finish"} />
+            </Link>
+          </nav>
+        </main>
+      ) : (
       <main className="w-full flex-1 overflow-x-clip">
         {current === 0
           ? <Opening session={session} picture={opening} heading={heading} title={session.title} />
@@ -150,7 +185,7 @@ function Reader({ course, session, store, studentId, refresh }: {
             </div>
             <div className="space-y-16 sm:space-y-24">
               {step.areas.flatMap((area) => area.cards).filter((card) => card !== opening).map((card) => <LessonCard key={card.id} card={card} />)}
-              {current === steps.length - 1 && !course.isPreview && <PracticeAgain courseId={course.id} cards={steps.flatMap(stepTasks)} store={store} />}
+              {current === steps.length - 1 && !course.isPreview && <PracticeAgain courseId={course.id} cards={tasks} store={store} />}
             </div>
           </div>
 
@@ -168,6 +203,7 @@ function Reader({ course, session, store, studentId, refresh }: {
           </nav>
         </div>
       </main>
+      )}
       </div>
       </div>
 
