@@ -72,3 +72,56 @@ describe("describeCard", () => {
     expect(describeCard("code-editor", { code: "if (a < b && c > d) run()" }).text).toContain("a < b && c > d")
   })
 })
+
+describe("describeCard on the rebuilt course's card types", () => {
+  it("blanks the answers out of a fill-in game and shuffles things to put in order", () => {
+    const fill = describeCard("games", { gameType: "fill-blank", fillText: "So long as men can [breathe] or eyes can [see]." }).text
+    expect(fill).toContain("men can ____ or eyes can ____")
+    expect(fill).not.toContain("breathe")
+    const order = describeCard("sorter", { mode: "order", items: ["Zebra first", "Apple second"] }).text
+    expect(order).toBe("Items, in no particular order: Apple second; Zebra first")
+    expect(describeCard("games", { gameType: "drag-order", items: ["b", "a"] }).text).toContain("a; b")
+  })
+
+  it("shows a hint the card prints, but never the sample answer", () => {
+    const text = describeCard("interactive", { prompt: "Who?", interactionType: "short-answer", hint: "Look at line 2", sampleAnswer: "The poets" }).text
+    expect(text).toContain("Hint on the card: Look at line 2")
+    expect(text).not.toContain("The poets")
+  })
+
+  it("reads places, simulations, forms, diagrams, citations and chats", () => {
+    expect(describeCard("map", { caption: "Tap each one.", points: [{ label: "The Globe", date: "1599", description: "Shakespeare owned a share." }] }).text)
+      .toBe("Tap each one.\nThe Globe, 1599: Shakespeare owned a share.")
+    expect(describeCard("village-3d", { prompt: "Walk in.", stops: [{ label: "Hide here", description: "Two people can stand either side." }] }).text)
+      .toContain("Hide here: Two people can stand either side.")
+    const sim = describeCard("rich-sim", {
+      prompt: "Move the numbers.",
+      variables: [{ label: "Standing in the yard", unit: "people", min: 0, max: 1000 }],
+      results: [{ label: "Taken at the doors", formula: "yard + 2 * gallery" }],
+      challenges: [{ text: "Take £8.", formula: "pounds >= 8" }],
+    }).text
+    expect(sim).toContain("Standing in the yard (0 to 1000 people)")
+    expect(sim).toContain("Taken at the doors = yard + 2 * gallery")
+    expect(sim).toContain("Challenges: Take £8.")
+    expect(sim).not.toContain("pounds >= 8")
+    expect(describeCard("form", { prompt: "Answer honestly.", fields: [{ label: "Which play next?", options: ["Hamlet", "Lear"] }] }).text)
+      .toBe("Answer honestly.\nWhich play next? (choices: Hamlet; Lear)")
+    const diagram = describeCard("diagram", {
+      caption: "Tap any box.",
+      nodes: [{ id: "a", label: "A summer's day" }, { id: "b", label: "Rough winds" }],
+      edges: [{ from: "a", to: "b", label: "but" }],
+    }).text
+    expect(diagram).toContain("Arrows: A summer's day but Rough winds")
+    expect(describeCard("citation", { creator: "Ben Jonson", citationTitle: "To the memory", year: "1623", excerpt: "He was not of an age, but for all time!", context: "His rival." }).text)
+      .toBe("Ben Jonson, To the memory, 1623\nHe was not of an age, but for all time!\nHis rival.")
+    expect(describeCard("chat", { aiPersona: "The book-keeper", topic: "How a play was staged." }).text)
+      .toBe("A chat with a character: The book-keeper\nHow a play was staged.")
+  })
+
+  it("tells Atlas to hold the figures of a chart the student guesses first", () => {
+    const chart = describeCard("chart", { predict: true, columns: ["Thing", "Pence"], rows: [["Yard", 1]], caption: "Guess first.", source: "Platter, 1599" }).text
+    expect(chart).toMatch(/^The student guesses/)
+    expect(chart).toContain("Yard | 1")
+    expect(chart).toContain("Source: Platter, 1599")
+  })
+})
