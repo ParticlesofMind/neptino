@@ -250,7 +250,7 @@ export function AtlasRetrievalPanel({ overview, sourceStatuses, initialQuery = "
         </form>
 
         {(error || message || diagnostics.length > 0) && (
-          <div className="mt-3 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)]/60 px-3 py-2 text-xs text-[var(--atlas-text-dim)]">
+          <div className={`mt-3 rounded-md border border-[var(--atlas-border)] bg-[var(--atlas-bg)]/60 px-3 py-2 text-xs in-app:text-sm text-[var(--atlas-text-dim)] ${error || message ? "" : "in-app:hidden"}`}>
             {error ?? message ?? diagnostics.slice(0, 2).join(" ")}
           </div>
         )}

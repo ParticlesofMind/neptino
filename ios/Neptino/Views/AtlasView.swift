@@ -16,12 +16,14 @@ struct AtlasView: View {
 
     private var shown: [AtlasEntry] {
         let wanted = text.trimmingCharacters(in: .whitespaces)
-        return atlas.entries.filter { entry in
+        let found = atlas.entries.filter { entry in
             (kind == nil || entry.kind == kind) && (wanted.isEmpty
                 || entry.title.localizedStandardContains(wanted)
                 || entry.tags.contains { $0.localizedStandardContains(wanted) }
                 || entry.summary?.localizedStandardContains(wanted) == true)
         }
+        // Entries named after the search come before those that only mention it.
+        return found.filter { $0.title.localizedStandardContains(wanted) } + found.filter { !$0.title.localizedStandardContains(wanted) }
     }
 
     var body: some View {
