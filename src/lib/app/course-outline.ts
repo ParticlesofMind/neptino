@@ -36,6 +36,48 @@ export interface CourseOutline {
   comments: Array<{ id: string; lesson: number; part: number; task: string; answer: string; comment: string; at: string | null; givenBack: boolean }>
   /** Pictures to keep when the course is saved for use without a connection. */
   pictures: string[]
+  /** Entries of the Atlas library that the lessons name: further reading, kept apart from the lessons. */
+  reading?: FurtherReading[]
+}
+
+export interface FurtherReading {
+  id: string
+  title: string
+  kind: string
+  era: string
+  summary: string
+  /** The orders of the lessons that name it, first one first. */
+  lessons: number[]
+}
+
+export interface LibraryItem {
+  id: string
+  title: string
+  knowledge_type: string | null
+  era_label: string | null
+  summary: string | null
+}
+
+const MOST_READING = 60
+
+/**
+ * Further reading is what the lessons themselves name. An entry of the library belongs to a course when its
+ * title stands, whole, in a lesson's cards. Nothing is picked for the student; the list is a record of names.
+ */
+export function furtherReading(course: StudentCourse, library: LibraryItem[]): FurtherReading[] {
+  const texts = course.sessions.map((session) => ({
+    order: session.order,
+    text: lessonSteps(session).flatMap((step) => [step.topic, step.objective, ...stepCards(step).flatMap((card) => [materialTitle(card), describeCard(card.cardType, card.content).text])])
+      .filter(Boolean).join(" ").toLowerCase(),
+  }))
+  return library.flatMap((item) => {
+    const title = item.title.trim().toLowerCase()
+    if (title.length < 3) return []
+    const name = new RegExp(`(^|[^\\p{L}\\p{N}])${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "u")
+    const lessons = texts.filter(({ text }) => name.test(text)).map(({ order }) => order)
+    if (lessons.length === 0) return []
+    return [{ id: item.id, title: item.title.trim(), kind: item.knowledge_type ?? "", era: item.era_label ?? "", summary: item.summary ?? "", lessons }]
+  }).sort((a, b) => a.lessons[0]! - b.lessons[0]! || a.title.localeCompare(b.title)).slice(0, MOST_READING)
 }
 
 /** Pictures a teacher added from their device are stored in the lesson itself. Larger ones would slow down the list. */

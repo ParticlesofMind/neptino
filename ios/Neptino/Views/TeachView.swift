@@ -126,14 +126,14 @@ struct TaughtCourseView: View {
     }
 
     private var stages: some View {
-        ForEach(Stage.allCases) { stage in
+        ForEach(Stage.toMake) { stage in
             NavigationLink(value: Stage.Place(course: id, stage: stage)) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(stage.title).foregroundStyle(Color.ink)
                     Text(stage.purpose).font(.subheadline).foregroundStyle(Color.quiet)
                 }
             }
-            .listRowSeparator(stage == Stage.allCases.first ? .hidden : .automatic, edges: .top)
+            .listRowSeparator(stage == Stage.toMake.first ? .hidden : .automatic, edges: .top)
         }
     }
 

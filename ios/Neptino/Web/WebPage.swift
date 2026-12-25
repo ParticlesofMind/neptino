@@ -78,7 +78,7 @@ final class WebPage: NSObject {
         // Lets lessons save themselves for use without a connection.
         configuration.limitsNavigationsToAppBoundDomains = true
         configuration.userContentController.addUserScript(WKUserScript(
-            source: "document.documentElement.dataset.app = 'ios'" + (speaks ? "; document.documentElement.dataset.look = 'paper'" : ""), injectionTime: .atDocumentStart, forMainFrameOnly: true
+            source: "document.documentElement.dataset.app = 'ios'; document.documentElement.dataset.look = '\(speaks ? "paper" : "desk")'", injectionTime: .atDocumentStart, forMainFrameOnly: true
         ))
         configuration.userContentController.addUserScript(WKUserScript(
             source: Self.steadyWhileTyping, injectionTime: .atDocumentStart, forMainFrameOnly: true
@@ -230,6 +230,8 @@ final class WebPage: NSObject {
             phase = .ready
         case "record":
             let limit = message["limit"] as? Double ?? 60
+            Ears.shared.pauseWatching()
+            defer { Ears.shared.resumeWatching() }
             guard let recording = try await RecorderScreen.present(title: message["title"] as? String ?? "", limit: limit) else { return nil }
             return ["audio": recording.audio.base64EncodedString(), "seconds": recording.seconds]
         default: break

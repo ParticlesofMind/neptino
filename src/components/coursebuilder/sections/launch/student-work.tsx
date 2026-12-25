@@ -13,8 +13,8 @@ import { canHandIn, checkParts, checkResponse } from "@/lib/student-work/respons
 import { RemoveStudent } from "./join-requests"
 import { needsReview, type ClassStudent, type ClassTask, type ClassWork } from "./use-class-work"
 
-const ROW = "flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
-const LIST = "divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background"
+const ROW = "flex min-h-14 w-full cursor-pointer items-center gap-3 px-4 py-3 text-left in-app:px-0 hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+const LIST = "divide-y divide-border overflow-hidden rounded-2xl border border-border bg-background in-app:rounded-none in-app:border-x-0"
 const day = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
 
 function status({ card }: ClassTask, row: WorkRow | undefined): string {
@@ -38,7 +38,7 @@ function Review({ courseId, task, row, onSaved }: { courseId: string; task: Clas
   const prompt = taskPrompt(task.card.content)
   const handedIn = row.status === "handed_in"
   return (
-    <div className="space-y-5 border-t border-border bg-surface p-4 sm:p-5">
+    <div className="space-y-5 border-t border-border bg-surface p-4 in-app:bg-transparent in-app:px-0 sm:p-5">
       {prompt && <p className="whitespace-pre-wrap text-base leading-relaxed">{prompt}</p>}
       <div className="@container"><Activity courseId={courseId} card={task.card} response={row.response} readOnly marks={checkParts(task.card, row.response)} onChange={() => undefined} /></div>
       {handedIn && (
@@ -98,7 +98,7 @@ function StudentDetail({ courseId, student, tasks, onBack, onSaved }: {
                     <span className="mt-0.5 block text-[15px] text-muted-foreground">{status(task, row)}</span>
                   </span>
                 )
-                if (!readable) return <li key={task.card.id} className="flex min-h-14 items-center px-4 py-3">{body}</li>
+                if (!readable) return <li key={task.card.id} className="flex min-h-14 items-center px-4 py-3 in-app:px-0">{body}</li>
                 return (
                   <li key={task.card.id}>
                     <button type="button" aria-expanded={open} onClick={() => setOpenId(open ? null : task.card.id)} className={ROW}>

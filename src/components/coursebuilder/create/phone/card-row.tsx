@@ -34,11 +34,11 @@ export function CardRow({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left transition-colors active:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
+        "flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left in-app:px-0 transition-colors active:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary",
         className,
       )}
     >
-      <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg", colors.bg, colors.text)}>
+      <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg", colors.bg, colors.text, !imageUrl && "in-app:w-6 in-app:bg-transparent in-app:text-foreground")}>
         {imageUrl
           // eslint-disable-next-line @next/next/no-img-element -- teacher-supplied URL from any host
           ? <img src={imageUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -59,9 +59,9 @@ export function AddRow({ label, name, onClick }: { label: string; name: string; 
       type="button"
       onClick={onClick}
       aria-label={name}
-      className="flex min-h-12 w-full items-center gap-3 px-3 text-left font-sans text-[15px] font-medium text-primary transition-colors active:bg-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+      className="flex min-h-12 w-full items-center gap-3 px-3 text-left in-app:px-0 font-sans text-[15px] font-medium text-primary transition-colors active:bg-primary/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/8">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/8 in-app:w-6 in-app:bg-transparent">
         <Plus size={18} aria-hidden />
       </span>
       {label}

@@ -10,6 +10,14 @@ final class Ears {
 
     private(set) var isListening = false
     private(set) var words = ""
+    /// True while the iPhone waits to hear its name. Nothing heard is kept or sent.
+    private(set) var isWatching = false
+
+    /// Whether the person has asked for "Hey Atlas" at all. Off until they switch it on.
+    static var heyAtlas: Bool {
+        get { UserDefaults.standard.bool(forKey: "heyAtlas") }
+        set { UserDefaults.standard.set(newValue, forKey: "heyAtlas") }
+    }
 
     @ObservationIgnored private let engine = AVAudioEngine()
     @ObservationIgnored private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -18,10 +26,15 @@ final class Ears {
     @ObservationIgnored private var done: ((String) -> Void)?
     @ObservationIgnored private var whenOver: ((String?) -> Void)?
     @ObservationIgnored private let voice = AVSpeechSynthesizer()
+    @ObservationIgnored private var watch: SFSpeechRecognitionTask?
+    @ObservationIgnored private var watchRequest: SFSpeechAudioBufferRecognitionRequest?
+    @ObservationIgnored private var watchRestart: Task<Void, Never>?
+    @ObservationIgnored private var onName: (() -> Void)?
 
     /// False when this iPhone can't listen by itself, or isn't allowed to. A question can then still be typed.
     func listen(_ done: @escaping (String) -> Void) async -> Bool {
         hush()
+        pauseWatching()
         guard !isListening, let recognizer = SFSpeechRecognizer(), recognizer.isAvailable, recognizer.supportsOnDeviceRecognition,
               await Self.mayRecognise(), await AVAudioApplication.requestRecordPermission() else { return false }
         let request = SFSpeechAudioBufferRecognitionRequest()
@@ -80,6 +93,89 @@ final class Ears {
         whenOver?(nil)
         whenOver = nil
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        resumeWatching()
+    }
+
+    // MARK: Hearing its name
+
+    /// Waits for "Hey Atlas" (or just "Atlas") while a lesson is open, and only if the person switched it on.
+    /// The words go through the iPhone's own on-device recogniser and are thrown away as they come; only the name counts.
+    /// Apple ends an on-device task after about a minute, so it is started again until stopWatching().
+    func watchForName(then onName: @escaping () -> Void) {
+        guard Self.heyAtlas else { return }
+        self.onName = onName
+        guard !isWatching, !isListening else { return }
+        Task { await startWatching() }
+    }
+
+    func stopWatching() {
+        onName = nil
+        pauseWatching()
+    }
+
+    /// Also while something else needs the microphone, such as a spoken answer.
+    func pauseWatching() {
+        watchRestart?.cancel()
+        watchRestart = nil
+        guard isWatching else { return }
+        isWatching = false
+        watch?.cancel()
+        watchRequest?.endAudio()
+        (watch, watchRequest) = (nil, nil)
+        engine.stop()
+        engine.inputNode.removeTap(onBus: 0)
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+
+    private func startWatching() async {
+        guard onName != nil, !isWatching, !isListening, let recognizer = SFSpeechRecognizer(), recognizer.isAvailable,
+              recognizer.supportsOnDeviceRecognition, await Self.mayRecognise(), await AVAudioApplication.requestRecordPermission() else { return }
+        let request = SFSpeechAudioBufferRecognitionRequest()
+        request.requiresOnDeviceRecognition = true
+        request.shouldReportPartialResults = true
+        request.taskHint = .search
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers, .defaultToSpeaker])
+            try AVAudioSession.sharedInstance().setActive(true)
+            Self.feed(request, from: engine.inputNode)
+            engine.prepare()
+            try engine.start()
+        } catch {
+            engine.inputNode.removeTap(onBus: 0)
+            return
+        }
+        (watchRequest, isWatching) = (request, true)
+        watch = Self.recognise(request, with: recognizer) { [weak self] words, isOver in
+            guard let self, self.isWatching else { return }
+            if let words, Self.names(words) {
+                self.pauseWatching()
+                self.onName?()
+                return
+            }
+            if isOver { self.restartWatching() }
+        }
+    }
+
+    private func restartWatching() {
+        pauseWatching()
+        watchRestart = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await self?.startWatching()
+        }
+    }
+
+    /// "Hey Atlas", "Atlas?", "hey, atlas": the name at the end of what was heard so far.
+    nonisolated static func names(_ words: String) -> Bool {
+        let heard = words.lowercased().filter { $0.isLetter || $0.isWhitespace }.split(separator: " ")
+        guard let last = heard.last else { return false }
+        return last == "atlas" && (heard.count == 1 || heard[heard.count - 2] == "hey")
+    }
+
+    /// Once a question has been heard and answered, the name is listened for again.
+    func resumeWatching() {
+        guard onName != nil, Self.heyAtlas else { return }
+        restartWatching()
     }
 
     func say(_ text: String) {

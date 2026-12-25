@@ -42,6 +42,8 @@ struct CourseOutline: Codable {
     let lessons: [Lesson]
     let comments: [TeacherComment]
     let pictures: [String]
+    /// Entries of the Atlas library that the lessons name. Older outlines have none.
+    var reading: [FurtherReading]? = nil
 
     var nextLesson: Lesson? { lessons.first { $0.order == next } }
     var openLessons: [Lesson] { lessons.filter { !$0.parts.isEmpty } }
@@ -93,6 +95,17 @@ struct LessonPart: Codable, Hashable {
     var words: String?
 
     var isDone: Bool { tasks > 0 && handedIn >= tasks }
+}
+
+/// Further reading: what the course names, kept in its own place after the lessons. Nothing is picked for the student.
+struct FurtherReading: Codable, Identifiable, Hashable {
+    let id: String
+    let title: String
+    let kind: String
+    let era: String
+    let summary: String
+    /// The lessons that name it, first one first.
+    let lessons: [Int]
 }
 
 struct TeacherComment: Codable, Identifiable, Hashable {

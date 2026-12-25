@@ -153,20 +153,26 @@
  * What a student takes in is black on white. What a student puts out is white on black.
  * The frame has no colour of its own. Scenes, films, maps and pictures keep theirs and run to the edges.
  */
-:root[data-look="paper"] body {
+:root[data-look] body {
   --font-open-sans: -apple-system, system-ui, sans-serif;
   --font-geist-sans: -apple-system, system-ui, sans-serif;
 }
 :root[data-look="paper"] {
   /* The iPhone's text size setting reaches the page: every rem follows it. */
   font: -apple-system-body;
+  /* At the largest sizes the words get the room, not the margins, and a long word in a title still fits. */
+  --spacing: min(0.25rem, 5px);
+  --text-xl: min(1.25rem, 12vw);
+  --text-2xl: min(1.5rem, 12vw);
+  --text-3xl: min(1.875rem, 12vw);
   scroll-snap-type: y mandatory;
 }
 /* The page must not move under someone who is writing. */
 :root[data-look="paper"]:has(:is(textarea, input, [contenteditable="true"]):focus) {
   scroll-snap-type: none;
 }
-:root[data-look="paper"],
+/* The teacher's desk, where a course is made, has the same paper, ink and type. */
+:root[data-look],
 :root[data-look="paper"] :is(.ink, .stage) {
   color-scheme: light;
   --color-background: #fff;
