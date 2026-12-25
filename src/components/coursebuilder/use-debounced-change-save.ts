@@ -22,6 +22,7 @@ export function useDebouncedChangeSave(
     }
     pendingRef.current = callback
     const timer = setTimeout(() => {
+      if (pendingRef.current !== callback) return
       pendingRef.current = null
       void callback()
     }, delayMs)
@@ -29,9 +30,18 @@ export function useDebouncedChangeSave(
   }, [callback, delayMs, enabled])
 
   // A layout effect, so its cleanup runs before the next section reads the cache.
-  useLayoutEffect(() => () => {
-    const pending = pendingRef.current
-    pendingRef.current = null
-    if (pending) void pending()
+  // The app closes the page without unmounting it, so a hidden page saves at once too.
+  useLayoutEffect(() => {
+    const flush = () => {
+      const pending = pendingRef.current
+      pendingRef.current = null
+      if (pending) void pending()
+    }
+    const onHide = () => { if (document.visibilityState === "hidden") flush() }
+    document.addEventListener("visibilitychange", onHide)
+    return () => {
+      document.removeEventListener("visibilitychange", onHide)
+      flush()
+    }
   }, [])
 }

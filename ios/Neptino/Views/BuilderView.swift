@@ -65,6 +65,11 @@ private struct Builder: View {
             .onChange(of: page.address) { _, address in
                 if let address, Site.owns(address), address.path == "/teacher/courses" { dismiss() }
             }
-            .onDisappear { Task { await account.classroom.refresh() } }
+            .onDisappear {
+                Task {
+                    await page.finishSaving()
+                    await account.classroom.refresh()
+                }
+            }
     }
 }

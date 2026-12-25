@@ -281,10 +281,11 @@ export function CreateEditorLayout({ courseId, className, showModeBar = true }: 
   )
 }
 
+/** In the app a card being made has its own way back, so this row steps aside for it. */
 function BackToLesson() {
   const setMode = useCreateModeStore((s) => s.setMode)
   return (
-    <div className="flex h-14 shrink-0 items-center border-b border-border bg-background px-2">
+    <div className="flex h-14 shrink-0 items-center border-b border-border bg-background px-2 in-app:[body:has([data-card-editor])_&]:hidden">
       <button
         type="button"
         onClick={() => setMode("curate")}

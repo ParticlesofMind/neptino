@@ -23,7 +23,7 @@ struct TeachView: View {
             .background(Color.paper)
             .overlay { if classroom.courses.isEmpty { empty } }
             .refreshable { await classroom.refresh(schools: account.schools) }
-            .sheet(item: $program) { SiteSheet(title: $0.title, url: Site.page($0.path)) { address in
+            .sheet(item: $program, onDismiss: { Task { await classroom.refresh(schools: account.schools) } }) { SiteSheet(title: $0.title, url: Site.page($0.path)) { address in
                 // The page goes back to the courses list once a program is saved or removed.
                 Site.owns(address) && address.path == "/teacher/courses"
             } }

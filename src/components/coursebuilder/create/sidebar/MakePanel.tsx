@@ -546,7 +546,7 @@ export function MakePanel() {
       )}
 
       {/* ── Main area ─────────────────────────────────────────────────────────── */}
-      <div className={cn("flex min-w-0 flex-1 flex-col overflow-hidden", !showSelectionOptions && "max-lg:hidden")}>
+      <div data-card-editor={showSelectionOptions ? "" : undefined} className={cn("flex min-w-0 flex-1 flex-col overflow-hidden", !showSelectionOptions && "max-lg:hidden")}>
         {/* Editor header */}
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 py-2">
           <div className="flex min-w-0 items-center gap-2 pr-1">
