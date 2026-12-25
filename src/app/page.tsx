@@ -143,7 +143,7 @@ function TutorInContext() {
         </div>
       </div>
       <figcaption className="mt-3 text-sm text-muted-foreground">
-        An example of the tutor we are building. It is not in the product yet.
+        An example of the tutor we are building. It is not ready for students yet.
       </figcaption>
     </figure>
   )
