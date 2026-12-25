@@ -73,7 +73,11 @@ private struct CommentCard: View {
                 Button("Ask Atlas about this comment", systemImage: "point.3.connected.trianglepath.dotted") { route.summonAtlas(about: item.comment.comment) }
             }
         }
-        .accessibilityAction(named: "Ask Atlas about this comment") { route.summonAtlas(about: item.comment.comment) }
+        .accessibilityActions {
+            if account.atlasAnswers {
+                Button("Ask Atlas about this comment") { route.summonAtlas(about: item.comment.comment) }
+            }
+        }
     }
 }
 
