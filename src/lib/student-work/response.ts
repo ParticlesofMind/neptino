@@ -61,10 +61,6 @@ export function taskKind({ cardType, content }: Card): TaskKind | null {
   }
 }
 
-const SELF_MARKING = new Set<TaskKind>(["choice", "true-false", "order", "match", "blanks"])
-/** Tasks that show the result straight away. */
-export const marksItself = (card: Card) => SELF_MARKING.has(taskKind(card) ?? "chat")
-
 /** A chat is a conversation, not something to finish, so it is saved but never handed in. */
 export const canHandIn = (card: Card) => {
   const kind = taskKind(card)
@@ -117,7 +113,7 @@ export const blankParts = (content: Record<string, unknown>) => readString(conte
 const blankAnswers = (content: Record<string, unknown>) =>
   [...readString(content.fillText).matchAll(BLANK)].map((match) => match[1] ?? "")
 
-/** Tasks marked against a key. Text answers and recordings are for the teacher to judge. */
+/** Tasks marked against a key, so the result shows straight away. Text answers and recordings are for the teacher to judge. */
 const KEYED_KINDS = new Set<TaskKind | null>(["choice", "true-false", "order", "match", "blanks"])
 export const hasKey = (card: Card) => KEYED_KINDS.has(taskKind(card))
 

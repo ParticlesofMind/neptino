@@ -78,7 +78,7 @@ export function Sound({ content }: ViewerProps) {
             />
             <div className="flex items-center justify-between font-sans text-sm tabular-nums text-muted-foreground">
               <span>{clock(time)}</span>
-              <button type="button" onClick={changeSpeed} aria-label={`Speed ${speed}, change`} className="-my-2 min-h-11 cursor-pointer rounded-lg px-3 font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">{speed}×</button>
+              <button type="button" onClick={changeSpeed} aria-label={`Speed ${speed}, change`} className="-my-2 min-h-11 min-w-11 cursor-pointer rounded-lg px-3 font-medium text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">{speed}×</button>
               <span>{length ? clock(length) : ""}</span>
             </div>
           </div>
