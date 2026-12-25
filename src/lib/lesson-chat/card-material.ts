@@ -90,7 +90,15 @@ function describeQuestion(content: CardContent): string {
     readText(content, "prompt"),
     interactionType === "true-false" ? "Choices: True; False" : "",
     choices ? `${interactionType === "ranking" ? "Items to rank" : "Choices"}: ${choices}` : "",
+    // The hint is printed on the card for the student, so it is not a secret.
+    readText(content, "hint") ? `Hint on the card: ${readText(content, "hint")}` : "",
   ])
+}
+
+/** Items the student puts in order. The authored order is the answer, so they are listed alphabetically. */
+function describeOrdering(content: CardContent): string {
+  const items = Array.isArray(content.items) ? content.items.filter((item): item is string => typeof item === "string") : []
+  return items.length > 0 ? `Items, in no particular order: ${[...items].map(htmlToPlainText).sort((a, b) => a.localeCompare(b)).join("; ")}` : ""
 }
 
 function describeMatching(content: CardContent): string {
@@ -101,6 +109,44 @@ function describeMatching(content: CardContent): string {
     readText(content, "instructions"),
     terms ? `Terms: ${terms}` : "",
     matches ? `Definitions to match (shuffled): ${matches}` : "",
+    describeOrdering(content),
+  ])
+}
+
+/** A fill-in text with its answers taken out: "[breathe]" becomes a gap. */
+function describeFillIn(content: CardContent): string {
+  const text = readText(content, "fillText")
+  return text ? `Text with gaps: ${text.replace(/\[[^\]]*\]/g, "____")}` : ""
+}
+
+function describePlaces(records: CardContent[]): string {
+  return joinParts(records.map((point) =>
+    joinParts([joinParts([readText(point, "label"), readText(point, "date")], ", "), readText(point, "description")], ": ")))
+}
+
+function describeSimulation(content: CardContent): string {
+  const variables = readRecords(content.variables).map((variable) => {
+    const unit = readText(variable, "unit")
+    return `${readText(variable, "label")} (${variable.min ?? "?"} to ${variable.max ?? "?"}${unit ? ` ${unit}` : ""})`
+  })
+  const results = readRecords(content.results).map((result) =>
+    joinParts([readText(result, "label"), typeof result.formula === "string" ? `= ${result.formula}` : ""], " "))
+  const challenges = readRecords(content.challenges).map((challenge) => readText(challenge, "text"))
+  return joinParts([
+    readText(content, "prompt"),
+    variables.length > 0 ? `The student moves: ${variables.join("; ")}` : "",
+    results.length > 0 ? `And watches: ${results.join("; ")}` : "",
+    challenges.length > 0 ? `Challenges: ${challenges.join(" | ")}` : "",
+  ])
+}
+
+function describeForm(content: CardContent): string {
+  return joinParts([
+    readText(content, "prompt"),
+    ...readRecords(content.fields).map((field) => {
+      const options = Array.isArray(field.options) ? field.options.map(String).join("; ") : ""
+      return joinParts([readText(field, "label"), options ? `(choices: ${options})` : ""], " ")
+    }),
   ])
 }
 
@@ -132,22 +178,56 @@ function describeContent(cardType: CardType, content: CardContent): string {
         joinParts([readText(content, "citationTitle"), readText(content, "locator")], ", "),
       ])
     case "citation":
-      return joinParts([readText(content, "creator"), readText(content, "year")], ", ")
+      return joinParts([
+        joinParts([readText(content, "creator"), readText(content, "citationTitle"), readText(content, "year")], ", "),
+        readText(content, "excerpt"),
+        readText(content, "context"),
+      ])
     case "bibliography":
       return joinParts(readRecords(content.entries).map((entry) =>
         joinParts([readText(entry, "creator"), readText(entry, "title"), readText(entry, "year")], ", ")))
     case "timeline":
       return joinParts(readRecords(content.events).map((event) =>
         joinParts([readText(event, "date"), readText(event, "label"), readText(event, "description")], " - ")))
-    case "diagram":
-      return joinParts(readRecords(content.nodes).map((node) => readText(node, "label")), "; ")
+    case "diagram": {
+      const nodes = readRecords(content.nodes)
+      const labelOf = (id: unknown) => readText(nodes.find((node) => node.id === id) ?? {}, "label")
+      const edges = readRecords(content.edges)
+        .map((edge) => joinParts([labelOf(edge.from), readText(edge, "label") || "then", labelOf(edge.to)], " "))
+        .filter((edge) => !edge.startsWith("then") && !edge.endsWith("then"))
+      return joinParts([
+        readText(content, "caption"),
+        joinParts(nodes.map((node) => readText(node, "label")), "; "),
+        edges.length > 0 ? `Arrows: ${edges.join(". ")}` : "",
+      ])
+    }
     case "chart":
+      return joinParts([
+        content.predict === true ? "The student guesses which bar is longest before the figures show, so don't give the figures until they say they have looked." : "",
+        describeTable(content),
+        readText(content, "caption"),
+        readText(content, "source") ? `Source: ${readText(content, "source")}` : "",
+      ])
     case "table":
     case "dataset":
-      return describeTable(content)
+      return joinParts([describeTable(content), readText(content, "caption")])
+    case "map":
+      return joinParts([readText(content, "caption"), describePlaces(readRecords(content.points))])
+    case "village-3d":
+      return joinParts([readText(content, "prompt"), "Places to stand in it:", describePlaces(readRecords(content.stops))])
+    case "rich-sim":
+      return describeSimulation(content)
+    case "form":
+      return describeForm(content)
+    case "chat":
+      return joinParts([
+        readText(content, "aiPersona") ? `A chat with a character: ${readText(content, "aiPersona")}` : "",
+        readText(content, "topic"),
+      ])
     case "interactive":
       return describeQuestion(content)
     case "games":
+      return joinParts([describeMatching(content), describeFillIn(content)])
     case "flashcards":
     case "sorter":
       return describeMatching(content)
