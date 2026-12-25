@@ -19,7 +19,7 @@ describe("describeDeletion", () => {
       files: [],
     }).join(" ")
 
-    expect(lines).toContain("1 course is deleted, with all lessons. 2 students lose access.")
+    expect(lines).toContain("1 course is deleted, with all lessons. 2 students lose access, and their work in it is deleted too.")
     expect(lines).toContain("Sam Studio is deleted")
     expect(lines).toContain("Example School stays, and Ada becomes its owner.")
     expect(lines).not.toContain("Other School")
