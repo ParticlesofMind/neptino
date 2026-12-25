@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   formatInstitutionRoles,
+  getAreaRedirect,
   getLegacyRoleForMemberships,
   getSignupProvisioning,
   groupMembershipRows,
@@ -111,3 +112,32 @@ function row(
     },
   }
 }
+
+describe("getAreaRedirect", () => {
+  const context = (id: string, role: string) =>
+    groupMembershipRows([
+      { institution_id: id, role, status: "active", institutions: { id, name: id, slug: id, institution_type: "other" } },
+    ])[0]
+  const admin = context("a", "owner")
+  const teacher = context("b", "teacher")
+  const student = context("c", "student")
+
+  it("lets people into areas their active role covers", () => {
+    expect(getAreaRedirect({ area: "admin", current: admin, all: [admin], profileRole: null })).toBeNull()
+    expect(getAreaRedirect({ area: "teacher", current: admin, all: [admin], profileRole: null })).toBeNull()
+    expect(getAreaRedirect({ area: "teacher", current: teacher, all: [teacher], profileRole: null })).toBeNull()
+    expect(getAreaRedirect({ area: "student", current: null, all: [], profileRole: null })).toBeNull()
+  })
+
+  it("sends people elsewhere when their role does not cover the area", () => {
+    expect(getAreaRedirect({ area: "admin", current: teacher, all: [teacher], profileRole: "admin" })).toBe("/teacher")
+    expect(getAreaRedirect({ area: "teacher", current: student, all: [student], profileRole: null })).toBe("/student")
+    expect(getAreaRedirect({ area: "admin", current: teacher, all: [teacher, admin], profileRole: null })).toBe("/select-institution")
+  })
+
+  it("uses the profile role only when there is no membership", () => {
+    expect(getAreaRedirect({ area: "teacher", current: null, all: [], profileRole: "teacher" })).toBeNull()
+    expect(getAreaRedirect({ area: "admin", current: null, all: [], profileRole: "teacher" })).toBe("/teacher")
+    expect(getAreaRedirect({ area: "teacher", current: null, all: [], profileRole: null })).toBe("/student")
+  })
+})
