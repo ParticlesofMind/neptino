@@ -88,6 +88,8 @@ export default function TimelinePreviewInner({ events, eventsKey }: Props) {
           timenav_position: "top",
           is_embed: true,
           hash_bookmark: false,
+          // An empty font stops TimelineJS fetching a stylesheet from its CDN.
+          font: "",
           scale_factor: scaleFactor,
           // Limit zoom sequence to levels that approximately cover the event range
           zoom_sequence: [0.5, 1, 2].map((m) => scaleFactor * m),

@@ -35,7 +35,7 @@ npm install
 cp .env.example .env.local
 ```
 
-Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` from your Supabase project dashboard (or from `npx supabase status` for local dev).
+Fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from your Supabase project dashboard (or from `npx supabase status` for local dev).
 
 ### 3. Start local Supabase
 

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server"
 import { AI_UNAVAILABLE_ERROR, sendAiChat } from "@/lib/ai/chat"
+import { refuseWhenOverDailyLimit } from "@/lib/ai/daily-limit"
 import { refuseUnlessTeacher } from "@/lib/auth/api-access"
+
+/** Bounds what one request can cost. */
+const MESSAGE_LIMIT = 10
+const TEXT_LIMIT = 8_000
 
 interface ChatRequestBody {
   model?: string
@@ -14,12 +19,13 @@ export async function POST(request: Request) {
   if (refusal) return refusal
 
   const body = (await request.json()) as ChatRequestBody
-  const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.trim() : ""
+  const systemPrompt = typeof body.systemPrompt === "string" ? body.systemPrompt.trim().slice(0, TEXT_LIMIT) : ""
   const messages = Array.isArray(body.messages)
     ? body.messages
+        .slice(-MESSAGE_LIMIT)
         .map((message) => ({
           role: typeof message.role === "string" ? message.role : "user",
-          content: typeof message.content === "string" ? message.content : "",
+          content: typeof message.content === "string" ? message.content.slice(0, TEXT_LIMIT) : "",
         }))
         .filter((message) => message.content.trim().length > 0)
     : []
@@ -27,6 +33,9 @@ export async function POST(request: Request) {
   if (messages.length === 0) {
     return NextResponse.json({ error: "At least one chat message is required." }, { status: 400 })
   }
+
+  const overLimit = await refuseWhenOverDailyLimit("authoring")
+  if (overLimit) return overLimit
 
   const message = await sendAiChat([
     ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),

@@ -75,4 +75,11 @@ describe("ChatCard", () => {
     expect(notice.textContent).toContain('"Act 2"')
     expect(input).toHaveValue("What does light mean?")
   })
+
+  it("says the chat is back tomorrow when the daily limit is reached", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "limit" }, { status: 429 })))
+    render(<ChatCard card={makeChatCard(320)} />)
+    fireEvent.click(screen.getByText("Where should we begin?"))
+    expect((await screen.findByRole("status")).textContent).toContain("back tomorrow")
+  })
 })

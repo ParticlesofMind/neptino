@@ -47,6 +47,7 @@ declare global {
     start_at_slide?: number
     is_embed?: boolean
     hash_bookmark?: boolean
+    font?: string
     initial_zoom?: number
     scale_factor?: number
     zoom_sequence?: number[]

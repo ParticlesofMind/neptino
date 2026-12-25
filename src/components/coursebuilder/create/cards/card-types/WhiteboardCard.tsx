@@ -36,8 +36,8 @@ function WhiteboardCardShell({
   return (
     <div
       className={[
-        "group relative overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm",
-        readOnly || !fillAvailable ? "min-h-[24rem]" : "h-full min-h-[inherit]",
+        "group relative flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm",
+        readOnly || !fillAvailable ? "h-[24rem]" : "h-full min-h-[inherit]",
       ].join(" ")}
     >
       {!readOnly && onRemove && (
@@ -51,13 +51,13 @@ function WhiteboardCardShell({
         </button>
       )}
 
-      <div className="absolute left-3 top-3 z-20 rounded-lg border border-neutral-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur-sm">
+      <div className="shrink-0 border-b border-neutral-200 px-3 py-2 pr-10">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-400">Whiteboard</p>
         <h3 className="mt-0.5 text-sm font-semibold text-neutral-800">{title}</h3>
         {prompt && (
           <PretextText
             text={prompt}
-            className="mt-1 max-w-64 text-[11px] text-neutral-500"
+            className="mt-1 text-[11px] text-neutral-500"
             tone="soft"
             fontSizePx={11}
             lineHeightPx={16}
@@ -67,7 +67,7 @@ function WhiteboardCardShell({
       </div>
 
       <div
-        className="h-full w-full"
+        className="min-h-0 w-full flex-1"
         onPointerDown={stopCanvasEvent}
         onClick={stopCanvasEvent}
         onDoubleClick={stopCanvasEvent}
@@ -77,7 +77,6 @@ function WhiteboardCardShell({
         <WhiteboardCardInner
           persistenceKey={persistenceKey}
           readOnly={readOnly}
-          hideUi={readOnly}
         />
       </div>
     </div>

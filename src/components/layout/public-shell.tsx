@@ -113,9 +113,9 @@ export function PublicShell({ navActions, hideNavActions = false, children }: Pu
             />
           </Link>
           <div className="flex items-center gap-5">
-            <Link href="/" className="font-sans text-xs text-muted-foreground hover:text-foreground transition-colors duration-150 rounded-sm py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">Privacy Policy</Link>
-            <Link href="/" className="font-sans text-xs text-muted-foreground hover:text-foreground transition-colors duration-150 rounded-sm py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">Terms of Service</Link>
-            <Link href="/" className="font-sans text-xs text-muted-foreground hover:text-foreground transition-colors duration-150 rounded-sm py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">Contact</Link>
+            <Link href="/privacy" className="font-sans text-xs text-muted-foreground hover:text-foreground transition-colors duration-150 rounded-sm py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">Privacy Policy</Link>
+            <Link href="/terms" className="font-sans text-xs text-muted-foreground hover:text-foreground transition-colors duration-150 rounded-sm py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">Terms of Service</Link>
+            <Link href="/privacy#contact" className="font-sans text-xs text-muted-foreground hover:text-foreground transition-colors duration-150 rounded-sm py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">Contact</Link>
           </div>
           <span className="font-sans text-xs text-muted-foreground">© {new Date().getFullYear()} Neptino</span>
         </div>
