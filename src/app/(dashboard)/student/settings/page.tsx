@@ -1,5 +1,6 @@
 "use client"
 import { useState } from "react"
+import Link from "next/link"
 import { User, Bell, Globe, Lock } from "lucide-react"
 
 const LANGUAGES = [
@@ -147,9 +148,9 @@ export default function StudentSettingsPage() {
               <p className="text-sm font-medium text-foreground">Delete account</p>
               <p className="mt-0.5 text-xs text-muted-foreground">Permanently remove your account and all data</p>
             </div>
-            <button type="button" className="text-xs font-medium text-[#b87070] hover:underline">
+            <Link href="/account" className="text-xs font-medium text-[#b87070] hover:underline">
               Delete
-            </button>
+            </Link>
           </div>
         </div>
       </section>

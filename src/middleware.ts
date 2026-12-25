@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import { getSupabasePublishableKey, getSupabaseUrl } from '@/lib/supabase/env'
 
 function isProtectedPath(pathname: string) {
-  return pathname.startsWith('/teacher') || pathname.startsWith('/student') || pathname.startsWith('/admin') || pathname.startsWith('/select-institution')
+  return pathname.startsWith('/teacher') || pathname.startsWith('/student') || pathname.startsWith('/admin') || pathname.startsWith('/select-institution') || pathname === '/account'
 }
 
 export async function middleware(request: NextRequest) {
@@ -48,5 +48,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/teacher/:path*', '/student/:path*', '/admin/:path*', '/select-institution'],
+  matcher: ['/teacher/:path*', '/student/:path*', '/admin/:path*', '/select-institution', '/account'],
 }
