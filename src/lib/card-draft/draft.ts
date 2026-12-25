@@ -1,5 +1,5 @@
 /**
- * Drafts a scene or a debate from a passage and a teacher's wish.
+ * Drafts a scene, a debate or a poem to take apart, from a passage and a teacher's wish.
  *
  * The AI proposes questions and responses. What it writes is checked here: every
  * quotation must be in the passage, and a part that fails is left out, so a draft
@@ -8,19 +8,22 @@
 
 import type { AiMessage } from "@/lib/ai/hosts"
 import type { Look } from "@/lib/student-work/scene"
-import { isQuotedFrom, readSpeeches, type Speech } from "./passage"
+import { isQuotedFrom, readSpeeches, saidBy, type Speech } from "./passage"
+import { readPoem } from "./poem"
+import { asNumber, asRecord, asRecords, asText, readJson, type Raw } from "./reply"
+import { verseContent, VERSE_TASK, versePrompt } from "./verse-draft"
 
-export type DraftKind = "scene" | "debate"
-type Raw = Record<string, unknown>
+export type DraftKind = "scene" | "debate" | "verse"
 
 export interface CardDraft {
   content: Record<string, unknown>
-  /** Parts the AI wrote that were left out, because their quotation is not in the passage, or comes later in the scene. */
+  /** Parts the AI wrote that were left out, because they don't match the passage or give away what comes later. */
   leftOut: number
 }
 
 export const PASSAGE_LIMIT = 6_000
 export const WISH_LIMIT = 1_000
+const LINE_LIMIT = 32
 
 const VOICE = `How to write:
 - For students, in plain and lively words. Short sentences. No jargon, no praise, no exclamation marks.
@@ -33,7 +36,7 @@ const SCENE_TASK = `You help a teacher turn a dialogue into a scene that student
 
 Choose 3 places to stop, or 2 if the dialogue is very short, where the words can honestly be played in different ways. For each, write one question and three options. The options must be about how it is PLAYED (a gesture, a tone, a distance, a silence), not about what it means, and they must lead to clearly different scenes. None of them is the right one.
 The question is about the speech the student has just heard, the one before the stop. Ask about one physical thing, not "how does he react" or "how does she deliver it".
-For every option, think in this order. "evidence": exact words from the speech or one before it. "backs": what in those speeches fits this choice. "trouble": what in those speeches makes this choice odd or hard to play. There is always something. Then "answer": two or three short sentences to the student, as a sharp-eyed friend sitting next to them would say it. It must contain the trouble, and may end in a question. Never repeat the option, and never just say that they speak the line. Vary how the answers are built, and don't lean on "however" or "but the text". Never mention words that come later in the scene, not even in "place" or "title". Use different evidence for each option where you can.
+For every option, think in this order. "evidence": exact words from the speech or one before it. "by": the name in front of that speech. "backs": what in those speeches fits this choice. "trouble": what in those speeches makes this choice odd or hard to play. There is always something. Then "answer": two or three short sentences to the student, as a sharp-eyed friend sitting next to them would say it. It must contain the trouble, and may end in a question. Never repeat the option, and never just say that they speak the line. Vary how the answers are built, and don't lean on "however" or "but the text". Never mention words that come later in the scene, not even in "place" or "title". Use different evidence for each option where you can.
 
 An example of the standard, for Romeo's first words to Juliet ("If I profane with my unworthiest hand / This holy shrine, the gentle sin is this: / My lips, two blushing pilgrims, ready stand / To smooth that rough touch with a tender kiss."):
 question: "That was his first line to her. What is he doing with her hand?"
@@ -43,7 +46,7 @@ option: "He touches it, and waits", evidence "My lips, two blushing pilgrims, re
 
 JSON shape:
 {"title": "...", "place": "where and when, in a few words", "stage": "candle" for night or indoors, or "daylight", "distance": 80, "looks": {"first name": "man", "second name": "queen"}, "arms": "down", "opening": "two or three sentences: who they are and what has just happened", "closing": "one or two sentences: a question to think about next",
-"decisions": [{"after": 1, "question": "...", "options": [{"label": "up to ten words", "distance": 40, "hold": 1, "pace": "slow", "evidence": "...", "backs": "...", "trouble": "...", "answer": "..."}]}]}
+"decisions": [{"after": 1, "question": "...", "options": [{"label": "up to ten words", "distance": 40, "hold": 1, "pace": "slow", "evidence": "...", "by": "...", "backs": "...", "trouble": "...", "answer": "..."}]}]}
 "looks" gives each of the two one figure: "gallant" (a young man with a cape and a feathered cap), "man", "king", "woman" or "queen". "arms" is "raised" only when they hold their palms up to each other, and otherwise "down".
 "after" is the number of the speech after which the scene stops.`
 
@@ -61,6 +64,10 @@ const LOOKS = new Set<string>(["gallant", "man", "king", "woman", "queen"] satis
 /** Why a passage can't become this card, in words for the teacher. Empty when it can. */
 export function draftProblem(kind: DraftKind, passage: string): string {
   if (passage.trim().length < 80) return "Paste a longer passage, so there is something to work with."
+  if (kind === "verse") {
+    const count = readPoem(passage).lines.length
+    return count < 4 ? "Paste at least four lines, each on its own row." : count > LINE_LIMIT ? `This has ${count} lines. Choose a part of up to ${LINE_LIMIT}, so students can hear all the rhymes.` : ""
+  }
   if (kind !== "scene") return ""
   const speeches = readSpeeches(passage)
   const names = new Set(speeches.map(({ name }) => name))
@@ -70,34 +77,18 @@ export function draftProblem(kind: DraftKind, passage: string): string {
 }
 
 export function buildDraftMessages(kind: DraftKind, passage: string, wish: string): AiMessage[] {
+  const task = { scene: SCENE_TASK, debate: DEBATE_TASK, verse: VERSE_TASK }[kind]
+  const shown = { scene: () => numbered(readSpeeches(passage)), debate: () => passage.trim(), verse: () => versePrompt(passage) }[kind]()
   return [
-    { role: "system", content: `${kind === "scene" ? SCENE_TASK : DEBATE_TASK}\n\n${VOICE}` },
+    { role: "system", content: `${task}\n\n${VOICE}` },
     {
       role: "user",
       content: [
         `What the teacher wants:\n${wish.trim() || "Choose what is most worth arguing about."}`,
-        `The passage:\n${kind === "scene" ? numbered(readSpeeches(passage)) : passage.trim()}`,
+        `The passage:\n${shown}`,
       ].join("\n\n"),
     },
   ]
-}
-
-const asRecord = (value: unknown): Raw => (typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Raw) : {})
-const asRecords = (value: unknown): Raw[] => (Array.isArray(value) ? value.map(asRecord) : [])
-const asText = (value: unknown) => (typeof value === "string" ? value.trim() : "")
-const asNumber = (value: unknown, min: number, max: number, fallback: number) =>
-  typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
-
-/** The JSON object in a reply, with or without a code fence or a sentence around it. */
-function readJson(reply: string): Raw | null {
-  const start = reply.indexOf("{")
-  const end = reply.lastIndexOf("}")
-  if (start === -1 || end <= start) return null
-  try {
-    return asRecord(JSON.parse(reply.slice(start, end + 1)))
-  } catch {
-    return null
-  }
 }
 
 function sceneContent(raw: Raw, passage: string): CardDraft | null {
@@ -121,7 +112,12 @@ function sceneContent(raw: Raw, passage: string): CardDraft | null {
     if (!decision || !asText(decision.question)) return [line]
     const written = asRecords(decision.options).filter((option) => asText(option.label) && asText(option.answer))
     // A quotation from later in the scene would give away lines the student has not heard.
-    const options = written.filter((option) => isQuotedFrom(heardBy(index + 1), asText(option.evidence)))
+    const options = written.filter((option) => {
+      const quote = asText(option.evidence)
+      const by = asText(option.by).toLowerCase()
+      const speakers = saidBy(speeches.slice(0, index + 1), quote).map((speaker) => speaker.toLowerCase())
+      return isQuotedFrom(heardBy(index + 1), quote) && (!by || speakers.length === 0 || speakers.includes(by))
+    })
     leftOut += written.length - options.length
     if (options.length < 2) return [line]
     return [line, {
@@ -184,5 +180,6 @@ function debateContent(raw: Raw, passage: string): CardDraft | null {
 export function readDraft(kind: DraftKind, passage: string, reply: string): CardDraft | null {
   const raw = readJson(reply)
   if (!raw) return null
+  if (kind === "verse") return verseContent(raw, passage)
   return kind === "scene" ? sceneContent(raw, passage) : debateContent(raw, passage)
 }

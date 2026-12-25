@@ -44,6 +44,7 @@ export function VerseEditor({ content, onChange }: EditorProps) {
             content={content}
             onChange={onChange}
             hasContent={lines.length > 0}
+            draftKind="verse"
             paste={{
               label: "Paste the poem",
               placeholder: "One line per row, with an empty row between parts",

@@ -47,3 +47,7 @@ export function isQuotedFrom(passage: string, quote: string): boolean {
   const wanted = plain(quote)
   return wanted !== "" && ` ${plain(passage)} `.includes(` ${wanted} `)
 }
+
+/** Everyone who says these words within one speech. */
+export const saidBy = (speeches: Speech[], quote: string): string[] =>
+  [...new Set(speeches.filter(({ text }) => isQuotedFrom(text, quote)).map(({ name }) => name))]
