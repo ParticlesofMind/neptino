@@ -9,7 +9,7 @@ import { WISH_LIMIT, type CardDraft } from "@/lib/card-draft/draft"
 import { loadRhymeBook } from "@/lib/card-draft/rhymes"
 import { checkSwap } from "@/lib/card-draft/verse-draft"
 import { readString } from "@/lib/student-work/card-content"
-import type { VerseLine, VersePattern } from "@/lib/student-work/verse"
+import { readVerse, type VerseLine, type VersePattern } from "@/lib/student-work/verse"
 import type { EditorProps } from "./types"
 
 type Content = Record<string, unknown>
@@ -41,7 +41,10 @@ export function DraftVerse({ content, lines, parts, onChange }: EditorProps & { 
       const changes = Object.fromEntries(Object.entries(checked.content).filter(([key]) => !["title", "prompt"].includes(key) || !readString(content[key]).trim()))
       setReplaced(Object.fromEntries(Object.keys(changes).map((key) => [key, content[key]])))
       apply(changes)
-      const missing = checked.content.swap ? "" : " No new line could be trusted to rhyme or not, so add that part yourself or try again."
+      const kept = readVerse({ ...content, ...checked.content }).swap?.options.length ?? 0
+      const missing = kept === 0
+        ? " None of its new lines passed the rhyme check, so there is no line to change yet. Add one yourself, or try again."
+        : kept < 3 ? " One of its new lines didn’t pass the rhyme check and was left out. Add one yourself, or try again." : ""
       setNotice({ text: `Your draft is ready. Read it before your students do: the AI can get things wrong.${missing}`, failed: false })
     } catch (error) {
       setNotice({ text: (error instanceof Error && error.message) || "The draft could not be made. Try again in a moment.", failed: true })
