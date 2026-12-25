@@ -56,6 +56,7 @@ private struct TaughtCard: View {
                     Text("\(waiting) to review").font(.caption.bold()).foregroundStyle(.black).padding(.horizontal, 10).padding(.vertical, 6).background(.white, in: .capsule)
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             Spacer(minLength: 40)
             Text(course.name).font(.system(.title, weight: .bold)).tracking(-0.8).multilineTextAlignment(.leading)
             if let count = review?.students.count { Text(count == 1 ? "1 student" : "\(count) students").font(.subheadline).opacity(0.85) }

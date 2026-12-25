@@ -98,11 +98,11 @@ private struct ContinueCard: View {
             Text(lesson.title).font(.system(size: 40, weight: .bold)).tracking(-1.4).lineSpacing(-4)
                 .lineLimit(4).minimumScaleFactor(0.6).multilineTextAlignment(.leading)
             PartTrack(parts: lesson.parts, colour: .white).padding(.vertical, 6)
-            HStack {
+            Row {
                 Text(lesson.progress).font(.subheadline).opacity(0.85)
                 Spacer()
                 Label(lesson.started ? "Continue" : "Start", systemImage: "play.fill")
-                    .font(.headline).foregroundStyle(.black).padding(.horizontal, 20).frame(height: 48).background(.white, in: .capsule)
+                    .font(.headline).foregroundStyle(.black).padding(.horizontal, 20).frame(minHeight: 48).background(.white, in: .capsule)
             }
         }
         .foregroundStyle(.white)
@@ -163,6 +163,7 @@ private struct LessonCard: View {
         .frame(width: 164, height: 220, alignment: .leading)
         .background { Cover(lesson: lesson, numberSize: 120) }
         .clipShape(.rect(cornerRadius: 24))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .combine)
     }
 }

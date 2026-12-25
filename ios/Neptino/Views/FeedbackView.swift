@@ -80,7 +80,7 @@ struct AlertsCard: View {
         if !wasOffered, !account.alerts.isOn, !account.alerts.isRefused {
             VStack(alignment: .leading, spacing: 12) {
                 Label(text, systemImage: "bell.badge.fill").font(.headline)
-                HStack {
+                Row {
                     Button("Turn on alerts") { Task { await account.alerts.turn(on: true); wasOffered = true } }.buttonStyle(.borderedProminent)
                     Button("Not now") { withAnimation { wasOffered = true } }.buttonStyle(.bordered)
                 }

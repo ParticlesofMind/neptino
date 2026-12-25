@@ -149,3 +149,15 @@ extension View {
         if #available(iOS 26, *) { buttonStyle(.glass) } else { buttonStyle(.bordered).background(.regularMaterial, in: .capsule) }
     }
 }
+
+/// A row that becomes a column at the largest text sizes, where side by side would cut words off.
+struct Row<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var size
+    var spacing: CGFloat? = nil
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: spacing))
+        layout { content }
+    }
+}

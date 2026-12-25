@@ -118,6 +118,7 @@ private struct Reader: View {
         .buttonBorderShape(.capsule)
         .padding(.horizontal, 16).padding(.top, 10)
         .frame(maxWidth: 560)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private var isLastPart: Bool { current >= parts.count - 1 }
