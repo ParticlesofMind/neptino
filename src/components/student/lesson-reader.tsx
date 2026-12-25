@@ -203,7 +203,7 @@ function Reader({ course, session, store, studentId, refresh }: {
               {onPaper && <p className="mb-1 text-base text-muted-foreground"><span className="mr-3 tabular-nums text-foreground">{session.order}.{current + 1}</span>{session.title}</p>}
               {step.block && !onPaper && <p className="mb-1 font-sans text-sm sm:mb-2 sm:text-base text-muted-foreground">{step.block}</p>}
               <StepTitle ref={current === 0 && !onPaper ? undefined : heading} level={current === 0 && !onPaper ? "h2" : "h1"}>{step.title}</StepTitle>
-              {step.objective && <p className="mt-2 max-w-[46ch] text-base leading-snug sm:mt-4 text-muted-foreground sm:text-2xl">{step.objective}</p>}
+              {step.objective && <p className="mt-2 max-w-[46ch] text-base leading-snug sm:mt-4 text-muted-foreground sm:text-2xl paper:mt-1! paper:text-base!">{step.objective}</p>}
             </div>
             <div className="boxes space-y-8 paper:space-y-0! sm:space-y-24">
               {step.areas.flatMap((area) => area.cards).filter((card) => card !== opening).map((card) => <LessonCard key={card.id} card={card} />)}

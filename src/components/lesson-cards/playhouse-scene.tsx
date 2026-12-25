@@ -261,7 +261,8 @@ export default function PlayhouseScene({ stops, active, onChoose, handle, label 
       dpr={[1, 2]}
       camera={{ position: OVERVIEW.camera, fov: 42, near: 0.1, far: 160 }}
       // A finger can still scroll the page up and down over the scene, and turns the building sideways.
-      onCreated={({ gl }) => { gl.domElement.style.touchAction = "pan-y" }}
+      // The controls ask for every touch, so this has to win.
+      className="**:touch-pan-y! touch-pan-y!"
       aria-label={label}
       role="img"
     >

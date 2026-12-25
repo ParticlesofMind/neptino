@@ -213,6 +213,20 @@
   animation: none;
   scroll-snap-align: start;
 }
+/* A box taller than the screen also rests at its foot, so that a flick does not jump over its last lines. */
+:root[data-look="paper"] :is(.take, .put) {
+  position: relative;
+}
+:root[data-look="paper"] :is(.take, .put)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  scroll-snap-align: end;
+  scroll-snap-stop: always;
+}
 /* The first box shares the screen with the name of its part. */
 :root[data-look="paper"] .boxes > .take:first-child {
   min-height: 0;
