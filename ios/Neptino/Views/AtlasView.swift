@@ -397,7 +397,8 @@ private struct ChartSheet: View, Animatable {
         for (rank, entry) in ((chosen.map { [$0] } ?? []) + ranked).enumerated() {
             guard let place = places[entry.id], let length = chart.lengths[entry.id] else { continue }
             let width = length > 124 ? min(124, length * 0.66) : length, height: CGFloat = length > 124 ? 34 : 18
-            let down = dot(entry) / 2 + 3 + height / 2, across = dot(entry) / 2 + 5 + width / 2
+            let ring: CGFloat = entry.id == chosen?.id ? 5 : 0
+            let down = dot(entry) / 2 + ring + 3 + height / 2, across = dot(entry) / 2 + ring + 5 + width / 2
             var best: (away: CGSize, name: CGRect, crossed: Int, lines: Int)?
             for away in [CGSize(width: 0, height: down), CGSize(width: across, height: 0), CGSize(width: -across, height: 0), CGSize(width: 0, height: -down),
                          CGSize(width: across, height: down), CGSize(width: -across, height: down), CGSize(width: across, height: -down), CGSize(width: -across, height: -down)] {

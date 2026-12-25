@@ -45,10 +45,12 @@ struct AtlasSheet: View {
                             .accessibilityLabel(turn.side == .person ? "You: \(turn.text)" : "Atlas: \(turn.text)")
                             .id(turn.id)
                         // Only teachers have the chart, so only they are led to it.
-                        if account.teaches == true {
-                            ForEach(turn.entries, id: \.self) { title in
-                                Button(title) { route.entry = title; route.tab = .atlas; leave() }
-                                    .buttonStyle(Pressable()).foregroundStyle(Color.here).frame(minHeight: 44).accessibilityHint("Shows it in the Atlas")
+                        if account.teaches == true, !turn.entries.isEmpty {
+                            VStack(alignment: .leading, spacing: 0) {
+                                ForEach(turn.entries, id: \.self) { title in
+                                    Button(title) { route.entry = title; route.tab = .atlas; leave() }
+                                        .buttonStyle(Pressable()).foregroundStyle(Color.here).frame(minHeight: 44).accessibilityHint("Shows it in the Atlas")
+                                }
                             }
                         }
                     }

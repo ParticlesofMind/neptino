@@ -113,7 +113,7 @@ export function buildAtlasSystemPrompt({ lesson, card }: Pick<AtlasRequest, "les
 }
 
 /** What the student shows Atlas by summoning it, put into their words. */
-export function describeSummons({ card, selection }: AtlasRequest, hasQuestion: boolean): string {
+export function describeSummons({ lesson, card, selection }: AtlasRequest, hasQuestion: boolean): string {
   const work = !card?.isTask || card.isClosed
     ? ""
     : card.answerWithheld
@@ -134,7 +134,7 @@ export function describeSummons({ card, selection }: AtlasRequest, hasQuestion: 
     : selection?.isComment
       ? "What are they asking me to do?"
       : selection
-      ? selection.isMine ? "What do you notice in it?" : "What does it mean here?"
+      ? selection.isMine ? "What do you notice in it?" : lesson || card || selection.sentence ? "What does it mean here?" : "What is it?"
       : card?.isTask ? "Help me take the next step." : "Help me understand this card."
   // The work matters less when they point at a word, so the pointing comes last.
   return [work, pointing, question].filter(Boolean).join("\n\n")

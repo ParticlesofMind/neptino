@@ -87,7 +87,7 @@ struct YouView: View {
         Section {
             Toggle("“\(said)”", isOn: $hearsName)
         } footer: {
-            note("Say it inside a lesson, then ask. Your iPhone listens for the name itself. Nothing is kept or sent until you ask.")
+            note("Say it on any screen, then ask. Your iPhone listens for the name itself. Nothing is kept or sent until you ask.")
         }
     }
 
