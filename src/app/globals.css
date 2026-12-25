@@ -109,6 +109,8 @@
 
 /* Inside the iPhone app, which marks the page before it loads and draws its own title, menus and tabs. */
 @custom-variant in-app (:root[data-app] &);
+/* A lesson that fills the whole iPhone: dark, like a cinema, lit by its module's colour. */
+@custom-variant cinema (:root[data-look="cinema"] &);
 
 @utility font-voice {
   font-family: var(--font-newsreader), Georgia, serif;
@@ -116,6 +118,7 @@
 
 /* The dark stage that pictures, maps and quotations sit on inside a light page.
  * It sets the resolved --color-* values, because those are what the utilities read. */
+:root[data-look="cinema"],
 .ink {
   color-scheme: dark;
   --color-background: #0e1116;
@@ -132,6 +135,43 @@
   --color-destructive: #f0a0a0;
   background-color: var(--color-background);
   color: var(--color-foreground);
+}
+
+:root[data-look="cinema"] {
+  --background: #07090d;
+  --foreground: #f3f2ee;
+  --color-background: #07090d;
+  --color-surface: rgb(255 255 255 / 0.06);
+  --color-muted: rgb(255 255 255 / 0.1);
+  --color-border: rgb(255 255 255 / 0.14);
+  --color-input: rgb(255 255 255 / 0.26);
+}
+
+/* One card at a time has the whole phone. A longer one scrolls, and nothing sits in a box of its own. */
+:root[data-look="cinema"] {
+  scroll-snap-type: y proximity;
+}
+:root[data-look="cinema"] .scenes {
+  --color-primary: color-mix(in oklab, var(--stage, #1b3560) 38%, #fff);
+}
+:root[data-look="cinema"] .scenes > * {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: calc(env(safe-area-inset-top, 0px) + 1.25rem) 6rem;
+  background: none;
+  scroll-snap-align: start;
+}
+:root[data-look="cinema"] .scenes > :first-child {
+  min-height: 0;
+  padding-top: 0;
+}
+:root[data-look="cinema"] .scenes > .edge {
+  padding-block: 0;
+}
+:root[data-look="cinema"] .scenes .stage {
+  background: none;
 }
 
 /* Each module of a course has its own deep colour, set in --stage by the page. */

@@ -1,9 +1,11 @@
 "use client"
 
-import { useState } from "react"
-import { Play } from "lucide-react"
+import { useEffect, useState, type ReactNode } from "react"
+import { createPortal } from "react-dom"
+import { Play, X } from "lucide-react"
 import { extractYouTubeId, resolveVideoEmbedUrl, type VideoAspectRatio } from "@/components/coursebuilder/create/sidebar/editors/video-utils"
 import { readNumber, readString } from "@/lib/student-work/card-content"
+import { inApp, tellApp } from "@/lib/app/host"
 import { Caption, type ViewerProps } from "./parts"
 
 const RATIOS: Record<VideoAspectRatio, string> = { "16:9": "16 / 9", "4:3": "4 / 3", "1:1": "1", "9:16": "9 / 16" }
@@ -20,16 +22,18 @@ export function Film({ content }: ViewerProps) {
   const poster = readString(content.poster) || (youtube ? `https://i.ytimg.com/vi/${youtube}/hqdefault.jpg` : "")
   const captions = readString(content.captionsUrl)
   const aspectRatio = RATIOS[(readString(content.aspectRatio) || "16:9") as VideoAspectRatio] ?? RATIOS["16:9"]
+  const onWholeScreen = inApp()
+  const file = (
+    <video src={start > 0 ? `${url}#t=${start}` : url} controls playsInline autoPlay={onWholeScreen} onEnded={() => setPlaying(false)} preload="metadata" poster={poster || undefined} aria-label={title} className="absolute inset-0 h-full w-full object-contain">
+      {captions && <track kind="captions" src={captions} default />}
+    </video>
+  )
+  const player = embed ? <iframe src={embed} title={title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen className="absolute inset-0 h-full w-full" /> : file
   return (
     <figure className="@container ink">
+      {playing && onWholeScreen && <WholeScreen isWide={!["1", "9 / 16"].includes(aspectRatio)} onClose={() => setPlaying(false)}>{player}</WholeScreen>}
       <div className="relative mx-auto max-h-[85dvh] overflow-hidden bg-black" style={{ aspectRatio }}>
-        {!embed ? (
-          <video src={start > 0 ? `${url}#t=${start}` : url} controls playsInline preload="metadata" poster={poster || undefined} aria-label={title} className="absolute inset-0 h-full w-full object-contain">
-            {captions && <track kind="captions" src={captions} default />}
-          </video>
-        ) : playing ? (
-          <iframe src={embed} title={title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen className="absolute inset-0 h-full w-full" />
-        ) : (
+        {!onWholeScreen && (!embed || playing) ? player : (
           <button type="button" onClick={() => setPlaying(true)} className="group absolute inset-0 h-full w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {poster && <img src={poster} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-75 transition-[scale,opacity] duration-700 group-hover:scale-[1.02] group-hover:opacity-90" />}
@@ -42,6 +46,24 @@ export function Film({ content }: ViewerProps) {
       </div>
       <Caption content={content} />
     </figure>
+  )
+}
+
+/** In the iPhone app a film takes the whole phone, which turns on its side for it. */
+function WholeScreen({ isWide, onClose, children }: { isWide: boolean; onClose: () => void; children: ReactNode }) {
+  useEffect(() => {
+    if (!isWide) return
+    tellApp({ type: "wide", on: true })
+    return () => tellApp({ type: "wide", on: false })
+  }, [isWide])
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Video" className="fixed inset-0 z-[100] animate-fade-in bg-black">
+      {children}
+      <button type="button" aria-label="Close the video" onClick={onClose} className="absolute left-[max(1rem,env(safe-area-inset-left,0px))] top-[max(1rem,env(safe-area-inset-top,0px))] flex h-11 w-11 items-center justify-center rounded-full bg-black/60 text-white">
+        <X aria-hidden className="h-5 w-5" />
+      </button>
+    </div>,
+    document.body,
   )
 }
 

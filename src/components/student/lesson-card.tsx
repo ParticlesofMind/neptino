@@ -36,7 +36,7 @@ const SIDE_BY_SIDE = new Set(["layout-split", "layout-comparison", "layout-dialo
 const EDGE_TO_EDGE = new Set<string>(["scene"])
 
 const EDGE_CLASS = "-mx-4 overflow-hidden sm:mx-0 sm:rounded-2xl pages:rounded-lg!"
-const TITLE_CLASS = "text-xl font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] [overflow-wrap:anywhere] sm:text-3xl pages:text-xl!"
+const TITLE_CLASS = "cinema:font-voice cinema:font-normal cinema:text-[1.875rem] cinema:tracking-[-0.01em] text-xl font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance] [overflow-wrap:anywhere] sm:text-3xl pages:text-xl!"
 
 /** Cards rise into place the first time the student reaches them. */
 function Arriving({ label, className = "", children }: { label: string; className?: string; children: ReactNode }) {
@@ -82,7 +82,7 @@ function Outcome({ card, result, waiting }: { card: DroppedCard; result: Result 
   const headline = !result ? "Handed in" : result.total === 1 ? (all ? "Correct" : "Not correct") : `${result.correct} of ${result.total} correct`
   return (
     <div role="status" className="animate-fade-up">
-      <p className={`text-3xl font-bold tracking-[-0.02em] pages:text-xl! ${result ? (all ? "text-[#2e6b4a]" : "text-foreground") : ""}`}>{headline}</p>
+      <p className={`text-3xl font-bold tracking-[-0.02em] pages:text-xl! ${result ? (all ? "text-[#2e6b4a] cinema:text-[#8fd0ab]" : "text-foreground") : ""}`}>{headline}</p>
       {!waiting && !result && <p className="mt-1 text-base text-muted-foreground">Your teacher will read it.</p>}
       {result && !all && hasKey(card) && <p className="mt-1 text-base text-muted-foreground">You can try this one again at the end of the lesson.</p>}
     </div>
@@ -127,9 +127,9 @@ function TaskCard({ card }: { card: DroppedCard }) {
   }
 
   return (
-    <Arriving label={materialTitle(card)} className={`@container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "" : "bg-surface px-4 py-5 sm:px-10 sm:py-12 pages:bg-transparent pages:p-0!"}`}>
+    <Arriving label={materialTitle(card)} className={`@container ${EDGE_CLASS} ${EDGE_TO_EDGE.has(card.cardType) ? "edge" : "bg-surface px-4 py-5 sm:px-10 sm:py-12 pages:bg-transparent pages:p-0!"}`}>
       <h3 className={EDGE_TO_EDGE.has(card.cardType) ? "sr-only" : prompt ? "text-base leading-snug text-muted-foreground sm:text-lg pages:text-base!" : TITLE_CLASS}>{materialTitle(card)}</h3>
-      {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`mt-2 whitespace-pre-wrap [text-wrap:pretty] [overflow-wrap:anywhere] ${prompt.length > 170 ? "max-w-[56ch] text-lg leading-normal sm:text-xl pages:max-w-none! pages:text-[1.0625rem]!" : "max-w-[34ch] text-xl font-bold leading-[1.2] tracking-[-0.015em] sm:text-[2rem] pages:max-w-[52ch] pages:text-lg!"}`}>{prompt}</p>}
+      {prompt && !EDGE_TO_EDGE.has(card.cardType) && <p className={`mt-2 whitespace-pre-wrap [text-wrap:pretty] [overflow-wrap:anywhere] ${prompt.length > 170 ? "max-w-[56ch] text-lg leading-normal sm:text-xl pages:max-w-none! pages:text-[1.0625rem]!" : "max-w-[34ch] cinema:font-voice cinema:font-normal cinema:text-[1.875rem] text-xl font-bold leading-[1.2] tracking-[-0.015em] sm:text-[2rem] pages:max-w-[52ch] pages:text-lg!"}`}>{prompt}</p>}
       <div className={EDGE_TO_EDGE.has(card.cardType) ? "" : "mt-4 sm:mt-7 pages:mt-4"}>
         <Activity
           courseId={lesson.courseId}
