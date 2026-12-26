@@ -44,7 +44,7 @@ export function DashboardShell({
         <div className="grid h-14 w-full grid-cols-[auto_1fr_auto] items-center px-4 lg:px-6">
           <Link href={brandHref} className="flex items-center justify-self-start shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">
             <Image
-              src="/octopus-logo.png"
+              src="/octopus.svg"
               alt="Neptino"
               width={26}
               height={26}

@@ -153,7 +153,7 @@ export function ProgramSetupClient({
             aria-label="Teacher dashboard"
             className="inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-muted/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60"
           >
-            <Image src="/octopus-logo.png" alt="Neptino" width={24} height={24} className="h-6 w-6" />
+            <Image src="/octopus.svg" alt="Neptino" width={24} height={24} className="h-6 w-6" />
           </Link>
           <span className="h-8 justify-self-end" aria-hidden />
         </div>
@@ -166,7 +166,7 @@ export function ProgramSetupClient({
             <ArrowLeft className="h-3.5 w-3.5" />
             Programs
           </Link>
-          <Image src="/octopus-logo.png" alt="Neptino" width={22} height={22} className="h-[22px] w-[22px]" />
+          <Image src="/octopus.svg" alt="Neptino" width={22} height={22} className="h-[22px] w-[22px]" />
           <span className="h-8 w-16" aria-hidden />
         </div>
       </div>
