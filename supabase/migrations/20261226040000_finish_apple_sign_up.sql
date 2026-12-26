@@ -98,8 +98,16 @@ BEGIN
     RAISE EXCEPTION 'Sign in to delete your account.' USING ERRCODE = '42501';
   END IF;
 
-  -- An open session on a shared computer is not enough.
+  -- An open session on a shared computer is not enough, unless signing up with Apple was never finished:
+  -- that account holds nothing yet, and someone who turns out to be too young must be able to leave.
   IF NOT EXISTS (
+    SELECT 1 FROM auth.users u
+    WHERE u.id = v_user_id
+      AND u.raw_app_meta_data->>'provider' = 'apple'
+      AND NOT COALESCE(u.raw_user_meta_data, '{}'::jsonb) ? 'signup_intent'
+      AND NOT EXISTS (SELECT 1 FROM public.enrollments e WHERE e.student_id = u.id)
+      AND NOT EXISTS (SELECT 1 FROM public.institution_memberships m WHERE m.user_id = u.id)
+  ) AND NOT EXISTS (
     SELECT 1
     FROM jsonb_array_elements(
       CASE WHEN jsonb_typeof(auth.jwt()->'amr') = 'array' THEN auth.jwt()->'amr' ELSE '[]'::jsonb END
