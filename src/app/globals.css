@@ -160,6 +160,8 @@
 }
 :root[data-look="paper"] :is(.take, .put) {
   min-height: 100dvh;
+  /* What the screen has left stays below the box. A grid would spread it between the question and its answers. */
+  align-content: start;
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) max(1rem, env(safe-area-inset-right, 0px)) 7rem max(1rem, env(safe-area-inset-left, 0px));
   background: var(--color-background);
