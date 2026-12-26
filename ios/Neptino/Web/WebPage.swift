@@ -150,6 +150,7 @@ final class WebPage: NSObject {
     func setWide(_ isOn: Bool) {
         guard isOn != isWide else { return }
         isWide = isOn
+        (view as? SheetView)?.ignoresEdges = isOn
         Turning.onItsSide(isOn)
     }
 
@@ -272,6 +273,10 @@ final class WebPage: NSObject {
 
 /// A page whose menu over selected words also offers Atlas.
 private final class SheetView: WKWebView {
+    /// A film has the whole phone. YouTube would otherwise push the picture aside by the width of the camera's edge.
+    var ignoresEdges = false { didSet { if ignoresEdges != oldValue { safeAreaInsetsDidChange() } } }
+    override var safeAreaInsets: UIEdgeInsets { ignoresEdges ? .zero : super.safeAreaInsets }
+
     var offersAtlas = false
     var askAtlas: () -> Void = {}
 
