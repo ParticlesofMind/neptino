@@ -117,7 +117,7 @@ export function SimulationSummary({ content }: { content: Content }) {
   if (url) return <p className="px-4 py-5 text-sm text-muted-foreground [overflow-wrap:anywhere]">{url}</p>
   const values = startValues(model)
   return (
-    <div>
+    <div className="px-4 pt-4">
       <Results model={model} scope={compiled.evaluate(values)} />
       {model.picture && <StillPicture model={model} compiled={compiled} values={values} />}
       <div className="py-4"><Graph model={model} compiled={compiled} values={values} /></div>
