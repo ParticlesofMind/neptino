@@ -147,13 +147,15 @@ private struct Welcome: View {
                 .frame(maxWidth: .infinity, minHeight: space.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // With very large text it scrolls, and then not through the clock.
+            .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(.black, ignoresSafeAreaEdges: .top) }
         }
         .background(Color.black.ignoresSafeArea())
     }
 
     private var mark: some View {
         VStack(spacing: 22) {
-            OctopusFigure().frame(width: 200, height: 200).padding(.vertical, -20).accessibilityHidden(true)
+            OctopusFigure().frame(width: 232, height: 232).padding(.vertical, -26).accessibilityHidden(true)
             Text("Neptino").font(.system(size: nameSize, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.white).accessibilityAddTraits(.isHeader)
             if isJoining { Text("Sign up or log in to join the class.").font(.callout).foregroundStyle(Color.dim).multilineTextAlignment(.center) }
@@ -183,7 +185,7 @@ private struct ContinueWithApple: View {
     var body: some View {
         ActionButton(action: ask, problem: $problem) {
             Text("Continue with Apple").padding(.horizontal, 24).frame(maxWidth: .infinity)
-                .overlay(alignment: .leading) { Image(systemName: "apple.logo").font(.title3).accessibilityHidden(true) }
+                .overlay(alignment: .leading) { Image(systemName: "apple.logo").font(.title3).dynamicTypeSize(...DynamicTypeSize.xxxLarge).accessibilityHidden(true) }
         }
         .buttonStyle(Pill())
         Trouble(problem)

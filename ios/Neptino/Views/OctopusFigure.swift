@@ -11,12 +11,11 @@ struct OctopusFigure: UIViewRepresentable {
         let view = SCNView()
         view.backgroundColor = .clear
         view.antialiasingMode = .multisampling4X
-        view.preferredFramesPerSecond = 60
-        guard let url = Bundle.main.url(forResource: "Octopus", withExtension: "usdz"), let model = try? SCNScene(url: url) else { return view }
+        view.preferredFramesPerSecond = Hand.calm
+        view.alpha = 0
 
         // The model stands in a node that sways, inside one that the finger turns.
-        let (scene, turning, swaying) = (SCNScene(), SCNNode(), context.coordinator.swaying)
-        for part in model.rootNode.childNodes { swaying.addChildNode(part) }
+        let (scene, turning, swaying) = (SCNScene(), context.coordinator.turning, context.coordinator.swaying)
         turning.addChildNode(swaying)
         scene.rootNode.addChildNode(turning)
 
@@ -30,7 +29,7 @@ struct OctopusFigure: UIViewRepresentable {
 
         scene.lightingEnvironment.contents = Self.room
         scene.lightingEnvironment.intensity = 1
-        for (place, strength, colour) in [(SCNVector3(-3, 5, 5), 700.0, UIColor.white), (SCNVector3(4, 2, -4), 500.0, UIColor(red: 0.74, green: 0.85, blue: 1, alpha: 1))] {
+        for (place, strength, colour) in [(SCNVector3(-3, 5, 6), 820.0, UIColor.white), (SCNVector3(4, 2, -4), 900.0, UIColor(red: 0.74, green: 0.85, blue: 1, alpha: 1))] {
             let lamp = SCNNode()
             lamp.light = SCNLight()
             lamp.light?.type = .directional
@@ -40,9 +39,16 @@ struct OctopusFigure: UIViewRepresentable {
             lamp.look(at: SCNVector3Zero)
             scene.rootNode.addChildNode(lamp)
         }
-        view.scene = scene
 
-        context.coordinator.turning = turning
+        // Read and prepared aside, so that the app starts without waiting for it. Then it comes out of the black.
+        Task {
+            guard let model = await Model.read() else { return }
+            for part in model.parts { swaying.addChildNode(part) }
+            _ = await view.prepare([scene])
+            view.scene = scene
+            UIView.animate(withDuration: 0.5) { view.alpha = 1 }
+        }
+
         let pan = UIPanGestureRecognizer(target: context.coordinator, action: #selector(Hand.turn))
         pan.delegate = context.coordinator
         view.addGestureRecognizer(pan)
@@ -61,6 +67,18 @@ struct OctopusFigure: UIViewRepresentable {
         node.runAction(.repeatForever(.sequence(steps)), forKey: "sway")
     }
 
+    /// Only one place uses the parts at a time: first the reader, then the view.
+    private struct Model: @unchecked Sendable {
+        let parts: [SCNNode]
+
+        static func read() async -> Model? {
+            await Task.detached(priority: .userInitiated) {
+                guard let url = Bundle.main.url(forResource: "Octopus", withExtension: "usdz"), let scene = try? SCNScene(url: url) else { return nil }
+                return Model(parts: scene.rootNode.childNodes)
+            }.value
+        }
+    }
+
     /// A soft light from above, so that the skin and the glasses have something to mirror.
     private static let room = UIGraphicsImageRenderer(size: CGSize(width: 256, height: 128)).image { drawing in
         let colours = [UIColor.white, UIColor(white: 0.62, alpha: 1), UIColor(white: 0.28, alpha: 1)].map(\.cgColor)
@@ -70,20 +88,29 @@ struct OctopusFigure: UIViewRepresentable {
 
     @MainActor
     final class Hand: NSObject, UIGestureRecognizerDelegate {
+        /// Pictures a second: few for the slow sway, more under a finger.
+        static let (calm, quick) = (30, 60)
         let swaying = SCNNode()
-        weak var turning: SCNNode?
+        let turning = SCNNode()
+        private var start: Float = 0
 
         @objc func turn(_ pan: UIPanGestureRecognizer) {
-            guard let turning, let view = pan.view else { return }
+            guard let view = pan.view as? SCNView else { return }
             switch pan.state {
             case .began, .changed:
-                turning.eulerAngles.y = Float(pan.translation(in: view).x / view.bounds.width) * .pi
+                if pan.state == .began {
+                    // It may still be on its way back from the last time.
+                    start = turning.presentation.eulerAngles.y
+                    view.preferredFramesPerSecond = Self.quick
+                }
+                turning.eulerAngles.y = start + Float(pan.translation(in: view).x / view.bounds.width) * .pi
             default:
                 // It comes back to face you, the short way round.
                 turning.eulerAngles.y = remainder(turning.eulerAngles.y, 2 * .pi)
                 SCNTransaction.begin()
                 SCNTransaction.animationDuration = 0.7
                 SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeOut)
+                SCNTransaction.completionBlock = { Task { @MainActor in view.preferredFramesPerSecond = Self.calm } }
                 turning.eulerAngles.y = 0
                 SCNTransaction.commit()
             }
