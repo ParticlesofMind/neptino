@@ -8,12 +8,13 @@ struct RootView: View {
     var body: some View {
         ZStack {
             switch session.state {
-            case .starting: Color.paper.overlay { Image("Octopus").resizable().scaledToFit().frame(width: 120, height: 120) }.ignoresSafeArea()
-            case .signedOut: SignInView().transition(.opacity)
+            // One view for both, so that the mark stays where it is while the app starts.
+            case .starting, .signedOut, .unfinished: SignInView().transition(.opacity)
             case .signedIn:
                 if let account { MainTabs().environment(account).id(account.userId).transition(.opacity) }
             }
         }
+        .preferredColorScheme(session.userId == nil ? .dark : nil)
         .animation(.easeOut(duration: 0.25), value: session.userId)
         .task { await session.start() }
         .onChange(of: session.userId, initial: true) { _, userId in

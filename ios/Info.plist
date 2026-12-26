@@ -40,12 +40,12 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>UIStatusBarStyle</key>
+	<string>UIStatusBarStyleLightContent</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
-		<string>Paper</string>
-		<key>UIImageName</key>
-		<string>Octopus</string>
+		<string>Night</string>
 	</dict>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
