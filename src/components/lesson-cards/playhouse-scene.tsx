@@ -70,7 +70,7 @@ function Building({ thatch }: { thatch: Texture }) {
       }
       put(bodies.current, 0.72 * height, size.set(1, height, 0.72), colour)
       put(heads.current, 1.56 * height, size.set(1, 1.12, 1), SKIN[person % SKIN.length])
-      put(hats.current, 1.56 * height + 0.085, ONE, HATS[person % HATS.length])
+      put(hats.current, 1.56 * height + 0.1, ONE, HATS[person % HATS.length])
       count += 1
     })
 
@@ -263,7 +263,7 @@ export default function PlayhouseScene({ stops, active, onChoose, handle, label 
               onClick={() => onChoose(index)}
               className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-primary"
             >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-primary font-sans text-[13px] font-semibold text-white shadow-md">{index + 1}</span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-background bg-primary font-sans text-[13px] font-semibold text-background shadow-md">{index + 1}</span>
             </button>
           </Html>
         ))}
