@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { readNumber, readString } from "@/lib/student-work/card-content"
 import { records, type ViewerProps } from "./parts"
 import { useInView } from "./use-in-view"
@@ -61,7 +61,7 @@ export function Diagram({ content }: ViewerProps) {
 
   return (
     <div ref={ref} className="@container overflow-x-auto">
-      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block w-full" style={{ minWidth: fits ? undefined : Math.min(width, 620), maxWidth: width * 1.5 }} role="group" aria-label={readString(content.title) || "Diagram"}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto block w-full min-w-(--least) @max-md:min-w-(--least-on-phone)" style={{ "--least": fits ? "0" : `${Math.min(width, 620)}px`, "--least-on-phone": fits ? "0" : `${Math.round(width * 0.85)}px`, maxWidth: width * 1.5 } as CSSProperties} role="group" aria-label={readString(content.title) || "Diagram"}>
         <defs><marker id="diagram-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1L9,5L0,9Z" className="fill-foreground" /></marker></defs>
         {edges.map(({ from, to, label }, index) => {
           const [start, end] = [border(from, to, 2), border(to, from, 5)]
@@ -83,7 +83,7 @@ export function Diagram({ content }: ViewerProps) {
               type="button"
               aria-pressed={picked === node.id}
               onClick={() => setPicked(picked === node.id ? null : node.id)}
-              className={`flex h-full w-full cursor-pointer items-center justify-center px-3 text-center font-sans text-[15px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-primary ${isShort ? "@max-md:text-[20px]" : ""} ${SHAPES[node.shape] ?? SHAPES.rect} ${picked === node.id ? "bg-foreground text-background" : "border border-foreground bg-background text-foreground"}`}
+              className={`flex h-full w-full cursor-pointer items-center justify-center px-3 text-center font-sans text-[15px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-primary ${isShort ? "@max-md:text-[20px]" : "@max-md:text-[17px]"} ${SHAPES[node.shape] ?? SHAPES.rect} ${picked === node.id ? "bg-foreground text-background" : "border border-foreground bg-background text-foreground"}`}
             >
               {node.label}
             </button>

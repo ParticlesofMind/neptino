@@ -1,35 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" width="640" height="250" role="img" aria-label="Five heartbeats: a soft pulse and a strong one, five times, then a pause">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 210" width="740" height="210" role="img" aria-label="Five heartbeats: a soft pulse and a strong one, five times, then a pause">
   <title>Five heartbeats</title>
   <desc>Ten syllables of a line of verse as a heartbeat. Each pair is a small pulse (soft) followed by a large one (strong). After the fifth pair the line rests.</desc>
+  <!-- No ground of its own: it stands on the page, in the page's ink by day and by night. -->
   <style>
-    /* Drawn straight on the page: no sheet of its own. Ink follows the reader's light or dark paper. */
-    .ink { fill: #1c1a17; }
-    .faint { fill: #7a756c; }
-    .rule { stroke: #c9c3b6; }
-    @media (prefers-color-scheme: dark) {
-      .ink { fill: #e9e4d8; }
-      .faint { fill: #9a948a; }
-      .rule { stroke: #4a463f; }
-    }
-    text { font-family: ui-sans-serif, system-ui, sans-serif; text-anchor: middle; }
+    .ink { fill: #1c1a17 } .quiet { fill: #746e64 } .rule { stroke: #d9d4ca }
+    @media (prefers-color-scheme: dark) { .ink { fill: #e9e4d8 } .quiet { fill: #948c7f } .rule { stroke: #322f2a } }
   </style>
-  <line class="rule" x1="40" y1="150" x2="600" y2="150" stroke-width="2"/>
-  <g>
-    <circle class="ink" cx="66" cy="150" r="8"><animate attributeName="r" values="8;8;18;8;8" keyTimes="0.000;0.000;0.048;0.115;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="126" cy="150" r="8"><animate attributeName="r" values="8;8;40;8;8" keyTimes="0.000;0.077;0.125;0.192;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="178" cy="150" r="8"><animate attributeName="r" values="8;8;18;8;8" keyTimes="0.000;0.154;0.202;0.269;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="238" cy="150" r="8"><animate attributeName="r" values="8;8;40;8;8" keyTimes="0.000;0.231;0.279;0.346;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="290" cy="150" r="8"><animate attributeName="r" values="8;8;18;8;8" keyTimes="0.000;0.308;0.356;0.423;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="350" cy="150" r="8"><animate attributeName="r" values="8;8;40;8;8" keyTimes="0.000;0.385;0.433;0.500;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="402" cy="150" r="8"><animate attributeName="r" values="8;8;18;8;8" keyTimes="0.000;0.462;0.510;0.577;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="462" cy="150" r="8"><animate attributeName="r" values="8;8;40;8;8" keyTimes="0.000;0.538;0.587;0.654;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="514" cy="150" r="8"><animate attributeName="r" values="8;8;18;8;8" keyTimes="0.000;0.615;0.663;0.731;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
-    <circle class="ink" cx="574" cy="150" r="8"><animate attributeName="r" values="8;8;40;8;8" keyTimes="0.000;0.692;0.740;0.808;1.000" dur="5.2s" repeatCount="indefinite"/></circle>
+  <line class="rule" x1="0" y1="60" x2="740" y2="60" stroke-width="2"/>
+  <g class="ink">
+    <!-- Soft, strong: a line lasts 4 seconds, then rests for 1.2 seconds. Each pair takes 0.8 seconds. -->
+    <circle cx="38" cy="60" r="8"><animate attributeName="r" values="8;8;15;8;8" keyTimes="0;0;0.07;0.14;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="104" cy="60" r="13"><animate attributeName="r" values="13;13;32;13;13" keyTimes="0;0.077;0.13;0.2;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="184" cy="60" r="8"><animate attributeName="r" values="8;8;15;8;8" keyTimes="0;0.154;0.21;0.28;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="250" cy="60" r="13"><animate attributeName="r" values="13;13;32;13;13" keyTimes="0;0.231;0.285;0.35;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="330" cy="60" r="8"><animate attributeName="r" values="8;8;15;8;8" keyTimes="0;0.308;0.36;0.43;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="396" cy="60" r="13"><animate attributeName="r" values="13;13;32;13;13" keyTimes="0;0.385;0.44;0.5;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="476" cy="60" r="8"><animate attributeName="r" values="8;8;15;8;8" keyTimes="0;0.462;0.515;0.58;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="542" cy="60" r="13"><animate attributeName="r" values="13;13;32;13;13" keyTimes="0;0.538;0.59;0.66;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="622" cy="60" r="8"><animate attributeName="r" values="8;8;15;8;8" keyTimes="0;0.615;0.67;0.74;1" dur="5.2s" repeatCount="indefinite"/></circle>
+    <circle cx="688" cy="60" r="13"><animate attributeName="r" values="13;13;32;13;13" keyTimes="0;0.692;0.745;0.81;1" dur="5.2s" repeatCount="indefinite"/></circle>
   </g>
-  <g class="faint">
-    <text x="66" y="56" font-size="20">da</text><text x="126" y="56" font-size="24">DUM</text><text x="178" y="56" font-size="20">da</text><text x="238" y="56" font-size="24">DUM</text><text x="290" y="56" font-size="20">da</text><text x="350" y="56" font-size="24">DUM</text><text x="402" y="56" font-size="20">da</text><text x="462" y="56" font-size="24">DUM</text><text x="514" y="56" font-size="20">da</text><text x="574" y="56" font-size="24">DUM</text>
+  <g class="ink" font-family="ui-serif, Georgia, serif" font-size="32" text-anchor="middle">
+    <text x="38" y="142">da</text>
+    <text x="104" y="142" font-weight="600">DUM</text>
+    <text x="184" y="142">da</text>
+    <text x="250" y="142" font-weight="600">DUM</text>
+    <text x="330" y="142">da</text>
+    <text x="396" y="142" font-weight="600">DUM</text>
+    <text x="476" y="142">da</text>
+    <text x="542" y="142" font-weight="600">DUM</text>
+    <text x="622" y="142">da</text>
+    <text x="688" y="142" font-weight="600">DUM</text>
   </g>
-  <text class="ink" x="320" y="232" font-size="28" opacity="0">
+  <text class="quiet" x="370" y="196" font-family="ui-serif, Georgia, serif" font-style="italic" font-size="32" text-anchor="middle" opacity="0">
     <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.78;0.83;0.97;1" dur="5.2s" repeatCount="indefinite"/>breathe
   </text>
 </svg>
