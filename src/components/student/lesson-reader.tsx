@@ -204,7 +204,7 @@ function Reader({ course, session, store, studentId, refresh }: {
               <StepTitle ref={current === 0 && !onPaper ? undefined : heading} level={current === 0 && !onPaper ? "h2" : "h1"}>{step.title}</StepTitle>
               {step.objective && <p className="mt-2 max-w-[34em] italic leading-snug text-muted-foreground">{step.objective}</p>}
             </div>
-            <div className="boxes space-y-12 paper:space-y-0! sm:space-y-20">
+            <div className="boxes space-y-12 paper:space-y-6! sm:space-y-20">
               {step.areas.flatMap((area) => area.cards).filter((card) => card !== opening).map((card) => <LessonCard key={card.id} card={card} />)}
               {current === steps.length - 1 && !course.isPreview && <PracticeAgain courseId={course.id} cards={tasks} store={store} />}
             </div>

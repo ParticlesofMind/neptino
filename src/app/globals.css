@@ -140,8 +140,8 @@
 }
 
 /*
- * Paper: a lesson inside the iPhone app. A blank sheet and one box at a time, as tall as the phone.
- * What a student takes in is black on white. What a student puts out is white on black.
+ * Paper: a lesson inside the iPhone app. A blank sheet on which the cards follow one another at their own
+ * height, each set apart by space, never stretched to fill the screen. A flick rests near the top of a card.
  * The frame has no colour of its own. Scenes, films, maps and pictures keep theirs and run to the edges.
  */
 :root[data-look="paper"] {
@@ -152,24 +152,35 @@
   --text-xl: min(1.25rem, 12vw);
   --text-2xl: min(1.5rem, 12vw);
   --text-3xl: min(1.875rem, 12vw);
-  scroll-snap-type: y mandatory;
+  scroll-snap-type: y proximity;
 }
 /* The page must not move under someone who is writing. */
 :root[data-look="paper"]:has(:is(textarea, input, [contenteditable="true"]):focus) {
   scroll-snap-type: none;
 }
 :root[data-look="paper"] :is(.take, .put) {
+<<<<<<< Updated upstream
   min-height: 100dvh;
   /* What the screen has left stays below the box. A grid would spread it between the question and its answers. */
   align-content: start;
+=======
+  min-height: 0;
+>>>>>>> Stashed changes
   margin: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) max(1rem, env(safe-area-inset-right, 0px)) 7rem max(1rem, env(safe-area-inset-left, 0px));
+  padding: 1.25rem max(1rem, env(safe-area-inset-right, 0px)) 1.25rem max(1rem, env(safe-area-inset-left, 0px));
   background: var(--color-background);
   color: var(--color-foreground);
   border-radius: 0;
   opacity: 1;
   animation: none;
   scroll-snap-align: start;
+}
+/* Cards are set apart by space (the reader spaces them), not by boxes. The first keeps clear of the camera; the last keeps clear of the strip at the foot of the screen. */
+:root[data-look="paper"] .boxes > :is(.take, .put):first-child {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 1.25rem);
+}
+:root[data-look="paper"] .boxes > :is(.take, .put):last-child {
+  padding-bottom: 7rem;
 }
 /* A box taller than the screen also rests at its foot, so that a flick does not jump over its last lines. */
 :root[data-look="paper"] :is(.take, .put) {
@@ -202,9 +213,8 @@
   width: min(2.75rem, calc((100vw - 3.5rem) / 10));
   height: 2.75rem;
 }
-/* The first box shares the screen with the name of its part. */
+/* The first box shares the screen with the name of its part, which already keeps clear of the camera. */
 :root[data-look="paper"] .boxes > .take:first-child {
-  min-height: 0;
   padding-top: 0;
 }
 :root[data-look="paper"] .boxes > .put:first-child:not(.edge) {
