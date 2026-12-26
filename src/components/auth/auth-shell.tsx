@@ -17,7 +17,7 @@ export function AuthShell({ title, lead, wide = false, footer, children }: {
     <main className="doorway flex min-h-dvh flex-col items-center bg-background px-6 font-sans text-foreground">
       <div className={`my-auto w-full py-12 in-app:py-6 ${wide ? "max-w-[26rem]" : "max-w-[23rem]"}`}>
         <Link href="/" className="in-app:hidden mx-auto mb-10 flex w-fit flex-col items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-primary">
-          <Image src="/octopus-logo.png" alt="" width={104} height={104} priority className="size-26" />
+          <Image src="/octopus.png" alt="" width={104} height={104} priority className="size-26" />
           <span className="text-3xl font-bold tracking-tight">Neptino</span>
         </Link>
         <div className="mb-7 text-center">

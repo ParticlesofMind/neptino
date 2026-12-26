@@ -39,7 +39,7 @@ export function PublicShell({ navActions, hideNavActions = false, children }: Pu
           {/* Brand */}
           <Link href="/" className="flex items-center shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">
             <Image
-              src="/octopus-logo.png"
+              src="/octopus.png"
               alt="Neptino"
               width={30}
               height={30}
@@ -105,7 +105,7 @@ export function PublicShell({ navActions, hideNavActions = false, children }: Pu
         <div className="mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 w-full max-w-7xl px-5 py-8 lg:px-8">
           <Link href="/" className="flex items-center shrink-0 rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary/60">
             <Image
-              src="/octopus-logo.png"
+              src="/octopus.png"
               alt="Neptino"
               width={20}
               height={20}
