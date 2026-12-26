@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useBotCheck } from '@/components/auth/bot-check'
-import { PublicShell } from '@/components/layout/public-shell'
+import { AUTH_LINK, AuthShell } from '@/components/auth/auth-shell'
 import { describeAuthError } from '@/lib/auth-errors'
 import { AuthErrorBanner, AuthInput, AuthSubmitButton } from '@/components/ui/auth-primitives'
 import { safeNextPath } from '@/lib/safe-next-path'
@@ -86,19 +86,17 @@ export default function LoginPage() {
   }
 
   return (
-    <PublicShell hideNavActions>
-      <div className="flex min-h-[calc(100vh-3.75rem-56px)] items-center justify-center px-4 py-16 bg-gradient-to-b from-muted to-background">
-        <div className="w-full max-w-[22rem]">
-          {/* Card */}
-          <div className="rounded-2xl border border-border bg-background shadow-[0_2px_20px_rgba(0,0,0,0.06)] overflow-hidden">
-            {/* Card header */}
-            <div className="px-8 pt-8 pb-6 border-b border-muted">
-              <h1 className="text-xl font-bold text-foreground mb-1">Welcome back</h1>
-              <p className="text-sm text-muted-foreground">Sign in to your Neptino account</p>
-            </div>
-
+    <AuthShell
+      title="Log in"
+      footer={
+        <>
+          New to Neptino?{' '}
+          <Link href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"} className={AUTH_LINK}>Sign up</Link>
+        </>
+      }
+    >
             {/* Form */}
-            <form onSubmit={handleLogin} className="px-8 py-6 space-y-4">
+            <form onSubmit={handleLogin} className="space-y-4">
               {(error || configError) && <AuthErrorBanner message={error ?? configError!} />}
 
               <AuthInput
@@ -123,10 +121,10 @@ export default function LoginPage() {
                 autoComplete="current-password"
               />
 
-              <div className="flex justify-end -mt-1">
+              <div className="flex justify-center">
                 <Link
                   href="/forgot-password"
-                  className="text-xs text-primary hover:text-primary/80 transition-colors duration-150 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary/60"
+                  className={AUTH_LINK}
                 >
                   Forgot your password?
                 </Link>
@@ -134,23 +132,11 @@ export default function LoginPage() {
 
               {botCheck.widget}
 
-              <AuthSubmitButton loading={loading} loadingLabel="Signing in…" disabled={!botCheck.ready}>
-                Sign In
+              <AuthSubmitButton loading={loading} loadingLabel="Logging in…" disabled={!botCheck.ready}>
+                Log in
               </AuthSubmitButton>
             </form>
 
-            {/* Card footer */}
-            <div className="px-8 pb-7 text-center">
-              <p className="text-sm text-muted-foreground">
-                Don&apos;t have an account?{' '}
-                <Link href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"} className="font-semibold text-primary hover:text-primary/80 transition-colors duration-150 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary/60">
-                  Sign up
-                </Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </PublicShell>
+    </AuthShell>
   )
 }

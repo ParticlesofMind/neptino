@@ -6,7 +6,7 @@ import { BookOpen, Building2, GraduationCap, type LucideIcon } from 'lucide-reac
 import { useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { useBotCheck } from '@/components/auth/bot-check'
-import { PublicShell } from '@/components/layout/public-shell'
+import { AUTH_LINK, AuthShell } from '@/components/auth/auth-shell'
 import { describeAuthError } from '@/lib/auth-errors'
 import { AuthErrorBanner, AuthInput, AuthSelect, AuthSubmitButton } from '@/components/ui/auth-primitives'
 import { buttonVariants } from '@/components/ui/button'
@@ -237,66 +237,32 @@ export default function SignupPage() {
 
   if (success) {
     return (
-      <PublicShell hideNavActions navActions={
-        <Link href={loginHref} className={buttonVariants({ variant: "outline", size: "sm" })}>
-          Sign In
-        </Link>
-      }>
-        <div className="flex min-h-[calc(100vh-3.75rem-56px)] items-center justify-center px-4 py-16 bg-gradient-to-b from-muted to-background">
-          <div className="w-full max-w-[22rem] rounded-2xl border border-border bg-background shadow-[0_2px_20px_rgba(0,0,0,0.06)] p-8 text-center space-y-5">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#d6ede3] border border-[#5c9970]/30">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5c9970" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-foreground mb-1.5">Check your email</h1>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                A confirmation link has been sent to{' '}
-                <span className="font-semibold text-foreground/80">{email}</span>. Click it to finish setting up your account.
-              </p>
-            </div>
-            <Link href={loginHref} className={buttonVariants({ variant: "primary", size: "md", className: "w-full" })}>
-              Go to Sign In
-            </Link>
-          </div>
-        </div>
-      </PublicShell>
+      <AuthShell
+        title="Check your email"
+        lead={<>We sent a link to <span className="text-foreground">{email}</span>. Open it to finish setting up your account.</>}
+      >
+        <Link href={loginHref} className={buttonVariants({ variant: "outline", size: "lg", className: "w-full" })}>Go to log in</Link>
+      </AuthShell>
     )
   }
 
   return (
-    <PublicShell hideNavActions navActions={
-      <Link href={loginHref} className={buttonVariants({ variant: "outline", size: "sm" })}>
-        Sign In
-      </Link>
-    }>
-      <div className="flex min-h-[calc(100vh-3.75rem-56px)] items-center justify-center px-4 py-16 bg-gradient-to-b from-muted to-background">
-        <div className="w-full max-w-[27rem]">
-          <div className="rounded-2xl border border-border bg-background shadow-[0_2px_20px_rgba(0,0,0,0.06)] overflow-hidden">
-            {/* Header */}
-            <div className="px-8 pt-8 pb-6 border-b border-muted">
-              <h1 className="text-xl font-bold text-foreground mb-1">
-                {hasJoinContext ? 'Accept your Neptino access' : 'Create your Neptino account'}
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                {hasJoinContext
-                  ? 'Finish setup from the link or invitation you received.'
-                  : 'Choose how you want to use Neptino.'}
-              </p>
-            </div>
-
-            <form onSubmit={handleSignup} className="px-8 py-6 space-y-3.5">
+    <AuthShell
+      title={hasJoinContext ? 'Join on Neptino' : 'Sign up'}
+      wide
+      footer={<>Already have an account? <Link href={loginHref} className={AUTH_LINK}>Log in</Link></>}
+    >
+            <form onSubmit={handleSignup} className="space-y-4">
               {(error || configError) && <AuthErrorBanner message={error ?? configError!} />}
 
               {hasJoinContext ? (
-                <div className="rounded-xl border border-primary/30 bg-accent px-3 py-3">
-                  <p className="text-sm font-semibold text-primary">{JOIN_INTENT_COPY.label}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{JOIN_INTENT_COPY.description}</p>
+                <div className="text-center">
+                  <p className="text-base font-semibold text-foreground">{JOIN_INTENT_COPY.label}</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{JOIN_INTENT_COPY.description}</p>
                 </div>
               ) : (
                 <div>
-                  <p className="mb-2 text-xs font-medium text-muted-foreground uppercase tracking-wide">Choose your profile</p>
+                  <p className="mb-3 text-base text-foreground">I am a</p>
                   <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Profile type">
                     {SIGNUP_INTENTS.map(({ value, label, icon: Icon }) => {
                       const selected = intent === value
@@ -311,8 +277,8 @@ export default function SignupPage() {
                           disabled={loading}
                           className={`flex h-[4.25rem] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 text-center text-xs font-semibold transition-all duration-150 disabled:opacity-50 sm:text-sm ${
                             selected
-                              ? 'border-primary bg-accent text-primary ring-2 ring-primary/15'
-                              : 'border-border bg-muted text-foreground hover:border-muted-foreground/40 hover:bg-background'
+                              ? 'border-primary bg-primary text-primary-foreground'
+                              : 'border-input text-foreground hover:border-foreground'
                           }`}
                         >
                           <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={2.1} />
@@ -321,8 +287,8 @@ export default function SignupPage() {
                       )
                     })}
                   </div>
-                  <div className="mt-3 flex min-h-[4rem] items-center rounded-lg border border-border bg-muted/40 px-3 py-2">
-                    <p className="text-xs leading-relaxed text-muted-foreground">
+                  <div className="mt-3 min-h-11">
+                    <p className="text-sm text-muted-foreground">
                       {SIGNUP_INTENTS.find((option) => option.value === intent)?.description
                         ?? 'Select a profile to see how Neptino will set up your account.'}
                     </p>
@@ -371,7 +337,6 @@ export default function SignupPage() {
               <AuthInput
                 type="text"
                 icon={PersonIcon}
-                paddingLeft="pl-9"
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 placeholder="First name"
@@ -382,7 +347,6 @@ export default function SignupPage() {
               <AuthInput
                 type="text"
                 icon={PersonIcon}
-                paddingLeft="pl-9"
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 placeholder="Last name (optional)"
@@ -403,7 +367,7 @@ export default function SignupPage() {
 
               {/* Password with show/hide and generator */}
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
                   {LockIcon}
                 </span>
                 <input
@@ -414,15 +378,15 @@ export default function SignupPage() {
                   required
                   disabled={loading}
                   autoComplete="new-password"
-                  className="w-full rounded-xl border border-border bg-muted py-2.5 pl-10 pr-10 text-sm text-foreground placeholder:text-muted-foreground/60 focus:border-primary focus:bg-background focus:outline-none focus:ring-3 focus:ring-primary/15 disabled:opacity-50 transition-all duration-150"
+                  className="min-h-12 w-full rounded-full border border-input bg-transparent py-2.5 pl-11 pr-14 text-base text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground disabled:opacity-50"
                 />
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => setShowPassword(v => !v)}
                     disabled={loading}
-                    className="flex items-center justify-center rounded-lg p-1.5 text-muted-foreground/60 hover:text-muted-foreground transition-colors duration-150"
-                    tabIndex={-1}
+                    className="flex size-11 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? EyeOffIcon : EyeIcon}
                   </button>
@@ -431,7 +395,7 @@ export default function SignupPage() {
               </div>
 
               <div>
-                <label htmlFor="birth-date" className="mb-1.5 block text-xs font-medium text-muted-foreground">Date of birth</label>
+                <label htmlFor="birth-date" className="mb-2 block text-base text-foreground">Date of birth</label>
                 <AuthInput
                   id="birth-date"
                   type="date"
@@ -443,42 +407,22 @@ export default function SignupPage() {
                   autoComplete="bday"
                   aria-describedby="birth-date-note"
                 />
-                <p id="birth-date-note" className="mt-1.5 text-xs text-muted-foreground">Used once to check your age. It is not stored.</p>
+                <p id="birth-date-note" className="mt-2 text-sm text-muted-foreground">Used once to check your age. It is not stored.</p>
               </div>
 
               {botCheck.widget}
 
               <AuthSubmitButton loading={loading} loadingLabel="Creating account…" disabled={!intent || !botCheck.ready}>
-                {hasJoinContext
-                  ? 'Create Account'
-                  : intent === 'setup_institution'
-                    ? 'Create Organization'
-                    : intent === 'create_courses'
-                      ? 'Create Workspace'
-                      : intent === 'learn_independently'
-                        ? 'Create Learner Account'
-                        : 'Choose a Profile'}
+                Sign up
               </AuthSubmitButton>
 
-              <p className="text-xs text-muted-foreground/60 leading-relaxed text-center">
+              <p className="text-sm text-muted-foreground text-center">
                 By creating an account, you agree to Neptino&apos;s{' '}
-                <a href="/terms" className="text-primary hover:text-primary/80 transition-colors duration-150 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary/60">Terms of Use</a>
+                <a href="/terms" className={AUTH_LINK}>Terms of Use</a>
                 {' '}and{' '}
-                <a href="/privacy" className="text-primary hover:text-primary/80 transition-colors duration-150 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary/60">Privacy Policy</a>.
+                <a href="/privacy" className={AUTH_LINK}>Privacy Policy</a>.
               </p>
             </form>
-
-            <div className="px-8 pb-7 text-center">
-              <p className="text-sm text-muted-foreground">
-                Already have an account?{' '}
-                <Link href={loginHref} className="font-semibold text-primary hover:text-primary/80 transition-colors duration-150 rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary/60">
-                  Sign in
-                </Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </PublicShell>
+    </AuthShell>
   )
 }

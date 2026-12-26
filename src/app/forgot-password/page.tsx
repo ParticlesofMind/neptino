@@ -4,7 +4,7 @@ import { createClient, getSupabaseClientConfigError } from '@/lib/supabase/clien
 import Link from 'next/link'
 import { useState } from 'react'
 import { useBotCheck } from '@/components/auth/bot-check'
-import { PublicShell } from '@/components/layout/public-shell'
+import { AUTH_LINK, AuthShell } from '@/components/auth/auth-shell'
 import { describeAuthError } from '@/lib/auth-errors'
 import { AuthErrorBanner, AuthInput, AuthSubmitButton } from '@/components/ui/auth-primitives'
 
@@ -52,21 +52,14 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <PublicShell hideNavActions>
-      <div className="flex min-h-[calc(100vh-3.75rem-56px)] items-center justify-center px-4 py-16 bg-gradient-to-b from-muted to-background">
-        <div className="w-full max-w-[22rem]">
-          <div className="rounded-2xl border border-border bg-background shadow-[0_2px_20px_rgba(0,0,0,0.06)] overflow-hidden">
-            {/* Card header */}
-            <div className="px-8 pt-8 pb-6 border-b border-muted">
-              <h1 className="text-xl font-bold text-foreground mb-1">Reset your password</h1>
-              <p className="text-sm text-muted-foreground">
-                Enter your email and we&apos;ll send you a reset link
-              </p>
-            </div>
-
+    <AuthShell
+      title="Reset your password"
+      lead="Enter your email and we’ll send you a link."
+      footer={<Link href="/login" className={AUTH_LINK}>Back to log in</Link>}
+    >
             {submitted ? (
               /* Success state */
-              <div className="px-8 py-8 text-center space-y-3">
+              <div className="text-center space-y-3">
                 <div className="mx-auto flex items-center justify-center w-11 h-11 rounded-full bg-accent text-primary">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2"
                     stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
@@ -83,7 +76,7 @@ export default function ForgotPasswordPage() {
               </div>
             ) : (
               /* Form */
-              <form onSubmit={handleSubmit} className="px-8 py-6 space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 {(error || configError) && <AuthErrorBanner message={error ?? configError!} />}
 
                 <AuthInput
@@ -105,20 +98,6 @@ export default function ForgotPasswordPage() {
               </form>
             )}
 
-            {/* Card footer */}
-            <div className="px-8 pb-7 text-center">
-              <p className="text-sm text-muted-foreground">
-                <Link
-                  href="/login"
-                  className="font-semibold text-primary hover:text-primary/80 transition-colors duration-150"
-                >
-                  Back to sign in
-                </Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </PublicShell>
+    </AuthShell>
   )
 }

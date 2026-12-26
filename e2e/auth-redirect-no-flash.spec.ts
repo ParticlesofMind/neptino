@@ -47,7 +47,7 @@ test.describe("Auth redirect no-flash regression", () => {
       expect(redirectResponse.status()).toBeLessThan(400)
 
       await expect(page).toHaveURL(/\/login(?:\?|$)/)
-      await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible()
+      await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible()
       expect(observer.sawProtectedPaint()).toBe(false)
     } finally {
       await context.close()
@@ -82,7 +82,7 @@ test.describe("Auth redirect no-flash regression", () => {
       expect(redirectResponse.status()).toBeLessThan(400)
 
       await expect(page).toHaveURL(/\/login(?:\?|$)/)
-      await expect(page.getByRole("heading", { name: "Welcome back" })).toBeVisible()
+      await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible()
       expect(observer.sawProtectedPaint()).toBe(false)
     } finally {
       await context.close()

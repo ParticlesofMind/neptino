@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react"
 
 const INPUT_CLASS =
-  "w-full min-w-0 appearance-none rounded-xl border border-input bg-muted/30 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:bg-background focus:outline-none focus:ring-[3px] focus:ring-primary/15 disabled:opacity-50 transition-all duration-150"
+  "min-h-12 w-full min-w-0 appearance-none rounded-full border border-input bg-transparent py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground disabled:opacity-50 transition-colors duration-150"
 
 /** Wrapper for an icon-prefixed auth input field. */
 export function AuthInputWrapper({ children }: { children: ReactNode }) {
@@ -11,7 +11,7 @@ export function AuthInputWrapper({ children }: { children: ReactNode }) {
 /** Input field used inside login / signup forms. Supply `icon` to prepend an SVG. */
 export function AuthInput({
   icon,
-  paddingLeft = "pl-10",
+  paddingLeft = "pl-11",
   ...props
 }: InputHTMLAttributes<HTMLInputElement> & {
   icon?: ReactNode
@@ -20,11 +20,11 @@ export function AuthInput({
   return (
     <div className="relative">
       {icon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
           {icon}
         </span>
       )}
-      <input {...props} className={`${INPUT_CLASS} ${icon ? paddingLeft : "px-4"} pr-4`} />
+      <input {...props} className={`${INPUT_CLASS} ${icon ? paddingLeft : "pl-5"} pr-5`} />
     </div>
   )
 }
@@ -41,13 +41,13 @@ export function AuthSelect({
   return (
     <div className="relative">
       {icon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
           {icon}
         </span>
       )}
       <select
         {...props}
-        className={`${INPUT_CLASS} appearance-none ${icon ? "pl-10" : "px-4"} pr-8 cursor-pointer`}
+        className={`${INPUT_CLASS} appearance-none ${icon ? "pl-11" : "px-4"} pr-8 cursor-pointer`}
       >
         {children}
       </select>
@@ -80,7 +80,7 @@ export function AuthSubmitButton({
     <button
       type="submit"
       disabled={loading || disabled}
-      className="mt-1 w-full rounded-xl bg-primary py-2.5 text-sm font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-150 shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      className="mt-2 min-h-12 w-full rounded-full bg-primary px-5 py-2.5 text-base font-semibold text-primary-foreground hover:bg-primary/85 disabled:cursor-not-allowed disabled:opacity-50 transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
     >
       {loading ? loadingLabel : children}
     </button>
@@ -90,7 +90,7 @@ export function AuthSubmitButton({
 /** Error banner rendered when an auth operation fails. */
 export function AuthErrorBanner({ message }: { message: string }) {
   return (
-    <div className="rounded-lg bg-destructive/5 border border-destructive/20 px-4 py-3 text-sm text-destructive">
+    <div role="alert" className="text-base text-destructive">
       {message}
     </div>
   )

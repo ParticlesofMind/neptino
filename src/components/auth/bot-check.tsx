@@ -27,7 +27,7 @@ export function useBotCheck() {
       <Turnstile
         ref={ref}
         siteKey={SITE_KEY}
-        options={{ size: "flexible", theme: "light" }}
+        options={{ size: "flexible", theme: "auto" }}
         onSuccess={(value) => {
           setFailed(false)
           setToken(value)
@@ -39,7 +39,7 @@ export function useBotCheck() {
         }}
       />
       {failed && (
-        <p role="alert" className="mt-2 text-xs text-destructive">
+        <p role="alert" className="mt-2 text-sm text-destructive">
           The check that you are a person could not load. Turn off any content blocker for this page and reload it.
         </p>
       )}
