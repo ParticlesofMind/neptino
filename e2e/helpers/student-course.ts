@@ -113,6 +113,6 @@ export async function signInOnPage(page: Page, person: TestPerson, next: string)
   await page.goto(`/login?next=${encodeURIComponent(next)}`)
   await page.getByPlaceholder("Email address").fill(person.email)
   await page.getByPlaceholder("Password").fill(person.password)
-  await page.getByRole("button", { name: "Sign In" }).click()
+  await page.getByRole("button", { name: "Log in" }).click()
   await page.waitForURL((url) => !url.pathname.startsWith("/login"))
 }

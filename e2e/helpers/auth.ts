@@ -26,7 +26,7 @@ export async function signInAsTeacher(page: Page) {
     { timeout: 15_000 },
   )
 
-  await page.getByRole("button", { name: "Sign In" }).click()
+  await page.getByRole("button", { name: "Log in" }).click()
 
   const authResponse = await authResponsePromise
   if (authResponse.status() !== 200) {

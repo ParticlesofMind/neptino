@@ -4,7 +4,7 @@ import { createClient, getSupabaseClientConfigError } from '@/lib/supabase/clien
 import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { PublicShell } from '@/components/layout/public-shell'
+import { AUTH_LINK, AuthShell } from '@/components/auth/auth-shell'
 import { describeAuthError } from '@/lib/auth-errors'
 import { AuthErrorBanner, AuthSubmitButton } from '@/components/ui/auth-primitives'
 
@@ -50,8 +50,8 @@ function PasswordField({
   const [show, setShow] = useState(false)
 
   return (
-    <div className="relative flex items-center rounded-xl border border-border bg-background focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15 transition-all duration-150">
-      <span className="pl-3.5 text-muted-foreground/60 pointer-events-none flex-shrink-0">{LockIcon}</span>
+    <div className="flex min-h-12 items-center rounded-full border border-input focus-within:border-foreground focus-within:ring-1 focus-within:ring-foreground">
+      <span className="pl-4 text-muted-foreground pointer-events-none flex-shrink-0">{LockIcon}</span>
       <input
         type={show ? 'text' : 'password'}
         value={value}
@@ -60,14 +60,13 @@ function PasswordField({
         required
         disabled={disabled}
         autoComplete={autoComplete}
-        className="flex-1 min-w-0 px-3 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/60 bg-transparent outline-none disabled:opacity-50"
+        className="flex-1 min-w-0 px-3 py-2.5 text-base text-foreground placeholder:text-muted-foreground bg-transparent outline-none disabled:opacity-50"
       />
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
         disabled={disabled}
-        className="pr-3 pl-1 text-muted-foreground/60 hover:text-muted-foreground transition-colors duration-150 flex-shrink-0"
-        tabIndex={-1}
+        className="flex size-11 flex-shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
         aria-label={show ? 'Hide password' : 'Show password'}
       >
         {show ? EyeOffIcon : EyeIcon}
@@ -113,19 +112,14 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <PublicShell hideNavActions>
-      <div className="flex min-h-[calc(100vh-3.75rem-56px)] items-center justify-center px-4 py-16 bg-gradient-to-b from-muted to-background">
-        <div className="w-full max-w-[22rem]">
-          <div className="rounded-2xl border border-border bg-background shadow-[0_2px_20px_rgba(0,0,0,0.06)] overflow-hidden">
-            {/* Card header */}
-            <div className="px-8 pt-8 pb-6 border-b border-muted">
-              <h1 className="text-xl font-bold text-foreground mb-1">Choose a new password</h1>
-              <p className="text-sm text-muted-foreground">Must be at least 8 characters</p>
-            </div>
-
+    <AuthShell
+      title="Choose a new password"
+      lead="At least 8 characters."
+      footer={<Link href="/login" className={AUTH_LINK}>Back to log in</Link>}
+    >
             {done ? (
               /* Success state */
-              <div className="px-8 py-8 text-center space-y-3">
+              <div className="text-center space-y-3">
                 <div className="mx-auto flex items-center justify-center w-11 h-11 rounded-full bg-accent text-primary">
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" strokeWidth="2.5"
                     stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
@@ -137,7 +131,7 @@ export default function ResetPasswordPage() {
               </div>
             ) : (
               /* Form */
-              <form onSubmit={handleSubmit} className="px-8 py-6 space-y-4">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 {(error || configError) && <AuthErrorBanner message={error ?? configError!} />}
 
                 <PasswordField
@@ -162,20 +156,6 @@ export default function ResetPasswordPage() {
               </form>
             )}
 
-            {/* Card footer */}
-            <div className="px-8 pb-7 text-center">
-              <p className="text-sm text-muted-foreground">
-                <Link
-                  href="/login"
-                  className="font-semibold text-primary hover:text-primary/80 transition-colors duration-150"
-                >
-                  Back to sign in
-                </Link>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </PublicShell>
+    </AuthShell>
   )
 }
