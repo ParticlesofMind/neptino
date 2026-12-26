@@ -47,6 +47,7 @@ export default function PrivacyPage() {
         <ul>
           <li>Supabase stores the database, files and accounts, in Ireland.</li>
           <li>Hosting of the website: <Fact name="hosting" label="hosting provider" />.</li>
+          <li>Apple, if you choose “Continue with Apple” in the iPhone app. It tells Neptino your email address, or a private one that forwards to you, and your name if you allow it.</li>
           <li>Cloudflare Turnstile checks that a person, not a program, is signing up or signing in. It receives your IP address and technical details about your browser.</li>
           <li>Sending account emails: <Fact name="emailProvider" label="email provider" />.</li>
           <li>Some lesson material, such as maps, videos and pictures, loads from other websites. Those sites then receive your IP address.</li>

@@ -33,7 +33,7 @@ export default async function AccountPage() {
 
         <section className="mt-10 border-t border-border pt-8">
           <h2 className="text-xl font-semibold text-foreground">Delete your account</h2>
-          <DeleteAccount email={user.email} />
+          <DeleteAccount email={user.email} hasPassword={user.identities?.some((identity) => identity.provider === "email") ?? true} />
         </section>
       </div>
     </PublicShell>

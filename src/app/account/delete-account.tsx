@@ -8,9 +8,18 @@ import { describeDeletion, type AccountDeletionPreview } from "@/lib/account/del
 import { removeRecordings } from "@/lib/student-work/api"
 import { createClient } from "@/lib/supabase/client"
 
+const LOG_IN_AGAIN = "To be sure it is you, log out, continue with Apple again, and come back here within ten minutes."
 const FAILED = "Your account could not be deleted. Please try again."
 
-export function DeleteAccount({ email }: { email: string }) {
+/** Checked before any file is removed, a little stricter than the database's own ten minutes. */
+async function loggedInJustNow(supabase: ReturnType<typeof createClient>) {
+  const { data } = await supabase.auth.getClaims()
+  const methods = Array.isArray(data?.claims.amr) ? data.claims.amr : []
+  return methods.some((method) => typeof method === "object" && method.method === "oauth" && method.timestamp > Date.now() / 1000 - 540)
+}
+
+/** `hasPassword` is false for someone who only ever continued with Apple. */
+export function DeleteAccount({ email, hasPassword }: { email: string; hasPassword: boolean }) {
   const [preview, setPreview] = useState<AccountDeletionPreview | null>(null)
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
@@ -42,15 +51,19 @@ export function DeleteAccount({ email }: { email: string }) {
       setLoading(false)
     }
 
-    // The database only deletes an account shortly after its password was entered.
-    const { error: passwordError } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-      options: { captchaToken: botCheck.captchaToken },
-    })
-    botCheck.reset()
-    if (passwordError) {
-      return fail(passwordError.code === "invalid_credentials" ? "That password is not correct." : passwordError.message)
+    // The database only deletes an account within ten minutes of a login.
+    if (hasPassword) {
+      const { error: passwordError } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: { captchaToken: botCheck.captchaToken },
+      })
+      botCheck.reset()
+      if (passwordError) {
+        return fail(passwordError.code === "invalid_credentials" ? "That password is not correct." : passwordError.message)
+      }
+    } else if (!(await loggedInJustNow(supabase))) {
+      return fail(LOG_IN_AGAIN)
     }
 
     // Things may have changed since the summary was shown, so ask again if they have.
@@ -111,23 +124,25 @@ export function DeleteAccount({ email }: { email: string }) {
       <p className="leading-relaxed text-muted-foreground">
         This cannot be undone. Student lists that a teacher typed in may still contain your name; ask the teacher to remove it.
       </p>
-      <div className="max-w-sm">
-        <label htmlFor="delete-password" className="mb-1.5 block text-sm font-medium text-foreground">Enter your password to confirm</label>
-        <AuthInput
-          id="delete-password"
-          type="password"
-          paddingLeft="pl-4"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete="current-password"
-          required
-          disabled={loading}
-        />
-      </div>
-      {botCheck.widget}
+      {hasPassword && (
+        <div className="max-w-sm">
+          <label htmlFor="delete-password" className="mb-1.5 block text-sm font-medium text-foreground">Enter your password to confirm</label>
+          <AuthInput
+            id="delete-password"
+            type="password"
+            paddingLeft="pl-4"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            required
+            disabled={loading}
+          />
+        </div>
+      )}
+      {hasPassword && botCheck.widget}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="destructive" disabled={loading || !password || !botCheck.ready}>
+        <Button type="submit" variant="destructive" disabled={loading || (hasPassword && (!password || !botCheck.ready))}>
           {loading ? "Deleting…" : "Delete my account for good"}
         </Button>
         <Button type="button" variant="outline" disabled={loading} onClick={() => { setPreview(null); setPassword(""); setError(null) }}>
