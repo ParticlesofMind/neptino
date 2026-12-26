@@ -5,6 +5,9 @@ struct SiteConfig: Codable {
     let supabaseKey: String
     /// People then sign in on the site's own page, which shows the check.
     let botCheck: Bool
+    /// What someone agrees to and how old they must be. Without these two, accounts are made on the site's own page.
+    let termsVersion: String?
+    let minimumAge: Int?
 }
 
 struct Person: Codable {
