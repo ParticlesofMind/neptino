@@ -117,8 +117,8 @@ const FOXES = {
     bottom: 0,
     top: 5,
     shapes: [
-      { kind: "crowd", look: "outline", count: "rabbits", skip: "0", x: "5", y: "2.5", width: "9.6", height: "4.6" },
-      { kind: "crowd", look: "ink", count: "foxes", skip: "3000", x: "5", y: "2.5", width: "9.6", height: "4.6" },
+      { kind: "crowd", figure: "rabbit", count: "rabbits", skip: "0", x: "5", y: "2.5", width: "9.3", height: "4.4" },
+      { kind: "crowd", figure: "fox", count: "foxes", skip: "3000", x: "5", y: "2.5", width: "8.9", height: "4.3" },
     ],
   },
   graph: { x: "time", y: "rabbits_now", also: "foxes_now" },

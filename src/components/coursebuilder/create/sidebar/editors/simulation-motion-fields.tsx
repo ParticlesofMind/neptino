@@ -1,5 +1,6 @@
 "use client"
 
+import { FIGURES, isFigure } from "@/components/lesson-cards/figures"
 import { SHAPE_FIELDS, readRecords, type CompiledModel, type ShapeKind } from "@/components/lesson-cards/model"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -10,7 +11,7 @@ import { ItemList } from "./item-list"
 import { StudioFieldGrid, StudioSection, StudioSelect, StudioToggle } from "./studio-primitives"
 import type { EditorProps } from "./types"
 
-const KINDS: Record<ShapeKind, string> = { dot: "Dot", line: "Line", box: "Box", label: "Words", crowd: "Crowd of dots" }
+const KINDS: Record<ShapeKind, string> = { dot: "Dot", line: "Line", box: "Box", label: "Words", crowd: "Crowd" }
 const FIELD_LABELS: Record<string, string> = {
   x: "Across", y: "Up", x2: "To, across", y2: "To, up", size: "Radius", width: "Width", height: "Height", count: "How many", skip: "After how many others",
 }
@@ -91,6 +92,8 @@ export function SimulationMotionFields({ content, onChange, compiled, startNames
           <ItemList noun="shape" items={shapes} onChange={(items) => onChange("picture", { ...picture, shapes: items })} create={() => ({ ...NEW_SHAPE })}>
             {(item, update) => {
               const kind = readString(item.kind) as ShapeKind
+              const figure = readString(item.figure)
+              const canBeFigure = kind === "dot" || kind === "crowd"
               const errors = compiled.shapeErrors[drawn.indexOf(item)] ?? {}
               return (
                 <>
@@ -98,11 +101,17 @@ export function SimulationMotionFields({ content, onChange, compiled, startNames
                     <StudioSelect label="Shape" value={kind} onChange={(event) => update({ kind: event.target.value })}>
                       {Object.entries(KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </StudioSelect>
-                    <StudioSelect label="Look" value={readString(item.look, "ink")} onChange={(event) => update({ look: event.target.value })}>
+                    {canBeFigure && (
+                      <StudioSelect label="Drawn as" value={isFigure(figure) ? figure : ""} onChange={(event) => update({ figure: event.target.value })}>
+                        <option value="">Plain dot</option>
+                        {Object.entries(FIGURES).map(([value, { name }]) => <option key={value} value={value}>{name}</option>)}
+                      </StudioSelect>
+                    )}
+                    {!(canBeFigure && isFigure(figure)) && <StudioSelect label="Look" value={readString(item.look, "ink")} onChange={(event) => update({ look: event.target.value })}>
                       <option value="ink">Ink</option>
                       <option value="soft">Grey</option>
                       <option value="outline">Outline</option>
-                    </StudioSelect>
+                    </StudioSelect>}
                   </StudioFieldGrid>
                   {kind === "label" && <Field label="Words"><Input value={readString(item.text)} onChange={(event) => update({ text: event.target.value })} /></Field>}
                   {(SHAPE_FIELDS[kind] ?? []).map((field) => (

@@ -1,4 +1,5 @@
 import { readNumber, readString } from "@/lib/student-work/card-content"
+import { isFigure, type FigureName } from "./figures"
 import { compileFormula, type Formula, type Scope } from "./formula"
 
 export type ModelVariable = { id: string; label: string; unit: string; min: number; max: number; step: number; value: number }
@@ -19,7 +20,8 @@ export const SHAPE_FIELDS = {
 } as const
 export type ShapeKind = keyof typeof SHAPE_FIELDS
 export type ShapeLook = "ink" | "soft" | "outline"
-export type ModelShape = { kind: ShapeKind; look: ShapeLook; trail: boolean; text: string; formulas: Record<string, string> }
+/** figure is what a dot, or each one in a crowd, is drawn as. Null for a plain dot. */
+export type ModelShape = { kind: ShapeKind; look: ShapeLook; figure: FigureName | null; trail: boolean; text: string; formulas: Record<string, string> }
 /** The edges are in the units of the formulas. */
 export type ModelPicture = { left: number; right: number; bottom: number; top: number; shapes: ModelShape[] }
 
@@ -49,9 +51,11 @@ function readPicture(value: unknown): ModelPicture | null {
     const kind = readString(entry.kind)
     if (!Object.hasOwn(SHAPE_FIELDS, kind)) return []
     const look = readString(entry.look)
+    const figure = readString(entry.figure)
     return [{
       kind: kind as ShapeKind,
       look: look === "soft" || look === "outline" ? look : "ink",
+      figure: isFigure(figure) ? figure : null,
       trail: entry.trail === true,
       text: readString(entry.text),
       formulas: Object.fromEntries(SHAPE_FIELDS[kind as ShapeKind].map((field) => [field, readString(entry[field])])),

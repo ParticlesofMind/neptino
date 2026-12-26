@@ -88,3 +88,14 @@ describe("readStops", () => {
     ])
   })
 })
+
+describe("figures in a picture", () => {
+  const figureOf = (figure: unknown) => readModel({ time: { unit: "s" }, picture: { shapes: [{ kind: "crowd", figure, count: "3" }] } }).picture?.shapes[0].figure
+
+  it("keeps a figure it can draw, and falls back to a plain dot", () => {
+    expect(figureOf("fox")).toBe("fox")
+    expect(figureOf("unicorn")).toBeNull()
+    expect(figureOf("toString")).toBeNull()
+    expect(figureOf(undefined)).toBeNull()
+  })
+})
