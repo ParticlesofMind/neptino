@@ -82,7 +82,7 @@ function Shown({ entry, view }: { entry: Entry; view: "both" | "page" | "phone" 
       <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
         <h3 id={`${entry.slug}-name`} className="text-2xl font-bold tracking-[-0.02em]">{entry.name}</h3>
         <a href={`#${entry.slug}`} className="font-sans text-sm text-muted-foreground hover:underline">#{entry.slug}</a>
-        <span className="font-sans text-sm text-muted-foreground">Lesson {entry.lesson}</span>
+        {entry.lesson > 0 && <span className="font-sans text-sm text-muted-foreground">Lesson {entry.lesson}</span>}
       </div>
       <p className="mt-1 max-w-[62ch] text-base leading-relaxed">{entry.purpose}</p>
       <p className="mt-1 max-w-[62ch] font-sans text-sm text-muted-foreground">The teacher sets: {entry.fields}.</p>

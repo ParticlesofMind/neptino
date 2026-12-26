@@ -5,6 +5,7 @@
  * Used when dragging cards from the Files Browser onto the canvas.
  */
 
+import { DEFAULT_POLY_PIZZA_MODEL } from "@/lib/poly-pizza-models"
 import { SAMPLE_SIMULATION } from "@/components/lesson-cards/sample-simulation"
 import type { CardType } from "../types"
 import { getPreferredCardDimensions } from "../cards/cardLayoutPolicies"
@@ -119,9 +120,9 @@ export function getSampleCardContent(
     case "model-3d":
       return {
         title,
-        format: "GLB",
-        url: "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
-        polygons: 12500,
+        format: "glb",
+        modelId: DEFAULT_POLY_PIZZA_MODEL.id,
+        url: DEFAULT_POLY_PIZZA_MODEL.assetUrl,
       }
 
     case "map":
