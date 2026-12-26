@@ -2,6 +2,8 @@ import {
   BoxGeometry,
   BufferGeometry,
   CanvasTexture,
+  Color,
+  CylinderGeometry,
   Euler,
   Float32BufferAttribute,
   Matrix4,
@@ -64,7 +66,22 @@ function slab(inner: number, outer: number, top: number, thickness: number) {
   return quads([[d, c, b, a], [e, f, g, h], [a, b, f, e], [c, d, h, g]])
 }
 
-/** One of the twenty sides of the building, split by material. */
+const OAK = "#6f4e33"
+const DARK_OAK = "#4a3222"
+const BOARD = "#a98660"
+const PLASTER = "#efe5d2"
+const GOLD = "#c79a3e"
+const RED = "#8e3b2f"
+
+/** The colour goes into the shape, so that shapes of different colours can be drawn as one. */
+function tinted(geometry: BufferGeometry, colour: string) {
+  const { r, g, b } = new Color(colour)
+  const count = geometry.getAttribute("position").count
+  geometry.setAttribute("color", new Float32BufferAttribute(Array.from({ length: count }, () => [r, g, b]).flat(), 3))
+  return geometry
+}
+
+/** One of the twenty sides of the building: all its wood and plaster as one shape, and its roof. */
 export function buildBay() {
   const timber: BufferGeometry[] = [
     beam(onRing(YARD_RADIUS, -1, 0), onRing(YARD_RADIUS, -1, EAVES), 0.3),
@@ -95,7 +112,7 @@ export function buildBay() {
     [onRing(middle, -1, RIDGE), onRing(middle, 1, RIDGE), onRing(YARD_RADIUS - 0.7, 1, EAVES - 0.15), onRing(YARD_RADIUS - 0.7, -1, EAVES - 0.15)],
     [onRing(OUTER_RADIUS + 0.8, -1, EAVES - 0.15), onRing(OUTER_RADIUS + 0.8, 1, EAVES - 0.15), onRing(middle, 1, RIDGE), onRing(middle, -1, RIDGE)],
   ])
-  return { timber: merge(timber), boards: merge(boards), plaster, thatch }
+  return { walls: merge([tinted(merge(timber), OAK), tinted(merge(boards), BOARD), tinted(plaster, PLASTER)]), thatch }
 }
 
 function merge(parts: BufferGeometry[]) {
@@ -104,8 +121,49 @@ function merge(parts: BufferGeometry[]) {
   return merged
 }
 
+/** The stage and the house behind it, as one shape for each kind of surface. */
+export function buildStage() {
+  const block = (size: Corner, at: Corner, colour: string) => tinted(box(...size, at), colour)
+  const boxes: [Corner, Corner, string][] = [
+    [[12.6, 1.5, 8.6], [0, 0.75, -5.1], BOARD],
+    [[1.7, 0.03, 1.4], [0, 1.52, -4.6], DARK_OAK],
+    [[1.5, 0.03, 1.2], [0, 1.535, -4.6], "#8b6a48"],
+    // The wall in front of the tiring-house, with the balcony above.
+    [[12, 7.1, 0.5], [0, 5.05, -9.5], PLASTER],
+    [[12, 0.35, 0.7], [0, 5.05, -9.1], OAK],
+    [[10.8, 2.3, 0.1], [0, 6.6, -9.22], "#2c211b"],
+    [[11.4, 0.14, 0.2], [0, 6.15, -8.85], OAK],
+    // The roof over the stage, and the hut on top of it.
+    [[12, 0.4, 8], [0, 8.72, -5.4], OAK],
+    [[12.1, 0.5, 0.12], [0, 8.72, -1.36], GOLD],
+    [[4.4, 2.6, 3.4], [0, 11.8, -7.6], PLASTER],
+    [[1.1, 1.2, 0.1], [0, 11.9, -5.86], DARK_OAK],
+    [[0.12, 4.4, 0.12], [0, 16.2, -7.6], DARK_OAK],
+  ]
+  for (let plank = 0; plank < 17; plank += 1) boxes.push([[0.03, 0.02, 8.6], [-5.6 + plank * 0.7, 1.505, -5.1], OAK])
+  for (let post = 0; post < 23; post += 1) boxes.push([[0.1, 1, 0.1], [-5.5 + post * 0.5, 5.7, -8.85], OAK])
+  for (const x of [-5.6, -1.9, 1.9, 5.6]) boxes.push([[0.26, 3, 0.26], [x, 6.7, -8.95], RED])
+  for (const door of [-3.9, 0, 3.9]) {
+    boxes.push(
+      [[2.1, 3, 0.2], [door, 3, -9.2], door === 0 ? RED : DARK_OAK],
+      [[2.5, 0.25, 0.4], [door, 4.6, -9.15], GOLD],
+      [[0.2, 3, 0.4], [door - 1.15, 3, -9.15], GOLD],
+      [[0.2, 3, 0.4], [door + 1.15, 3, -9.15], GOLD],
+    )
+  }
+  const pillars = [-3.9, 3.9].flatMap((x) => [
+    tinted(new CylinderGeometry(0.3, 0.38, 7, 20).translate(x, 5, -2.9), RED),
+    ...[0.25, 6.75].map((y) => tinted(new CylinderGeometry(0.55, 0.55, 0.5, 20).translate(x, 1.5 + y, -2.9), GOLD)),
+  ])
+  return {
+    wood: merge(boxes.map((piece) => block(...piece))),
+    pillars: merge(pillars),
+    roofs: merge([buildGable(12, 9, 3).translate(0, 8.9, -5.4), buildGable(5, 4, 1.6).translate(0, 13.1, -7.6)]),
+  }
+}
+
 /** A sloped roof with its ridge running from side to side. */
-export function buildGable(width: number, depth: number, height: number) {
+function buildGable(width: number, depth: number, height: number) {
   const [x, z] = [width / 2, depth / 2]
   return quads([
     [[-x, 0, z], [x, 0, z], [x, height, 0], [-x, height, 0]],
