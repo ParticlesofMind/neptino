@@ -66,7 +66,12 @@ export function PaperFrame() {
     paint()
     window.addEventListener("scroll", onScroll, { passive: true })
     window.addEventListener("resize", onResize)
+    // The strip copies the boxes' colours, so it has to be painted again when day turns to night.
+    const night = window.matchMedia("(prefers-color-scheme: dark)")
+    const onNight = () => { frame ||= requestAnimationFrame(paint) }
+    night.addEventListener("change", onNight)
     return () => {
+      night.removeEventListener("change", onNight)
       cancelAnimationFrame(frame)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", onResize)

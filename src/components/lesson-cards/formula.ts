@@ -11,6 +11,11 @@ const FUNCTIONS: Record<string, (...args: number[]) => number> = {
   ceil: Math.ceil,
   abs: Math.abs,
   sqrt: Math.sqrt,
+  sin: Math.sin,
+  cos: Math.cos,
+  tan: Math.tan,
+  exp: Math.exp,
+  ln: Math.log,
 }
 
 const OPERATORS: Record<string, { level: number; apply: (a: number, b: number) => number }> = {
@@ -75,6 +80,7 @@ export function compileFormula(text: string, names: readonly string[]): Formula 
       expect(")")
       return (scope) => apply(...args.map((arg) => arg(scope)))
     }
+    if (token === "pi" && !names.includes(token)) return () => Math.PI
     if (!names.includes(token)) throw new Error(`"${token}" is not one of your names`)
     return (scope) => scope[token]
   }

@@ -76,7 +76,7 @@ export function SceneView({ content }: { content: Record<string, unknown> }) {
                 <button type="button" aria-label="Move back" className={CONTROL_CLASS} onClick={() => handle.current?.zoom(1.33)}><Minus aria-hidden className="h-5 w-5" /></button>
               </div>
             </div>
-            <div className="pt-4">
+            <div className="pt-4 paper:px-4">
               {stop && (
                 <div key={active} className="min-h-24 animate-fade-up pages:min-h-0!" aria-live="polite">
                   <p className={NAME_CLASS}>{stop.label}</p>

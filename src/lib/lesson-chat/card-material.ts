@@ -132,9 +132,12 @@ function describeSimulation(content: CardContent): string {
   })
   const results = readRecords(content.results).map((result) =>
     joinParts([readText(result, "label"), typeof result.formula === "string" ? `= ${result.formula}` : ""], " "))
+  const changes = readRecords(content.time ? content.changes : []).map((change) =>
+    joinParts([readText(change, "label"), typeof change.rate === "string" ? `changes by ${change.rate}` : ""], " "))
   const challenges = readRecords(content.challenges).map((challenge) => readText(challenge, "text"))
   return joinParts([
     readText(content, "prompt"),
+    changes.length > 0 ? `It runs over time, with a moving picture. In each unit of time: ${changes.join("; ")}` : "",
     variables.length > 0 ? `The student moves: ${variables.join("; ")}` : "",
     results.length > 0 ? `And watches: ${results.join("; ")}` : "",
     challenges.length > 0 ? `Challenges: ${challenges.join(" | ")}` : "",

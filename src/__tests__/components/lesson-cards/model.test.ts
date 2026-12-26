@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { compileFormula } from "@/components/lesson-cards/formula"
 import { compileModel, formatAmount, readModel } from "@/components/lesson-cards/model"
-import { SAMPLE_SIMULATION } from "@/components/lesson-cards/sample-simulation"
+import { SAMPLE_SIMULATION, SIMULATION_EXAMPLES } from "@/components/lesson-cards/sample-simulation"
 import { PLAYHOUSE_PLACES, readStops } from "@/components/lesson-cards/scene"
 
 const work = (text: string, scope: Record<string, number> = {}) => compileFormula(text, Object.keys(scope))(scope)
@@ -54,13 +54,19 @@ describe("models", () => {
   })
 
   it("survives content that isn't a model", () => {
-    expect(readModel({ variables: "x", results: [null, 3], graph: [] })).toEqual({ variables: [], results: [], graph: null, challenges: [] })
+    expect(readModel({ variables: "x", results: [null, 3], graph: [] })).toEqual({ variables: [], results: [], graph: null, challenges: [], time: null, changes: [], picture: null })
   })
 
-  it("starts from a sample without mistakes", () => {
-    const compiled = compileModel(readModel(SAMPLE_SIMULATION))
-    expect([...compiled.resultErrors, ...compiled.challengeErrors]).toEqual([null, null])
-    expect(compiled.evaluate({ length: 1, gravity: 9.8 }).swing).toBeCloseTo(2.007, 3)
+  it.each(SIMULATION_EXAMPLES)("begins without mistakes: $name", ({ content }) => {
+    const model = readModel(content)
+    const compiled = compileModel(model)
+    const errors = [compiled.resultErrors, compiled.challengeErrors, compiled.stopError, compiled.changeErrors.flatMap(Object.values), compiled.shapeErrors.flatMap(Object.values)].flat()
+    expect(errors.filter(Boolean)).toEqual([])
+    expect(model.picture?.shapes).toHaveLength(content.picture.shapes.length)
+  })
+
+  it("works out the first sample", () => {
+    expect(compileModel(readModel(SAMPLE_SIMULATION)).evaluate({ length: 1, gravity: 9.8, pull: 30 }).swing).toBeCloseTo(2.007, 3)
   })
 
   it.each([
@@ -80,5 +86,16 @@ describe("readStops", () => {
       { place: "yard", label: "Stand here", description: "Noisy" },
       { place: "flag", label: "The flag", description: PLAYHOUSE_PLACES.flag.description },
     ])
+  })
+})
+
+describe("figures in a picture", () => {
+  const figureOf = (figure: unknown) => readModel({ time: { unit: "s" }, picture: { shapes: [{ kind: "crowd", figure, count: "3" }] } }).picture?.shapes[0].figure
+
+  it("keeps a figure it can draw, and falls back to a plain dot", () => {
+    expect(figureOf("fox")).toBe("fox")
+    expect(figureOf("unicorn")).toBeNull()
+    expect(figureOf("toString")).toBeNull()
+    expect(figureOf(undefined)).toBeNull()
   })
 })

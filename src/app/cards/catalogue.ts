@@ -1,4 +1,5 @@
 import type { CardId, CardType, DroppedCard, DroppedCardId, TaskId } from "@/components/coursebuilder/create/types"
+import { SIMULATION_EXAMPLES } from "@/components/lesson-cards/sample-simulation"
 import samples from "./samples.json"
 
 /** One of each card, taken from the Shakespeare in Love course as it is, so that the book shows real content. */
@@ -81,6 +82,7 @@ export const CHAPTERS: Chapter[] = [
     lead: "Things a student changes, moves through, turns over or directs. These get a sideways page on a computer and the whole screen on a phone.",
     entries: [
       entry("simulation", "Simulation", "Sliders the student moves, results worked out live, a graph and challenges that tick off by themselves.", "Sliders, results with formulas, graph, challenges", sample("rich-sim")),
+      entry("moving-simulation", "Simulation over time", "Time passes: a picture moves, the graph grows, and the sliders work while it runs. Teachers begin from a pendulum, a throw, an outbreak, or foxes and rabbits.", "What changes and how fast, the picture's shapes, and all a simulation has", { id: "moving-simulation", cardType: "rich-sim", lesson: 0, content: { ...SIMULATION_EXAMPLES[3].content, title: "Foxes and rabbits" } }),
       entry("place", "3D place", "A building to move around in, with the teacher's stops.", "Stops with a label and a text each", sample("village-3d")),
       entry("model", "3D model", "An object to turn and look at closely.", "Model file, caption, credit, camera", sample("model-3d")),
       entry("scene", "Scene", "Two characters speak their lines on a stage. It stops where the teacher wants a decision, then plays on the way the student chose.", "Characters, lines, decisions, the text's answers", sample("scene")),

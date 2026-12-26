@@ -1,19 +1,24 @@
 "use client"
 
 import { useState } from "react"
-import { compileModel, readModel, readRecords } from "@/components/lesson-cards/model"
+import { SHAPE_FIELDS, compileModel, readModel, readRecords } from "@/components/lesson-cards/model"
+import { SIMULATION_EXAMPLES } from "@/components/lesson-cards/sample-simulation"
 import { SimulationView } from "@/components/lesson-cards"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Segmented } from "@/components/ui/segmented"
-import { readNumber, readString } from "@/lib/student-work/card-content"
+import { readString } from "@/lib/student-work/card-content"
 import { EditorSplitLayout } from "./editor-split-layout"
+import { FormulaField, NumberField } from "./formula-fields"
 import { ItemList } from "./item-list"
 import { LivePreview } from "./live-preview"
+import { SimulationMotionFields } from "./simulation-motion-fields"
 import { StudioFieldGrid, StudioOptionsPanel, StudioSection, StudioSelect, StudioTextarea, StudioUrlInput } from "./studio-primitives"
 import type { EditorProps } from "./types"
 
 type Fields = Record<string, unknown>
+
+const SHAPE_FORMULAS = new Set<string>(Object.values(SHAPE_FIELDS).flat())
 
 /** "Price in the yard" becomes price_in_the_yard, which formulas can use. */
 export function formulaName(label: string, taken: string[]): string {
@@ -26,67 +31,39 @@ export function formulaName(label: string, taken: string[]): string {
 
 const renameIn = (formula: unknown, from: string, to: string) => (from ? readString(formula).replace(new RegExp(`\\b${from}\\b`, "g"), to) : readString(formula))
 
-function NumberField({ label, value, onChange }: { label: string; value: unknown; onChange: (value: number) => void }) {
-  const [draft, setDraft] = useState<string | null>(null)
-  return (
-    <Field label={label}>
-      <Input
-        inputMode="decimal"
-        value={draft ?? String(readNumber(value, 0))}
-        onChange={(event) => {
-          setDraft(event.target.value)
-          const number = Number(event.target.value)
-          if (event.target.value.trim() && Number.isFinite(number)) onChange(number)
-        }}
-        onBlur={() => setDraft(null)}
-      />
-    </Field>
-  )
-}
-
-function FormulaField({ value, error, names, onChange }: { value: string; error: string | null; names: string[]; onChange: (value: string) => void }) {
-  return (
-    <div>
-      <Field label="Formula" error={value.trim() ? error : null}>
-        <Input value={value} onChange={(event) => onChange(event.target.value)} autoCapitalize="off" autoCorrect="off" spellCheck={false} className="font-mono" />
-      </Field>
-      {names.length > 0 && (
-        <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Add a name to the formula">
-          {names.map((name) => (
-            <button
-              key={name}
-              type="button"
-              onClick={() => onChange(`${value}${value && !value.endsWith(" ") ? " " : ""}${name}`)}
-              className="min-h-8 cursor-pointer rounded-md bg-muted px-2.5 font-mono text-[13px] transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-primary pointer-coarse:min-h-11"
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
+/** Every field of a shape that holds a formula. Its kind, look and words are left alone. */
+const renameShape = (shape: Fields, from: string, to: string) =>
+  Object.fromEntries(Object.entries(shape).map(([key, value]) => [key, SHAPE_FORMULAS.has(key) ? renameIn(value, from, to) : value]))
 
 function ModelFields({ content, onChange }: EditorProps) {
   const variables = readRecords(content.variables)
   const results = readRecords(content.results)
   const challenges = readRecords(content.challenges)
+  const changes = readRecords(content.changes)
+  const picture = readRecords([content.picture])[0]
+  const time = readRecords([content.time])[0]
   const graph = readRecords([content.graph])[0] ?? {}
   const compiled = compileModel(readModel(content))
   const variableNames = variables.map((entry) => readString(entry.id))
   const resultNames = results.map((entry) => readString(entry.id))
+  const changeNames = time ? changes.map((entry) => readString(entry.id)) : []
+  const timeNames = time ? ["time", ...changeNames] : []
+  const allNames = [...variableNames, ...timeNames, ...resultNames]
 
   /** Renaming something keeps every formula that uses it working. */
-  function rename(kind: "variables" | "results", list: Fields[], index: number, label: string) {
+  function rename(kind: "variables" | "changes" | "results", list: Fields[], index: number, label: string) {
     const from = readString(list[index].id)
-    const to = formulaName(label, [...variableNames, ...resultNames].filter((name) => name !== from))
+    const to = formulaName(label, ["time", "pi", ...allNames].filter((name) => name !== from))
     const renamed = list.map((entry, at) => (at === index ? { ...entry, label, id: to } : entry))
     const fix = (entries: Fields[]) => entries.map((entry) => ({ ...entry, formula: renameIn(entry.formula, from, to) }))
     onChange("variables", kind === "variables" ? renamed : variables)
     onChange("results", fix(kind === "results" ? renamed : results))
     onChange("challenges", fix(challenges))
-    onChange("graph", { ...graph, ...(graph.x === from && { x: to }), ...(graph.y === from && { y: to }) })
+    onChange("graph", { ...graph, ...(graph.x === from && { x: to }), ...(graph.y === from && { y: to }), ...(graph.also === from && { also: to }) })
+    if (!time) return
+    onChange("time", { ...time, stop: renameIn(time.stop, from, to) })
+    onChange("changes", (kind === "changes" ? renamed : changes).map((entry) => ({ ...entry, start: renameIn(entry.start, from, to), rate: renameIn(entry.rate, from, to) })))
+    if (picture) onChange("picture", { ...picture, shapes: readRecords(picture.shapes).map((shape) => renameShape(shape, from, to)) })
   }
 
   return (
@@ -96,7 +73,7 @@ function ModelFields({ content, onChange }: EditorProps) {
           noun="slider"
           items={variables}
           onChange={(items) => onChange("variables", items)}
-          create={() => ({ id: formulaName("value", [...variableNames, ...resultNames]), label: "", unit: "", min: 0, max: 100, step: 1, value: 50 })}
+          create={() => ({ id: formulaName("value", allNames), label: "", unit: "", min: 0, max: 100, step: 1, value: 50 })}
         >
           {(item, update, index) => (
             <>
@@ -113,17 +90,27 @@ function ModelFields({ content, onChange }: EditorProps) {
         </ItemList>
       </StudioSection>
 
-      <StudioSection label="What it works out" description="Use + − * / ^ ( ) and min, max, round, sqrt. A result can use the ones above it.">
+      <SimulationMotionFields
+        content={content}
+        onChange={onChange}
+        compiled={compiled}
+        startNames={variableNames}
+        allNames={allNames}
+        nameChange={() => formulaName("amount", allNames)}
+        onRename={(index, label) => rename("changes", changes, index, label)}
+      />
+
+      <StudioSection label="What it works out" description="Use + − * / ^ ( ) min, max, round, sqrt, sin, cos and pi. A result can use the ones above it.">
         <ItemList
           noun="result"
           items={results}
           onChange={(items) => onChange("results", items)}
-          create={() => ({ id: formulaName("result", [...variableNames, ...resultNames]), label: "", unit: "", decimals: 0, formula: "" })}
+          create={() => ({ id: formulaName("result", allNames), label: "", unit: "", decimals: 0, formula: "" })}
         >
           {(item, update, index) => (
             <>
               <Field label="Name"><Input value={readString(item.label)} placeholder="Takings" onChange={(event) => rename("results", results, index, event.target.value)} /></Field>
-              <FormulaField value={readString(item.formula)} error={compiled.resultErrors[index]} names={[...variableNames, ...resultNames.slice(0, index)]} onChange={(formula) => update({ formula })} />
+              <FormulaField value={readString(item.formula)} error={compiled.resultErrors[index]} names={[...variableNames, ...timeNames, ...resultNames.slice(0, index)]} onChange={(formula) => update({ formula })} />
               <StudioFieldGrid className="grid-cols-2">
                 <Field label="Unit" optional><Input value={readString(item.unit)} onChange={(event) => update({ unit: event.target.value })} /></Field>
                 <NumberField label="Decimals" value={item.decimals} onChange={(decimals) => update({ decimals })} />
@@ -133,15 +120,22 @@ function ModelFields({ content, onChange }: EditorProps) {
         </ItemList>
       </StudioSection>
 
-      <StudioSection label="Graph" description="Shows how one result changes as a slider moves.">
+      <StudioSection label="Graph" description="Shows how one result changes as a slider moves, or as time passes.">
         <StudioFieldGrid className="grid-cols-2">
           <StudioSelect label="Result" value={readString(graph.y)} onChange={(event) => onChange("graph", { x: readString(graph.x) || variableNames[0] || "", y: event.target.value })}>
             <option value="">No graph</option>
-            {results.map((entry) => <option key={readString(entry.id)} value={readString(entry.id)}>{readString(entry.label) || "Unnamed result"}</option>)}
+            {[...results, ...(time ? changes : [])].map((entry) => <option key={readString(entry.id)} value={readString(entry.id)}>{readString(entry.label) || "Unnamed result"}</option>)}
           </StudioSelect>
-          <StudioSelect label="Slider" value={readString(graph.x) || variableNames[0] || ""} onChange={(event) => onChange("graph", { ...graph, x: event.target.value })}>
+          <StudioSelect label="Along" value={readString(graph.x) || variableNames[0] || ""} onChange={(event) => onChange("graph", { ...graph, x: event.target.value })}>
+            {time && <option value="time">Time</option>}
             {variables.map((entry) => <option key={readString(entry.id)} value={readString(entry.id)}>{readString(entry.label) || "Unnamed slider"}</option>)}
           </StudioSelect>
+          {graph.x === "time" && (
+            <StudioSelect label="Second line" value={readString(graph.also)} onChange={(event) => onChange("graph", { ...graph, also: event.target.value })}>
+              <option value="">None</option>
+              {[...results, ...changes].map((entry) => <option key={readString(entry.id)} value={readString(entry.id)}>{readString(entry.label) || "Unnamed"}</option>)}
+            </StudioSelect>
+          )}
         </StudioFieldGrid>
       </StudioSection>
 
@@ -150,7 +144,7 @@ function ModelFields({ content, onChange }: EditorProps) {
           {(item, update, index) => (
             <>
               <StudioTextarea label="What to do" value={readString(item.text)} onChange={(event) => update({ text: event.target.value })} />
-              <FormulaField value={readString(item.formula)} error={compiled.challengeErrors[index]} names={[...variableNames, ...resultNames]} onChange={(formula) => update({ formula })} />
+              <FormulaField value={readString(item.formula)} error={compiled.challengeErrors[index]} names={allNames} onChange={(formula) => update({ formula })} />
             </>
           )}
         </ItemList>
@@ -162,6 +156,16 @@ function ModelFields({ content, onChange }: EditorProps) {
 export function RichSimEditor({ content, onChange }: EditorProps) {
   const url = readString(content.url)
   const [source, setSource] = useState<"model" | "web">(url ? "web" : "model")
+
+  function begin(index: number) {
+    const example = SIMULATION_EXAMPLES[index]
+    if (!example) return
+    for (const [key, value] of Object.entries(example.content)) onChange(key, value)
+    // A name the teacher wrote stays.
+    const title = readString(content.title).trim()
+    if (!title || SIMULATION_EXAMPLES.some(({ name }) => name === title)) onChange("title", example.name)
+  }
+
   return (
     <EditorSplitLayout
       sidebar={(
@@ -179,6 +183,12 @@ export function RichSimEditor({ content, onChange }: EditorProps) {
             {source === "web" && (
               <StudioUrlInput label="Web address" value={url} placeholder="https://" onCommit={(next) => onChange("url", next)} hint="Paste the embed address of a simulation, for example from PhET." />
             )}
+            {source === "model" && (
+              <StudioSelect label="Begin with an example" value="" onChange={(event) => { if (event.target.value) begin(Number(event.target.value)) }}>
+                <option value="">Keep what is here</option>
+                {SIMULATION_EXAMPLES.map(({ name }, index) => <option key={name} value={index}>{name}</option>)}
+              </StudioSelect>
+            )}
             <StudioTextarea label="What should students do?" value={readString(content.prompt)} onChange={(event) => onChange("prompt", event.target.value)} />
           </StudioSection>
           {source === "model" && <ModelFields content={content} onChange={onChange} />}
@@ -186,7 +196,7 @@ export function RichSimEditor({ content, onChange }: EditorProps) {
       )}
       preview={(
         <LivePreview title={readString(content.title)} placeholder="Name this simulation" onTitleChange={(title) => onChange("title", title)}>
-          <SimulationView key={JSON.stringify([content.variables, content.challenges])} content={content} />
+          <SimulationView key={JSON.stringify([content.variables, content.challenges, content.time, content.changes, content.time && [content.results, content.picture, content.graph]])} content={content} />
         </LivePreview>
       )}
     />
