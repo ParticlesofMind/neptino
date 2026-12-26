@@ -140,8 +140,8 @@
 }
 
 /*
- * Paper: a lesson inside the iPhone app. A blank sheet and one box at a time, as tall as the phone.
- * What a student takes in is black on white. What a student puts out is white on black.
+ * Paper: a lesson inside the iPhone app. A blank sheet on which the cards follow one another at their own
+ * height, each set apart by space, never stretched to fill the screen.
  * The frame has no colour of its own. Scenes, films, maps and pictures keep theirs and run to the edges.
  */
 :root[data-look="paper"] {
@@ -152,36 +152,24 @@
   --text-xl: min(1.25rem, 12vw);
   --text-2xl: min(1.5rem, 12vw);
   --text-3xl: min(1.875rem, 12vw);
-  scroll-snap-type: y mandatory;
-}
-/* The page must not move under someone who is writing. */
-:root[data-look="paper"]:has(:is(textarea, input, [contenteditable="true"]):focus) {
-  scroll-snap-type: none;
+  /* The page scrolls freely: snapping pulled a tall card back from its last button. A card that is scrolled to rests between the camera and the strip at the foot of the screen. */
+  scroll-padding: env(safe-area-inset-top, 0px) 0 6rem;
 }
 :root[data-look="paper"] :is(.take, .put) {
-  min-height: 100dvh;
+  min-height: 0;
+  /* What a card does not need stays below it. A grid would spread it between the question and its answers. */
+  align-content: start;
   margin: 0;
-  padding: calc(env(safe-area-inset-top, 0px) + 1.25rem) max(1rem, env(safe-area-inset-right, 0px)) 7rem max(1rem, env(safe-area-inset-left, 0px));
+  padding: 1.25rem max(1rem, env(safe-area-inset-right, 0px)) 1.25rem max(1rem, env(safe-area-inset-left, 0px));
   background: var(--color-background);
   color: var(--color-foreground);
   border-radius: 0;
   opacity: 1;
   animation: none;
-  scroll-snap-align: start;
 }
-/* A box taller than the screen also rests at its foot, so that a flick does not jump over its last lines. */
-:root[data-look="paper"] :is(.take, .put) {
-  position: relative;
-}
-:root[data-look="paper"] :is(.take, .put)::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  height: 1px;
-  scroll-snap-align: end;
-  scroll-snap-stop: always;
+/* Cards are set apart by space (the reader spaces them), not by boxes. After the last one there is room for the strip. */
+:root[data-look="paper"] .boxes {
+  padding-bottom: 7rem;
 }
 /* Drawing tools for a finger: as high as a button, and as wide as ten of them in a row can be. */
 :root[data-look="paper"] .excalidraw {
@@ -200,17 +188,17 @@
   width: min(2.75rem, calc((100vw - 3.5rem) / 10));
   height: 2.75rem;
 }
-/* The first box shares the screen with the name of its part. */
+/* The first card follows the name of its part, which already keeps clear of the camera. */
 :root[data-look="paper"] .boxes > .take:first-child {
-  min-height: 0;
   padding-top: 0;
 }
-:root[data-look="paper"] .boxes > .put:first-child:not(.edge) {
-  padding-top: 1.25rem;
-  scroll-margin-top: env(safe-area-inset-top, 0px);
-}
+/* A scene fills the whole screen, behind the camera and the strip, and keeps its own words clear of both. */
 :root[data-look="paper"] .put.edge {
   padding: 0;
+  scroll-margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+}
+:root[data-look="paper"] .boxes:has(> .edge:last-child) {
+  padding-bottom: 0;
 }
 
 html {

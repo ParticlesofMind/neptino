@@ -199,12 +199,12 @@ function Reader({ course, session, store, studentId, refresh }: {
           : null}
         <div className="mx-auto w-full max-w-[72rem] px-4 pb-10 pt-5 paper:max-w-none! paper:p-0! sm:px-8 sm:pb-24 sm:pt-16">
           <div key={step.id}>
-            <div className="mb-6 animate-fade-up paper:mb-0! paper:animate-none! paper:snap-start paper:pb-6 paper:pl-[max(1rem,env(safe-area-inset-left,0px))] paper:pr-[max(1rem,env(safe-area-inset-right,0px))] paper:pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:mb-16">
+            <div className="mb-6 animate-fade-up paper:mb-0! paper:animate-none! paper:pb-6 paper:pl-[max(1rem,env(safe-area-inset-left,0px))] paper:pr-[max(1rem,env(safe-area-inset-right,0px))] paper:pt-[calc(env(safe-area-inset-top,0px)+1.25rem)] sm:mb-16">
               <p className={`${LABEL_CLASS} mb-2`}><span className="mr-3 tabular-nums">{session.order}.{current + 1}</span>{onPaper ? session.title : step.block}</p>
               <StepTitle ref={current === 0 && !onPaper ? undefined : heading} level={current === 0 && !onPaper ? "h2" : "h1"}>{step.title}</StepTitle>
               {step.objective && <p className="mt-2 max-w-[34em] italic leading-snug text-muted-foreground">{step.objective}</p>}
             </div>
-            <div className="boxes space-y-12 paper:space-y-0! sm:space-y-20">
+            <div className="boxes space-y-12 paper:space-y-6! sm:space-y-20">
               {step.areas.flatMap((area) => area.cards).filter((card) => card !== opening).map((card) => <LessonCard key={card.id} card={card} />)}
               {current === steps.length - 1 && !course.isPreview && <PracticeAgain courseId={course.id} cards={tasks} store={store} />}
             </div>
