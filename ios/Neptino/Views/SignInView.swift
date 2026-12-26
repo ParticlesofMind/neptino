@@ -153,7 +153,7 @@ private struct Welcome: View {
 
     private var mark: some View {
         VStack(spacing: 22) {
-            Image("Octopus").resizable().scaledToFit().frame(width: 124, height: 124).accessibilityHidden(true)
+            OctopusFigure().frame(width: 200, height: 200).padding(.vertical, -20).accessibilityHidden(true)
             Text("Neptino").font(.system(size: nameSize, weight: .heavy)).lineLimit(1).minimumScaleFactor(0.5).fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(.white).accessibilityAddTraits(.isHeader)
             if isJoining { Text("Sign up or log in to join the class.").font(.callout).foregroundStyle(Color.dim).multilineTextAlignment(.center) }

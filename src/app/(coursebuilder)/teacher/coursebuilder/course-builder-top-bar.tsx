@@ -60,7 +60,7 @@ export function CourseBuilderTopBar({ view, setView, courseTitle, courseId }: Co
             className="flex h-11 shrink-0 items-center rounded-lg pr-1 text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-primary"
           >
             <ChevronLeft aria-hidden className="h-6 w-6" />
-            <Image src="/octopus.svg" alt="" width={26} height={26} priority className="hidden h-[26px] w-[26px] sm:block" />
+            <Image src="/octopus.png" alt="" width={26} height={26} priority className="hidden h-[26px] w-[26px] sm:block" />
           </Link>
           <p className="min-w-0 truncate px-1 font-sans text-[15px] font-semibold text-foreground">
             {courseTitle || "New course"}
