@@ -85,9 +85,9 @@ const OUTBREAK = {
     bottom: 0,
     top: 5,
     shapes: [
-      { kind: "crowd", look: "outline", count: "1000 - over - ill", skip: "over + ill", x: "5", y: "2.5", width: "9.6", height: "4.6" },
-      { kind: "crowd", look: "soft", count: "over", skip: "0", x: "5", y: "2.5", width: "9.6", height: "4.6" },
-      { kind: "crowd", look: "ink", count: "ill", skip: "over", x: "5", y: "2.5", width: "9.6", height: "4.6" },
+      { kind: "crowd", figure: "person", count: "1000 - over - ill", skip: "over + ill", x: "5", y: "2.5", width: "9.3", height: "4.3" },
+      { kind: "crowd", figure: "recovered", count: "over", skip: "0", x: "5", y: "2.5", width: "9.3", height: "4.3" },
+      { kind: "crowd", figure: "ill", count: "ill", skip: "over", x: "5", y: "2.5", width: "9.3", height: "4.3" },
     ],
   },
   graph: { x: "time", y: "now", also: "all" },

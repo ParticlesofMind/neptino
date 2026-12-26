@@ -19,8 +19,8 @@ const chance = (index: number, salt: number) => {
 }
 
 /** Draws a figure around a point, as wide as asked. It looks to the right, or to the left when turned. */
-function drawFigure({ context }: Pen, name: FigureName, x: number, y: number, wide: number, isTurned = false) {
-  const image = readyFigure(name)
+function drawFigure({ context }: Pen, name: FigureName, index: number, x: number, y: number, wide: number, isTurned = false) {
+  const image = readyFigure(name, index)
   if (!image) return
   const tall = (wide * image.naturalHeight) / image.naturalWidth
   if (!isTurned) {
@@ -65,7 +65,7 @@ function drawPicture(pen: Pen, picture: ModelPicture, compiled: CompiledModel, s
 
     context.beginPath()
     if (kind === "dot" && figure) {
-      drawFigure(pen, figure, x, y, Math.max(2, 2 * at("size") * scale))
+      drawFigure(pen, figure, 0, x, y, Math.max(2, 2 * at("size") * scale))
     } else if (kind === "dot") {
       context.arc(x, y, Math.max(1, at("size") * scale), 0, Math.PI * 2)
       finish()
@@ -97,7 +97,7 @@ function drawPicture(pen: Pen, picture: ModelPicture, compiled: CompiledModel, s
         places
           .map(({ index, left, top }) => ({ index, left: left + chance(index, 1) * rabbit * 1.4, top: top + chance(index, 2) * rabbit * 1.4 }))
           .sort((one, other) => one.top - other.top)
-          .forEach(({ index, left, top }) => drawFigure(pen, figure, left, top, FIGURES[figure].width * rabbit, chance(index, 3) > 0))
+          .forEach(({ index, left, top }) => drawFigure(pen, figure, index, left, top, FIGURES[figure].width * rabbit, chance(index, 3) > 0))
         return
       }
       // All the dots of a crowd are one shape, however many there are.
