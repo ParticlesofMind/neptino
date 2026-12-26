@@ -22,7 +22,7 @@ export default function MotionPicture({ content }: ViewerProps) {
       {isLottie
         ? <div className="mx-auto min-h-64 max-w-2xl py-6">{data ? <Lottie animationData={data} loop={content.loop !== false} /> : null}</div>
         // eslint-disable-next-line @next/next/no-img-element
-        : <img src={url} alt={readString(content.alt) || readString(content.title)} loading="lazy" className="mx-auto max-h-[75dvh] w-full rounded-[2px] bg-surface object-contain" />}
+        : <img src={url} alt={readString(content.alt) || readString(content.title)} loading="lazy" className="mx-auto max-h-[75dvh] w-full object-contain" />}
       <Caption content={content} />
     </figure>
   )
