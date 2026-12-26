@@ -22,6 +22,8 @@ export function MovingPlayground({ model }: { model: Model }) {
   const [values, setValues] = useState(() => startValues(model))
   const [run] = useState(() => createRun(model, compiled, values))
   const [painters] = useState<Painters>(() => new Set())
+  // The whole graph is drawn again each time, so it moves with the numbers and not with the screen.
+  const [graphPainters] = useState<Painters>(() => new Set())
   const [scope, setScope] = useState(() => ({ ...run.scope }))
   const [met, setMet] = useState<ReadonlySet<number>>(new Set())
   const [state, setState] = useState<State>("ready")
@@ -33,6 +35,7 @@ export function MovingPlayground({ model }: { model: Model }) {
     let [request, last, read] = [0, performance.now(), 0]
     const show = () => {
       setScope({ ...run.scope })
+      graphPainters.forEach((paint) => paint())
       const reached = model.challenges.flatMap((_, index) => (compiled.isMet(index, run.scope) ? [index] : []))
       setMet((known) => (reached.every((index) => known.has(index)) ? known : new Set([...known, ...reached])))
     }
@@ -50,11 +53,12 @@ export function MovingPlayground({ model }: { model: Model }) {
     }
     request = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(request)
-  }, [isRunning, near, run, painters, model, compiled])
+  }, [isRunning, near, run, painters, graphPainters, model, compiled])
 
   function refresh() {
     setScope({ ...run.scope })
     painters.forEach((paint) => paint())
+    graphPainters.forEach((paint) => paint())
   }
 
   function move(name: string, value: number) {
@@ -97,7 +101,7 @@ export function MovingPlayground({ model }: { model: Model }) {
           </Button>
           <span className="ml-auto font-sans tabular-nums text-muted-foreground">{formatAmount(scope.time, model.time?.unit ?? "", (model.time?.speed ?? 1) > 2 ? 0 : 1)}</span>
         </div>
-        <TimeGraph model={model} run={run} painters={painters} />
+        <TimeGraph model={model} run={run} painters={graphPainters} />
         <Sliders model={model} values={values} onMove={move} />
         <Challenges model={model} met={met} />
       </div>

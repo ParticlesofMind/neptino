@@ -157,8 +157,13 @@ export function RichSimEditor({ content, onChange }: EditorProps) {
   const url = readString(content.url)
   const [source, setSource] = useState<"model" | "web">(url ? "web" : "model")
 
-  function begin(example: number) {
-    for (const [key, value] of Object.entries(SIMULATION_EXAMPLES[example]?.content ?? {})) onChange(key, value)
+  function begin(index: number) {
+    const example = SIMULATION_EXAMPLES[index]
+    if (!example) return
+    for (const [key, value] of Object.entries(example.content)) onChange(key, value)
+    // A name the teacher wrote stays.
+    const title = readString(content.title).trim()
+    if (!title || SIMULATION_EXAMPLES.some(({ name }) => name === title)) onChange("title", example.name)
   }
 
   return (

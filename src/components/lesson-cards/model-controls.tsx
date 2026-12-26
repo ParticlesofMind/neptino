@@ -8,7 +8,7 @@ import { formatAmount, stepDecimals, type Model } from "./model"
 
 export function Results({ model, scope, isMoving = false }: { model: Model; scope: Scope; isMoving?: boolean }) {
   return (
-    <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-6 gap-y-4 border-b border-foreground pb-4 paper:sticky paper:top-[env(safe-area-inset-top,0px)] paper:z-10 paper:border-b paper:border-border paper:bg-background paper:py-3" aria-live={isMoving ? "off" : "polite"}>
+    <dl className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-x-6 gap-y-4 border-b border-foreground pb-4 paper:sticky paper:[@media(max-height:500px)]:static! paper:top-[env(safe-area-inset-top,0px)] paper:z-10 paper:border-b paper:border-border paper:bg-background paper:py-3" aria-live={isMoving ? "off" : "polite"}>
       {model.results.map((result) => (
         <div key={result.id} className="min-w-0">
           <dt className="font-sans text-[0.72em] uppercase tracking-[0.08em] text-muted-foreground">{result.label}</dt>
