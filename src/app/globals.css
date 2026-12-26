@@ -171,6 +171,14 @@
 :root[data-look="paper"] .boxes {
   padding-bottom: 7rem;
 }
+/* The tools of a drawing lie on the same paper as the drawing. */
+[data-card] .excalidraw.excalidraw {
+  --island-bg-color: var(--color-background);
+  --default-bg-color: var(--color-background);
+  --color-surface-primary-container: var(--color-muted);
+  --color-on-primary-container: var(--color-foreground);
+  --color-surface-low: var(--color-muted);
+}
 /* Drawing tools for a finger: as high as a button, and as wide as ten of them in a row can be. */
 :root[data-look="paper"] .excalidraw {
   --default-button-size: 2.75rem;

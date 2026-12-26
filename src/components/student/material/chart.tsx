@@ -133,11 +133,11 @@ function Plot({ data, kind, drawn, yLabel }: { data: ChartData; kind: "line" | "
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={VIEW.left} x2={VIEW.width - VIEW.right} y1={y(tick)} y2={y(tick)} stroke="var(--color-border)" />
-            <text x={VIEW.left - 10} y={y(tick) + 5} textAnchor="end" className="fill-muted-foreground text-[15px] tabular-nums @max-xl:text-[22px]">{formatNumber(tick)}</text>
+            <text x={VIEW.left - 10} y={y(tick) + 5} textAnchor="end" className="fill-muted-foreground text-[15px] tabular-nums @max-xl:text-[22px] @max-md:text-[27px]">{formatNumber(tick)}</text>
           </g>
         ))}
         {labels.map((label, index) => (index % every === 0 ? (
-          <text key={index} x={x(index)} y={VIEW.height - 6} textAnchor={index === 0 ? "start" : index === labels.length - 1 ? "end" : "middle"} className={`fill-muted-foreground text-[15px] tabular-nums @max-xl:text-[22px] ${index % (every * 2) ? "@max-xl:hidden" : ""}`}>{label}</text>
+          <text key={index} x={x(index)} y={VIEW.height - 6} textAnchor={index === 0 ? "start" : index === labels.length - 1 ? "end" : "middle"} className={`fill-muted-foreground text-[15px] tabular-nums @max-xl:text-[22px] @max-md:text-[27px] ${index % (every * 2) ? "@max-xl:hidden" : ""}`}>{label}</text>
         ) : null))}
         {at !== null && <line x1={x(at)} x2={x(at)} y1={VIEW.top} y2={VIEW.height - VIEW.bottom} stroke="var(--color-muted-foreground)" />}
         <g clipPath={`url(#${clip})`}>

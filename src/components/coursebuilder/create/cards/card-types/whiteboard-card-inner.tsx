@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import { Excalidraw, restore, serializeAsJSON } from "@excalidraw/excalidraw"
 import type { ExcalidrawInitialDataState, ExcalidrawProps } from "@excalidraw/excalidraw/types"
 import "@excalidraw/excalidraw/index.css"
+import { useNight } from "@/lib/use-night"
 import { loadWhiteboard, saveWhiteboard } from "./whiteboard-storage"
 
 const SAVE_DELAY_MS = 600
@@ -34,8 +35,13 @@ export interface WhiteboardCardInnerProps {
   onSceneChange?: (scene: WhiteboardScene) => void
 }
 
+/** A student draws on the page itself, not on a white sheet laid over it. */
+const NO_SHEET = "transparent"
+const WHITE = "#ffffff"
+
+const EMPTY: ExcalidrawInitialDataState = { appState: { viewBackgroundColor: NO_SHEET } }
 const PEN_IN_HAND: ExcalidrawInitialDataState = {
-  appState: { activeTool: { type: "freedraw", customType: null, locked: false, lastActiveTool: null } },
+  appState: { viewBackgroundColor: NO_SHEET, activeTool: { type: "freedraw", customType: null, locked: false, lastActiveTool: null } },
 }
 
 function parseScene(saved: string | null): ExcalidrawInitialDataState | null {
@@ -52,7 +58,7 @@ function fromWhiteboardScene(scene: WhiteboardScene): ExcalidrawInitialDataState
     return restore(
       {
         elements: scene.elements as unknown as ExcalidrawInitialDataState["elements"],
-        appState: { viewBackgroundColor: scene.backgroundColor },
+        appState: { viewBackgroundColor: scene.backgroundColor === WHITE ? NO_SHEET : scene.backgroundColor },
       },
       null,
       null,
@@ -71,6 +77,7 @@ function Board({ persistenceKey, readOnly = false, initialScene, onSceneChange }
   const [saveFailed, setSaveFailed] = useState(false)
   // A finger on an empty board means to draw. A mouse starts with the pointer, as in any drawing program.
   const [withFinger] = useState(() => !readOnly && callerStores && window.matchMedia("(pointer: coarse)").matches)
+  const isNight = useNight()
   const pendingRef = useRef<(() => void) | null>(null)
   const timerRef = useRef<number | undefined>(undefined)
 
@@ -139,11 +146,11 @@ function Board({ persistenceKey, readOnly = false, initialScene, onSceneChange }
   return (
     <div className="relative h-full w-full">
       <Excalidraw
-        initialData={scene.data && readOnly ? { ...scene.data, scrollToContent: true } : scene.data ?? (withFinger ? PEN_IN_HAND : null)}
+        initialData={scene.data && readOnly ? { ...scene.data, scrollToContent: true } : scene.data ?? (withFinger ? PEN_IN_HAND : callerStores ? EMPTY : null)}
         onChange={handleChange}
         viewModeEnabled={readOnly}
         zenModeEnabled={readOnly}
-        theme="light"
+        theme={callerStores && isNight ? "dark" : "light"}
         UIOptions={{ canvasActions: { loadScene: false, toggleTheme: false }, tools: { image: !callerStores } }}
       />
       {saveFailed && (

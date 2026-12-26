@@ -11,7 +11,7 @@ const Board = dynamic(() => import("@/components/coursebuilder/create/cards/card
 export function Drawing({ courseId, card, response, onChange, readOnly }: ActivityProps) {
   if (readOnly && !response.scene) return <p className="text-muted-foreground">No drawing</p>
   return (
-    <div className="paper:-mx-4 paper:rounded-none paper:border-x-0 h-[65dvh] min-h-96 overflow-hidden rounded-[4px] border border-border bg-white">
+    <div className="paper:-mx-4 paper:rounded-none paper:border-x-0 h-[65dvh] min-h-96 overflow-hidden rounded-[4px] border border-border bg-background">
       <Board
         // The board reads its drawing once, so handing in opens it again as a picture.
         persistenceKey={`${courseId}:${card.id}:${readOnly}`}
