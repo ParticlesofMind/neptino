@@ -57,7 +57,7 @@ function Arriving({ card, label, className = "", children }: { card: DroppedCard
 export function LessonCard({ card }: { card: DroppedCard }) {
   if (card.cardType.startsWith("layout-")) {
     return (
-      <div className={SIDE_BY_SIDE.has(card.cardType) ? "grid items-start gap-12 paper:block @4xl/lesson:grid-cols-2 @4xl/lesson:gap-8 [&>*]:min-w-0" : "space-y-16 paper:space-y-0"}>
+      <div className={SIDE_BY_SIDE.has(card.cardType) ? "grid items-start gap-12 paper:block paper:space-y-6 @4xl/lesson:grid-cols-2 @4xl/lesson:gap-8 [&>*]:min-w-0" : "space-y-16 paper:space-y-6"}>
         {innerCards(card).map((inner) => <LessonCard key={inner.id} card={inner} />)}
       </div>
     )
